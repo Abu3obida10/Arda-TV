@@ -466,6 +466,9 @@ object DetailsModel {
         return SectionUi.Stats(Ar.SEC_STATS, out, if (out.isEmpty()) Ar.STATS_ABSENT else null, behindNote)
     }
 
+    /** How many past meetings the head-to-head block draws: the reference's six. */
+    private val H2H_ROWS = 6
+
     /** Whole numbers print without a fraction, others with at most two decimals. Latin digits always. */
     fun fmtNum(v: Double, percent: Boolean = false): String {
         val s = if (abs(v - floor(v)) < 1e-9 && abs(v) < 1e12) v.toLong().toString()
@@ -474,7 +477,9 @@ object DetailsModel {
     }
 
     private fun h2h(ms: List<H2hMeeting>, matchCompetition: String?): SectionUi.H2h {
-        val rows = ms.map { m ->
+        // The last six meetings, as the reference shows them: the block is a form guide, and a longer list pushes the
+        // stats and the squad down the page for history nobody scrolls to.
+        val rows = ms.take(H2H_ROWS).map { m ->
             val score = if (m.homeGoals != null && m.awayGoals != null) "${m.homeGoals} - ${m.awayGoals}" else null
             H2hRowUi(m.dateUtc.take(10).takeIf { it.length == 10 }?.let(::iso), m.competition?.takeIf { it != matchCompetition }, m.home, m.away, score)
         }
