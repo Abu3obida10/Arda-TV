@@ -56,19 +56,22 @@ class ClockTicksTest {
         val home = HomeHost(ctx, Fake(), NoCrest)
         home.bind(HomeLoader.Loaded(model("10:24:07 \u0645"), null))
         val first = texts(home)
-        assertTrue("the clock is not on the bar: " + first, first.contains("10:24:07"))
+        // 10:24:07 م is 22:24:07 on a 24-hour bar: the bar draws the 24-hour reading, so the digits move with the
+        // meridiem rather than being printed beside it.
+        assertTrue("the clock is not on the bar: " + first, first.contains("22:24:07"))
         // No meridiem is asserted here: the bar's clock is 24-hour with seconds and draws none, which is what he asked
         // for twice (HomeScreenView.barClock). The two assertions that required one predate that change and are gone.
 
         home.tick(model("10:24:08 \u0645"))
         val next = texts(home)
-        assertTrue("the clock did not move a second: " + next, next.contains("10:24:08"))
-        assertFalse("the second that has passed is still on the bar: " + next, next.contains("10:24:07"))
+        assertTrue("the clock did not move a second: " + next, next.contains("22:24:08"))
+        assertFalse("the second that has passed is still on the bar: " + next, next.contains("22:24:07"))
 
         // Noon is where a 24-hour clock and a 12-hour one part company: the digits have to follow it either way.
         home.tick(model("12:00:00 \u0635"))
         val noon = texts(home)
-        assertTrue("the clock did not follow to noon: " + noon, noon.contains("12:00:00"))
-        assertFalse("the morning clock is still on the bar: " + noon, noon.contains("10:24:08"))
+        // 12:00:00 ص is midnight on a 24-hour bar, which is 00:00:00: the hour that parts the two readings.
+        assertTrue("the clock did not follow to midnight: " + noon, noon.contains("00:00:00"))
+        assertFalse("the evening clock is still on the bar: " + noon, noon.contains("22:24:08"))
     }
 }

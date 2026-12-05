@@ -1,0 +1,8164 @@
+{
+ "source": "YSscores+FotMob",
+ "generated_at": "2026-12-05T09:31:07Z",
+ "window_from": "2026-12-05T07:29:16Z",
+ "window_to": "2026-12-06T21:29:16Z",
+ "position_map": {
+  "11": "GK",
+  "32": "RB"
+ },
+ "rows": [
+  {
+   "id": "5970207",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T12:15:00Z",
+   "home_name": "الفيحاء",
+   "away_name": "الفتح",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 878
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 876
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 847
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 817
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 805
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 802
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 784
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 747
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 694
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 632
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 602
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 541
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 480
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 209
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 174
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 165
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9981690292497.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4171690300306.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5795548",
+   "lineup_status": "probable",
+   "lineup_status_ar": "تشكيل متوقع",
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T12:30:00Z",
+   "home_name": "تشيلسي",
+   "away_name": "ليفربول",
+   "lineup_type": "probable",
+   "fotmob_lineup_type": "predicted",
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 893
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 891
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 862
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 832
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 820
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 817
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 799
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 762
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 709
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 647
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 617
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 556
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 495
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 224
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 189
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 180
+    }
+   ],
+   "home": {
+    "lineup_type": "probable",
+    "source": "fotmob",
+    "formation": "4-2-3-1",
+    "coach": "Xabi Alonso",
+    "team_logo": "https://imgs.ysscores.com/teams/128/2571690118280.png",
+    "starters": [
+     {
+      "name": null,
+      "name_latin": "Emiliano Martínez",
+      "slug": null,
+      "number": "1",
+      "image": null,
+      "position": "GK",
+      "x": 10,
+      "y": 50,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Josh Acheampong",
+      "slug": null,
+      "number": "34",
+      "image": null,
+      "position": "RB",
+      "x": 29,
+      "y": 88,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Moisés Caicedo",
+      "slug": null,
+      "number": "25",
+      "image": null,
+      "x": 29,
+      "y": 62,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Levi Colwill",
+      "slug": null,
+      "number": "6",
+      "image": null,
+      "x": 29,
+      "y": 38,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Pep Chavarría",
+      "slug": null,
+      "number": "29",
+      "image": null,
+      "x": 29,
+      "y": 12,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Roméo Lavia",
+      "slug": null,
+      "number": "45",
+      "image": null,
+      "x": 48,
+      "y": 70,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Jordan Henderson",
+      "slug": null,
+      "number": "14",
+      "image": null,
+      "x": 48,
+      "y": 30,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Estêvão",
+      "slug": null,
+      "number": "41",
+      "image": null,
+      "x": 68,
+      "y": 84,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Cole Palmer",
+      "slug": null,
+      "number": "10",
+      "image": null,
+      "x": 68,
+      "y": 50,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Morgan Rogers",
+      "slug": null,
+      "number": "17",
+      "image": null,
+      "x": 68,
+      "y": 16,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Pedro Neto",
+      "slug": null,
+      "number": "7",
+      "image": null,
+      "x": 87,
+      "y": 50,
+      "coords": "layout"
+     }
+    ]
+   },
+   "away": {
+    "lineup_type": "probable",
+    "source": "fotmob",
+    "formation": "4-2-3-1",
+    "coach": "Andoni Iraola",
+    "team_logo": "https://imgs.ysscores.com/teams/128/4081724601375.png",
+    "starters": [
+     {
+      "name": null,
+      "name_latin": "Alisson Becker",
+      "slug": null,
+      "number": "1",
+      "image": null,
+      "position": "GK",
+      "x": 10,
+      "y": 50,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Ronald Araujo",
+      "slug": null,
+      "number": "33",
+      "image": null,
+      "position": "RB",
+      "x": 29,
+      "y": 88,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Jérémy Jacquet",
+      "slug": null,
+      "number": "5",
+      "image": null,
+      "x": 29,
+      "y": 62,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Virgil van Dijk",
+      "slug": null,
+      "number": "4",
+      "image": null,
+      "x": 29,
+      "y": 38,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Miloš Kerkez",
+      "slug": null,
+      "number": "6",
+      "image": null,
+      "x": 29,
+      "y": 12,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Dominik Szoboszlai",
+      "slug": null,
+      "number": "8",
+      "image": null,
+      "x": 48,
+      "y": 70,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Alexis Mac Allister",
+      "slug": null,
+      "number": "10",
+      "image": null,
+      "x": 48,
+      "y": 30,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Rio Ngumoha",
+      "slug": null,
+      "number": "73",
+      "image": null,
+      "x": 68,
+      "y": 84,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Florian Wirtz",
+      "slug": null,
+      "number": "7",
+      "image": null,
+      "x": 68,
+      "y": 50,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Bradley Barcola",
+      "slug": null,
+      "number": "29",
+      "image": null,
+      "x": 68,
+      "y": 16,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Alexander Isak",
+      "slug": null,
+      "number": "9",
+      "image": null,
+      "x": 87,
+      "y": 50,
+      "coords": "layout"
+     }
+    ]
+   }
+  },
+  {
+   "id": "5836970",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T12:30:00Z",
+   "home_name": "بولتون",
+   "away_name": "بلاكبيرن روفرز",
+   "lineup_type": null,
+   "fotmob_lineup_type": "lastStarting11",
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 893
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 891
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 862
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 832
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 820
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 817
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 799
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 762
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 709
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 647
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 617
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 556
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 495
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 224
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 189
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 180
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": "4-2-3-1",
+    "coach": "Steven Schumacher",
+    "team_logo": "https://imgs.ysscores.com/teams/128/3561690370529.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": "4-2-3-1",
+    "coach": "Damien Johnson",
+    "team_logo": "https://imgs.ysscores.com/teams/128/781690370534.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5836971",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T12:30:00Z",
+   "home_name": "بريستول",
+   "away_name": "سوانزي",
+   "lineup_type": null,
+   "fotmob_lineup_type": "lastStarting11",
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 893
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 891
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 862
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 832
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 820
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 817
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 799
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 762
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 709
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 647
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 617
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 556
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 495
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 224
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 189
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 180
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": "4-2-3-1",
+    "coach": "Michael Skubala",
+    "team_logo": "https://imgs.ysscores.com/teams/128/4621690370523.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": "4-3-3",
+    "coach": "Ashley Williams",
+    "team_logo": "https://imgs.ysscores.com/teams/128/4561723590559.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5836975",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T12:30:00Z",
+   "home_name": "ميدلزبره",
+   "away_name": "ديربي كاونتي",
+   "lineup_type": null,
+   "fotmob_lineup_type": "lastStarting11",
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 893
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 891
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 862
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 832
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 820
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 817
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 799
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 762
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 709
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 647
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 617
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 556
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 495
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 224
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 189
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 180
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": "3-4-2-1",
+    "coach": "Kim Hellberg",
+    "team_logo": "https://imgs.ysscores.com/teams/128/7871690370529.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": "3-5-2",
+    "coach": "John Eustace",
+    "team_logo": "https://imgs.ysscores.com/teams/128/8071690370554.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5836980",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T12:30:00Z",
+   "home_name": "واتفورد",
+   "away_name": "ميلوول",
+   "lineup_type": null,
+   "fotmob_lineup_type": "lastStarting11",
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 893
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 891
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 862
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 832
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 820
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 817
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 799
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 762
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 709
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 647
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 617
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 556
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 495
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 224
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 189
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 180
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": "4-3-3",
+    "coach": "Edward Iordănescu",
+    "team_logo": "https://imgs.ysscores.com/teams/128/3341690370541.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": "4-2-3-1",
+    "coach": "Alex Neil",
+    "team_logo": "https://imgs.ysscores.com/teams/128/2181690370550.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5868157",
+   "lineup_status": "probable",
+   "lineup_status_ar": "تشكيل متوقع",
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T13:00:00Z",
+   "home_name": "راسينغ",
+   "away_name": "لاكورونيا",
+   "lineup_type": "probable",
+   "fotmob_lineup_type": "predicted",
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 923
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 921
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 892
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 862
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 850
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 847
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 829
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 792
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 739
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 677
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 647
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 586
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 525
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 254
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 219
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 210
+    }
+   ],
+   "home": {
+    "lineup_type": "probable",
+    "source": "fotmob",
+    "formation": "4-2-3-1",
+    "coach": "José López",
+    "team_logo": null,
+    "starters": [
+     {
+      "name": null,
+      "name_latin": "Julen Agirrezabala",
+      "slug": null,
+      "number": "13",
+      "image": null,
+      "position": "GK",
+      "x": 10,
+      "y": 50,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Pablo Ramón",
+      "slug": null,
+      "number": "5",
+      "image": null,
+      "position": "RB",
+      "x": 29,
+      "y": 88,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Pedro Felipe",
+      "slug": null,
+      "number": "22",
+      "image": null,
+      "x": 29,
+      "y": 62,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Jeanuël Belocian",
+      "slug": null,
+      "number": "24",
+      "image": null,
+      "x": 29,
+      "y": 38,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Jorge Salinas",
+      "slug": null,
+      "number": "17",
+      "image": null,
+      "x": 29,
+      "y": 12,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Iván Martín",
+      "slug": null,
+      "number": "23",
+      "image": null,
+      "x": 48,
+      "y": 70,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Matteo Prati",
+      "slug": null,
+      "number": "18",
+      "image": null,
+      "x": 48,
+      "y": 30,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Iker Luque",
+      "slug": null,
+      "number": "19",
+      "image": null,
+      "x": 68,
+      "y": 84,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Sergio Canales",
+      "slug": null,
+      "number": "20",
+      "image": null,
+      "x": 68,
+      "y": 50,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Iñigo Vicente",
+      "slug": null,
+      "number": "10",
+      "image": null,
+      "x": 68,
+      "y": 16,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Yassir Zabiri",
+      "slug": null,
+      "number": "21",
+      "image": null,
+      "x": 87,
+      "y": 50,
+      "coords": "layout"
+     }
+    ]
+   },
+   "away": {
+    "lineup_type": "probable",
+    "source": "fotmob",
+    "formation": "4-4-2",
+    "coach": "Antonio Hidalgo",
+    "team_logo": null,
+    "starters": [
+     {
+      "name": null,
+      "name_latin": "Leo Román",
+      "slug": null,
+      "number": "13",
+      "image": null,
+      "position": "GK",
+      "x": 10,
+      "y": 50,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Adrià Altimira",
+      "slug": null,
+      "number": "2",
+      "image": null,
+      "position": "RB",
+      "x": 36,
+      "y": 88,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Miguel Loureiro",
+      "slug": null,
+      "number": "15",
+      "image": null,
+      "x": 36,
+      "y": 62,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "José Giménez",
+      "slug": null,
+      "number": "20",
+      "image": null,
+      "x": 36,
+      "y": 38,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Giacomo Quagliata",
+      "slug": null,
+      "number": "12",
+      "image": null,
+      "x": 36,
+      "y": 12,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Mario Soriano",
+      "slug": null,
+      "number": "21",
+      "image": null,
+      "x": 61,
+      "y": 88,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Lorenzo Amatucci",
+      "slug": null,
+      "number": "16",
+      "image": null,
+      "x": 61,
+      "y": 62,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Marc Casadó",
+      "slug": null,
+      "number": "6",
+      "image": null,
+      "x": 61,
+      "y": 38,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Yeremay Hernández",
+      "slug": null,
+      "number": "10",
+      "image": null,
+      "x": 61,
+      "y": 12,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Bil Nsongo",
+      "slug": null,
+      "number": "32",
+      "image": null,
+      "x": 87,
+      "y": 70,
+      "coords": "layout"
+     },
+     {
+      "name": null,
+      "name_latin": "Pierre-Emerick Aubameyang",
+      "slug": null,
+      "number": "7",
+      "image": null,
+      "x": 87,
+      "y": 30,
+      "coords": "layout"
+     }
+    ]
+   }
+  },
+  {
+   "id": "86234052",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T13:00:00Z",
+   "home_name": "أورلاندو بيراتس",
+   "away_name": "نهضة بركان",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 923
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 921
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 892
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 862
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 850
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 847
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 829
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 792
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 739
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 677
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 647
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 586
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 525
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 254
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 219
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 210
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/7281692408608.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/17854447724936.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "60792316",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T13:00:00Z",
+   "home_name": "ريد أروز",
+   "away_name": "مانيما",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 923
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 921
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 892
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 862
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 850
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 847
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 829
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 792
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 739
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 677
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 647
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 586
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 525
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 254
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 219
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 210
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/17927788083961.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/6691732567930.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "81689681",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T13:00:00Z",
+   "home_name": "سينجيدا",
+   "away_name": "شباب بلوزداد",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 923
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 921
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 892
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 862
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 850
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 847
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 829
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 792
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 739
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 677
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 647
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 586
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 525
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 254
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 219
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 210
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/17637695655524.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/17843043734495.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5749777",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T14:00:00Z",
+   "home_name": "مونزا",
+   "away_name": "كومو",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 983
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 981
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 952
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 922
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 910
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 907
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 889
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 852
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 799
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 737
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 707
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 646
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 585
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 314
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 279
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 270
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/5671690283001.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/8641690823614.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5881242",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T14:30:00Z",
+   "home_name": "أوجسبورغ",
+   "away_name": "كولن",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1013
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1011
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 952
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 940
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 937
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 919
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 882
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 829
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 737
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 676
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 615
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 344
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 309
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 300
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": null,
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": null,
+    "starters": []
+   }
+  },
+  {
+   "id": "5881243",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T14:30:00Z",
+   "home_name": "باير ليفركوزن",
+   "away_name": "مونشنغلادباخ",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1013
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1011
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 952
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 940
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 937
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 919
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 882
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 829
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 737
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 676
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 615
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 344
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 309
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 300
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": null,
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": null,
+    "starters": []
+   }
+  },
+  {
+   "id": "5881247",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T14:30:00Z",
+   "home_name": "فرايبورغ",
+   "away_name": "هوفنهايم",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1013
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1011
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 952
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 940
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 937
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 919
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 882
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 829
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 737
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 676
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 615
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 344
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 309
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 300
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4771690288817.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/5141690288816.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5881248",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T14:30:00Z",
+   "home_name": "لايبزيج",
+   "away_name": "ماينتس",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1013
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1011
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 952
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 940
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 937
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 919
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 882
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 829
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 737
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 676
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 615
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 344
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 309
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 300
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/8361734715237.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/8131690288819.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5881250",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T14:30:00Z",
+   "home_name": "يونيون برلين",
+   "away_name": "هامبورغ",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1013
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1011
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 952
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 940
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 937
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 919
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 882
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 829
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 737
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 676
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 615
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 344
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 309
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 300
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/6521690288816.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/261690370540.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5970211",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T14:40:00Z",
+   "home_name": "الرياض",
+   "away_name": "الحزم",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1023
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1021
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 992
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 962
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 950
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 947
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 929
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 892
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 839
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 777
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 747
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 686
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 625
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 354
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 319
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 310
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/7341730889148.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/111690298803.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5795551",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "مانشستر يونايتد",
+   "away_name": "كوفنتري",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T08:50:40Z",
+     "filled": false,
+     "min_to_kickoff": 1809
+    },
+    {
+     "at": "2026-12-04T10:22:33Z",
+     "filled": false,
+     "min_to_kickoff": 1717
+    },
+    {
+     "at": "2026-12-04T10:53:07Z",
+     "filled": false,
+     "min_to_kickoff": 1686
+    },
+    {
+     "at": "2026-12-04T11:23:45Z",
+     "filled": false,
+     "min_to_kickoff": 1656
+    },
+    {
+     "at": "2026-12-04T11:55:22Z",
+     "filled": false,
+     "min_to_kickoff": 1624
+    },
+    {
+     "at": "2026-12-04T12:13:12Z",
+     "filled": false,
+     "min_to_kickoff": 1606
+    },
+    {
+     "at": "2026-12-04T12:25:16Z",
+     "filled": false,
+     "min_to_kickoff": 1594
+    },
+    {
+     "at": "2026-12-04T12:56:42Z",
+     "filled": false,
+     "min_to_kickoff": 1563
+    },
+    {
+     "at": "2026-12-04T13:26:51Z",
+     "filled": false,
+     "min_to_kickoff": 1533
+    },
+    {
+     "at": "2026-12-04T13:57:02Z",
+     "filled": false,
+     "min_to_kickoff": 1502
+    },
+    {
+     "at": "2026-12-04T14:58:58Z",
+     "filled": false,
+     "min_to_kickoff": 1441
+    },
+    {
+     "at": "2026-12-04T15:01:02Z",
+     "filled": false,
+     "min_to_kickoff": 1438
+    },
+    {
+     "at": "2026-12-04T15:28:59Z",
+     "filled": false,
+     "min_to_kickoff": 1411
+    },
+    {
+     "at": "2026-12-04T16:01:06Z",
+     "filled": false,
+     "min_to_kickoff": 1378
+    },
+    {
+     "at": "2026-12-04T16:31:08Z",
+     "filled": false,
+     "min_to_kickoff": 1348
+    },
+    {
+     "at": "2026-12-04T17:01:53Z",
+     "filled": false,
+     "min_to_kickoff": 1318
+    },
+    {
+     "at": "2026-12-04T17:34:22Z",
+     "filled": false,
+     "min_to_kickoff": 1285
+    },
+    {
+     "at": "2026-12-04T18:06:19Z",
+     "filled": false,
+     "min_to_kickoff": 1253
+    },
+    {
+     "at": "2026-12-04T18:32:26Z",
+     "filled": false,
+     "min_to_kickoff": 1227
+    },
+    {
+     "at": "2026-12-04T19:03:32Z",
+     "filled": false,
+     "min_to_kickoff": 1196
+    },
+    {
+     "at": "2026-12-04T19:37:14Z",
+     "filled": false,
+     "min_to_kickoff": 1162
+    },
+    {
+     "at": "2026-12-04T20:04:35Z",
+     "filled": false,
+     "min_to_kickoff": 1135
+    },
+    {
+     "at": "2026-12-04T20:37:48Z",
+     "filled": false,
+     "min_to_kickoff": 1102
+    },
+    {
+     "at": "2026-12-04T21:06:10Z",
+     "filled": false,
+     "min_to_kickoff": 1073
+    },
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4871690119302.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/3861690370535.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5795545",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "بورنموث",
+   "away_name": "هال سيتي",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/7651690118769.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/3801690370535.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5795546",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "أستون فيلا",
+   "away_name": "كريستال بالاس",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9921723414870.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/6121690118883.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5795550",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "ليدز يونايتد",
+   "away_name": "إيبسويتش",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4691690458244.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/8291690370545.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "6615116",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "شيسترفيلد",
+   "away_name": "تشيلتنهام",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/8001690370540.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/1501690370536.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "6615118",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "ويغان أثليتيك",
+   "away_name": "بارنسلي",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/7001690370528.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/3111690370518.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "6615119",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "إكستر سيتي",
+   "away_name": "ستيفنيج",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/5581690370542.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4641690370558.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "6615121",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "يورك سيتي",
+   "away_name": "كارلايل يونايتد",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4761690370546.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/3901693482598.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "6615125",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "كولشيستر",
+   "away_name": "مانسفيلد تاون",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/17964196229169.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/7011690370542.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "6615126",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "روشديل",
+   "away_name": "نيوبورت كونتي",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/1991718095724.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4101690370558.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "6615128",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "بورت فايل",
+   "away_name": "ليتون أورينت",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/7971693482598.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4291693482598.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "6615129",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "غريمسبي تاون",
+   "away_name": "أولدهام أثليتيك",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4721690370550.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4401718095782.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "6615130",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "شروسبري تاون",
+   "away_name": "بورتون ألبيون",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/2051690370545.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/5831755649620.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "6615133",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "روثيرهام",
+   "away_name": "بريستول روفرز",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/1011755043685.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/621690370553.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "6615134",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "ريدينج",
+   "away_name": "ستوكبورت كونتي",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/6501690370541.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/17964195582104.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5836973",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "كارديف سيتي",
+   "away_name": "لينكولن",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/3761690370521.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/17801568048336.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5836974",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "تشارلتون أثلتيك",
+   "away_name": "برمنغهام",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/7791690370524.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/3121690370534.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5836976",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "نوريتش سيتي",
+   "away_name": "ريكسهام",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/5201690370543.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/2611690377870.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5836977",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "بورتسموث",
+   "away_name": "وست بروميتش",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/5401690370525.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9971690370534.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5836979",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "ستوك سيتي",
+   "away_name": "كيو بي آر",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/17824273334987.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9791690370554.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5836981",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "وولفرهامبتون",
+   "away_name": "ساوثهامبتون",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9631690118479.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/3521690370525.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5793995",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "سيلتك",
+   "away_name": "سانت جونستون",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9291690387713.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/8731690370526.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5105066",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "أوليسوند",
+   "away_name": "بودو/غليمت",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1043
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1041
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 970
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 967
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 949
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 912
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 859
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 767
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 706
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 645
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 374
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 339
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 330
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": null,
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": null,
+    "starters": []
+   }
+  },
+  {
+   "id": "5868158",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:15:00Z",
+   "home_name": "رايو فاليكانو",
+   "away_name": "ليفانتي",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1058
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1056
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1027
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 997
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 985
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 982
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 964
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 927
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 874
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 812
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 782
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 721
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 660
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 389
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 354
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 345
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/1511690196745.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/2601690370530.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5887695",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:30:00Z",
+   "home_name": "ناسيونال ماديرا",
+   "away_name": "بنفيكا",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1073
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1071
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1042
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1000
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 997
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 979
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 942
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 889
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 827
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 736
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 675
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 404
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 369
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 360
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/8491698965785.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4491690386690.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5781823",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:30:00Z",
+   "home_name": "فيلم تيلبورغ II",
+   "away_name": "فاينورد",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1073
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1071
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1042
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1012
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1000
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 997
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 979
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 942
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 889
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 827
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 797
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 736
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 675
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 404
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 369
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 360
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/5411690370528.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9951690455713.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "24861765",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T16:00:00Z",
+   "home_name": "الإفريقي",
+   "away_name": "يانغ أفريكانز",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1103
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1101
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1072
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1042
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1030
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1027
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1009
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 972
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 919
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 857
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 827
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 766
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 705
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 434
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 399
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 390
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/5191692795665.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/2951692283216.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5904823",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T16:00:00Z",
+   "home_name": "باشاك شهير",
+   "away_name": "فنربخشة",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1103
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1101
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1072
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1042
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1030
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1027
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1009
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 972
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 919
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 857
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 827
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 766
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 705
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 434
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 399
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 390
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/6801690127203.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/681690127723.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5846036",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T16:00:00Z",
+   "home_name": "هارتبرغ",
+   "away_name": "غراتزر",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1103
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1101
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1072
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1042
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1030
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1027
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1009
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 972
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 919
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 857
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 827
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 766
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 705
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 434
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 399
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 390
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/3911690370552.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/5701690370551.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5803010",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T16:15:00Z",
+   "home_name": "ليل",
+   "away_name": "أوكسير",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1118
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1116
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1087
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1057
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1045
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1042
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1024
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 987
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 934
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 872
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 842
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 781
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 720
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 449
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 414
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 405
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/381690287334.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/8671690370530.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5749773",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T17:00:00Z",
+   "home_name": "فروزينوني",
+   "away_name": "إنتر ميلان",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1163
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1161
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1132
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1102
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1090
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1087
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1069
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1032
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 979
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 917
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 887
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 826
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 765
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 494
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 459
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 450
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/5761690283004.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/3101690283003.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "6615127",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T17:15:00Z",
+   "home_name": "دوفر",
+   "away_name": "ليستر سيتي",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1178
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1176
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1147
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1117
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1105
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1102
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1084
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1047
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 994
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 932
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 902
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 841
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 780
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 509
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 474
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 465
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/17964214519137.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/5531690711879.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5795553",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T17:30:00Z",
+   "home_name": "نوتينغهام",
+   "away_name": "برايتون",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1193
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1191
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1162
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1132
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1120
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1117
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1099
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1062
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1009
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 947
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 917
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 856
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 795
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 524
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 489
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 480
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/7741690119007.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/2271696710594.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5868160",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T17:30:00Z",
+   "home_name": "فياريال",
+   "away_name": "ريال سوسيداد",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1193
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1191
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1162
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1132
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1120
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1117
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1099
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1062
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1009
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 947
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 917
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 856
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 795
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 524
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 489
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 480
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/7121690196747.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9441690196745.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5881245",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T17:30:00Z",
+   "home_name": "فرانكفورت",
+   "away_name": "فيردر بريمن",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1193
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1191
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1162
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1132
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1120
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1117
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1099
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1062
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1009
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 947
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 917
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 856
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 795
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 524
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 489
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 480
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/231690288818.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9771690288817.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5781830",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T17:45:00Z",
+   "home_name": "روتردام",
+   "away_name": "نيميخن",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1208
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1206
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1177
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1147
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1135
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1132
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1114
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1077
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1024
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 962
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 932
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 871
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 810
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 539
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 504
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 495
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/111690824096.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/2531690996921.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5887697",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T18:00:00Z",
+   "home_name": "س.كلارا",
+   "away_name": "بورتو",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1223
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1221
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1192
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1162
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1150
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1147
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1129
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1092
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1039
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 977
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 947
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 886
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 825
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 554
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 519
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 510
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/5271723675261.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4801690385949.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5943312",
+   "lineup_status": "unavailable",
+   "lineup_status_ar": "غير متوفر",
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T18:00:00Z",
+   "home_name": "أولمبياكوس",
+   "away_name": "أيك أثينا",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1223
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1221
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1192
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1162
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1150
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1147
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1129
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1092
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1039
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 977
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 947
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 886
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 825
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 554
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 519
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 510
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/1401690370533.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/6901694359099.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5846038",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T18:30:00Z",
+   "home_name": "رابيد فيينا",
+   "away_name": "لاسك",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1253
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1251
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1222
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1192
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1180
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1177
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1159
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1122
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1069
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 1007
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 977
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 916
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 855
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 584
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 549
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 540
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4121690370552.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/5301690370548.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "39939701",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T19:00:00Z",
+   "home_name": "المغرب الفاسي",
+   "away_name": "الهلال",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1283
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1281
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1252
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1222
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1210
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1207
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1189
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1152
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1099
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 1037
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 1007
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 946
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 885
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 614
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 579
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 570
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": null,
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": null,
+    "starters": []
+   }
+  },
+  {
+   "id": "12662253",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T19:00:00Z",
+   "home_name": "الأهلي طرابلس",
+   "away_name": "الجيش الملكي",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1283
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1281
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1252
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1222
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1210
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1207
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1189
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1152
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1099
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 1037
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 1007
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 946
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 885
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 614
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 579
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 570
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9531692282352.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4171692205946.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5781824",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T19:00:00Z",
+   "home_name": "ألكمار",
+   "away_name": "آيندهوفن",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1283
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1281
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1252
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1222
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1210
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1207
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1189
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1152
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1099
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 1037
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 1007
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 946
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 885
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 614
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 579
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 570
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/7771690996316.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/3391690378187.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5749778",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T19:45:00Z",
+   "home_name": "نابولي",
+   "away_name": "ليتشي",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1328
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1326
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1297
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1267
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1255
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1252
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1234
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1197
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1144
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 1082
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 1052
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 991
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 930
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 659
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 624
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 615
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9521720636634.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9031690283003.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5803009",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T19:45:00Z",
+   "home_name": "لانس",
+   "away_name": "لوهافر",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1328
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1326
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1297
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1267
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1255
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1252
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1234
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1197
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1144
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 1082
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 1052
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 991
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 930
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 659
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 624
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 615
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/1281690287063.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/6941691927287.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5803012",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T19:45:00Z",
+   "home_name": "موناكو",
+   "away_name": "أنجيه",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1328
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1326
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1297
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1267
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1255
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1252
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1234
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1197
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1144
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 1082
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 1052
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 991
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 930
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 659
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 624
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 615
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/3861690287583.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/1121690370513.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5803013",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T19:45:00Z",
+   "home_name": "نادي باريس",
+   "away_name": "لو مان",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1328
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1326
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1297
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1267
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1255
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1252
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1234
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1197
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1144
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 1082
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 1052
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 991
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 930
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 659
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 624
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 615
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/6551690370501.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/7281718366884.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5803015",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T19:45:00Z",
+   "home_name": "ستراسبورغ",
+   "away_name": "لوريان",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1328
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1326
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1297
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1267
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1255
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1252
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1234
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1197
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1144
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 1082
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 1052
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 991
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 930
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 659
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 624
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 615
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/8951690287872.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/6891690287722.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5795547",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T20:00:00Z",
+   "home_name": "برينتفورد",
+   "away_name": "مان سيتي",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1343
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1341
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1312
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1282
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1270
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1267
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1249
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1212
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1159
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 1097
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 1067
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 1006
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 945
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 674
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 639
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 630
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4791690118957.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4481690118308.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5868154",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T20:00:00Z",
+   "home_name": "برشلونة",
+   "away_name": "سيلتا فيغو",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1343
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1341
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1312
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1282
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1270
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1267
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1249
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1212
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1159
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 1097
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 1067
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 1006
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 945
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 674
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 639
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 630
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9541690196746.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9611690196747.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "6615124",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T20:00:00Z",
+   "home_name": "بارو",
+   "away_name": "كيدرمينستر",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1343
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1341
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1312
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1282
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1270
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1267
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1249
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1212
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1159
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 1097
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 1067
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 1006
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 945
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 674
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 639
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 630
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/7361690370501.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/17964195378851.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5781829",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T20:00:00Z",
+   "home_name": "فورتونا سيتارد",
+   "away_name": "زفوله",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-04T21:36:51Z",
+     "filled": false,
+     "min_to_kickoff": 1343
+    },
+    {
+     "at": "2026-12-04T21:38:48Z",
+     "filled": false,
+     "min_to_kickoff": 1341
+    },
+    {
+     "at": "2026-12-04T22:07:24Z",
+     "filled": false,
+     "min_to_kickoff": 1312
+    },
+    {
+     "at": "2026-12-04T22:37:40Z",
+     "filled": false,
+     "min_to_kickoff": 1282
+    },
+    {
+     "at": "2026-12-04T22:49:01Z",
+     "filled": false,
+     "min_to_kickoff": 1270
+    },
+    {
+     "at": "2026-12-04T22:52:47Z",
+     "filled": false,
+     "min_to_kickoff": 1267
+    },
+    {
+     "at": "2026-12-04T23:10:37Z",
+     "filled": false,
+     "min_to_kickoff": 1249
+    },
+    {
+     "at": "2026-12-04T23:47:56Z",
+     "filled": false,
+     "min_to_kickoff": 1212
+    },
+    {
+     "at": "2026-12-05T00:40:31Z",
+     "filled": false,
+     "min_to_kickoff": 1159
+    },
+    {
+     "at": "2026-12-05T01:42:35Z",
+     "filled": false,
+     "min_to_kickoff": 1097
+    },
+    {
+     "at": "2026-12-05T02:12:17Z",
+     "filled": false,
+     "min_to_kickoff": 1067
+    },
+    {
+     "at": "2026-12-05T03:13:30Z",
+     "filled": false,
+     "min_to_kickoff": 1006
+    },
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 945
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 674
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 639
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 630
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/1881690997103.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/6691690996577.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "5868152",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-06T15:15:00Z",
+   "home_name": "أتلتيك بلباو",
+   "away_name": "ريال مدريد",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 2100
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 1829
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 1794
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 1785
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/1061690197944.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/1871690196746.png",
+    "starters": []
+   }
+  },
+  {
+   "id": "38158427",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-06T16:00:00Z",
+   "home_name": "أسكو كارا",
+   "away_name": "الأهلي",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-05T09:29:16Z",
+   "checks": [
+    {
+     "at": "2026-12-05T04:14:42Z",
+     "filled": false,
+     "min_to_kickoff": 2145
+    },
+    {
+     "at": "2026-12-05T08:45:39Z",
+     "filled": false,
+     "min_to_kickoff": 1874
+    },
+    {
+     "at": "2026-12-05T09:20:44Z",
+     "filled": false,
+     "min_to_kickoff": 1839
+    },
+    {
+     "at": "2026-12-05T09:29:16Z",
+     "filled": false,
+     "min_to_kickoff": 1830
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/8761692283271.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/9591694714907.png",
+    "starters": []
+   }
+  }
+ ]
+}

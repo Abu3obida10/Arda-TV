@@ -276,9 +276,11 @@ class TeamStatsRenderTest {
                 "the card's cells are at " + cells.map { rectIn(col, it).toString() }
         }
         val pick = line.sortedBy { gapOf(it.second) }.first()
-        // A player row now carries his face between the name and the value cell, so the air between them is the face,
-        // its two margins and the slack this check always allowed.
-        val slack = dp(32f + 2f * Space.XS + 24f)
+        // A player row carries his rank chip and his face between the name and the value cell, so the air between them
+        // is the chip, the face, their margins and the slack this check always allowed. The chip is bound to the value
+        // rather than to the name, which is what RankBesideValueTest asserts; here the bound only has to catch a value
+        // pinned to the far edge of the other side's half.
+        val slack = dp(32f + 2f * Space.XS + 24f + 40f)
         assertTrue(
             "'$label': the nearest ${if (home) "home" else "away"} value cell '${pick.first.text}' is " +
                 "${gapOf(pick.second)}px away, not beside it",
@@ -466,21 +468,35 @@ class TeamStatsRenderTest {
         RuntimeEnvironment.setQualifiers("w960dp-h540dp-tvdpi")
         val v = laidOut(Screen("tv1280x720", 1280, 720, "w960dp-h540dp-tvdpi"), uiOf(fullCard(), TeamStatsFixtures.full))
         val col = v.content
-        // The value is beside its name with the player's face between them, so the gap allowed is the face and its two
-        // margins plus the air the test already allowed. What this still catches is the old defect: a value pinned to
-        // the far edge of the other side's half, hundreds of pixels from its name.
+        // The order on the line is value, rank, face, name from the card's edge inward, so the value is bound to its
+        // rank rather than to the name: the rank is the number's annotation and must sit immediately beside it. The name
+        // then sits one face plus its two margins further in. What this still catches is the old defect: a number pinned
+        // to the far edge of the other side's half, hundreds of pixels from the player it belongs to.
         val near = dp(32f + 2f * Space.XS + 20f)
+        val valueBound = dp(24f)
         val minGap = dp(Space.XS.toFloat())
+        fun ranksOnTheLine(t: TextView): List<TextView> {
+            val all = ArrayList<TextView>(); collectNames(col, all, col)
+            val r = rectIn(col, t)
+            return all.filter { it.text?.toString()?.startsWith("#") == true && Math.abs(rectIn(col, it).centerY() - r.centerY()) <= 4 }
+        }
         fun check(name: String, value: String, home: Boolean) {
             val t = findText(col, name) ?: error("no scorer line $name")
             val cell = valueCell(col, name, home)
             assertEquals("$name: the value beside it is not $value", value, cell.text.toString())
             val nr = rectIn(col, t)
             val vr = rectIn(col, cell)
-            val gap = maxOf(nr.left - vr.right, vr.left - nr.right)
-            assertTrue("$name: the value sits $gap px from its name", gap <= near)
+            val rk = ranksOnTheLine(t).minByOrNull { rr0 ->
+                val rr = rectIn(col, rr0)
+                Math.max(0, Math.max(rr.left, vr.left) - Math.min(rr.right, vr.right))
+            } ?: error("$name has no rank on its line")
+            val rr = rectIn(col, rk)
+            val vGap = Math.max(0, Math.max(rr.left, vr.left) - Math.min(rr.right, vr.right))
+            assertTrue("$name: the rank sits $vGap px from its value, bound $valueBound px", vGap <= valueBound)
+            val gap = Math.max(0, Math.max(rr.left, nr.left) - Math.min(rr.right, nr.right))
+            assertTrue("$name: the rank sits $gap px from its name", gap <= near)
             assertTrue(
-                "$name: the value touches its name, $gap px apart where the card's own spacing is $minGap px",
+                "$name: the rank touches its name, $gap px apart where the card's own spacing is $minGap px",
                 gap >= minGap
             )
             val centre = nr.centerX()

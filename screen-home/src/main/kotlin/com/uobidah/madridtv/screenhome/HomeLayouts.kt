@@ -83,11 +83,8 @@ abstract class AltHomeView(context: Context) : FrameLayout(context) {
         WeatherIcon.FOG -> "hm_ic_fog"; WeatherIcon.RAIN -> "hm_ic_rain"; WeatherIcon.SNOW -> "hm_ic_snow"; WeatherIcon.STORM -> "hm_ic_storm"
     }
 
-    private fun chip(h: Float, s: HomeSkin, inner: View): View {
-        val f = FrameLayout(context)
-        f.background = HV.round(HV.withAlpha(s.ink, 0.10f), h / 2f, context, HV.withAlpha(s.cardStroke, 0.5f))
-        f.addView(inner, LayoutParams(-1, -1)); HV.focusable(f, s, h / 2f); return f
-    }
+    /** The candidate layouts' bar draws its chips through the same builder the home uses. */
+    private fun chip(h: Float, s: HomeSkin, inner: View): View = HomeChips.build(context, h, s, null, inner)
 
     /** Top bar: settings and HDMI on the left, menu, clock and date on the right. The middle band stays empty. */
     protected fun bar(m: HomeModel, s: HomeSkin) {

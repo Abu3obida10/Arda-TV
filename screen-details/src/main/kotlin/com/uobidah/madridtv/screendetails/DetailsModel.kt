@@ -156,6 +156,18 @@ sealed interface SectionUi {
     data class Lineups(override val title: String, val home: LineupUi, val away: LineupUi) : SectionUi
     /** A block the design requires that the feed has not published yet: drawn with its own empty state. */
     data class Awaiting(override val title: String, val note: String) : SectionUi
+    /**
+     * التشكيل المتوقع: exactly one of a projection, a confirmed sheet or an empty state, in the same block and the same
+     * place, so the swap an hour before kickoff changes the words and the names and moves nothing else on the page.
+     */
+    data class Lineup(
+        override val title: String,
+        val homeName: String,
+        val awayName: String,
+        val home: XiSide,
+        val away: XiSide,
+        val probable: Boolean
+    ) : SectionUi
     data class Stats(override val title: String, val rows: List<StatUi>, val absentNote: String?, val behindNote: String? = null) : SectionUi
     data class H2h(override val title: String, val rows: List<H2hRowUi>, val absentNote: String?) : SectionUi
     /** The team card: team_stats.json's season view of both sides, block by block. Replaces [Teams] when the file has this fixture. */
@@ -198,7 +210,9 @@ object DetailsModel {
         teamStats: TeamStatsMatch? = null,
         /** The detail payload's cards[] and subs[]. Empty means the payload had none, and no block is drawn for it. */
         cards: List<CardEvent> = emptyList(),
-        subs: List<SubEvent> = emptyList()
+        subs: List<SubEvent> = emptyList(),
+        /** This fixture's lineup, or null when the feed has published none: the block then says what it is waiting for. */
+        lineup: LineupXi? = null
     ): DetailsUi {
         val ok: DataResult.Ok<MatchDetails>?
         var banner: String? = null
@@ -244,10 +258,19 @@ object DetailsModel {
         // A match whose team card is not drawn still carries the two blocks the design promises, each with its own
         // empty state, so a thin fixture never reads as a feature that does not exist. When the card is drawn it
         // already holds both blocks, and repeating them here would print the same promise twice.
-        if (sections.none { it is SectionUi.TeamStats }) {
-            sections += SectionUi.Awaiting(Ar.SEC_EXPECTED, Ar.EXPECTED_WAITING)
-            sections += SectionUi.Awaiting(Ar.SEC_SUBS, Ar.SUBS_PAGE_WAITING)
-        }
+        // The lineup block is always present: a projection, the confirmed sheet, or the words that say what is coming and
+        // when. One of the three, never two, and never an empty pitch standing in for a sheet nobody has published.
+        val xi = lineup
+        val probable = xi?.isProbable == true
+        sections += SectionUi.Lineup(
+            title = if (probable) Ar.SEC_EXPECTED else Ar.SEC_SHEET,
+            homeName = homeName,
+            awayName = awayName,
+            home = xi?.home ?: XiSide(null, SheetState.NOT_YET, emptyList()),
+            away = xi?.away ?: XiSide(null, SheetState.NOT_YET, emptyList()),
+            probable = probable
+        )
+        if (sections.none { it is SectionUi.TeamStats }) sections += SectionUi.Awaiting(Ar.SEC_SUBS, Ar.SUBS_PAGE_WAITING)
         return DetailsUi(banner, header, sections, null)
     }
 
@@ -562,7 +585,7 @@ object DetailsModel {
         // match with no published lineup and thin stats showed no lineup block at all, and a missing block reads as a
         // feature that does not exist. The block says what it is waiting for and when that usually arrives, so the
         // reader sees the feature and knows the state of it. This is the one block that may stand alone.
-        blocks += TeamBlockUi.Note(Ar.BLOCK_PREDICTED, Ar.PREDICTED_WAITING)
+        // التشكيل المتوقع is its own section now, drawn from the lineup itself, so the card does not promise it twice.
 
         // The four facts only match_stats.json's teamInfo holds. They keep their place in the tab now that the
         // teamInfo table is no longer drawn beside this card.

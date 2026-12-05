@@ -171,7 +171,7 @@ class DeadControlsCoverageTest {
         val notControls = setOf(
             "verseSlot", "tickerSlot", "ticker", "stage", "dockViews", "panel", "design", "scrim",
             "blurLayer", "focusTarget", "behind", "clockNum", "clockMer", "dateView", "hijriView",
-            "countdownView", "countdownCells"
+            "countdownView", "countdownCells", "verseBand"
         )
         val viewFields = (com.uobidah.madridtv.screenhome.HomeScreenView::class.java.declaredFields +
             SideMenu::class.java.declaredFields)

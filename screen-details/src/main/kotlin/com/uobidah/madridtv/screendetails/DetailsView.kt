@@ -218,7 +218,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
         }
         val rest = m.sections.filter { it !is SectionUi.Goals }
         tabs = listOf(
-            Ar.TAB_SUMMARY to rest.filter { it is SectionUi.Teams || it is SectionUi.TeamStats || it is SectionUi.H2h || it is SectionUi.Awaiting },
+            Ar.TAB_SUMMARY to rest.filter { it is SectionUi.Teams || it is SectionUi.TeamStats || it is SectionUi.H2h || it is SectionUi.Awaiting || it is SectionUi.Lineup },
             Ar.TAB_STATS to rest.filterIsInstance<SectionUi.Stats>(),
             Ar.TAB_LINEUPS to rest.filterIsInstance<SectionUi.Lineups>()
         ).filter { it.second.isNotEmpty() }
@@ -360,7 +360,15 @@ class DetailsView(context: Context) : FrameLayout(context) {
         val nameSp = if (w) Type.HEADLINE else Type.TITLE
         // A crest is sized off the club-name line height: about 1.7 lines tall.
         val crestDp = nameSp * Type.LINE * 1.7f
-        row.addView(text(h.homeName, nameSp, Palette.textPrimary, bold = true, center = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        // A club name is one line at every window. It shrinks to fit rather than wrapping, because a name two lines deep
+        // in a header built for one line pushes the score and the crests out of the card on a phone-shaped window (411
+        // units wide is the case that caught it). The floor is below the page's usual one for exactly this line: it is
+        // the smallest type that still fits "أتلتيك بلباو" beside a crest, a score and the other club.
+        fun clubName(n: String): TextView = text(n, nameSp, Palette.textPrimary, bold = true, center = true).also {
+            it.maxLines = 1
+            Txt.fit(it, floorSp = 6f)
+        }
+        row.addView(clubName(h.homeName), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         images.crest(Side.HOME, h)?.let { row.addView(crest(it, crestDp)) }
         if (h.homeScore != null && h.awayScore != null) {
             val scoreSp = if (w) Type.DISPLAY else Type.HEADLINE
@@ -370,10 +378,12 @@ class DetailsView(context: Context) : FrameLayout(context) {
             sc.addView(Txt.display(context, h.awayScore, scoreSp, Palette.gold400).also { it.gravity = Gravity.CENTER })
             row.addView(sc, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         } else {
-            row.addView(View(context), LinearLayout.LayoutParams(context.dp(Space.XL), 1))
+            // No score published yet, so nothing sits between the two names. On a narrow window they then read as one
+            // string of text; the spacer takes the room the score would have had, so the pair stays two names.
+            row.addView(View(context), LinearLayout.LayoutParams(context.dp(if (w) Space.XL else Space.XL * 3), 1))
         }
         images.crest(Side.AWAY, h)?.let { row.addView(crest(it, crestDp)) }
-        row.addView(text(h.awayName, nameSp, Palette.textPrimary, bold = true, center = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(clubName(h.awayName), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         c.addView(row, wrapW())
         val sub = listOfNotNull(h.status, h.kickoff)
         if (sub.isNotEmpty()) {
@@ -427,6 +437,77 @@ class DetailsView(context: Context) : FrameLayout(context) {
         layoutParams = LinearLayout.LayoutParams(context.dp(sizeDp), context.dp(sizeDp)).apply { setMargins(context.dp(Space.S), 0, context.dp(Space.S), 0) }
     }
 
+    /**
+     * التشكيل المتوقع. A projection and a confirmed sheet are the same block: the title and the badge say which one this
+     * is, and the empty state keeps the block's place with the words that say what is coming and when, so the swap an
+     * hour before kickoff changes names and nothing else on the page.
+     */
+    private fun lineupSection(c: LinearLayout, s: SectionUi.Lineup, w: Boolean) {
+        if (s.home.starters.isEmpty() && s.away.starters.isEmpty()) {
+            c.addView(text(Ar.EXPECTED_WAITING, Type.BODY_L, Palette.textMuted), wrapW())
+            return
+        }
+        val home = xiSide(s.homeName, s.home, s.probable)
+        val away = xiSide(s.awayName, s.away, s.probable)
+        if (w) twoUp(c, true, home, away) else { c.addView(home, wrapW(bottom = Space.M)); c.addView(away, wrapW()) }
+    }
+
+    /** One side: who it is, the shape, the grid, then the eleven by name. Nothing here implies where they stood. */
+    private fun xiSide(name: String, side: XiSide, probable: Boolean): View {
+        val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        val head = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        head.addView(text(name, Type.LABEL, Palette.textPrimary, bold = true))
+        side.formation?.let {
+            head.addView(text(it, Type.CAPTION, Palette.textSecondary).apply { setPaddingRelative(context.dp(Space.S), 0, 0, 0) })
+        }
+        if (probable) head.addView(probableBadge(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMarginStart(context.dp(Space.S)) })
+        col.addView(head, wrapW(bottom = Space.S))
+        if (side.starters.any { it.x != null && it.y != null }) {
+            col.addView(PitchGrid(context, side.starters, probable), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, context.dp(190f)).apply { bottomMargin = context.dp(Space.S) })
+        }
+        col.addView(xiNames(side.starters), wrapW())
+        return col
+    }
+
+    /** A projection says so in one word, beside its own side's shape, so it is never read as the confirmed sheet. */
+    private fun probableBadge(): View {
+        val v = text(Ar.PROBABLE_BADGE, Type.CAPTION, Palette.textOnGold, bold = true)
+        v.setPadding(context.dp(Space.S), context.dp(2f), context.dp(Space.S), context.dp(2f))
+        v.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = context.dp(999f).toFloat()
+            setColor(Palette.gold400)
+        }
+        return v
+    }
+
+    /**
+     * The eleven as a list, two columns, shirt number then name. The name field carries its own LTR direction so a Latin
+     * name is never reordered by the Arabic paragraph around it, which is where "Alexander-Arnold" comes out backwards.
+     */
+    private fun xiNames(players: List<XiPlayer>): View {
+        val grid = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        val halves = listOf(players.take((players.size + 1) / 2), players.drop((players.size + 1) / 2))
+        for (half in halves) {
+            val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+            for (p in half) {
+                val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                p.number?.let {
+                    row.addView(text(it, Type.CAPTION, Palette.textMuted).apply {
+                        textDirection = View.TEXT_DIRECTION_LTR
+                        setPaddingRelative(0, 0, context.dp(Space.S), 0)
+                    }, wrapW())
+                }
+                row.addView(
+                    text(p.name, Type.CAPTION, Palette.textPrimary).apply { textDirection = View.TEXT_DIRECTION_LTR },
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                )
+                col.addView(row, wrapW(bottom = Space.XS))
+            }
+            grid.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        return grid
+    }
+
     // ---- sections
 
     private fun sectionCard(s: SectionUi, w: Boolean): LinearLayout {
@@ -436,6 +517,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
             is SectionUi.Goals -> goals(c, s, w)   // only reached if Goals is not the first section
             is SectionUi.Lineups -> lineups(c, s, w)
             is SectionUi.Awaiting -> c.addView(text(s.note, Type.BODY_L, Palette.textMuted), wrapW())
+            is SectionUi.Lineup -> lineupSection(c, s, w)
             is SectionUi.Stats -> stats(c, s, w)
             is SectionUi.H2h -> {
                 s.absentNote?.let { c.addView(text(it, Type.LABEL, Palette.textMuted)) }
@@ -684,7 +766,12 @@ class DetailsView(context: Context) : FrameLayout(context) {
         for (r in rows) {
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             row.addView(cell(r.home, home = true), LinearLayout.LayoutParams(side, ViewGroup.LayoutParams.WRAP_CONTENT))
-            row.addView(text(r.label, Type.CAPTION, Palette.textMuted, center = true),
+            // A label is read at the size it is drawn, not at the size a crop is inspected at: at CAPTION and in the
+            // muted ink the dot under a ب and the body of a ي are the same few pixels, and "لاعبون" reads as "لاعيون".
+            // One step up in size and the brighter secondary ink keep the letters apart without making the label shout.
+            val label = text(r.label, Type.LABEL, Palette.textSecondary, bold = true, center = true)
+            Txt.fit(label, floorSp = 8f)
+            row.addView(label,
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(context.dp(Space.XS), 0, context.dp(Space.XS), 0) })
             row.addView(cell(r.away, home = false), LinearLayout.LayoutParams(side, ViewGroup.LayoutParams.WRAP_CONTENT))
             c.addView(row, wrapW(bottom = Space.XS))
@@ -778,11 +865,15 @@ class DetailsView(context: Context) : FrameLayout(context) {
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         if (p == null) return row
         val side = valueCellPx(context)
-        // Rank and name share what is left of the line, the name taking the room, so neither can push the value cell out
-        // of the row on a narrow screen. The name is aligned toward its own value and the rank sits on the inner side, so
-        // the value is always next to its name: value, name, rank from the card's edge inward, on both sides.
+        // The rank is an annotation on the number, not a second score, so it is bound to the value it qualifies: smaller
+        // and dimmer than it, and laid immediately inside it. Pinning it to the inner edge of the name field instead is
+        // what let it float a quarter of the page away from its own name, because that field takes the row's spare
+        // width. Order from the card's edge inward is value, rank, face, name, the same on both sides.
         val rank = p.rank?.let { rk ->
-            text(rk, Type.CAPTION, Palette.textMuted).also { it.setPaddingRelative(0, 0, context.dp(Space.XS), 0) }
+            text(rk, Type.CAPTION, Palette.textMuted).also { v ->
+                // Air on the side that faces the number, so the two never read as one token.
+                if (away) v.setPadding(context.dp(Space.S), 0, 0, 0) else v.setPadding(0, 0, context.dp(Space.S), 0)
+            }
         }
         val name = text(p.name, Type.LABEL, Palette.textPrimary).also {
             it.gravity = (if (away) Gravity.END else Gravity.START) or Gravity.CENTER_VERTICAL
@@ -791,7 +882,6 @@ class DetailsView(context: Context) : FrameLayout(context) {
             // smaller is readable; a name clipped is the defect he reports first.
             Txt.fit(it, floorSp = 6f)
         }
-        val unit = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val face = playerFace(p)
         // The face keeps its own square. A wrap_content slot would give a real photo its bitmap's own size and a letter
         // its text's size: the one a head taller than the row, the other a sliver. [playerFace] builds the view, this is
@@ -800,15 +890,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
             marginStart = context.dp(Space.XS)
             marginEnd = context.dp(Space.XS)
         }
-        if (away) {
-            rank?.let { unit.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
-            unit.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            face?.let { unit.addView(it, faceSlot()) }
-        } else {
-            face?.let { unit.addView(it, faceSlot()) }
-            unit.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            rank?.let { unit.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
-        }
+
         val value = text(p.value ?: "", Type.LABEL, if (gold) Palette.textOnGold else Palette.gold400, bold = true)
             .also {
                 it.gravity = innerGravity(!away) or Gravity.CENTER_VERTICAL
@@ -822,18 +904,20 @@ class DetailsView(context: Context) : FrameLayout(context) {
                     it.setPadding(context.dp(Space.S), context.dp(Space.XS), context.dp(Space.S), context.dp(Space.XS))
                 }
             }
-        val unitParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        // Air between the number and its name. The value cell is as wide as every other value cell of the card and its
-        // number hugs the inner edge, so without this the two touched and read as one word ("كيليان مبابي14"). The
-        // margin goes on the side of the name unit that faces the value: the start side for a home line, whose unit sits
-        // left of the value in RTL, and the end side for an away line, whose unit sits right of it.
-        if (away) unitParams.marginEnd = context.dp(Space.S) else unitParams.marginStart = context.dp(Space.S)
+        val wrap = { LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT) }
+        val nameLp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        val valueLp = LinearLayout.LayoutParams(side, ViewGroup.LayoutParams.WRAP_CONTENT)
+        // First child is the rightmost in this RTL page, so the away line is laid from its name outward to its value.
         if (away) {
-            row.addView(unit, unitParams)
-            row.addView(value, LinearLayout.LayoutParams(side, ViewGroup.LayoutParams.WRAP_CONTENT))
+            row.addView(name, nameLp)
+            face?.let { row.addView(it, faceSlot()) }
+            rank?.let { row.addView(it, wrap()) }
+            row.addView(value, valueLp)
         } else {
-            row.addView(value, LinearLayout.LayoutParams(side, ViewGroup.LayoutParams.WRAP_CONTENT))
-            row.addView(unit, unitParams)
+            row.addView(value, valueLp)
+            rank?.let { row.addView(it, wrap()) }
+            face?.let { row.addView(it, faceSlot()) }
+            row.addView(name, nameLp)
         }
         return row
     }
@@ -1062,6 +1146,31 @@ class DetailsView(context: Context) : FrameLayout(context) {
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, context.dp(top), 0, context.dp(bottom)) }
 
     /** Two bars, one colour, growing inward from each end; drawn only when both values exist. Absent data draws nothing. */
+    /**
+     * The formation grid, drawn from the published coordinates: [XiPlayer.x] is depth with 0 at this side's own goal and
+     * 100 at the opponent's, [XiPlayer.y] is across the pitch. This is a layout, not tracking, and the block's own words
+     * say so; nothing here draws a run, a heat map or a line between players.
+     */
+    private class PitchGrid(context: Context, private val players: List<XiPlayer>, private val probable: Boolean) : View(context) {
+        private val ink = Paint().apply { color = Palette.stroke; style = Paint.Style.STROKE; strokeWidth = 2f }
+        private val dot = Paint().apply { color = if (probable) Palette.gold400 else Palette.textPrimary; isAntiAlias = true }
+        override fun onDraw(canvas: Canvas) {
+            val w = width.toFloat(); val h = height.toFloat()
+            if (w <= 0f || h <= 0f) return
+            val pad = h * 0.06f
+            canvas.drawRoundRect(RectF(pad, pad, w - pad, h - pad), pad, pad, ink)
+            canvas.drawLine(pad, h / 2f, w - pad, h / 2f, ink)
+            val r = Math.min(w, h) * 0.035f
+            for (p in players) {
+                val x = p.x ?: continue
+                val y = p.y ?: continue
+                val cx = pad + (y / 100f) * (w - 2 * pad)
+                val cy = (h - pad) - (x / 100f) * (h - 2 * pad)
+                canvas.drawCircle(cx, cy, r, dot)
+            }
+        }
+    }
+
     private class BarView(context: Context, private val home: Float?, private val away: Float?, private val lead: Int? = null) : View(context) {
         // One rule for every row: the leading side is gold, the trailing side is the muted edge colour, and a level
         // row is muted on both sides so a draw reads as a draw. Position still says which side is which; the colour

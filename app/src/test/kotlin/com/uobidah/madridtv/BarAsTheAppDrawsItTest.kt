@@ -84,6 +84,13 @@ class BarAsTheAppDrawsItTest {
         return null
     }
 
+    /** The named view is the inert child; the chip around it is the stop the D-pad and a press land on. */
+    private fun stop(v: View): View? {
+        var c: View? = v
+        while (c != null && !(c.isFocusable && c.isClickable)) c = c.parent as? View
+        return c
+    }
+
     private fun render(host: Host): View {
         val h = HomeHost(ctx, host, NoCrest)
         // The live ports are a value the activity computes once and hands over; the view never asks the system itself.
@@ -112,22 +119,26 @@ class BarAsTheAppDrawsItTest {
         assertNull("search", find(h, HomeText.SEARCH))
     }
 
-    @Test fun everyPortIsDrawnWhetherOrNotItResolves() {
-        // Both chips, always. A TV that resolves only one port still shows the pair, because a chip that is not drawn
-        // cannot tell him the port is there and cannot say why it did not switch.
+    @Test fun aPortTheDeviceCannotSwitchIsNotDrawn() {
+        // The rule changed on purpose. Both chips used to be drawn always, on the argument that a chip which is not
+        // drawn cannot tell him the port is there; the cost of that argument was a chip that presses and changes
+        // nothing on his own television, which is worse than no chip. So the declaration follows the device: a port
+        // this set can switch is drawn, a port it cannot is not.
         val one = render(Host(setOf(1)))
         assertNotNull("HDMI 1", find(one, "HDMI 1"))
-        assertNotNull("HDMI 2 must be drawn even though the TV did not resolve it", find(one, "HDMI 2"))
-        // A TV that resolves nothing keeps both chips and the radio: the bar never loses what works.
+        assertNull("a port the TV cannot switch is not drawn", find(one, "HDMI 2"))
+        // A TV that can switch nothing keeps the rest of the bar: hiding a dead input must not cost him a live control.
         val host = Host(emptySet())
         val none = render(host)
-        assertNotNull("HDMI 1", find(none, "HDMI 1"))
-        assertNotNull("HDMI 2", find(none, "HDMI 2"))
+        assertNull("HDMI 1", find(none, "HDMI 1"))
+        assertNull("HDMI 2", find(none, "HDMI 2"))
         assertNotNull("radio", find(none, HomeText.RADIO))
-        // The press on a port that cannot switch still reaches the app, and the app turns that report into an Arabic
+        // The press on a port the device can switch still reaches the app, and the app turns a failure into an Arabic
         // sentence that names the port. Showing the sentence is MainActivity's call; this pins the press and the words.
-        find(none, "HDMI 2")!!.performClick()
-        assertEquals("the press on an unresolvable port did not reach the app", listOf(2), host.hdmiPresses)
+        val switchable = Host(setOf(2))
+        val drawn = render(switchable)
+        stop(find(drawn, "HDMI 2")!!)!!.performClick()
+        assertEquals("the press on a switchable port did not reach the app", listOf(2), switchable.hdmiPresses)
         val line = HdmiPress.failureLine(
             SwitchReport(
                 2,

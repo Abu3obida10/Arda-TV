@@ -202,9 +202,10 @@ class TeamStatsBlockTest {
         // dropped for being under a three-row floor; the predicted lineup block is now always drawn, so the card
         // exists and that block is its only content. A reader who sees no lineup block at all reads it as a feature
         // that does not exist, which is worse than a block that says what it is waiting for.
+        // التشكيل المتوقع moved out of the card and into its own section, so a card with nothing published is judged on
+        // its own data again: the card is still built, and it carries no promise it does not keep.
         val thin = section(TeamStatsFixtures.neither, info = null)!!
-        assertEquals(Ar.BLOCK_PREDICTED, thin.blocks.last().title)
-        assertTrue((thin.blocks.last() as TeamBlockUi.Note).line.contains("التشكيل المتوقع"))
+        assertTrue(thin.blocks.none { it.title == Ar.BLOCK_PREDICTED })
         // With teamInfo the same fixture does have something to draw - the four rating facts - so the card is built.
         val withInfo = section(TeamStatsFixtures.neither)!!
         // The data blocks keep their order, and the two blocks the feed cannot fill yet ride along as notes.
@@ -213,7 +214,7 @@ class TeamStatsBlockTest {
             withInfo.blocks.filterNot { it is TeamBlockUi.Note }.map { it.title }
         )
         assertEquals(
-            listOf(Ar.BLOCK_CARDS, Ar.BLOCK_SUBS, Ar.BLOCK_PREDICTED),
+            listOf(Ar.BLOCK_CARDS, Ar.BLOCK_SUBS),
             withInfo.blocks.filterIsInstance<TeamBlockUi.Note>().map { it.title }
         )
     }

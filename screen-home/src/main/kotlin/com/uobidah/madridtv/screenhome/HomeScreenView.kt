@@ -55,6 +55,8 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         set(v) { field = v; build() }
     /** Called with 1 or 2. Without it the HDMI chips are not drawn. */
     var onHdmi: ((Int) -> Unit)? = null
+    /** Which inputs the host can switch to. A port it cannot honour gets no chip, so no control is drawn dead. */
+    var canSwitchInput: ((Int) -> Boolean)? = null
     internal val hdmiChips = ArrayList<View>()
     internal var radioChip: View? = null
     internal var settingsChip: View? = null
@@ -205,16 +207,8 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         HV.put(stage, ticker, 30f, tickerTopY, span, tickerH)
     }
 
-    /** One focus stop per chip: the frame takes focus and the click; whatever is inside it is inert. */
-    private fun chip(h: Float, skin: HomeSkin, inner: View): View {
-        inner.isFocusable = false
-        inner.isClickable = false
-        val f = FrameLayout(context)
-        f.background = HV.round(HV.withAlpha(skin.ink, 0.10f), h / 2f, context, HV.withAlpha(skin.cardStroke, 0.5f))
-        f.addView(inner, FrameLayout.LayoutParams(-1, -1))
-        HV.focusable(f, skin, h / 2f)
-        return f
-    }
+    /** One focus stop per chip, built by [HomeChips] so both bars agree on what a chip is. */
+    private fun chip(h: Float, skin: HomeSkin, inner: View): View = HomeChips.build(context, h, skin, null, inner)
 
     /** A row of [icon] and [text] drawn left to right, centred in the chip. */
     private fun iconText(iconName: String?, s: String, sp: Float, skin: HomeSkin, ink: Int = skin.ink, iconDp: Float = 14f): LinearLayout {
@@ -242,7 +236,9 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // Only the ports the host can really switch get a chip: the bar never draws one that opens nothing.
         // Both ports get a chip whenever the app can attempt a switch. Hiding a port the TV did not resolve is what made
         // HDMI 1 and HDMI 2 disappear on a set that cannot answer, so the chip stays and the press explains itself.
-        val hdmiPorts = if (hdmi != null) listOf(1, 2) else emptyList()
+        // Only the ports this device can actually switch to. A chip that presses and changes nothing is worse than no
+        // chip: the host answers canSwitchInput for each port, and a port it cannot honour is not declared at all.
+        val hdmiPorts = if (hdmi != null) listOf(1, 2).filter { canSwitchInput?.invoke(it) ?: true } else emptyList()
         val radioOn = onRadio != null
         val p = m.prayer as? PrayerModel.Ready
         val next = p?.cells?.firstOrNull { it.next }
@@ -293,7 +289,9 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         val tiles = ArrayList<Pair<String, () -> Unit>>()
         onSettings?.let { tiles.add(HomeText.SETTINGS to it) }
         onSearch?.let { tiles.add(HomeText.SEARCH to it) }
-        if (hdmi != null) { tiles.add("HDMI 2" to { hdmi(2) }); tiles.add("HDMI 1" to { hdmi(1) }) }
+        // The same port list the standalone chips use, in the target's order (2 then 1), so a port the device cannot
+        // switch is absent from the container as well as from the row.
+        if (hdmi != null) hdmiPorts.sortedDescending().forEach { port -> tiles.add("HDMI " + port to { hdmi(port) }) }
         val boxW = boxPad * 2 + tiles.size * tileW + (tiles.size - 1).coerceAtLeast(0) * tileGap
         val radioNeed = if (radioOn) (if (radioForm == 2 && radioName != null) radioNameW else if (radioForm > 0) radioWordW else radioGlyph) + gap else 0f
         val stripNeed = if (stripOn) (if (stripTime) stripFullW else stripNoTimeW) + gap else 0f
@@ -304,18 +302,19 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
                 background = HV.round(HV.withAlpha(skin.ink, 0.07f), 16f, c, HV.withAlpha(skin.cardStroke, 0.55f))
             }
             tiles.forEachIndexed { i, (label, action) ->
-                val t = FrameLayout(c).apply { contentDescription = label }
-                HV.focusable(t, skin, 12f)
+                // The tile is a chip like every other: an inert inner frame carrying the name, the stop around it. It
+                // takes the container's fill rather than its own, which is the only thing that differs.
+                val inner = FrameLayout(c)
                 val icon = when {
                     label == HomeText.SETTINGS -> "dk_ic_settings"
                     label == HomeText.SEARCH -> "dk_ic_search"
                     else -> "dk_ic_hdmi"
                 }
-                HV.icon(c, icon, skin.ink)?.let { HV.put(t, it, 14f, 6f, 18f, 18f) }
+                HV.icon(c, icon, skin.ink)?.let { HV.put(inner, it, 14f, 6f, 18f, 18f) }
                 val lab = HV.text(c, label, 8.5f, skin.inkSoft, false, Gravity.CENTER)
                 val lh = HV.heightAt(lab, c.dp(tileW)) / d
-                HV.put(t, lab, 0f, 26f, tileW, lh)
-                t.setOnClickListener { action() }
+                HV.put(inner, lab, 0f, 26f, tileW, lh)
+                val t = HomeChips.build(c, boxH, skin, label, inner, filled = false, radius = 12f, action = action)
                 HV.put(box, t, boxPad + i * (tileW + tileGap), 0f, tileW, boxH)
                 when {
                     label == HomeText.SETTINGS -> settingsChip = t
@@ -441,7 +440,6 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         }
     }
 
-    /** The bar's clock: 24-hour with seconds, no meridiem. */
     /**
      * The bar's clock: 24-hour, seconds kept, never a meridiem.
      *
@@ -471,19 +469,12 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         val c = context
         leftRow(m, skin)
         // Right side: menu, clock, date. The band x 400..880 stays empty.
-        // The description goes on the chip itself: chip() is the view HV.focusable makes focusable and clickable, so it
-        // is the one the D-pad OK lands on. A description on the icon inside it names a child nothing can press.
-        val menu = FrameLayout(c).apply { contentDescription = HomeText.MENU }
-        HV.icon(c, "hm_ic_menu", skin.ink)?.let { menu.addView(it, FrameLayout.LayoutParams(c.dp(17f), c.dp(17f), Gravity.CENTER)) }
-        // The target draws the menu as a rounded square with a border, 40 units, not a circle.
+        // The name goes on the inner frame, which stays inert; the chip around it is the stop the D-pad lands on. The
+        // target draws the menu as a rounded square with a border, 40 units, not a circle.
         onMenu?.let { go ->
-            val mc = FrameLayout(c).apply {
-                contentDescription = HomeText.MENU
-                background = HV.round(HV.withAlpha(skin.ink, 0.10f), 12f, c, HV.withAlpha(skin.cardStroke, 0.6f))
-            }
-            HV.focusable(mc, skin, 12f)
-            HV.icon(c, "hm_ic_menu", skin.ink)?.let { HV.put(mc, it, 11f, 11f, 18f, 18f) }
-            mc.setOnClickListener { go() }
+            val inner = FrameLayout(c)
+            HV.icon(c, "hm_ic_menu", skin.ink)?.let { HV.put(inner, it, 11f, 11f, 18f, 18f) }
+            val mc = HomeChips.build(c, 40f, skin, HomeText.MENU, inner, radius = 12f, action = go)
             HV.put(stage, mc, edgeR - 40f, 12f, 40f, 40f); menuChip = mc
         }
         // The bar's clock carries no meridiem: his approved bar reads 09:45 and nothing else. The seconds stay, because

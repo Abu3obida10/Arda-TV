@@ -105,6 +105,10 @@ internal object Ar {
     const val SEC_EXPECTED = "التشكيل المتوقع"
     const val EXPECTED_WAITING = "لم يُنشر التشكيل المتوقع بعد، ويصل عادة قبل انطلاق المباراة بنحو ساعة"
     const val SEC_SUBS = "التبديلات"
+    /** The confirmed sheet, once it replaces the projection in place. */
+    const val SEC_SHEET = "التشكيل"
+    /** A projection says so, in one word, beside its title. */
+    const val PROBABLE_BADGE = "متوقع"
     const val SUBS_PAGE_WAITING = "لم تُنشر التبديلات بعد، وتصل مع التشكيل الرسمي للمباراة"
 
     const val GOALS_PARTIAL = "بعض الأهداف غير متاحة"

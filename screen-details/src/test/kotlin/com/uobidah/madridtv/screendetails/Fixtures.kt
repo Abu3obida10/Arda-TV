@@ -92,7 +92,7 @@ object Fixtures {
                 listOf(FormEntry("W", "2 - 1"), FormEntry("D", "0 - 0"), FormEntry("L", "1 - 3")), TeamRating(6.9, 12, null), 1.1, 1.4),
             TeamSideInfo("ليفربول", "Liverpool", null, null, null, emptyList(), null, null, null)
         )
-        return MatchDetails(KEY, 1_795_953_600_000L, "غوديسون بارك", "مايكل أوليفر", 1, 2, goals, h, a, YsStudio("عمرو أديب", listOf("أحمد حسن", "محمود فتحي"), null),
+        return MatchDetails(KEY, 1_795_953_600_000L, "غوديسون بارك", "مايكل أوليفر", 1, 2, goals, h, a, YsStudio("مذيع تجريبي", listOf("محلل أول", "محلل ثانٍ"), null),
             stats(sm), "Everton", "Liverpool", h2h(sm), teams)
     }
 

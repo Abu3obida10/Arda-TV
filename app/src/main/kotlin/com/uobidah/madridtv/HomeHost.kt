@@ -88,10 +88,11 @@ class HomeHost(
         home.onSettings = { host.openSettings() }
         home.onMenu = { host.openMenu() }
         home.onRadio = { host.openRadio() }
-        // Both ports get a chip, always. A port the TV could not resolve used to be hidden, which on a set that cannot
-        // answer meant no HDMI chip at all; the press now reports its own failure instead. The port set is still computed
-        // as a value by the activity so that no layout ever asks the system, but nothing is hidden on it any more.
+        // An input chip is drawn only for a port this device can switch to. A port it cannot honour is not declared:
+        // a chip that presses and changes nothing is worse than no chip, and the home must not claim a control the set
+        // cannot keep. A port the TV cannot answer for at all is still offered - that press reports its own failure.
         home.onHdmi = { port -> host.openHdmi(port) }
+        home.canSwitchInput = { port -> host.canSwitchInput(port) }
         // The dock's actions are handed to the view, which attaches them where it draws each tile, so a rebuild on a size
         // change re-wires itself instead of leaving the new tiles dead.
         home.onApp = { tile -> host.openApp(tile) }
