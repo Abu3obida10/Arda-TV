@@ -847,6 +847,16 @@ class MainActivity : Activity() {
                 StartupGuard.step(this, "home read failed: ${t.javaClass.simpleName}")
                 null
             }
+            // The published alerts, on the same pass: goals, cards, substitutions, lineups and the match's own moments.
+            val alerts = try {
+                when (val r = repo.alerts()) {
+                    is com.uobidah.madridtv.contracts.DataResult.Ok -> r.value.alerts
+                    is com.uobidah.madridtv.contracts.DataResult.Failure -> r.fallback?.value?.alerts ?: emptyList()
+                }
+            } catch (t: Throwable) {
+                // An unreadable alert file is not worth losing the home read over: the cards still land, the alerts do not.
+                emptyList()
+            }
             ui.post {
                 if (isFinishing || isDestroyed) return@post
                 // A read that threw leaves the previous model on screen rather than replacing it with an empty one. With
@@ -858,6 +868,7 @@ class MainActivity : Activity() {
                 host.refreshLive(show)
                 // The alerts ride on the read that already landed: no second network pass, and the same cards the home draws.
                 matchAlerts.evaluate(show.cards, watching = watchingNow())
+                matchAlerts.evaluateAlerts(alerts, show.cards, watching = watchingNow())
                 StartupGuard.firstBind = true
                 StartupGuard.step(this, "home bound")
             }

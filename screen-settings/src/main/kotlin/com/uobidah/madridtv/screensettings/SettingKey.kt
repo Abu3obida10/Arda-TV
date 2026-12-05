@@ -89,6 +89,12 @@ enum class SettingKey(
     ALERT_FULLTIME("alerts.fulltime", PartId.ISLAND_ALERTS, "إشعار نهاية المباراة", "إشعار بالنتيجة النهائية", true, Reader(Consumer.NOTIFIER, "Notifier.fullTime")),
     ALERT_FAVOURITES_ONLY("alerts.favourites_only", PartId.ISLAND_ALERTS, "المباريات المفضلة فقط", "التنبيهات لمباريات فرقك فقط", false, Reader(Consumer.NOTIFIER, "Notifier.favouritesOnly")),
     ALERT_WHILE_WATCHING("alerts.while_watching", PartId.ISLAND_ALERTS, "إشعارات أثناء المشاهدة", "التنبيهات تظهر حتى أثناء المشاهدة", true, Reader(Consumer.NOTIFIER, "Notifier.whileWatching")),
+    // The feed publishes more moments than the two the app used to derive itself: a lineup, the cards, the substitutions
+    // and the match's own kickoff and half-time. Each kind has its own switch so one noisy kind can be turned off
+    // without losing the rest.
+    ALERT_LINEUPS("alerts.lineups", PartId.ISLAND_ALERTS, "إشعار التشكيلات", "إشعار عند نشر تشكيل المباراة", true, Reader(Consumer.NOTIFIER, "Notifier.lineups")),
+    ALERT_EVENTS("alerts.events", PartId.ISLAND_ALERTS, "إشعار الكروت والتبديلات", "بطاقة أو تبديل أو بداية الشوط الثاني", true, Reader(Consumer.NOTIFIER, "Notifier.events")),
+    ALERT_KICKOFF("alerts.kickoff", PartId.ISLAND_ALERTS, "إشعار قبل المباراة", "قبل الانطلاق بـ15 دقيقة وعند البداية", true, Reader(Consumer.NOTIFIER, "Notifier.kickoff")),
 
     BOOT_OPEN_LAUNCHER("system.boot_open_launcher", PartId.SYSTEM_ACTIVATION, "فتح اللانشر عند تشغيل التلفزيون", "اللانشر يفتح مع تشغيل التلفزيون", true, Reader(Consumer.BOOT, "BootReceiver.openLauncher")),
     BACK_TO_PREVIOUS_TAB("system.back_to_previous_tab", PartId.SYSTEM_ACTIVATION, "الرجوع من الإعدادات إلى التبويب السابق", "زر الرجوع يعيدك للتبويب السابق", true, Reader(Consumer.NAVIGATION, "SettingsNav.back")),
