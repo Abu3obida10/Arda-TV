@@ -61,7 +61,7 @@ object Mapping {
         for (t in feed.matches) {
             val evs = t.events.mapNotNull { e ->
                 val gs = goalState(e.state) ?: run { issues.add(ParseIssue("live_ticks[${t.matchKey}].events", "event dropped: unknown state '${e.state ?: "absent"}'")); return@mapNotNull null }
-                LiveTickEvent(t.matchKey, e.type, e.minute, side(e.side), e.player, gs, e.stateAr, e.cancelledAtUtcMs)
+                LiveTickEvent(t.matchKey, e.type, e.minute, side(e.side), e.player?.takeIf { it.isNotBlank() } ?: e.playerName?.takeIf { it.isNotBlank() }, gs, e.stateAr, e.cancelledAtUtcMs, e.assistName?.takeIf { it.isNotBlank() })
             }
             if (evs.isNotEmpty()) out[t.matchKey] = evs
         }

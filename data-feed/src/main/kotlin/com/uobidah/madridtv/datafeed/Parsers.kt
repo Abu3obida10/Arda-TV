@@ -146,6 +146,7 @@ object FeedParsers {
                         player = e.str("player"), id = e.str("id"), sources = e.strings("sources") ?: emptyList(),
                         firstSeenUtcMs = e.time("first_seen_utc"), state = e.str("state"), stateAr = e.str("state_ar"),
                         cancelledAtUtcMs = e.time("cancelled_at"), note = e.str("note"),
+                        playerName = e.str("player_name"), assistName = e.str("assist_name"),
                     )
                 },
             )

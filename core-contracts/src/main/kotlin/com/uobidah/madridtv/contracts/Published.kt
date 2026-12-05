@@ -266,7 +266,9 @@ data class LiveTickEvent(
     val playerNameAr: String?,
     val state: GoalState,
     val stateAr: String?,
-    val cancelledAtMs: Long?
+    val cancelledAtMs: Long?,
+    /** The assisting player, when the lane has named one. */
+    val assistNameAr: String? = null
 )
 
 /** match_scorers.json rows[]. Empty goals means none known, never guessed. */

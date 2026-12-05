@@ -340,7 +340,7 @@ object DetailsModel {
     }
 
     private fun goals(d: MatchDetails, card: MatchCard): SectionUi.Goals {
-        val src = d.goals.ifEmpty { card.goals }
+        val src = if (card.goals.count { it.state != GoalState.CANCELLED } >= d.goals.count { it.state != GoalState.CANCELLED } && card.goals.isNotEmpty()) card.goals else d.goals.ifEmpty { card.goals }
         // No goals[] means unknown, not 0:0, so nothing is drawn: no empty state that could read as "nobody scored".
         if (src.isEmpty()) return SectionUi.Goals(Ar.SEC_GOALS, emptyList(), null)
 

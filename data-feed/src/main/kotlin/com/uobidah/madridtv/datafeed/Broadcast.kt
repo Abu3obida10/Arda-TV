@@ -111,11 +111,7 @@ object CardJoin {
         val tickBy = ticks?.takeIf { !it.paused }?.matches.orEmpty()
         val scBy = scorers.associateBy { it.matchKey }
         return rows.map { r ->
-            val goals = scBy[r.matchKey]?.goals ?: run {
-                val inPlay = ticks?.takeIf { !it.paused }?.matches?.get(r.matchKey)?.status.let { it == "LIVE" || it == "HT" }
-                if (!inPlay) emptyList() else (tickEvents[r.matchKey] ?: emptyList()).filter { it.type == "goal" && it.playerNameAr != null && it.minute != null }
-                    .map { Goal(it.playerNameAr!!, it.side, it.minute!!, null, "unknown", null, null, it.state, it.stateAr, it.cancelledAtMs) }
-            }
+            val goals = goalsOf(scBy[r.matchKey]?.goals, tickEvents[r.matchKey], ticks?.takeIf { !it.paused }?.matches?.get(r.matchKey)?.status)
             MatchCard(
                 matchKey = r.matchKey, kickoffUtcMs = r.kickoffUtcMs, competitionAr = r.competitionAr, roundAr = r.roundAr,
                 homeNameAr = r.homeNameAr, awayNameAr = r.awayNameAr, homeSlug = r.homeSlug, awaySlug = r.awaySlug,
@@ -125,6 +121,22 @@ object CardJoin {
                 commentatorState = r.commentatorState.shownAt(r.kickoffUtcMs, nowMs), commentatorNote = r.commentatorNote, sourceStatus = r.status,
             )
         }.sortedWith(compareBy({ it.kickoffUtcMs }, { it.matchKey }))
+    }
+
+    /**
+     * The goals of one match: the published scorers row, unless the live lane (for a match it reports in play or just
+     * finished) lists more goals than that row does. The published file lags the match, and an empty scorers row used to
+     * hide the lane's goals completely. A lane goal whose scorer is not named yet is kept with an empty name, so the page
+     * shows the goal and its minute and says the name is not available, instead of showing fewer goals than the score.
+     */
+    fun goalsOf(published: List<Goal>?, events: List<LiveTickEvent>?, laneStatus: String?): List<Goal> {
+        val base = published ?: emptyList()
+        val laneOn = laneStatus == "LIVE" || laneStatus == "HT" || laneStatus == "FT"
+        if (!laneOn || events.isNullOrEmpty()) return base
+        val lane = events.filter { it.type == "goal" && it.minute != null }
+            .map { Goal(it.playerNameAr ?: "", it.side, it.minute!!, null, "unknown", null, null, it.state, it.stateAr, it.cancelledAtMs, assistAr = it.assistNameAr) }
+        fun live(l: List<Goal>) = l.count { it.state != GoalState.CANCELLED }
+        return if (live(lane) > live(base)) lane else base
     }
 
     /**

@@ -81,6 +81,13 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
         }
         val laneRow = lane?.takeIf { !it.paused }?.matches?.get(card.matchKey)
         val merged = CardJoin.fresherOf(row, laneRow, liveLaneFresh = repo.liveTicksFromWorker() == true) ?: row
-        return card.copy(live = merged)
+        // The goals follow the same lane: the page opened on a card whose goals were empty (the scorers file lags) would
+        // otherwise never get the goals the lane lists, however often it refreshed.
+        val laneStatus = lane?.takeIf { !it.paused }?.matches?.get(card.matchKey)?.status
+        val events = when (val e = repo.liveTickEvents()) {
+            is DataResult.Ok -> e.value[card.matchKey]
+            is DataResult.Failure -> e.fallback?.value?.get(card.matchKey)
+        }
+        return card.copy(live = merged, goals = CardJoin.goalsOf(card.goals, events, laneStatus))
     }
 }
