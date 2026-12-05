@@ -19,4 +19,6 @@ class FakePlayer : QuranPlayer {
     override fun setRepeat(on: Boolean) { calls += "repeat $on"; st = st.copy(repeat = on); onState?.invoke() }
     override fun release() { calls += "release" }
     fun at(ms: Long) { st = st.copy(positionMs = ms) }
+    /** Playback stopped: no request, so the bar is not on screen any more and the grid gets its row back. */
+    fun stop() { queue = emptyList(); idx = 0; st = st.copy(status = PlayStatus.PAUSED, request = null, positionMs = 0); onState?.invoke() }
 }

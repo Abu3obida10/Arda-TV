@@ -61,7 +61,7 @@ class QuranController(val data: QuranData, private val store: QuranStore, val pl
     var moshaf: Moshaf = reciter.moshafs.firstOrNull { it.id == store.moshafId } ?: reciter.moshafs.first(); private set
 
     init {
-        player.onState = { onChange?.invoke() }
+        player.onState = { reflowToBar(); onChange?.invoke() }
         reciterIndex = data.reciters.indexOf(reciter).coerceAtLeast(0)
         reciterTop = (reciterIndex / REC_COLS).coerceAtMost(maxOf(0, reciterRows - REC_ROWS))
         val s = availableSurahs.indexOfFirst { it.id == store.surah }
@@ -229,6 +229,18 @@ class QuranController(val data: QuranData, private val store: QuranStore, val pl
     }
 
     // ------------------------------------------------------------ navigation
+
+    /**
+     * The bar's arrival takes a row away from the grid and its departure gives one back (surahVisibleRows, favVisibleRows).
+     * The clamp on the way through the grid only runs when the focus moves, so a grid already scrolled to its last row kept
+     * a top that the smaller grid can no longer reach: the card under the focus, the one being played, stopped being drawn.
+     * Every player state change re-clamps, so the focused card is on screen before and after the bar appears or goes.
+     */
+    private fun reflowToBar() {
+        surahTop = clampTop(surahTop, surahIndex / SURAH_COLS, surahVisibleRows, surahRows)
+        favTop = clampTop(favTop, favIndex / SURAH_COLS, favVisibleRows, favRows)
+        reciterTop = clampTop(reciterTop, reciterIndex / REC_COLS, REC_ROWS, reciterRows)
+    }
 
     private fun clampTop(top: Int, row: Int, visible: Int, rows: Int): Int {
         var t = top
