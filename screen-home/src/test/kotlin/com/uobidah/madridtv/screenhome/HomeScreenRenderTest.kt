@@ -926,6 +926,12 @@ class HomeScreenRenderScaledPhoneTest : HomeRenderBase() { override val pxW = 24
 @Config(sdk = [34], qualifiers = "w640dp-h360dp-land-xxhdpi-notouch")
 class HomeScreenRenderTv640Test : HomeRenderBase() { override val pxW = 1920; override val pxH = 1080; override val exactPixels = false }
 
+/** His window: 2559x1183 at density 1.625. Neither the 1280 stage nor 16:9, so it is the one that matters. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w1575dp-h728dp-260dpi-notouch")
+class HomeScreenRenderHisWindowTest : HomeRenderBase() { override val pxW = 2559; override val pxH = 1183; override val exactPixels = false }
+
 /**
  * The home inside a real RTL window. Every audit above runs here too, so the checks are proved in the configuration the TV runs in.
  */

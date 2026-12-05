@@ -22,6 +22,7 @@ object HomeText {
     const val COMMENTATOR_LABEL = "المعلق"
     const val CHANNEL_LABEL = "القناة"
     const val VENUE_LABEL = "الملعب"
+    const val REFEREE_LABEL = "الحكم"
     const val MARK_SINGLE = "مصدر واحد"
     const val MARK_CONFLICT = "تعارض"
     const val PRAYER_TITLE = "الصلاة"
