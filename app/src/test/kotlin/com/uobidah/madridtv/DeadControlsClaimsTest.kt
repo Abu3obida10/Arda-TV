@@ -167,18 +167,18 @@ class DeadControlsStateTest {
 @Config(sdk = [30])
 class DeadControlsCoverageTest {
     @Test fun everyDeclaredControlFieldIsCovered() {
+        // dockBand is the band the dock's tiles are laid in: it is covered by the dock tests, which walk the band's
+        // children and prove every tile it holds has a handler and stays inside it. The band itself is a container, so
+        // it takes a name here rather than a press.
         val covered = setOf(
-            "cardViews", "dockAppViews", "dockAllAppsView", "menuChip", "settingsChip",
+            "cardViews", "dockAppViews", "dockAllAppsView", "dockBand", "menuChip", "settingsChip",
             "searchChip", "radioChip", "hdmiChips", "rows"
         )
         // Views the home and the menu hold that are not controls: the two slots, the ticker, the stage, the clock and
         // date texts, the countdown, dockViews because it holds the same tiles dockAppViews holds, and the menu's
-        // panel, design, scrim, blur layer, the view behind it and its focus target. dockBand is the dock's clip box, not
-        // a control: it takes no press and no focus. Its fact is geometry - that it is the band DockWindow.fit computed
-        // and that nothing crosses its edge - and that is asserted by DockBandIsTheWindowsBandTest in screen-home, which
-        // fails if the band and the window ever drift apart.
+        // panel, design, scrim, blur layer, the view behind it and its focus target.
         val notControls = setOf(
-            "verseSlot", "tickerSlot", "ticker", "stage", "dockViews", "dockBand", "panel", "design", "scrim",
+            "verseSlot", "tickerSlot", "ticker", "stage", "dockViews", "panel", "design", "scrim",
             "blurLayer", "focusTarget", "behind", "clockNum", "clockMer", "dateView", "hijriView",
             "countdownView", "countdownCells", "verseBand"
         )
