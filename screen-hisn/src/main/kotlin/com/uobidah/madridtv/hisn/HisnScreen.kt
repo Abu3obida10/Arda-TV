@@ -42,7 +42,8 @@ class HisnScreen(
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val rect = RectF()
     private val rowCache = HashMap<String, Fit>()
-    private var scrollY = 0f
+    /** Read by the D-pad guard, which has to see the offset the screen actually draws at. */
+    internal var scrollY = 0f
     private var resultTop = 0
     private var attached = false
 
@@ -73,7 +74,13 @@ class HisnScreen(
         if (controller.holding || controller.advanceAt >= 0) postDelayed(tick, 33)
     }
 
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); attached = true }
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow(); attached = true
+        // This screen is one focusable view with no children, and every key it takes it takes in onKeyDown. A screen
+        // swapped in by the host arrives with nothing focused, and the window drops the press before it gets here: on
+        // his TV the whole screen sat still. It asks for the focus itself so the first DOWN is already the screen's.
+        post { if (!hasFocus() && findFocus() == null) requestFocus() }
+    }
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         removeCallbacks(tick)

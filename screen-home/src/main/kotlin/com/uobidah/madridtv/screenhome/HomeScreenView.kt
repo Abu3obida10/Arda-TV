@@ -691,13 +691,15 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         val gap = 12f
         val left = 32f
         val room = edgeR - left - allW - gap // what the app tiles may use
-        // Tiles are 120dp wide while they fit, shrink to 84dp, and past that the row stops: all-apps holds the rest.
-        val maxN = ((room + gap) / (84f + gap)).toInt().coerceAtLeast(0)
+        // Fit as many tiles as fit at the 160 floor and no more: a row that overflows the band draws outside itself, and
+        // clipping is the one thing that never ships. Past that the row stops and all-apps holds the rest, which is what
+        // the dock has always done - it stopped at 84 before this, and 84 is narrower than a label.
+        val maxN = ((room + gap) / (160f + gap)).toInt().coerceAtLeast(0)
         val apps = m.dock.take(maxN)
         val n = apps.size
         // The row fills the band it has, up to a 300 ceiling on a tile, and the leftover centres when the ceiling bites.
-        // Filling is the point: a fixed 160 left 477 units bare beside five apps at his window and 1478 at 2560. The 160
-        // floor keeps a tile from shrinking below the width it has always had.
+        // Filling is the point: a fixed 160 left 477 units bare beside five apps at his window and 1478 at 2560. The count
+        // above guarantees this width is at least 160, so the floor can never push a tile past the band's edge.
         val tileW = if (n == 0) 120f else ((room - gap * (n - 1)) / n).coerceIn(160f, 300f)
         // One contiguous run from the right edge: the app tiles, then all-apps right after the last one.
         // The dock is chrome, so a tile is always drawn; it becomes a focus stop only when the host gave it something
@@ -708,8 +710,10 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // The run is centred in its band rather than pinned to the right edge. Pinned, a five-app dock and the
         // all-apps tile use 1018 of the 1495 band at his window, 1018 of 1216 at 1280 and 1018 of 2496 at 2560, so
         // the leftover collected as one empty strip beside the row. Centred, it splits evenly and the row reads as a row.
+        // With no apps there is no row to centre, so the lone all-apps tile stays pinned where it has always been, at the
+        // band's right edge: the zero-app frame is the base's, pixel for pixel.
         val runW = if (n == 0) allW else n * tileW + n * gap + allW
-        val runLeft = left + ((edgeR - left) - runW) / 2f
+        val runLeft = if (n == 0) edgeR - allW else left + ((edgeR - left) - runW) / 2f
         apps.forEachIndexed { i, t ->
             val tile = dockTile(t.label, t.iconRes, t.icon, skin, tileW, openApp?.let { go -> { go(t) } })
             HV.put(stage, tile, runLeft + allW + gap + (n - 1 - i) * (tileW + gap), top, tileW, tileH)

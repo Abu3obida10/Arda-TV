@@ -59,5 +59,16 @@ class Router(private val context: Context, private val container: FrameLayout) {
         shown?.let { container.removeView(it) }
         shown = v
         container.addView(v, 0, ViewGroup.LayoutParams(-1, -1))
+        // Focus goes to the screen just added, after it is attached. Without this the D-pad has no target: the menu closed
+        // by handing focus to the home, show() then removed that home, and a screen only reads UP, DOWN and OK while it
+        // holds focus. The screen is on screen and dead. A screen that is itself focusable takes it; otherwise the first
+        // focusable view inside it.
+        if (!v.requestFocus()) firstFocusable(v)?.requestFocus()
+    }
+
+    private fun firstFocusable(v: View): View? {
+        if (v.isFocusable && v.visibility == View.VISIBLE) return v
+        if (v is ViewGroup) for (i in 0 until v.childCount) firstFocusable(v.getChildAt(i))?.let { return it }
+        return null
     }
 }
