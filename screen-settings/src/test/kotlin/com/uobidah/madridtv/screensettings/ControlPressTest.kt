@@ -60,7 +60,14 @@ class ControlPressTest {
                 }
             }
         }
-        assertEquals("not every switch in the board was pressed", 28, pressed)
+        // Count the board instead of remembering how big it was: a hardcoded number goes red whenever a switch is
+        // added or removed, and it looks exactly like a real failure when it does. The rule is that every switch the
+        // board declares is pressed exactly once and flips its stored value and its word.
+        val expected = SectionId.values().sumOf { sec ->
+            Board.section(sec).parts.sumOf { part -> part.entries.filterIsInstance<Entry.Switch>().size }
+        }
+        assertTrue("the board declares no switches at all", expected > 0)
+        assertEquals("not every switch in the board was pressed", expected, pressed)
     }
 
     @Test fun everyValueRowPressedAdvancesTheStoredValueAndTheShownLabel() {
@@ -84,7 +91,12 @@ class ControlPressTest {
                 }
             }
         }
-        assertEquals("not every value row in the board was pressed", 6, pressed)
+        // Same rule as the switches above: count what the board declares, never a remembered number.
+        val expectedRows = SectionId.values().sumOf { sec ->
+            Board.section(sec).parts.sumOf { part -> part.entries.filterIsInstance<Entry.Choose>().size }
+        }
+        assertTrue("the board declares no value rows at all", expectedRows > 0)
+        assertEquals("not every value row in the board was pressed", expectedRows, pressed)
     }
 
     @Test fun fontSizeAndColourPressedOnTheScreenChangeTheScreenItself() {
