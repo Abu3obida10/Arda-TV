@@ -131,8 +131,12 @@ enum class ChoiceKey(
         Reader(Consumer.THEME, "Typography.family")),
     FONT_SIZE("look.font_size", PartId.LOOK_APPEARANCE, "حجم الخط", "ينطبق على كل الشاشات فورا",
         listOf(ChoiceValue("small", "صغير"), ChoiceValue("medium", "متوسط"), ChoiceValue("large", "كبير")), Reader(Consumer.THEME, "Typography.scale")),
+    // The six looks his settings render shows, in the render's order: royal blue is the one the screen starts on, then
+    // emerald, turquoise, golden night, daylight and silver grey. Each value is one kit theme; the guard in BaselineTest
+    // pins the set, the order and the name on screen, so a palette cannot be swapped in behind one of these names.
     COLOR_SCHEME("look.color_scheme", PartId.LOOK_APPEARANCE, "نظام الألوان", "ألوان البطاقات والإطارات",
-        listOf(ChoiceValue("royal", "كحلي ملكي"), ChoiceValue("emerald_gold", "زمردي وذهبي"), ChoiceValue("navy_gold", "كحلي وذهبي"), ChoiceValue("teal_mint", "فيروزي ونعناعي")), Reader(Consumer.THEME, "Theme.scheme")),
+        listOf(ChoiceValue("royal", "كحلي ملكي"), ChoiceValue("emerald_gold", "زمردي وذهبي"), ChoiceValue("teal_mint", "فيروزي ونعناعي"),
+            ChoiceValue("navy_gold", "كحلي وذهبي"), ChoiceValue("day", "النهاري"), ChoiceValue("silver_grey", "الرمادي الفضي")), Reader(Consumer.THEME, "Theme.scheme")),
     BACKGROUND("look.background", PartId.LOOK_APPEARANCE, "الخلفية", "ثابتة أو متحركة حسب الأداء",
         listOf(ChoiceValue("night_stand", "مدرج الليل"), ChoiceValue("navy_plain", "كحلي سادة"), ChoiceValue("stand_motion", "مدرج متحرك")), Reader(Consumer.THEME, "Background.style")),
     ISLAND_SIZE("island.size", PartId.ISLAND_OVER_APPS, "حجم الجزيرة الديناميكية", "حجم الشريط عند ظهوره",

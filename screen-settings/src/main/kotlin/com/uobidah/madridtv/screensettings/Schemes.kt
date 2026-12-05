@@ -29,6 +29,8 @@ object Schemes {
         "emerald_gold" -> Themes.EMERALD_GOLD
         "navy_gold" -> Themes.NAVY_GOLD_PATTERN
         "teal_mint" -> Themes.TEAL_MINT
+        "day" -> Themes.DAY
+        "silver_grey" -> Themes.SILVER_GREY
         else -> Themes.ROYAL
     }
 
