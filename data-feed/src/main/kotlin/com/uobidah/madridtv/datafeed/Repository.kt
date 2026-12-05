@@ -120,7 +120,14 @@ class FeedRepository(private val fetcher: RawFetcher, private val clock: Clock, 
     /** ys_lineups.json. Join a row to a match on LineupRow.id = ys_match_id. A side is null until the file has a confirmed lineup for it. */
     fun lineups(): DataResult<LineupFeed> {
         var ts: Long? = null
-        return load("ys_lineups.json", { t -> LineupParser.parse(t).also { ts = it.value?.generatedAtUtcMs } }, updated = { ts })
+        // The collector publishes this file on the worker first; the raw file is the second copy. Trying both means a
+        // lineup that has landed on one of them reaches the page instead of waiting for the other.
+        return loadFrom(
+            "ys_lineups.json",
+            listOf(urls.of("ys_lineups.json"), urls.worker("ys_lineups.json")),
+            { t -> LineupParser.parse(t).also { ts = it.value?.generatedAtUtcMs } },
+            updated = { ts }
+        )
     }
 
     /** The published match alerts: goals, cards, substitutions, lineups and the match's own moments, as the collector writes them. */
