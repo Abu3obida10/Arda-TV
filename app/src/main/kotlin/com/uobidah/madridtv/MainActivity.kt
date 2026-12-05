@@ -695,7 +695,11 @@ class MainActivity : Activity() {
                 (if (ins.isVisible(bars)) ins.getInsets(bars).top else 0) to
                     (if (ins.isVisible(nav)) ins.getInsets(nav).bottom else 0)
             } else {
-                @Suppress("DEPRECATION") ins.systemWindowInsetTop to @Suppress("DEPRECATION") ins.systemWindowInsetBottom
+                @Suppress("DEPRECATION")
+                val legacyTop = ins.systemWindowInsetTop
+                @Suppress("DEPRECATION")
+                val legacyBottom = ins.systemWindowInsetBottom
+                legacyTop to legacyBottom
             }
             if (v.paddingTop != top || v.paddingBottom != bottom) v.setPadding(0, top, 0, bottom)
             ins
