@@ -411,7 +411,7 @@ class MainActivity : Activity() {
         // A launcher that closes a second after its splash tells nobody why it closed. The launch is guarded, and a
         // failure is drawn on screen with the step log behind it, so the next report is a cause and not a guess.
         try {
-            startUp(savedInstanceState)
+            startUp()
         } catch (t: Throwable) {
             showStartupFailure(t)
         }
@@ -436,7 +436,7 @@ class MainActivity : Activity() {
     }
 
     /** The launch itself. Every step it reaches is written to the startup log, so a failure names its own last step. */
-    private fun startUp(savedInstanceState: Bundle?) {
+    private fun startUp() {
         // The look he picked is installed before anything is built. Royal is the default a fresh install starts on, and
         // an id nobody offers falls back to it, so this can never put an unseen palette on screen.
         ThemeInstall.install(settingsStore.choice(com.uobidah.madridtv.screensettings.ChoiceKey.COLOR_SCHEME).id)
