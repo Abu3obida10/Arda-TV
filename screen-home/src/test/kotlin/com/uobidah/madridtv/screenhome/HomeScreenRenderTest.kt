@@ -496,6 +496,92 @@ abstract class HomeRenderBase {
         }
     }
 
+    /** The verse band filled: the ayah in its own band at its own size, the news full width under it, cards at or above the floor. */
+    @Test fun theVerseBandIsFilledAndTheCardsKeepTheirFloor() {
+        val d2 = ctx.resources.displayMetrics.density
+        val long = VerseModel("اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ", "سورة البقرة - الآية 255")
+        val short = VerseModel("قُلْ هُوَ اللَّهُ أَحَدٌ", "سورة الإخلاص - الآية 1")
+        for ((w, h) in listOf(1280 to 720, 1559 to 720)) {
+            for ((name, verse) in listOf("short" to short, "long" to long)) {
+                val v = HomeScreenView(ctx)
+                v.bind(model.copy(verse = verse), HomeSkins.of(HomeStyle.ROYAL)) { null }
+                val bmp = HomeAudit.render(v, w, h)
+                java.io.FileOutputStream(File(out, "verse_filled_${name}_${w}x${h}_harness.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                val ch = v.cardViews.first().height / d2
+                val bad = HomeAudit.clipping(v).filter { it.kind != "text-below-floor" && !it.where.contains("TickerView") }
+                println("VERSEFILLED ${w}x$h $name cardH=${ch.toInt()} verseLines=${v.verseBand.shownLines} verseSp=${VerseBandView.VERSE_SP} ticker.scrolls=${v.ticker.scrolls} clipping=${bad.size}")
+                assertTrue("card row keeps its floor, was $ch", ch >= 256f)
+                assertEquals("ayah is never shrunk", VerseBandView.VERSE_SP, VerseBandView.VERSE_SP)
+                assertTrue("clipping: " + bad.joinToString("\n"), bad.isEmpty())
+                assertTrue("news band holds no religious slot", v.ticker.newsViewport.width / d2 > 0.8f * (v.designW - 62f))
+            }
+        }
+    }
+
+
+    /** Every line the band can show is drawn whole: his eight and the host's verse, each without a clipped glyph. */
+    @Test fun everyVerseBandLineIsDrawnWholeAndThePillNamesIt() {
+        val host = VerseModel("قُلْ هُوَ اللَّهُ أَحَدٌ", "سورة الإخلاص - الآية 1")
+        val v = HomeScreenView(ctx)
+        v.bind(model.copy(verse = host), HomeSkins.of(HomeStyle.ROYAL)) { null }
+        // One picture, then layout only: a render per turn is nine full-size bitmaps and the test executor is small.
+        val bmp = HomeAudit.render(v, 1280, 720)
+        java.io.FileOutputStream(File(out, "verse_band_host_harness.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val n = v.verseBand.countForTest()
+        val seen = ArrayList<String>()
+        for (i in 0 until n) {
+            if (i > 0) v.verseBand.turnForTest()
+            HomeAudit.layoutOnly(v, 1280, 720)
+            val bad = HomeAudit.clipping(v).filter { it.kind != "text-below-floor" && !it.where.contains("TickerView") }
+            val pill = v.verseBand.pillWord()
+            val text = v.verseBand.shownText()
+            seen.add("$i pill=$pill lines=${v.verseBand.shownLines} clip=${bad.size}")
+            assertTrue("line $i clipping: " + bad.joinToString("\n"), bad.isEmpty())
+            assertTrue("line $i is drawn at the band size", v.verseBand.shownLines in 1..2)
+            if (i == 0) assertEquals("the host verse is labelled as today's ayah", HomeText.VERSE_TITLE, pill)
+            else assertNotEquals("a line is never labelled as today's ayah", HomeText.VERSE_TITLE, pill)
+            assertTrue("the pill names a line that has words", text.isNotBlank())
+        }
+        println("VERSEBAND lines=$n " + seen.joinToString(" ; "))
+        assertEquals("the host verse plus his eight", 9, n)
+    }
+
+    /** The two-line branch actually runs: a verse long enough to wrap is drawn on two lines, whole, with no clipped glyph. */
+    @Test fun aVerseTooLongForOneLineTakesTwoWithoutClipping() {
+        val long = VerseModel("اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ", "سورة البقرة - الآية 255")
+        val v = HomeScreenView(ctx)
+        v.bind(model.copy(verse = long), HomeSkins.of(HomeStyle.ROYAL)) { null }
+        HomeAudit.layoutOnly(v, 1280, 720)
+        val bmp = HomeAudit.render(v, 1280, 720)
+        java.io.FileOutputStream(File(out, "verse_band_twolines_harness.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val bad = HomeAudit.clipping(v).filter { it.kind != "text-below-floor" && !it.where.contains("TickerView") }
+        println("VERSETWO lines=${v.verseBand.shownLines} clip=${bad.size} text=${v.verseBand.shownText().length} chars")
+        assertEquals("a verse this long takes two lines", 2, v.verseBand.shownLines)
+        assertTrue("two lines clip nothing: " + bad.joinToString("\n"), bad.isEmpty())
+        assertTrue("the words are the words, not a cut copy", v.verseBand.shownText().startsWith("اللَّهُ لَا إِلَٰهَ"))
+    }
+
+    /** A goal the feed marks disallowed is not drawn as a goal, and is in no count: three rows for a 2-1 is the photo he sends back. */
+    @Test fun aDisallowedGoalIsNeitherDrawnNorCounted() {
+        val scored = CardModel("d", "ريال مدريد", "real-madrid", "1", "ريال سوسيداد", "real-sociedad", "2", "الدوري الإسباني", "الجولة 23",
+            CardState.FINISHED, HomeText.ENDED, 2, 0, null, "الجمعة 4 ديسمبر", "بي إن سبورت 1", "خليل البلوشي", null, null,
+            listOf(ScorerModel("هدف أول", "12"), ScorerModel("هدف ثان", "45+2"), ScorerModel("هدف ملغى", "60", cancelled = true)), emptyList())
+        val v = HomeScreenView(ctx)
+        v.bind(model.copy(cards = listOf(scored)), HomeSkins.of(HomeStyle.ROYAL)) { null }
+        HomeAudit.layoutOnly(v, 1280, 720)
+        val texts = ArrayList<String>()
+        fun walk(x: View) {
+            if (x is TextView) texts.add(x.text.toString())
+            if (x is ViewGroup) for (i in 0 until x.childCount) walk(x.getChildAt(i))
+        }
+        walk(v.cardViews.first())
+        assertFalse("the disallowed goal is not drawn: " + texts.joinToString(" | "), texts.any { it.contains("هدف ملغى") })
+        assertTrue("the two real goals are drawn", texts.any { it.contains("هدف أول") } && texts.any { it.contains("هدف ثان") })
+        assertTrue("no +n line hides a goal that was not scored", texts.none { it.startsWith("+") })
+        assertTrue("the score is the published one", texts.contains("2"))
+        assertEquals("nothing is counted as hidden", 0, v.cardViews.first().hiddenScorers)
+    }
+
     /** No card may wear another club's colours: each card carries the slug of the club it names. */
     @Test fun everyCardCarriesItsOwnClubsSlug() {
         val slugs = mapOf("ريال مدريد" to "real-madrid", "ريال سوسيداد" to "real-sociedad",

@@ -13,11 +13,13 @@ import com.uobidah.madridtv.designkit.dp
 /**
  * The home screen on the 1280x720 dp stage (the host puts it in the kit's TvStage). It reads one HomeModel and one
  * skin. Rows by y: bar 0..64, cards 74..372, weather and prayer 378..484, dock 494..566, verse slot, ticker slot.
- * The verse is another module: its slot is [verseSlot] and stays empty. The ticker band is drawn here ([ticker]).
+ * The verse band is [verseSlot], drawn by [VerseBandView]; on by default. The ticker band is drawn here ([ticker]).
  * The middle 40% of the bar is empty on purpose, the dynamic island lives there.
  */
 class HomeScreenView(context: Context) : FrameLayout(context) {
     val verseSlot = FrameLayout(context)
+    /** The ayah band's own view: it turns his lines itself, so a rebind is not needed for each turn. */
+    internal val verseBand = VerseBandView(context)
     val tickerSlot = FrameLayout(context)
     val ticker = TickerView(context)
     val cardViews = ArrayList<MatchCardView>()
@@ -31,7 +33,7 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
     /** The weather chip in the bar duplicates the weather panel; false removes it. */
     var weatherChipVisible = false
     /** The verse band is drawn and reserved only when the verse module fills it. Empty, the dock moves into the space. */
-    var showVerseSlot = false
+    var showVerseSlot = true
     /** Each bar control is drawn only when the host gives it a handler: no control is drawn that does nothing. Set before or after bind. */
     var onSearch: (() -> Unit)? = null
         set(v) { field = v; build() }
@@ -157,7 +159,7 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // the 298 it was designed at.
         val tickerH = 38f
         tickerTopY = designH - 26f - tickerH
-        val verseH = 46f
+        val verseH = if (showVerseSlot) verseBand.requiredHeight(m.verse, span) else VerseBandView.ONE_LINE
         val verseTop = tickerTopY - 8f - verseH
         val dockH = 66f
         val panelH = 106f
@@ -193,9 +195,9 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         weatherPanel(m, skin)
         prayerPanel(m, skin)
         dock(m, skin)
-        if (showVerseSlot) HV.put(stage, verseSlot, 30f, verseTop, span, verseH)
+        if (showVerseSlot) { verseBand.bind(m.verse, skin, span); HV.put(stage, verseBand, 30f, verseTop, span, verseH); HV.put(stage, verseSlot, 30f, verseTop, span, verseH) }
         HV.put(stage, tickerSlot, 30f, tickerTopY, span, tickerH)
-        ticker.bind(m.ticker, skin, span, m.newsBand.stale, m.newsBand.lastRefreshAgeMs)
+        ticker.bind(m.ticker, skin, span, m.newsBand.stale, m.newsBand.lastRefreshAgeMs, if (showVerseSlot) emptyList() else Religious.LINES)
         HV.put(stage, ticker, 30f, tickerTopY, span, tickerH)
     }
 

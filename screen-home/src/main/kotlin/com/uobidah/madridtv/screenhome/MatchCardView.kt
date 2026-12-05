@@ -273,7 +273,11 @@ class MatchCardView(context: Context) : FrameLayout(context) {
      * One side's scorers, under its own crest and inside its own column: the count that fits the room it has, then a
      * "+n" line for the rest. Bounded to [w] so it can never reach the centre minute or the other club.
      */
-    private fun scorers(list: List<ScorerModel>, score: Int?, skin: HomeSkin, cx: Float, w: Float, top: Float, bottom: Float, right: Boolean) {
+    private fun scorers(all: List<ScorerModel>, score: Int?, skin: HomeSkin, cx: Float, w: Float, top: Float, bottom: Float, right: Boolean) {
+        // A goal the feed marks disallowed is not a goal: it is left out of the drawn list and out of every count here,
+        // so a 2-1 card can never show three scorers. The published score already excludes it; the card must agree with
+        // the number beside it.
+        val list = all.filterNot { it.cancelled }
         if (list.isEmpty()) {
             // A side that scored and whose goals carry no names says so in words: the feed case, not an edge case. An
             // empty half beside a score reads as a missing line.
@@ -301,7 +305,7 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         var sp = 9.5f * s
         val want = minOf(list.size, 3)
         while (sp > 6f && want * (HV.heightAt(make(goalLine(list[0]), false, false, sp), c.dp(w)) / dens) + (want - 1) > avail) sp -= 0.5f
-        val lines = list.map { make(goalLine(it), it.cancelled, it.cancelled, sp) }
+        val lines = list.map { make(goalLine(it), false, false, sp) }
         val lh = (lines.maxOf { HV.heightAt(it, c.dp(w)) }) / dens
         val fit = (avail / lh).toInt().coerceAtLeast(0)
         val shown: List<View>

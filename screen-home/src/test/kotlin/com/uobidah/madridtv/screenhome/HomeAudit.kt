@@ -39,6 +39,16 @@ object HomeAudit {
         return render(root, w, h)
     }
 
+    /**
+     * Measure and lay out without a bitmap: the tree the checks read, at a fraction of the memory a full-size ARGB
+     * render costs. Used where a test needs the layout of many states and only one picture.
+     */
+    fun layoutOnly(root: View, w: Int, h: Int) {
+        rootView = root
+        root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
+        root.layout(0, 0, w, h)
+    }
+
     fun render(root: View, w: Int, h: Int): Bitmap {
         rootView = root
         root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))

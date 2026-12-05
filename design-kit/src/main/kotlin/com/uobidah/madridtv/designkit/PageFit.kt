@@ -57,11 +57,20 @@ class PageFit(context: Context) : FrameLayout(context) {
         // measuring it at the surface width made the fit scale one width and draw another. Ask, then give it exactly
         // that, so the ratio below is the ratio of the two things it is actually between.
         c.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-        // A page that answers with its own width keeps it. A page that answers with nothing - the details page's rows
-        // collapsed to 480 px at density 2 and the fit then drew that 240 dp column five and a third times larger -
-        // is laid out at the kit's design width instead, the same surface TvStage gives every other screen.
-        val designW = Math.round(Stage.W_DP * resources.displayMetrics.density)
-        val pageW = c.measuredWidth.coerceAtLeast(designW).coerceAtLeast(1)
+        // The width the page is drawn at: its own answer when it gives one, but never less than the surface that fills
+        // the window at the design height. Two answers were wrong before this. The details page's first measure answers
+        // 0x0, and that zero was taken at face value: one pixel wide at a 2560x scale, an empty screen. A page that
+        // substitutes its own design width answers 2080 on his window, which is more than nothing but still a quarter
+        // small, so it was drawn at 1.231. Against the aspect surface both come out 2532 wide and drawn at 1.011, and a
+        // page genuinely wider than the surface keeps its width and is shrunk to fit, as before.
+        val surfaceW = surface(w, h, resources.displayMetrics.density).first
+        val pageW = c.measuredWidth.coerceAtLeast(surfaceW).coerceAtLeast(1)
+        if (pageW != c.measuredWidth) {
+            android.util.Log.w(
+                "ArdaPageFit",
+                "page answered " + c.measuredWidth + " wide; laid out at the aspect surface " + pageW + " for a " + w + "x" + h + " window"
+            )
+        }
         c.measure(MeasureSpec.makeMeasureSpec(pageW, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
         // The scale that fills the window is the width ratio, so the type is drawn at the size it was designed at. A page
         // that scrolls keeps that scale whatever its height; one that does not is shrunk until it fits.
