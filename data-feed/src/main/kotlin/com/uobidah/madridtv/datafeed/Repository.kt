@@ -147,7 +147,7 @@ class FeedRepository(private val fetcher: RawFetcher, private val clock: Clock, 
         val body = (fetcher.get(otherUrl) as? Fetched.Body)?.text
         if (body != null) {
             for (evs in parseTicks(body).value?.events?.values ?: emptyList()) {
-                for (o in evs) if (o.type == GOAL && !o.playerNameAr.isNullOrBlank()) names[memoKey(o)] = o.playerNameAr
+                for (o in evs) if (o.type == GOAL) o.playerNameAr?.takeIf { n -> n.isNotBlank() }?.let { n -> names[memoKey(o)] = n }
             }
         }
         return events.mapValues { (_, evs) ->
