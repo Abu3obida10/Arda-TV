@@ -50,7 +50,7 @@ class MainActivity : Activity() {
     private val favouritesStore by lazy { FavouritesStore(this) }
     private val news by lazy { NewsHost(repo, store = FileNewsStore(java.io.File(filesDir, "news.json"))) }
     private val loader by lazy {
-        HomeLoader(repo, zone = zone, dock = { catalog.dock() }, favStore = favouritesStore, headlines = { news.headlines() }, newsBand = { news.newsBand() }, onPrayerTimes = { days -> PrayerAlarms(this).plan(days, zone) }, ayah = com.uobidah.madridtv.screenhome.BundledAyahSource(this), onFault = { name, e, log -> Beat.fault(this, name, e, log) })
+        HomeLoader(repo, zone = zone, dock = { catalog.dock() }, favStore = favouritesStore, headlines = { news.headlines() }, newsBand = { news.newsBand() }, onPrayerTimes = { days -> PrayerAlarms(this).plan(days, zone) }, ayah = com.uobidah.madridtv.screenhome.BundledAyahSource(this), onFault = { name, e, log -> Beat.fault(this, name, e, log) }, playback = { IslandPlayback.snapshot() })
     }
     /** The zone every day boundary in the app is drawn in: the home's day tabs and the all-matches screen share it. */
     private val zone: ZoneId = ZoneId.systemDefault()
@@ -58,6 +58,16 @@ class MainActivity : Activity() {
     private val crestCache by lazy { CrestCache(resources, repo) }
     /** The settings screen's store. One instance: the alarm side follows this one, and a second copy would not be heard. */
     private val settingsStore by lazy { com.uobidah.madridtv.screensettings.Settings(com.uobidah.madridtv.screensettings.PrefsStore(this)) }
+    /**
+     * What the island's audio card may ask for. The radio is the only sound that outlives its screen, so all three go to
+     * it: فتح opens the radio screen, إيقاف stops the station and its service, and a press on the card toggles the play
+     * state. The island holds no playback state of its own, so the next snapshot is what changes the card.
+     */
+    private val islandCommands = object : com.uobidah.madridtv.island.IslandCommands {
+        override fun openPlayer() { closeMenuThen { go(Dest.RADIO) } }
+        override fun stopPlayback() { com.uobidah.madridtv.radio.RadioEntry.stop(this@MainActivity) }
+        override fun togglePlayback() { com.uobidah.madridtv.radio.RadioSession.peek()?.toggle() }
+    }
     private lateinit var allApps: AllAppsOverlay
     private var hisnView: HisnScreen? = null
     private var quranView: View? = null
@@ -123,6 +133,9 @@ class MainActivity : Activity() {
     private val clockTick = object : Runnable {
         override fun run() {
             loader.tick(System.currentTimeMillis())?.let { m -> home?.tick(m) }
+            // The island's sound is live state, not part of any read: one cheap pass a second keeps the card counting and
+            // closes it the moment the station stops, without a network read behind it.
+            if (::router.isInitialized && router.current == Dest.HOME) home?.showIsland(loader.islandNow())
             ui.postDelayed(this, CLOCK_MS)
         }
     }
@@ -565,6 +578,10 @@ class MainActivity : Activity() {
             }, crestCache).also { h ->
                 home = h
                 h.setLivePorts(livePorts)
+                // The island's own read, and what its card may ask for: the sound playing is not in the loaded model, so
+                // the host is handed a way to ask for it again on every bind and on every tick.
+                h.islandState = { loader.islandNow() }
+                h.setIslandCommands(islandCommands)
                 // A return to HOME rebinds the model we already hold, with its staleness age, and the refresh replaces it
                 // when it lands. Binding nothing here is what left him looking at the no-data home after BACK.
                 h.bind(lastHome ?: loader.empty())
