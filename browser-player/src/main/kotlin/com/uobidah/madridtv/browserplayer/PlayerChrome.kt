@@ -141,7 +141,7 @@ internal class PlayerChrome(context: Context, private val act: Actions) : FrameL
         isFocusable = true
         setTextColor(Palette.textPrimary)
         typeface = com.uobidah.madridtv.designkit.Kufi.medium(context)
-        setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13f)
+        setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, com.uobidah.madridtv.designkit.Type.MIN)
         setBackground(BrowserTheme.rowBackground(context))
         setOnClickListener { click() }
         setOnFocusChangeListener { v, focused ->
