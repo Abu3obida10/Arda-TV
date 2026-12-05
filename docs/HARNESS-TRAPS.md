@@ -32,3 +32,25 @@ Consequences:
 test JVM dies with exit 137 - an out-of-memory kill - and Gradle reports it as a task failure, which reads like a
 broken test. One class per JVM (`--tests "*QuranRenderTest*"`, one invocation each) fits every class; kill any
 resident Kotlin compile daemon first. If a run reports 137, check the heap before the assertions.
+
+## The app module in one test JVM ends at 137, and its XML is a partial record
+
+`app` holds the whole-activity probes and the render classes that walk a full home view. In a single test JVM on a
+2 GB box the run can end with `Process 'Gradle Test Executor N' finished with non-zero exit value 137` - an
+out-of-memory kill - and Gradle reports it as a task failure. Any XML written before the kill covers only the
+classes the run reached, so a count taken from that run is a partial record, not a pass. Check for 137 before you
+check the assertions.
+
+One JVM per class completes. The setting is not on the command line; pass an init script:
+
+    # /tmp/fork.gradle
+    allprojects { tasks.withType(Test).configureEach { forkEvery = 1 } }
+    ./gradlew :app:testDebugUnitTest --init-script /tmp/fork.gradle
+
+Measured 2026-12-05 on the v3 card tree: without forking, 37 classes with XML, 84 executed, 1 failed. With
+`forkEvery = 1`, 37 classes with XML, 84 executed, 0 failed, 0 errors, 0 skipped, in 10m 6s.
+
+Forking also removes cross-class state. The one red in the shared-JVM run was
+`DeadControlsTest.everyFocusableControlHasAHandler`, and it does not reproduce when that class gets its own JVM:
+the views another class left open were still counted. A test that fails only in a shared JVM is polluted, not
+broken - prove which before calling it a code defect.
