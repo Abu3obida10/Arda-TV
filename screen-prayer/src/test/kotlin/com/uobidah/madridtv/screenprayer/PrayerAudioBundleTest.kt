@@ -13,7 +13,7 @@ import org.junit.Test
  * recording fails the build instead of playing half an adhan on the TV.
  */
 class PrayerAudioBundleTest {
-    private fun asset(v: com.uobidah.madridtv.dataprayerweather.AdhanVoice) = File("src/main/assets/" + v.asset)
+    private fun asset(v: com.uobidah.madridtv.dataprayerweather.PrayerSound) = File("src/main/assets/" + v.asset)
 
     @Test fun everyCatalogRecordingIsAWholeFileInThePackage() {
         assertTrue("no recording is bundled", PrayerAudioCatalog.voices.isNotEmpty())

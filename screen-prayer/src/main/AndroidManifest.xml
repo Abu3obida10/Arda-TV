@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The screen is Arabic RTL; without this the platform resolves every layout direction to LTR. -->
+    <application android:supportsRtl="true" />
+</manifest>

@@ -57,7 +57,11 @@ class PageFit(context: Context) : FrameLayout(context) {
         // measuring it at the surface width made the fit scale one width and draw another. Ask, then give it exactly
         // that, so the ratio below is the ratio of the two things it is actually between.
         c.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-        val pageW = c.measuredWidth.coerceAtLeast(1)
+        // A page that answers with its own width keeps it. A page that answers with nothing - the details page's rows
+        // collapsed to 480 px at density 2 and the fit then drew that 240 dp column five and a third times larger -
+        // is laid out at the kit's design width instead, the same surface TvStage gives every other screen.
+        val designW = Math.round(Stage.W_DP * resources.displayMetrics.density)
+        val pageW = c.measuredWidth.coerceAtLeast(designW).coerceAtLeast(1)
         c.measure(MeasureSpec.makeMeasureSpec(pageW, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
         // The scale that fills the window is the width ratio, so the type is drawn at the size it was designed at. A page
         // that scrolls keeps that scale whatever its height; one that does not is shrunk until it fits.

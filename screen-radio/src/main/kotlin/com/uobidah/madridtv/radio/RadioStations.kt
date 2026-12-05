@@ -1,9 +1,10 @@
 package com.uobidah.madridtv.radio
 
 /**
- * One station. [urls] are tried in order and the first that plays wins, so a dead edge is a two second delay,
- * not a dead station. Every url here was fetched from the build box on 2026-12-04 and answered
- * `content-type: audio/mpeg` with audio bytes; the exact request and response are in docs/STATIONS.md.
+ * One station. [urls] are tried in order and the first that plays wins, so a flaky edge costs a second, not a station.
+ * Every url here was fetched and decoded from the build box on 2026-12-05: a `200 audio/mpeg` alone is not enough,
+ * `ffmpeg -af volumedetect` has to read audio out of it. The exact requests, responses and levels are in
+ * docs/STATIONS.md.
  */
 data class Station(
     val id: String,
@@ -14,10 +15,9 @@ data class Station(
 
 object RadioStations {
     /**
-     * إذاعة القرآن الكريم من القاهرة, the station the owner asked for (Dec 1 05:57) and asked for again tonight.
-     * Both urls were verified on 2026-12-04. The zeno edge announces itself as "Egypt Quran Radio" at 80 kbps;
-     * the radiojar edge is the url every station directory lists for this station and announces a generic
-     * "Mini2's Broadcast" at 128 kbps.
+     * إذاعة القرآن الكريم من القاهرة, the station the owner asked for (Dec 1 05:57) and asked for again on Dec 5.
+     * Two different providers, so one of them being down is not the station being down: zeno announces itself as
+     * "Egypt Quran Radio" at 80 kbps, radiojar is the edge the station directories list at 128 kbps.
      */
     val CAIRO_QURAN = Station(
         id = "quran_cairo",
@@ -30,9 +30,44 @@ object RadioStations {
     )
 
     /**
-     * The list the screen shows. One station is deliberate: it is the one he named, and every other stream found
-     * for Egyptian radio could not be identified without listening to it, which this box cannot do. A station whose
-     * identity is a guess is worse than a short list. Adding a station is one entry here.
+     * Recitation streams from the mp3quran catalogue, which serves them from the same host it names them on:
+     * `https://mp3quran.net/api/v3/radios?language=ar` maps each exact url to that exact name.
+     *
+     * The catalogue's urls are on backup.qurango.net, and on 2026-12-05 that host answered `500` from its own nginx
+     * on roughly half of all requests (measured: 2 of 5, then 2 of 5, then 1 of 3). qurango.net serves the same
+     * stations from the same service and answered `200 audio/mpeg` on 12 of 13 requests, so it is the primary here
+     * and the catalogue's own url is the fallback.
      */
-    val ALL: List<Station> = listOf(CAIRO_QURAN)
+    private const val PRIMARY = "https://qurango.net/radio/"
+    private const val FALLBACK = "https://backup.qurango.net/radio/"
+
+    private fun reciter(id: String, name: String, path: String) = Station(
+        id = id,
+        name = name,
+        subtitle = "تلاوة",
+        urls = listOf(PRIMARY + path, FALLBACK + path)
+    )
+
+    val ABDULBASIT = reciter("abdulbasit", "عبدالباسط عبدالصمد", "abdulbasit_abdulsamad")
+    val MINSHAWI = reciter("minshawi", "محمد صديق المنشاوي", "mohammed_siddiq_alminshawi")
+    val HUSSARY = reciter("hussary", "محمود خليل الحصري", "mahmoud_khalil_alhussary")
+    val MAHER = reciter("maher", "ماهر المعيقلي", "maher")
+    val SUDAES = reciter("sudaes", "عبدالرحمن السديس", "abdulrahman_alsudaes")
+    val AFASI = reciter("afasi", "مشاري العفاسي", "mishary_alafasi")
+
+    /**
+     * سعد الغامدي is verified on backup.qurango.net (200 audio/mpeg, audio decoded, -18.8 dB) but its qurango.net
+     * backend answers `502` on every request, and backup answered only 2 of 4. A station that fails half the time
+     * is a control that does nothing, so it stays out of the list until its host is up. Adding it is one line.
+     */
+    val GHAMDI = reciter("ghamdi", "سعد الغامدي", "saad_alghamdi")
+
+    /**
+     * The list the bar's chip offers and the screen shows. The station he named is first, so a fresh install starts
+     * there, then the reciters a listener here would look for. The column shows four rows at a time and scrolls by
+     * whole rows, so the list is longer than the screen without a row ever being cut.
+     */
+    val ALL: List<Station> = listOf(
+        CAIRO_QURAN, ABDULBASIT, MINSHAWI, HUSSARY, MAHER, SUDAES, AFASI
+    )
 }

@@ -47,6 +47,13 @@ class RadioController(
     var attempt: Int = 0
         private set
 
+    /**
+     * The first station row the column is showing. The list scrolls by whole rows only, so a row is never half
+     * drawn at the top or the bottom edge, and it scrolls only as far as the focused row needs.
+     */
+    var firstVisible: Int = 0
+        private set
+
     init {
         engine.listener = this
     }
@@ -61,7 +68,22 @@ class RadioController(
 
     private fun changed() {
         keepFocusValid()
+        keepFocusVisible()
         listeners.toList().forEach { it() }
+    }
+
+    /**
+     * Bring the focused station into view and stop. The page moves one row at a time and never past its own ends,
+     * and a focus that has left the list (the play button) leaves the page exactly where it was.
+     */
+    private fun keepFocusVisible() {
+        val vis = RadioLayout.VISIBLE_ROWS
+        val f = (focus as? Control.StationRow)?.index
+        if (f != null) {
+            if (f < firstVisible) firstVisible = f
+            if (f > firstVisible + vis - 1) firstVisible = f - vis + 1
+        }
+        firstVisible = firstVisible.coerceIn(0, maxOf(0, stations.size - vis))
     }
 
     /**
@@ -82,7 +104,10 @@ class RadioController(
 
     private fun keepFocusValid() {
         val cs = controls()
-        if (!cs.contains(focus)) focus = cs.lastOrNull() ?: Control.StationRow(0)
+        if (cs.contains(focus)) return
+        // The control under the focus went away (the button after a stop, a retry after a recovery). The focus goes
+        // back to the station it was acting on, not to the end of the list: that is the row he was looking at.
+        focus = Control.StationRow(selected.coerceIn(0, (stations.size - 1).coerceAtLeast(0)))
     }
 
     // ---- actions ----
@@ -90,6 +115,7 @@ class RadioController(
     /** OK on a station: start it, or pause/resume it when it is the one already on. */
     fun select(index: Int): Boolean {
         val s = stations.getOrNull(index) ?: return false
+        selected = index
         selected = index
         val cur = nowPlaying
         if (cur != null && cur.id == s.id) {

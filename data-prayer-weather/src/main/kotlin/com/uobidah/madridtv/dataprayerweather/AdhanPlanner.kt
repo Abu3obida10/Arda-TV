@@ -10,16 +10,41 @@ import java.time.ZoneId
 enum class Prayer { FAJR, DHUHR, ASR, MAGHRIB, ISHA }
 enum class AlarmKind { PRE_REMINDER, ADHAN, IQAMA }
 
-/** Per-prayer switches. Null minutes means the reminder or the iqama is off. */
-data class PrayerSetting(val adhanEnabled: Boolean = true, val preReminderMinutes: Int? = null, val iqamaDelayMinutes: Int? = null)
+/** Per-prayer switches and the file each of its three alarms plays. Null minutes means the reminder or the iqama is off. */
+data class PrayerSetting(
+    val adhanEnabled: Boolean = true,
+    val preReminderMinutes: Int? = null,
+    val iqamaDelayMinutes: Int? = null,
+    val alertSound: String = PrayerSoundCatalog.DEFAULT_ALERT,
+    val adhanSound: String = PrayerSoundCatalog.DEFAULT_ADHAN,
+    val iqamaSound: String = PrayerSoundCatalog.DEFAULT_IQAMA,
+) {
+    /** The bundled file the alarm of this kind plays, so the sound travels with the alarm and not with the app. */
+    fun soundFor(kind: AlarmKind): String = when (kind) {
+        AlarmKind.PRE_REMINDER -> alertSound
+        AlarmKind.ADHAN -> adhanSound
+        AlarmKind.IQAMA -> iqamaSound
+    }
+}
 
 data class AdhanSettings(val perPrayer: Map<Prayer, PrayerSetting> = emptyMap()) {
     fun of(p: Prayer): PrayerSetting = perPrayer[p] ?: PrayerSetting()
     fun with(p: Prayer, s: PrayerSetting) = AdhanSettings(perPrayer + (p to s))
 }
 
-/** One exact alarm. [requestCode] is stable per (date, prayer, kind), so re-planning replaces and never duplicates. */
-data class PlannedAlarm(val at: Instant, val date: LocalDate, val prayer: Prayer, val kind: AlarmKind, val requestCode: Int, val jumuah: Boolean)
+/**
+ * One exact alarm. [requestCode] is stable per (date, prayer, kind), so re-planning replaces and never duplicates.
+ * [sound] is the bundled file this alarm plays: the prayer's own choice, or the default it follows.
+ */
+data class PlannedAlarm(
+    val at: Instant,
+    val date: LocalDate,
+    val prayer: Prayer,
+    val kind: AlarmKind,
+    val requestCode: Int,
+    val jumuah: Boolean,
+    val sound: String? = null,
+)
 
 fun PrayerTimes.of(p: Prayer): String = when (p) {
     Prayer.FAJR -> fajr; Prayer.DHUHR -> dhuhr; Prayer.ASR -> asr; Prayer.MAGHRIB -> maghrib; Prayer.ISHA -> isha
@@ -49,7 +74,7 @@ object AdhanPlanner {
             val s = settings.of(p)
             val jumuah = p == Prayer.DHUHR && date.dayOfWeek == DayOfWeek.FRIDAY
             fun add(at: Instant, k: AlarmKind) {
-                if (at.isAfter(now)) out += PlannedAlarm(at, date, p, k, requestCode(date, p, k), jumuah)
+                if (at.isAfter(now)) out += PlannedAlarm(at, date, p, k, requestCode(date, p, k), jumuah, s.soundFor(k))
             }
             s.preReminderMinutes?.takeIf { it > 0 }?.let { add(t.minusSeconds(it * 60L), AlarmKind.PRE_REMINDER) }
             if (s.adhanEnabled) add(t, AlarmKind.ADHAN)

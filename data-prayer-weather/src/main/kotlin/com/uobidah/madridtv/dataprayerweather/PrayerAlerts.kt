@@ -34,9 +34,23 @@ class PrayerAlertBinder(
     private val store: PrayerSettingsStore,
     private val sink: PrayerAlarmSink,
     private val now: () -> Instant,
-    private val zone: ZoneId,
+    zone: ZoneId,
     private val days: () -> Map<LocalDate, PrayerTimes>,
 ) {
+    /** The zone the alarms are planned in. It moves when the device does. */
+    var zone: ZoneId = zone
+        private set
+
+    /**
+     * The device changed timezone. The host calls this from its ACTION_TIMEZONE_CHANGED receiver: the same stored
+     * settings are re-planned in the new zone and the alarms move with it, instead of ringing at the old wall clock
+     * until something else happens to refresh.
+     */
+    fun onTimeZoneChanged(newZone: ZoneId): List<PlannedAlarm> {
+        if (newZone == zone) return lastPlan
+        zone = newZone
+        return refresh()
+    }
     /** What was last registered, so the next refresh knows which codes became stale. */
     var lastPlan: List<PlannedAlarm> = emptyList()
         private set

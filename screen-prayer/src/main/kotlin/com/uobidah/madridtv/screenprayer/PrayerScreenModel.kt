@@ -33,6 +33,11 @@ data class PrayerScreenInput(
     val tomorrow: PrayerTimes?,
     /** The owner's own switches and minutes, as stored. */
     val settings: PrayerSettings = PrayerSettings.DEFAULT,
+    /**
+     * Whether the iqama alarm will make a sound, as the host reports it from the app's own iqama setting. This module
+     * does not own that switch, so it prints what the host says instead of assuming either way.
+     */
+    val iqamaSound: Boolean = false,
 )
 
 data class PrayerRow(

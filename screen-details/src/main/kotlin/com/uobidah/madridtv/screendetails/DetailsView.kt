@@ -21,6 +21,7 @@ import com.uobidah.madridtv.designkit.FocusFrame
 import com.uobidah.madridtv.designkit.Gradients
 import com.uobidah.madridtv.designkit.Palette
 import com.uobidah.madridtv.designkit.Space
+import com.uobidah.madridtv.designkit.Stage
 import com.uobidah.madridtv.designkit.Txt
 import com.uobidah.madridtv.designkit.Type
 import com.uobidah.madridtv.designkit.dp
@@ -32,6 +33,22 @@ import com.uobidah.madridtv.designkit.dp
  * lineups in grids. On a narrow screen everything stacks.
  */
 class DetailsView(context: Context) : FrameLayout(context) {
+    /**
+     * The page's answer to "how wide are you": the kit's 1280-unit surface, in pixels.
+     *
+     * A host may ask instead of assign - PageFit measures its content with an UNSPECIFIED width and scales that answer
+     * to the window. This page used to answer with its own collapsed width, the width its weighted header row falls to
+     * when nothing says how much room there is, about 240 dp whatever the window; the host then drew that sliver at
+     * five times the size, which put the club names one letter per line down the edge and the crests and score past the
+     * bottom of the screen. The answer is now the same 1280 units TvStage gives every other screen, so a host's scale
+     * is the scale the rest of the app is drawn at, and a host that assigns a width still gets its own width back.
+     */
+    override fun onMeasure(wSpec: Int, hSpec: Int) {
+        val w = if (MeasureSpec.getMode(wSpec) == MeasureSpec.UNSPECIFIED)
+            MeasureSpec.makeMeasureSpec((Stage.W_DP * resources.displayMetrics.density).toInt(), MeasureSpec.EXACTLY) else wSpec
+        super.onMeasure(w, hSpec)
+    }
+
     /** Scroll margin: when focus scrolls a card into view, keep it clear of the pinned strip and tab chips. */
     internal inner class PageScroll : ScrollView(context) {
         var edgePx = 0

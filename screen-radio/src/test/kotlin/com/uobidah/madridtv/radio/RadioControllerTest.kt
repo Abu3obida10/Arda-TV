@@ -9,16 +9,21 @@ import org.junit.Test
 /** The state machine on its own: no device, no player, no view. */
 class RadioControllerTest {
 
+    /** Three stations, so the D-pad walk and the focus rules are tested on a list that can actually be walked. */
+    private val fixture = listOf(RadioStations.CAIRO_QURAN, RadioStations.ABDULBASIT, RadioStations.HUSSARY)
+
     private fun controller(): Pair<RadioController, FakeEngine> {
         val engine = FakeEngine()
-        return RadioController(RadioStations.ALL, engine) to engine
+        return RadioController(fixture, engine) to engine
     }
+
+    private fun rows(n: Int = 3) = (0 until n).map { Control.StationRow(it) }
 
     @Test
     fun idleDrawsOnlyTheStationRows() {
         val (c, _) = controller()
         assertEquals(RadioStatus.IDLE, c.status)
-        assertEquals(listOf(Control.StationRow(0)), c.controls())
+        assertEquals(rows(), c.controls())
     }
 
     @Test
@@ -62,7 +67,7 @@ class RadioControllerTest {
         e.failed("EDGE_DOWN_TOO")
         assertEquals(RadioStatus.ERROR, c.status)
         assertEquals("EDGE_DOWN_TOO", c.errorText)
-        assertEquals(listOf(Control.StationRow(0), Control.Retry), c.controls())
+        assertEquals(rows() + Control.Retry, c.controls())
         assertFalse("no play button while failed", c.controls().contains(Control.PlayPause))
     }
 
@@ -84,7 +89,7 @@ class RadioControllerTest {
         val (c, e) = controller()
         c.select(0)
         e.playing()
-        c.key(HKey.DOWN)
+        repeat(3) { c.key(HKey.DOWN) }
         assertEquals(Control.PlayPause, c.focus)
         c.key(HKey.OK)
         assertEquals(RadioStatus.PAUSED, c.status)
@@ -116,7 +121,7 @@ class RadioControllerTest {
         assertEquals(RadioStatus.IDLE, c.status)
         assertNull(c.nowPlaying)
         assertEquals(1, e.stops)
-        assertEquals(listOf(Control.StationRow(0)), c.controls())
+        assertEquals(rows(), c.controls())
     }
 
     @Test
@@ -126,9 +131,15 @@ class RadioControllerTest {
         e.playing()
         assertEquals(Control.StationRow(0), c.focus)
         assertTrue(c.key(HKey.DOWN))
+        assertEquals(Control.StationRow(1), c.focus)
+        assertTrue(c.key(HKey.DOWN))
+        assertEquals(Control.StationRow(2), c.focus)
+        assertTrue(c.key(HKey.DOWN))
         assertEquals(Control.PlayPause, c.focus)
         assertFalse("nothing below the button", c.key(HKey.DOWN))
         assertTrue(c.key(HKey.UP))
+        assertEquals(Control.StationRow(2), c.focus)
+        repeat(2) { assertTrue(c.key(HKey.UP)) }
         assertEquals(Control.StationRow(0), c.focus)
         assertFalse("nothing above the first row", c.key(HKey.UP))
     }
@@ -144,10 +155,10 @@ class RadioControllerTest {
         val (c, e) = controller()
         c.select(0)
         e.playing()
-        c.key(HKey.DOWN)
+        repeat(3) { c.key(HKey.DOWN) }
         assertEquals(Control.PlayPause, c.focus)
         c.stop()
-        assertEquals(Control.StationRow(0), c.focus)
+        assertEquals("the focus goes back to the station it was acting on", Control.StationRow(0), c.focus)
         assertTrue(c.controls().contains(c.focus))
     }
 

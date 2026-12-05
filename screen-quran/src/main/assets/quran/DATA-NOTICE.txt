@@ -1,0 +1,3 @@
+Surah names, page ranges, reciter names, riwaya names and audio server paths in this folder are a snapshot of the
+public mp3quran.net API v3 (/suwar and /reciters, language=ar), fetched 2026-12-04. The API states no licence.
+Only names, numbers and URLs are bundled. No audio and no Quran text is bundled in this module.

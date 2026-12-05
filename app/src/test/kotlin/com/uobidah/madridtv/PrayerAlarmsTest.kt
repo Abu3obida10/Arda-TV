@@ -8,6 +8,9 @@ import com.uobidah.madridtv.dataprayerweather.AdhanPlanner
 import com.uobidah.madridtv.dataprayerweather.AlarmKind
 import com.uobidah.madridtv.dataprayerweather.Prayer
 import com.uobidah.madridtv.dataprayerweather.PrayerSetting
+import com.uobidah.madridtv.dataprayerweather.PrayerSettings
+import com.uobidah.madridtv.dataprayerweather.PrayerSoundSlot
+import com.uobidah.madridtv.dataprayerweather.PrefsPrayerSettingsStore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -47,8 +50,33 @@ class PrayerAlarmsTest {
         return shadowOf(am).scheduledAlarms.map { it.triggerAtTime }.sorted()
     }
 
+    /** The intent the device would deliver for this prayer and kind, taken from the alarm the planner actually set. */
+    private fun deliveredIntent(p: Prayer, k: AlarmKind): Intent {
+        val am = ctx.getSystemService(AlarmManager::class.java)
+        val pi = shadowOf(am).scheduledAlarms.map { it.operation }.first { candidate ->
+            val i = shadowOf(candidate).savedIntent
+            i.getIntExtra(PrayerAlarmReceiver.EXTRA_PRAYER, -1) == p.ordinal &&
+                i.getIntExtra(PrayerAlarmReceiver.EXTRA_KIND, -1) == k.ordinal
+        }
+        return shadowOf(pi).savedIntent
+    }
+
+    /** What the player was asked to play when the device delivered this alarm. */
+    private fun playsWhenDelivered(p: Prayer, k: AlarmKind): List<String?> {
+        val intent = deliveredIntent(p, k)
+        val played = ArrayList<String?>()
+        val before = AdhanAudio.play
+        AdhanAudio.play = { _, voice -> played += voice }
+        try {
+            PrayerAlarmReceiver().onReceive(ctx, intent)
+        } finally {
+            AdhanAudio.play = before
+        }
+        return played
+    }
+
     private fun planned(days: Map<LocalDate, PrayerTimes>): List<Long> =
-        AdhanPlanner.plan(Instant.now(), zone, days, PrayerAlarmStore(ctx).settings()).map { it.at.toEpochMilli() }.sorted()
+        AdhanPlanner.plan(Instant.now(), zone, days, PrayerAlarms(ctx).plannedSettings()).map { it.at.toEpochMilli() }.sorted()
 
     @Test
     fun theStoreRoundTripsTheTimesAndTheSwitches() {
@@ -97,6 +125,54 @@ class PrayerAlarmsTest {
         assertTrue("the adhan channel exists", channel != null)
         assertNull("the adhan channel must be silent", channel?.sound)
         assertEquals("the recording is played exactly once", 1, played)
+    }
+
+    /**
+     * The sound that reaches the player is the one the plan chose for that prayer, delivered through the alarm the
+     * device actually holds. Not "the field is set": the id handed to the player is compared with the file he chose, so
+     * a plan that carries a sound and a ring that ignores it fails here.
+     */
+    @Test
+    fun theAdhanPlaysTheFileThePlanChoseForThatPrayer() {
+        PrefsPrayerSettingsStore(ctx).write(
+            PrayerSettings(soundOverrides = mapOf(Prayer.MAGHRIB to mapOf(PrayerSoundSlot.ADHAN to "murattal"))),
+        )
+        PrayerAlarms(ctx).plan(mapOf(today to timesLater(2)), zone)
+        assertEquals("the adhan played something other than the file he chose for المغرب", listOf<String?>("murattal"), playsWhenDelivered(Prayer.MAGHRIB, AlarmKind.ADHAN))
+        assertEquals("the default was not kept for a prayer he did not touch", listOf<String?>(PrayerSettings.DEFAULT.adhanVoice), playsWhenDelivered(Prayer.FAJR, AlarmKind.ADHAN))
+    }
+
+    /** The iqama is a file of its own now, not the TV's notification tone, and its channel carries no second sound. */
+    @Test
+    fun theIqamaPlaysItsOwnFileAndTheChannelIsSilent() {
+        PrefsPrayerSettingsStore(ctx).write(PrayerSettings(iqamaSound = "gong"))
+        PrayerAlarms(ctx).plan(mapOf(today to timesLater(2)), zone)
+        assertEquals("the iqama did not play the file he chose", listOf<String?>("gong"), playsWhenDelivered(Prayer.MAGHRIB, AlarmKind.IQAMA))
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        assertNull("the iqama channel must not add the system tone under the file", nm.getNotificationChannel("prayer_alarms_silent")?.sound)
+    }
+
+    /**
+     * The morning after the update, the alarms already in AlarmManager were set by the build he has now: they carry a
+     * prayer and a kind and no sound. That path must play the prayer's own file, not silence.
+     */
+    @Test
+    fun anAlarmSetByAnOlderBuildWithNoSoundExtraPlaysThePrayersOwnFile() {
+        PrefsPrayerSettingsStore(ctx).write(
+            PrayerSettings(soundOverrides = mapOf(Prayer.FAJR to mapOf(PrayerSoundSlot.ADHAN to "murattal"))),
+        )
+        val old = Intent()
+            .putExtra(PrayerAlarmReceiver.EXTRA_PRAYER, Prayer.FAJR.ordinal)
+            .putExtra(PrayerAlarmReceiver.EXTRA_KIND, AlarmKind.ADHAN.ordinal)
+        val played = ArrayList<String?>()
+        val before = AdhanAudio.play
+        AdhanAudio.play = { _, voice -> played += voice }
+        try {
+            PrayerAlarmReceiver().onReceive(ctx, old)
+        } finally {
+            AdhanAudio.play = before
+        }
+        assertEquals("an alarm with no sound extra rang something other than the prayer's own file", listOf<String?>("murattal"), played)
     }
 
     @Test

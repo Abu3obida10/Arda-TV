@@ -98,6 +98,117 @@ class PrayerSettingsTest {
         assertTrue(after.withAdhan(Prayer.MAGHRIB, true).adhanOn(Prayer.MAGHRIB))
     }
 
+    /** Three sounds, each with a default every prayer follows and a prayer's own file when he wants one different. */
+    @Test fun everyPrayerFollowsTheDefaultUntilItIsGivenItsOwnFile() {
+        val plain = PrayerSettings(alertSound = "bell", adhanVoice = "murattal", iqamaSound = "gong")
+        Prayer.values().forEach { p ->
+            assertEquals("bell", plain.soundFor(p, PrayerSoundSlot.ALERT))
+            assertEquals("murattal", plain.soundFor(p, PrayerSoundSlot.ADHAN))
+            assertEquals("gong", plain.soundFor(p, PrayerSoundSlot.IQAMA))
+            assertFalse(plain.hasOwnSound(p, PrayerSoundSlot.ADHAN))
+        }
+        val own = plain.withSound(Prayer.FAJR, PrayerSoundSlot.ADHAN, "calm")
+        assertEquals("calm", own.soundFor(Prayer.FAJR, PrayerSoundSlot.ADHAN))
+        assertEquals("the default moved", "murattal", own.adhanVoice)
+        assertEquals("murattal", own.soundFor(Prayer.DHUHR, PrayerSoundSlot.ADHAN))
+        assertTrue(own.hasOwnSound(Prayer.FAJR, PrayerSoundSlot.ADHAN))
+        assertEquals(1, own.overrideCount())
+        // Back to the default removes the entry instead of storing the default's own id as an override.
+        val back = own.backToDefault(Prayer.FAJR, PrayerSoundSlot.ADHAN)
+        assertFalse(back.hasOwnSound(Prayer.FAJR, PrayerSoundSlot.ADHAN))
+        assertEquals("murattal", back.soundFor(Prayer.FAJR, PrayerSoundSlot.ADHAN))
+        assertEquals(0, back.overrideCount())
+        assertEquals(own, own.backToDefaults(Prayer.FAJR).let { own })
+    }
+
+    /** Setting the default from the sounds page leaves every prayer that has its own file alone. */
+    @Test fun movingTheDefaultDoesNotTouchAPrayerThatHasItsOwnFile() {
+        val s = PrayerSettings().withSound(Prayer.ASR, PrayerSoundSlot.ADHAN, "murattal")
+            .withSound(null, PrayerSoundSlot.ADHAN, "calm")
+        assertEquals("calm", s.adhanVoice)
+        assertEquals("murattal", s.soundFor(Prayer.ASR, PrayerSoundSlot.ADHAN))
+        assertEquals("calm", s.soundFor(Prayer.MAGHRIB, PrayerSoundSlot.ADHAN))
+    }
+
+    /** A file that may not play a slot is not stored for it: an adhan never becomes the iqama sound. */
+    @Test fun aFileTheSlotMayNotPlayIsNeverStored() {
+        val s = PrayerSettings().withSound(null, PrayerSoundSlot.IQAMA, PrayerSoundCatalog.DEFAULT_ADHAN)
+        assertEquals(PrayerSoundCatalog.DEFAULT_IQAMA, s.iqamaSound)
+        val t = PrayerSettings().withSound(Prayer.FAJR, PrayerSoundSlot.ALERT, "murattal")
+        assertEquals(PrayerSoundCatalog.DEFAULT_ALERT, t.soundFor(Prayer.FAJR, PrayerSoundSlot.ALERT))
+    }
+
+    /** The three sounds and every override survive the store, and a key naming a file the slot may not play is ignored. */
+    @Test fun theSoundsRoundTripAndAForeignFileIsNotAnOverride() {
+        val s = PrayerSettings(alertSound = "bell", iqamaSound = "gong")
+            .withSound(Prayer.FAJR, PrayerSoundSlot.ADHAN, "murattal")
+            .withSound(Prayer.ISHA, PrayerSoundSlot.IQAMA, "chime")
+        val map = PrayerSettingsCodec.encode(s)
+        assertEquals(s, PrayerSettingsCodec.decode { map[it] })
+        assertEquals("bell", map[PrayerSettingsCodec.KEY_ALERT_SOUND])
+        // The default is untouched: only Fajr was given a file of its own.
+        assertEquals("calm", map[PrayerSettingsCodec.KEY_ADHAN_SOUND])
+        assertEquals("gong", map[PrayerSettingsCodec.KEY_IQAMA_SOUND])
+        assertEquals("murattal", map[PrayerSettingsCodec.overrideKey(PrayerSoundSlot.ADHAN, Prayer.FAJR)])
+        // An adhan under a prayer's iqama key is not an override: that prayer keeps following the default.
+        val foreign = map + (PrayerSettingsCodec.overrideKey(PrayerSoundSlot.IQAMA, Prayer.ASR) to "murattal")
+        val read = PrayerSettingsCodec.decode { foreign[it] }
+        assertFalse(read.hasOwnSound(Prayer.ASR, PrayerSoundSlot.IQAMA))
+        assertEquals("he keeps the default he set", "gong", read.soundFor(Prayer.ASR, PrayerSoundSlot.IQAMA))
+        // A file nothing ships under is absent too.
+        val junk = map + (PrayerSettingsCodec.overrideKey(PrayerSoundSlot.ADHAN, Prayer.DHUHR) to "nope")
+        assertFalse(PrayerSettingsCodec.decode { junk[it] }.hasOwnSound(Prayer.DHUHR, PrayerSoundSlot.ADHAN))
+    }
+
+    /** A prayer's own minutes round trip, an off of his own survives as his own, and the plan carries them per prayer. */
+    @Test fun aPrayersOwnMinutesRoundTripAndReachThePlannerInput() {
+        val s = PrayerSettings()
+            .withMinutes(Prayer.FAJR, PrayerMinuteSlot.ALERT, 20)
+            .withMinutes(Prayer.ISHA, PrayerMinuteSlot.IQAMA, null)
+        val map = PrayerSettingsCodec.encode(s)
+        assertEquals(s, PrayerSettingsCodec.decode { map[it] })
+        assertEquals("20", map[PrayerSettingsCodec.minuteOverrideKey(PrayerMinuteSlot.ALERT, Prayer.FAJR)])
+        assertEquals("0 is off, so his own off survives", "0", map[PrayerSettingsCodec.minuteOverrideKey(PrayerMinuteSlot.IQAMA, Prayer.ISHA)])
+        val e = s.effective()
+        assertEquals(20, e.of(Prayer.FAJR).preReminderMinutes)
+        assertEquals("another prayer moved", 10, e.of(Prayer.DHUHR).preReminderMinutes)
+        assertNull(e.of(Prayer.ISHA).iqamaDelayMinutes)
+        assertEquals(5, e.of(Prayer.MAGHRIB).iqamaDelayMinutes)
+        assertEquals("the defaults did not move", 10, s.leadMinutes)
+        assertEquals(5, s.iqamaMinutes)
+        // A number above the ceiling is not an override: that prayer follows the default rather than a clamped value.
+        val high = map + (PrayerSettingsCodec.minuteOverrideKey(PrayerMinuteSlot.ALERT, Prayer.DHUHR) to "999")
+        assertFalse(PrayerSettingsCodec.decode { high[it] }.hasOwnMinutes(Prayer.DHUHR, PrayerMinuteSlot.ALERT))
+        // And back to the default removes the entry rather than storing the default's number as an override.
+        val back = s.backToMinutesDefault(Prayer.FAJR, PrayerMinuteSlot.ALERT)
+        assertFalse(back.hasOwnMinutes(Prayer.FAJR, PrayerMinuteSlot.ALERT))
+        assertEquals(10, back.minutesFor(Prayer.FAJR, PrayerMinuteSlot.ALERT))
+    }
+
+    /** A store written before the slots existed keeps the adhan he chose, under the key that build wrote. */
+    @Test fun anOldStoreKeepsTheAdhanItChose() {
+        val old = mapOf(PrayerSettingsCodec.KEY_VOICE to "murattal", PrayerSettingsCodec.KEY_LEAD to "20")
+        val read = PrayerSettingsCodec.decode { old[it] }
+        assertEquals("murattal", read.adhanVoice)
+        assertEquals(20, read.leadMinutes)
+        assertEquals(PrayerSoundCatalog.DEFAULT_ALERT, read.alertSound)
+        assertEquals(PrayerSoundCatalog.DEFAULT_IQAMA, read.iqamaSound)
+    }
+
+    /** The planner's input carries the three files of each prayer, resolved, so the plan cannot disagree with a row. */
+    @Test fun thePlannerInputCarriesEachPrayersOwnThreeFiles() {
+        val s = PrayerSettings(alertSound = "bell", iqamaSound = "gong")
+            .withSound(Prayer.ASR, PrayerSoundSlot.IQAMA, "chime")
+        val e = s.effective()
+        assertEquals("bell", e.of(Prayer.DHUHR).alertSound)
+        assertEquals(PrayerSoundCatalog.DEFAULT_ADHAN, e.of(Prayer.DHUHR).adhanSound)
+        assertEquals("gong", e.of(Prayer.DHUHR).iqamaSound)
+        assertEquals("chime", e.of(Prayer.ASR).iqamaSound)
+        assertEquals("gong", e.of(Prayer.MAGHRIB).iqamaSound)
+        assertEquals("bell", e.of(Prayer.ASR).soundFor(AlarmKind.PRE_REMINDER))
+        assertEquals("chime", e.of(Prayer.ASR).soundFor(AlarmKind.IQAMA))
+    }
+
     /** The value a control wrote is the value the next reader gets: the store, not the screen, is what the host reads. */
     @Test fun theRealStoreKeepsTheValueForTheNextReader() {
         val context = RuntimeEnvironment.getApplication()

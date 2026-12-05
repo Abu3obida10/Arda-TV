@@ -11,8 +11,11 @@ import android.content.Intent
 import android.os.Build
 import com.uobidah.madridtv.contracts.PrayerTimes
 import com.uobidah.madridtv.dataprayerweather.AdhanPlanner
+import com.uobidah.madridtv.dataprayerweather.AdhanSettings
 import com.uobidah.madridtv.dataprayerweather.AlarmKind
 import com.uobidah.madridtv.dataprayerweather.Prayer
+import com.uobidah.madridtv.dataprayerweather.PrayerMinuteSlot
+import com.uobidah.madridtv.dataprayerweather.PrayerSoundSlot
 import com.uobidah.madridtv.dataprayerweather.PrefsPrayerSettingsStore
 import java.time.Instant
 import java.time.LocalDate
@@ -34,14 +37,33 @@ class PrayerAlarms(private val context: Context) {
      */
     private val voiceStore = PrefsPrayerSettingsStore(context)
 
+    /**
+     * The switches and minutes come from the alarm store; the three files come from the store the prayer settings panel
+     * writes, including a prayer's own choice. Without this merge the planner would always hand out the catalogue's
+     * defaults, and a sound he chose would never reach an alarm.
+     */
+    fun plannedSettings(): AdhanSettings {
+        val base = store.settings()
+        val sounds = voiceStore.read()
+        return AdhanSettings(base.perPrayer.mapValues { (p, s) ->
+            s.copy(
+                preReminderMinutes = sounds.minutesFor(p, PrayerMinuteSlot.ALERT),
+                iqamaDelayMinutes = sounds.minutesFor(p, PrayerMinuteSlot.IQAMA),
+                alertSound = sounds.soundFor(p, PrayerSoundSlot.ALERT),
+                adhanSound = sounds.soundFor(p, PrayerSoundSlot.ADHAN),
+                iqamaSound = sounds.soundFor(p, PrayerSoundSlot.IQAMA),
+            )
+        })
+    }
+
     /** Plans from times the app has just read, and remembers them so a ring or a boot can re-plan without a network. */
     fun plan(days: Map<LocalDate, PrayerTimes>, zone: ZoneId) {
         if (days.isEmpty()) return
         store.saveTimes(days, zone.id)
         cancelScheduled()
-        val wanted = AdhanPlanner.plan(Instant.now(), zone, days, store.settings())
+        val wanted = AdhanPlanner.plan(Instant.now(), zone, days, plannedSettings())
         for (a in wanted) {
-            val pi = intentFor(a.requestCode, a.prayer, a.kind, a.jumuah)
+            val pi = intentFor(a.requestCode, a.prayer, a.kind, a.jumuah, a.sound)
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()) {
                 am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, a.at.toEpochMilli(), pi)
             } else {
@@ -88,33 +110,50 @@ class PrayerAlarms(private val context: Context) {
         store.saveScheduled(emptyList())
     }
 
-    private fun intentFor(requestCode: Int, p: Prayer, k: AlarmKind, jumuah: Boolean): PendingIntent {
+    private fun intentFor(requestCode: Int, p: Prayer, k: AlarmKind, jumuah: Boolean, sound: String?): PendingIntent {
         val i = Intent(context, PrayerAlarmReceiver::class.java)
             .putExtra(PrayerAlarmReceiver.EXTRA_PRAYER, p.ordinal)
             .putExtra(PrayerAlarmReceiver.EXTRA_KIND, k.ordinal)
             .putExtra(PrayerAlarmReceiver.EXTRA_JUMMAH, jumuah)
+            // The file this alarm plays travels with it: the ring reads the plan's own choice instead of guessing from a
+            // setting that may have moved since the alarm was set.
+            .putExtra(PrayerAlarmReceiver.EXTRA_SOUND, sound)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
         return PendingIntent.getBroadcast(context, requestCode, i, flags)
     }
 
-    /** Rings: the recording for the adhan, a short notification for the reminder and the iqama. */
-    fun ring(p: Prayer, k: AlarmKind, jumuah: Boolean) {
+    /** The slot whose file an alarm of this kind plays. */
+    private fun slotOf(k: AlarmKind): PrayerSoundSlot = when (k) {
+        AlarmKind.PRE_REMINDER -> PrayerSoundSlot.ALERT
+        AlarmKind.ADHAN -> PrayerSoundSlot.ADHAN
+        AlarmKind.IQAMA -> PrayerSoundSlot.IQAMA
+    }
+
+    /**
+     * Rings: the notification, and the file this alarm was planned with. [sound] is what the plan put in the intent; a
+     * null (an alarm set by an older build) falls back to the prayer's own file in the settings store, never to silence
+     * and never to the TV's tone.
+     */
+    fun ring(p: Prayer, k: AlarmKind, jumuah: Boolean, sound: String? = null) {
         val title = titleFor(p, jumuah)
         val body = bodyFor(k)
         // The notification goes up whatever happens to the sound: a silent adhan is still a prayer time, and a missing
         // file must not turn the alarm into nothing at all.
-        runCatching { notify(title, body, silent = k == AlarmKind.ADHAN) }
-        // The voice is the one the prayer settings panel names, read from the same store the planner reads. An id nothing
-        // ships under resolves to the default inside the catalogue, so a stale setting rings the default rather than
-        // nothing.
-        if (k == AlarmKind.ADHAN) runCatching { AdhanAudio.play(context, voiceStore.read().adhanVoice) }
+        // Every kind now plays a bundled file of its own, so the notification is silent for all three: a system tone
+        // under the recording is a second sound he did not choose.
+        runCatching { notify(title, body, silent = true) }
+        // The file is the one the plan chose for this prayer and this kind, carried in the alarm's own intent. An id
+        // nothing ships under resolves to the slot's default inside the catalogue, so a stale setting rings the default
+        // rather than nothing.
+        val file = sound ?: voiceStore.read().soundFor(p, slotOf(k))
+        runCatching { AdhanAudio.play(context, file) }
     }
 
     private fun notify(title: String, body: String, silent: Boolean) {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        // Two channels, because the channel owns the sound on Android 8 and above: the adhan's channel is silent, since the
-        // recording is played by AdhanAudio and the TV's own notification tone must never stand in for it. The reminder and
-        // the iqama are short notifications and keep the system tone.
+        // Two channels, because the channel owns the sound on Android 8 and above: the silent one is used for all three
+        // kinds, since every one of them now plays a bundled file of its own through AdhanAudio and the TV's own tone
+        // must never sound under it. The alert channel is kept for a notification that has no file of its own.
         val channel = if (silent) CHANNEL_SILENT else CHANNEL_ALERT
         if (nm.getNotificationChannel(channel) == null) {
             nm.createNotificationChannel(NotificationChannel(channel, TITLES_CHANNEL, NotificationManager.IMPORTANCE_HIGH).apply {
@@ -191,7 +230,7 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         val p = Prayer.values().getOrNull(intent.getIntExtra(EXTRA_PRAYER, -1)) ?: return
         val k = AlarmKind.values().getOrNull(intent.getIntExtra(EXTRA_KIND, -1)) ?: return
         val alarms = PrayerAlarms(context)
-        alarms.ring(p, k, intent.getBooleanExtra(EXTRA_JUMMAH, false))
+        alarms.ring(p, k, intent.getBooleanExtra(EXTRA_JUMMAH, false), intent.getStringExtra(EXTRA_SOUND))
         runCatching { alarms.replanFromCache() }
     }
 
@@ -200,6 +239,9 @@ class PrayerAlarmReceiver : BroadcastReceiver() {
         const val EXTRA_PRAYER = "prayer"
         const val EXTRA_KIND = "kind"
         const val EXTRA_JUMMAH = "jumuah"
+
+        /** The bundled file this alarm plays, as the plan chose it. */
+        const val EXTRA_SOUND = "sound"
     }
 }
 

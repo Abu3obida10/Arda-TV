@@ -101,6 +101,40 @@ class PrayerAlertsTest {
         assertEquals("murattal", binder(store).settings().adhanVoice)
     }
 
+    /** Every alarm in the plan carries the file of its own slot, and a prayer's own file reaches only that prayer. */
+    @Test fun theSoundOfEachAlarmReachesThePlan() {
+        val sink = RecordingSink()
+        val store = MemoryPrayerSettingsStore(PrayerSettings(alertSound = "bell", iqamaSound = "gong"))
+        val b = binder(store, sink)
+        b.refresh()
+        assertEquals("bell", b.alarmAt(Prayer.DHUHR, AlarmKind.PRE_REMINDER)!!.sound)
+        assertEquals(PrayerSoundCatalog.DEFAULT_ADHAN, b.alarmAt(Prayer.DHUHR, AlarmKind.ADHAN)!!.sound)
+        assertEquals("gong", b.alarmAt(Prayer.DHUHR, AlarmKind.IQAMA)!!.sound)
+
+        // The panel's own API: one prayer gets a file of its own, and only its alarm moves.
+        b.change(b.settings().withSound(Prayer.ASR, PrayerSoundSlot.ADHAN, "murattal"))
+        assertEquals("murattal", b.alarmAt(Prayer.ASR, AlarmKind.ADHAN)!!.sound)
+        assertEquals("murattal", sink.set[b.alarmAt(Prayer.ASR, AlarmKind.ADHAN)!!.requestCode]!!.sound)
+        assertEquals(PrayerSoundCatalog.DEFAULT_ADHAN, b.alarmAt(Prayer.MAGHRIB, AlarmKind.ADHAN)!!.sound)
+        assertEquals("the default did not move", PrayerSoundCatalog.DEFAULT_ADHAN, b.settings().adhanVoice)
+        assertEquals("murattal", binder(store).settings().soundFor(Prayer.ASR, PrayerSoundSlot.ADHAN))
+    }
+
+    /** A device that changes timezone re-plans: the same stored settings, the same codes, the new zone's instants. */
+    @Test fun aTimezoneChangeMovesTheAlarmsToTheNewZone() {
+        val sink = RecordingSink()
+        val b = binder(sink = sink)
+        b.refresh()
+        val code = b.alarmAt(Prayer.DHUHR, AlarmKind.ADHAN)!!.requestCode
+        val cairo = b.alarmAt(Prayer.DHUHR, AlarmKind.ADHAN)!!.at
+        b.onTimeZoneChanged(ZoneId.of("Asia/Riyadh"))
+        val riyadh = b.alarmAt(Prayer.DHUHR, AlarmKind.ADHAN)!!.at
+        assertEquals("11:47 in Riyadh is an hour before 11:47 in Cairo", cairo.minusSeconds(3600), riyadh)
+        assertEquals("the same alarm code must hold the new instant", riyadh, sink.set[code]!!.at)
+        assertTrue("nothing became stale, so nothing is cancelled", sink.cancelled.isEmpty())
+        assertEquals("the zone the binder plans in moved", ZoneId.of("Asia/Riyadh"), b.zone)
+    }
+
     @Test fun aRefreshWithTheSameSettingsKeepsTheSameAlarmsAndCancelsNothing() {
         val sink = RecordingSink()
         val b = binder(sink = sink)

@@ -21,7 +21,9 @@ import com.uobidah.madridtv.designkit.Palette
 import com.uobidah.madridtv.designkit.Radius
 import com.uobidah.madridtv.designkit.Space
 import com.uobidah.madridtv.designkit.Type
+import kotlin.math.cos
 import kotlin.math.min
+import kotlin.math.sin
 
 /**
  * The radio screen: a station column on the right, the now-playing panel on the left, one button that does what
@@ -153,7 +155,9 @@ class RadioScreen(
         val (sp, color, face) = when (role) {
             TextRole.TITLE -> Triple(Type.HERO, Palette.gold300, display)
             TextRole.HINT -> Triple(Type.CAPTION, Palette.textMuted, kufi)
-            TextRole.NAME -> Triple(Type.HEADLINE, Palette.textPrimary, display)
+            // Names are content, not display numerals: the text face covers every letter and harakah, and the
+            // geometric display face's flat terminals read as a cut word at row size.
+            TextRole.NAME -> Triple(Type.HEADLINE, Palette.textPrimary, kufi)
             TextRole.STATUS -> Triple(Type.BODY_L, if (failed) Palette.error else Palette.textSecondary, kufi)
             TextRole.DETAIL -> Triple(Type.CAPTION, Palette.liveText, kufi)
             TextRole.FOOTER -> Triple(Type.CAPTION, Palette.textMuted, kufi)
@@ -183,9 +187,53 @@ class RadioScreen(
         }
     }
 
-    private fun label(c: Canvas, role: TextRole, text: String, box: Rect, failed: Boolean, maxLines: Int = 1) {
+    /**
+     * The paint that makes [text]'s *ink* fit [box], and the ink box itself in stage units. A line box is not the
+     * ink: the display face's letters, their hamza and their descenders reach above and below it, so fitting a line
+     * box leaves the top and the bottom of the word outside the row. This measures the ink and fits that.
+     */
+    private fun fittedInk(role: TextRole, text: String, box: Rect): Triple<TextPaint, Rect, android.graphics.Rect> {
+        val p = paintFor(role, false)
+        val s = Digits.toLatin(text)
+        val r = android.graphics.Rect()
+        var sp = p.textSize
+        while (true) {
+            p.textSize = sp
+            p.getTextBounds(s, 0, s.length, r)
+            if ((r.height() <= box.h && r.width() <= box.w) || sp <= Type.MIN) break
+            sp -= 1f
+        }
+        val w = r.width().toFloat(); val h = r.height().toFloat()
+        val left = box.r - w
+        val top = box.t + (box.h - h) / 2f
+        return Triple(p, Rect(left, top, left + w, top + h), r)
+    }
+
+    /** One line, drawn from its measured ink box, so no letter is cut by the line box it was laid out in. */
+    private fun inkLabel(c: Canvas, role: TextRole, text: String, box: Rect, color: Int? = null) {
+        if (text.isEmpty()) return
+        val (p, ink, bounds) = fittedInk(role, text, box)
+        if (color != null) p.color = color
+        p.textAlign = Paint.Align.RIGHT
+        c.drawText(Digits.toLatin(text), box.r, ink.t - bounds.top, p)
+    }
+
+    /**
+     * The ink box a name will occupy inside a row, in stage units. Every row is the same height, so the render test
+     * measures each station's name against a row rather than against whichever page happens to be on screen.
+     */
+    internal fun nameInkForTest(name: String, row: Rect): Rect =
+        fittedInk(TextRole.NAME, name, rowNameBox(row)).second
+
+    private fun rowNameBox(r: Rect): Rect =
+        Rect(r.l + Space.XL, r.t + 6f, r.r - Space.XL, r.t + 62f)
+
+    private fun label(
+        c: Canvas, role: TextRole, text: String, box: Rect, failed: Boolean, maxLines: Int = 1, color: Int? = null
+    ) {
         if (text.isEmpty()) return
         val p = paintFor(role, failed)
+        if (color != null) p.color = color
         val l = fit(Digits.toLatin(text), box, p, maxLines)
         c.save()
         c.translate(box.r - box.w, box.t + (box.h - l.height) / 2f)
@@ -222,13 +270,27 @@ class RadioScreen(
                 rounded(c, Rect(cx - size * 0.34f, cy - size * 0.4f, cx - size * 0.1f, cy + size * 0.4f), 3f, color)
                 rounded(c, Rect(cx + size * 0.1f, cy - size * 0.4f, cx + size * 0.34f, cy + size * 0.4f), 3f, color)
             }
+            Glyph.NONE -> Unit
             Glyph.STOP -> rounded(c, Rect(cx - size * 0.32f, cy - size * 0.32f, cx + size * 0.32f, cy + size * 0.32f), 4f, color)
+            // A retry is a circle with a gap at the top and an arrowhead riding the arc into the gap. The old arc
+            // opened at three o'clock, and at button size that read as a letter C.
             Glyph.RETRY -> {
-                rect.set(cx - size * 0.36f, cy - size * 0.36f, cx + size * 0.36f, cy + size * 0.36f)
-                c.drawArc(rect, 40f, 280f, false, stroke)
-                p.moveTo(cx + size * 0.36f, cy - size * 0.36f)
-                p.lineTo(cx + size * 0.12f, cy - size * 0.5f)
-                p.lineTo(cx + size * 0.5f, cy - size * 0.12f)
+                val r = size * 0.36f
+                rect.set(cx - r, cy - r, cx + r, cy + r)
+                val from = 305.0
+                c.drawArc(rect, from.toFloat(), 290f, false, stroke)
+                val a = Math.toRadians(from)
+                val sx = cx + r * cos(a).toFloat()
+                val sy = cy + r * sin(a).toFloat()
+                val dx = -sin(a).toFloat()
+                val dy = cos(a).toFloat()
+                val px = -dy
+                val py = dx
+                val tip = size * 0.26f
+                val half = size * 0.17f
+                p.moveTo(sx + dx * tip, sy + dy * tip)
+                p.lineTo(sx + px * half, sy + py * half)
+                p.lineTo(sx - px * half, sy - py * half)
                 p.close()
                 c.drawPath(p, fill)
             }
@@ -237,13 +299,18 @@ class RadioScreen(
     }
 
     override fun onDraw(canvas: Canvas) {
-        val u = width / RadioLayout.W
-        canvas.save()
-        canvas.scale(u, u)
+        if (width <= 0 || height <= 0) return
+        // His window is 1559x720 and the stage is 1280x720. Scaling by width alone would push the footer and the last
+        // row past the bottom edge, so the whole stage is fitted inside the window and centred, and the background
+        // fills the window so the fit leaves no black bars.
+        val u = min(width / RadioLayout.W, height / RadioLayout.H)
         fill.alpha = 255
-        fill.shader = LinearGradient(0f, 0f, 0f, RadioLayout.H, Palette.bgDeep, Palette.bgRaise, Shader.TileMode.CLAMP)
-        canvas.drawRect(0f, 0f, RadioLayout.W, RadioLayout.H, fill)
+        fill.shader = LinearGradient(0f, 0f, 0f, height.toFloat(), Palette.bgDeep, Palette.bgRaise, Shader.TileMode.CLAMP)
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), fill)
         fill.shader = null
+        canvas.save()
+        canvas.translate((width - RadioLayout.W * u) / 2f, (height - RadioLayout.H * u) / 2f)
+        canvas.scale(u, u)
 
         val angle = if (controller.status == RadioStatus.LOADING) ((clock() / 8L) % 360L).toFloat() else 0f
         val plan = RadioLayout.plan(controller, angle)
@@ -256,25 +323,27 @@ class RadioScreen(
                 hairline(canvas, e.rect, Radius.PANEL, if (e.failed) Palette.liveSoft else Palette.stroke, 1f)
             }
             is Element.Row -> {
+                // Selected is the same gold as every other focused card in the app: the identity is royal blue and
+                // gold, and a second blue for "selected" reads as a third colour.
                 if (e.focused) {
-                    gradient(canvas, e.rect, Radius.CARD_S, Palette.accent500, Palette.accent700)
+                    gradient(canvas, e.rect, Radius.CARD_S, Palette.gold300, Palette.gold500)
                     focusRing(canvas, e.rect, Radius.CARD_S)
                 } else {
                     gradient(canvas, e.rect, Radius.CARD_S, Palette.card, Palette.bgRaise)
                     hairline(canvas, e.rect, Radius.CARD_S, Palette.stroke, 1f)
                 }
                 val pad = Space.XL
-                label(
-                    canvas, TextRole.NAME, e.name,
-                    Rect(e.rect.l + pad, e.rect.t + 10f, e.rect.r - pad, e.rect.t + 56f), false
-                )
+                inkLabel(canvas, TextRole.NAME, e.name, rowNameBox(e.rect), if (e.focused) Palette.textOnGold else null)
+                // The hint sits on the gold card when the row is selected, so it takes the on-gold ink: muted grey on
+                // gold is the one place in the list where a subtitle nearly disappears.
                 label(
                     canvas, TextRole.HINT, e.subtitle,
-                    Rect(e.rect.l + pad, e.rect.t + 58f, e.rect.r - pad, e.rect.b - 8f), false
+                    Rect(e.rect.l + pad, e.rect.t + 64f, e.rect.r - pad, e.rect.b - 6f), false,
+                    color = if (e.focused) Palette.textOnGold else null
                 )
                 if (e.playing) {
                     fill.shader = null
-                    fill.color = Palette.gold400
+                    fill.color = if (e.focused) Palette.textOnGold else Palette.gold400
                     canvas.drawCircle(e.rect.l + 20f, e.rect.cy, 7f, fill)
                 }
             }
@@ -286,12 +355,7 @@ class RadioScreen(
                 val ink = if (e.focused) Palette.textOnGold else Palette.gold300
                 glyph(canvas, e.glyph, e.rect.l + 64f, e.rect.cy, 40f, ink)
                 val textBox = Rect(e.rect.l + 110f, e.rect.t + 8f, e.rect.r - 32f, e.rect.b - 8f)
-                val p = paintFor(TextRole.BUTTON, false).apply { color = ink }
-                val l = fit(Digits.toLatin(e.label), textBox, p, 1)
-                canvas.save()
-                canvas.translate(textBox.r - textBox.w, textBox.t + (textBox.h - l.height) / 2f)
-                l.draw(canvas)
-                canvas.restore()
+                inkLabel(canvas, TextRole.BUTTON, e.label, textBox, ink)
             }
             is Element.Spinner -> {
                 stroke.shader = null
@@ -300,6 +364,18 @@ class RadioScreen(
                 stroke.strokeCap = Paint.Cap.ROUND
                 rect.set(e.cx - e.radius, e.cy - e.radius, e.cx + e.radius, e.cy + e.radius)
                 canvas.drawArc(rect, e.angleDeg, 270f, false, stroke)
+                stroke.strokeCap = Paint.Cap.BUTT
+            }
+            is Element.Cue -> {
+                stroke.shader = null
+                stroke.color = Palette.textMuted
+                stroke.strokeWidth = 3f
+                stroke.strokeCap = Paint.Cap.ROUND
+                val p = Path()
+                p.moveTo(e.cx - e.halfW * 0.7f, e.cy - e.halfH * 0.45f)
+                p.lineTo(e.cx, e.cy + e.halfH * 0.45f)
+                p.lineTo(e.cx + e.halfW * 0.7f, e.cy - e.halfH * 0.45f)
+                canvas.drawPath(p, stroke)
                 stroke.strokeCap = Paint.Cap.BUTT
             }
             is Element.Label -> {
