@@ -366,10 +366,10 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         // A goal the feed marks disallowed is not a goal: it is left out of the drawn list and out of every count here,
         // so a 2-1 card can never show three scorers. The published score already excludes it; the card must agree with
         // the number beside it.
-        // A goal the feed carries without a name is not a scorer: it was drawn as a bare minute, took one of the three
-        // rows the card reserves, and pushed a named goal off the card. The score beside it already carries the fact that
-        // the goal happened, so an unnamed entry is left out rather than given a row it cannot fill.
-        val list = all.filterNot { it.cancelled || it.name.isBlank() }
+        // A goal the feed carries without a name is still a goal, and the card has to account for every one the score
+        // beside it counts: leaving it out made a 3-1 card show two scorers, which reads as a missing goal. It keeps its
+        // row with the word هدف where the name would be, so nothing is invented and nothing is lost.
+        val list = all.filterNot { it.cancelled }
         if (list.isEmpty()) {
             // A side that scored and whose goals carry no names says so in words: the feed case, not an edge case. An
             // empty half beside a score reads as a missing line.
@@ -472,7 +472,8 @@ class MatchCardView(context: Context) : FrameLayout(context) {
          */
         internal fun goalLine(s: ScorerModel): String {
             val m = s.minute.trim()
-            return if (m.isEmpty()) s.name else s.name + "  " + LRM + m + LRM + LRM + "'" + LRM
+            val who = if (s.name.isBlank()) HomeText.GOAL else s.name
+            return if (m.isEmpty()) who else who + "  " + LRM + m + LRM + LRM + "'" + LRM
         }
     }
 }

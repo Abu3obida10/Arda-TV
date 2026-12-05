@@ -34,8 +34,11 @@ class CrestCache(
     private val maxPerPass: Int = 60,
     /** How long one pass may spend fetching, so a slow network delays a render by seconds and not by minutes. */
     private val passBudgetMs: Long = 4000L,
-    /** A crest that failed is retried after this long, so an offline pass is not the last word on a club. */
-    private val retryAfterMs: Long = 10 * 60 * 1000L
+    /**
+     * A crest that failed is retried after this long, so an offline pass is not the last word on a club. Two minutes, not
+     * ten: his card sat with three clubs missing for ten minutes after one slow pass, and a crest is a few kilobytes.
+     */
+    private val retryAfterMs: Long = 2 * 60 * 1000L
 ) : AmCrests, CrestArt {
 
     /**
