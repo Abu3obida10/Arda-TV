@@ -33,6 +33,15 @@ internal class Obj(private val o: JsonObj, val path: String, private val issues:
     fun strings(k: String): List<String>? = arr(k)?.mapIndexedNotNull { i, v ->
         if (v is JsonStr) v.value else { issues.add(ParseIssue("$path.$k[$i]", "expected string")); null }
     }
+    /**
+     * The first of these keys that is present and readable, else null. A producer that renames a key in either
+     * direction still reads: the h2h meetings moved from snake_case (date_utc, home_goals) to camelCase (dateUtc,
+     * homeGoals) in the published file, and reading only one spelling emptied the block for every match.
+     */
+    fun strAny(vararg ks: String): String? { for (k in ks) str(k)?.let { return it }; return null }
+    fun intAny(vararg ks: String): Int? { for (k in ks) int(k)?.let { return it }; return null }
+    fun timeAny(vararg ks: String): Long? { for (k in ks) time(k)?.let { return it }; return null }
+
     fun entries(): Map<String, JsonValue> = o.fields
     fun drop(why: String) { issues.add(ParseIssue(path, "row dropped: $why")) }
 }
@@ -182,8 +191,10 @@ object FeedParsers {
                 )
             }
             val h2h = o.obj("h2h")?.let { h ->
-                H2H(h.int("count"), (h.objs("meetings") ?: emptyList()).map { m ->
-                    H2HMeeting(m.time("date_utc"), m.str("competition"), m.str("home"), m.str("away"), m.int("home_goals"), m.int("away_goals"), m.str("score"), m.str("status_note"))
+                // CamelCase first, snake_case as the fallback: the published file carries dateUtc, homeGoals,
+                // awayGoals, statusNote; an older cached copy carries date_utc, home_goals, away_goals, status_note.
+                H2H(h.intAny("count"), (h.objs("meetings") ?: emptyList()).map { m ->
+                    H2HMeeting(m.timeAny("dateUtc", "date_utc"), m.strAny("competition"), m.strAny("home"), m.strAny("away"), m.intAny("homeGoals", "home_goals"), m.intAny("awayGoals", "away_goals"), m.strAny("score"), m.strAny("statusNote", "status_note"))
                 })
             }
             val ti = o.obj("teamInfo")

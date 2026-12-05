@@ -1,0 +1,344 @@
+{
+ "schema": 1,
+ "block": "match_stats",
+ "updated_at": "2026-12-04T23:34:43Z",
+ "note": "Per-match team stats. home/away follow the fixture (home first). Values are as the source reports them: no derived values, no units added. A stat absent from every source has no row (never zero). status: verified = two independent sources agree; single-source = one source; conflict = sources disagree: home/away carry the FotMob value (primary source, two sources tie), disagreement is true and both source values stay in sources[]. xG and pass_accuracy: FotMob string values; pass_accuracy is the percentage FotMob prints beside accurate passes, YSscores prints it as its own row. FotMob read from the public match page data; no key.",
+ "sources": {
+  "FotMob": "https://www.fotmob.com/match/{fotmob_match_id} (page data stats.Periods.All)",
+  "YSscores": "https://www.ysscores.com/ar/match/{id}/ (stats block)"
+ },
+ "matches": [
+  {
+   "match_key": "2026-12-05|12:15|al-fayha-fc|al-fateh-sc",
+   "kickoff_utc": "2026-12-05T12:15:00Z",
+   "home_name_ar": "الفيحاء",
+   "away_name_ar": "الفتح",
+   "fotmob_match_id": "1000021478",
+   "coverage_window": "next3",
+   "fotmob_id_source": "fotmob_league_fixtures(kickoff+names)",
+   "state": "not_started",
+   "stats": [],
+   "teamInfo": {
+    "home": {
+     "team_id": "582749",
+     "name": "الفيحاء",
+     "name_latin": "Al-Fayha",
+     "name_is_arabic": true,
+     "source_url": "https://www.fotmob.com/teams/582749/overview/x",
+     "read_at_utc": "2026-12-04T22:43:36Z",
+     "top_scorer": {
+      "player": "Hugo Moura",
+      "player_id": 1028036,
+      "goals": 4,
+      "player_latin": "Hugo Moura",
+      "player_is_arabic": false,
+      "source": "FotMob",
+      "read_at_utc": "2026-12-04T22:43:36Z",
+      "competition": "الدوري السعودي",
+      "competition_latin": "Saudi Pro League"
+     },
+     "assists_leader": {
+      "player": "Jason",
+      "player_id": 451984,
+      "assists": 4,
+      "player_latin": "Jason",
+      "player_is_arabic": false,
+      "source": "FotMob",
+      "read_at_utc": "2026-12-04T22:43:36Z",
+      "competition": "الدوري السعودي",
+      "competition_latin": "Saudi Pro League"
+     },
+     "table": {
+      "competition": "الدوري السعودي",
+      "league_id": 536,
+      "position": 13,
+      "points": 11,
+      "played": 13,
+      "wins": 2,
+      "draws": 5,
+      "losses": 6,
+      "goal_difference": -6,
+      "goals_for": 16,
+      "goals_against": 22,
+      "competition_latin": "Saudi Pro League",
+      "source": "FotMob",
+      "read_at_utc": "2026-12-04T22:43:36Z"
+     },
+     "form": {
+      "last5": [
+       {
+        "result": "L",
+        "score": "2 - 0",
+        "date_utc": "2026-11-27T14:20:00.000Z",
+        "home": "القادسية",
+        "away": "الفيحاء",
+        "home_id": 101919,
+        "away_id": 582749,
+        "home_latin": "Al Qadsiah",
+        "away_latin": "Al-Fayha"
+       },
+       {
+        "result": "W",
+        "score": "4 - 1",
+        "date_utc": "2026-10-31T14:55:00.000Z",
+        "home": "الفيحاء",
+        "away": "الفيصلي",
+        "home_id": 582749,
+        "away_id": 205687,
+        "home_latin": "Al-Fayha",
+        "away_latin": "Al-Faisaly"
+       },
+       {
+        "result": "D",
+        "score": "2 - 2",
+        "date_utc": "2026-10-22T13:40:00.000Z",
+        "home": "الحزم",
+        "away": "الفيحاء",
+        "home_id": 101911,
+        "away_id": 582749,
+        "home_latin": "Al Hazem",
+        "away_latin": "Al-Fayha"
+       },
+       {
+        "result": "L",
+        "score": "2 - 3",
+        "date_utc": "2026-10-19T15:05:00.000Z",
+        "home": "الفيحاء",
+        "away": "الأهلي",
+        "home_id": 582749,
+        "away_id": 2530,
+        "home_latin": "Al-Fayha",
+        "away_latin": "Al Ahli"
+       },
+       {
+        "result": "L",
+        "score": "2 - 0",
+        "date_utc": "2026-10-15T14:50:00.000Z",
+        "home": "الخليج",
+        "away": "الفيحاء",
+        "home_id": 550433,
+        "away_id": 582749,
+        "home_latin": "Al Khaleej",
+        "away_latin": "Al-Fayha"
+       }
+      ],
+      "source": "FotMob",
+      "read_at_utc": "2026-12-04T22:43:36Z"
+     },
+     "team_rating": {
+      "value": 6.79,
+      "rank": 11,
+      "competition": "الدوري السعودي",
+      "competition_latin": "Saudi Pro League",
+      "source": "FotMob",
+      "read_at_utc": "2026-12-04T22:43:36Z"
+     },
+     "goals_per_match": {
+      "value": 1.2,
+      "source": "FotMob",
+      "read_at_utc": "2026-12-04T22:43:36Z"
+     },
+     "goals_conceded_per_match": {
+      "value": 1.7,
+      "source": "FotMob",
+      "read_at_utc": "2026-12-04T22:43:36Z"
+     }
+    },
+    "away": {
+     "team_id": "177356",
+     "name": "الفتح",
+     "name_latin": "Al Fateh FC",
+     "name_is_arabic": true,
+     "source_url": "https://www.fotmob.com/teams/177356/overview/x",
+     "read_at_utc": "2026-12-04T22:43:35Z",
+     "top_scorer": {
+      "player": "Lukás Haraslín",
+      "player_id": 518628,
+      "goals": 3,
+      "player_latin": "Lukás Haraslín",
+      "player_is_arabic": false,
+      "source": "FotMob",
+      "read_at_utc": "2026-12-04T22:43:35Z",
+      "competition": "الدوري السعودي",
+      "competition_latin": "Saudi Pro League"
+     },
+     "assists_leader": {
+      "player": "Mourad Batna",
+      "player_id": 617308,
+      "assists": 4,
+      "player_latin": "Mourad Batna",
+      "player_is_arabic": false,
+      "source": "FotMob",
+      "read_at_utc": "2026-12-04T22:43:35Z",
+      "competition": "الدوري السعودي",
+      "competition_latin": "Saudi Pro League"
+     },
+     "table": {
+      "competition": "الدوري السعودي",
+      "league_id": 536,
+      "position": 16,
+      "points": 9,
+      "played": 13,
+      "wins": 2,
+      "draws": 3,
+      "losses": 8,
+      "goal_difference": -14,
+      "goals_for": 11,
+      "goals_against": 25,
+      "competition_latin": "Saudi Pro League",
+      "source": "FotMob",
+      "read_at_utc": "2026-12-04T22:43:35Z"
+     },
+     "form": {
+      "last5": [
+       {
+        "result": "W",
+        "score": "1 - 0",
+        "date_utc": "2026-11-26T14:25:00.000Z",
+        "home": "الفتح",
+        "away": "الرياض",
+        "home_id": 177356,
+        "away_id": 582739,
+        "home_latin": "Al Fateh FC",
+        "away_latin": "Al Riyadh"
+       },
+       {
+        "result": "L",
+        "score": "2 - 0",
+        "date_utc": "2026-10-31T18:00:00.000Z",
+        "home": "الهلال",
+        "away": "الفتح",
+        "home_id": 2529,
+        "away_id": 177356,
+        "home_latin": "Al Hilal",
+        "away_latin": "Al Fateh FC"
+       },
+       {
+        "result": "L",
+        "score": "1 - 3",
+        "date_utc": "2026-10-22T14:45:00.000Z",
+        "home": "الفتح",
+        "away": "الشباب",
+        "home_id": 177356,
+        "away_id": 101916,
+        "home_latin": "Al Fateh FC",
+        "away_latin": "Al Shabab"
+       },
+       {
+        "result": "L",
+        "score": "2 - 3",
+        "date_utc": "2026-10-18T18:00:00.000Z",
+        "home": "الفتح",
+        "away": "الخليج",
+        "home_id": 177356,
+        "away_id": 550433,
+        "home_latin": "Al Fateh FC",
+        "away_latin": "Al Khaleej"
+       },
+       {
+        "result": "W",
+        "score": "2 - 3",
+        "date_utc": "2026-10-15T15:15:00.000Z",
+        "home": "الحزم",
+        "away": "الفتح",
+        "home_id": 101911,
+        "away_id": 177356,
+        "home_latin": "Al Hazem",
+        "away_latin": "Al Fateh FC"
+       }
+      ],
+      "source": "FotMob",
+      "read_at_utc": "2026-12-04T22:43:35Z"
+     },
+     "team_rating": {
+      "value": 6.66,
+      "rank": 16,
+      "competition": "الدوري السعودي",
+      "competition_latin": "Saudi Pro League",
+      "source": "FotMob",
+      "read_at_utc": "2026-12-04T22:43:35Z"
+     },
+     "goals_per_match": {
+      "value": 0.8,
+      "source": "FotMob",
+      "read_at_utc": "2026-12-04T22:43:35Z"
+     },
+     "goals_conceded_per_match": {
+      "value": 1.9,
+      "source": "FotMob",
+      "read_at_utc": "2026-12-04T22:43:35Z"
+     }
+    }
+   },
+   "h2h": {
+    "meetings": [
+     {
+      "dateUtc": "2026-01-25T17:30:00.000Z",
+      "competition": "الدوري السعودي",
+      "home": "الفيحاء",
+      "away": "الفتح",
+      "homeGoals": 2,
+      "awayGoals": 0
+     },
+     {
+      "dateUtc": "2025-08-30T15:55:00.000Z",
+      "competition": "الدوري السعودي",
+      "home": "الفتح",
+      "away": "الفيحاء",
+      "homeGoals": 1,
+      "awayGoals": 2
+     },
+     {
+      "dateUtc": "2025-04-06T14:25:00.000Z",
+      "competition": "الدوري السعودي",
+      "home": "الفيحاء",
+      "away": "الفتح",
+      "homeGoals": 1,
+      "awayGoals": 1
+     },
+     {
+      "dateUtc": "2024-11-02T14:35:00.000Z",
+      "competition": "الدوري السعودي",
+      "home": "الفتح",
+      "away": "الفيحاء",
+      "homeGoals": 1,
+      "awayGoals": 1
+     },
+     {
+      "dateUtc": "2024-05-09T15:00:00.000Z",
+      "competition": "الدوري السعودي",
+      "home": "الفيحاء",
+      "away": "الفتح",
+      "homeGoals": 2,
+      "awayGoals": 2
+     },
+     {
+      "dateUtc": "2023-11-25T18:00:00.000Z",
+      "competition": "الدوري السعودي",
+      "home": "الفتح",
+      "away": "الفيحاء",
+      "homeGoals": 0,
+      "awayGoals": 1
+     }
+    ]
+   }
+  }
+ ],
+ "unkeyed_fixtures": [
+  "2026-11-29|15:30|shabab-al-ahli|al-ain (no_candidate)",
+  "2026-12-04|12:45|x2dd7ac|xf4f425 (no_candidate)",
+  "2026-12-04|13:15|x7529b4|x1bb897 (no_candidate)",
+  "2026-12-04|15:00|x928840|xd5c0e4 (no_candidate)",
+  "2026-12-04|15:00|x4b07a5|xe529d8 (no_candidate)",
+  "2026-12-04|15:00|x4b76cd|xf8542e (no_candidate)",
+  "2026-12-04|15:30|x761d65|x855d7b (no_candidate)",
+  "2026-12-04|15:30|x835ae9|x0c94d2 (no_candidate)",
+  "2026-12-06|16:00|x4303bb|xad3bd7 (ambiguous)",
+  "2026-12-06|16:15|x758f3f|x3fcd13 (no_candidate)",
+  "2026-12-06|19:00|xe4099f|x813123 (no_candidate)",
+  "2026-12-07|13:20|x91e1a9|xa69da3 (no_candidate)",
+  "2026-12-07|13:45|xc21a11|x7846a1 (no_candidate)",
+  "2026-12-07|17:00|xc7ac5d|xcdc176 (no_candidate)",
+  "2026-12-07|18:15|xf02653|x802c5a (no_candidate)"
+ ]
+}
