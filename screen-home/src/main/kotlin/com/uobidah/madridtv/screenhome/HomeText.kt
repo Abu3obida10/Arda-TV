@@ -30,6 +30,8 @@ object HomeText {
     const val PRAYER_REMAINING = "متبقي"
     const val AFTER = "بعد"
     const val MINUTE_SHORT = "د"
+    /** The held place of a club that is not configured: an invitation, not an error. */
+    const val ADD_TEAM = "أضف فريق"
     const val PRAYER_UNAVAILABLE = "مواقيت الصلاة غير متاحة"
     const val WEATHER_UNAVAILABLE = "الطقس غير متاح"
     const val FORECAST_UNAVAILABLE = "توقعات الطقس غير متاحة"

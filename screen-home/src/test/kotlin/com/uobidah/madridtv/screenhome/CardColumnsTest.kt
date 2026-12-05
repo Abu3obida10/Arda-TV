@@ -66,8 +66,10 @@ class CardColumnsTest : HomeRenderBase() {
                 // The row lays from the right edge: the first card's right edge is the row's own right edge, not centred.
                 val right = HomeAudit.bounds(card).right / d
                 assertTrue("the first card sits at the right edge: w=$w n=$n right=$right", right >= (w - 40) - 2f)
-                // Three columns are drawn even when the model carries fewer cards: the empty slots hold their places.
-                assertTrue("three columns are drawn: w=$w n=$n views=" + v.cardViews.size, v.cardViews.size == maxOf(3, n))
+                // Three columns are drawn even when the model carries fewer cards: the held places hold their columns,
+                // and they are not cards - a count of the cards on this home is a count of the matches.
+                assertTrue("three columns are drawn: w=$w n=$n slots=" + v.cardSlots, v.cardSlots == maxOf(3, n))
+                assertTrue("only real matches are cards: w=$w n=$n cards=" + v.cardViews.size, v.cardViews.size == n)
             }
         }
     }

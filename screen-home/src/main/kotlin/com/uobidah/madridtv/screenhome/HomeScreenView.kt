@@ -44,12 +44,35 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
     /** The band's own geometry in whole pixels, so a rounded edge can never land outside it. */
     private class DockGeometry(val bandPx: Int, val allPx: Int, val gapPx: Int, val tilePx: Int, val topPx: Int, val heightPx: Int)
     private var dockGeo: DockGeometry? = null
+    /** One focus stop per chip, built by [HomeChips] so both bars agree on what a chip is. */
+    private fun chip(h: Float, skin: HomeSkin, inner: View): View = HomeChips.build(context, h, skin, null, inner)
+
+    /** A row of [icon] and [text] drawn left to right, centred in the chip. */
+    private fun iconText(iconName: String?, s: String, sp: Float, skin: HomeSkin, ink: Int = skin.ink, iconDp: Float = 14f): LinearLayout {
+        val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; layoutDirection = LAYOUT_DIRECTION_LTR }
+        val t = HV.text(context, s, sp, ink, bold = true)
+        val ic = iconName?.let { HV.icon(context, it, skin.accentSoft) }
+        // Icon on the right of the text, as the board does (RTL reading).
+        row.addView(t, LinearLayout.LayoutParams(-2, -2))
+        ic?.let { row.addView(it, LinearLayout.LayoutParams(context.dp(iconDp), context.dp(iconDp)).apply { marginStart = context.dp(4f) }) }
+        return row
+    }
+
     /** Hide the prayer chip while the island announces the same prayer. */
     var prayerChipVisible = true
     /** The weather chip in the bar duplicates the weather panel; false removes it. */
     var weatherChipVisible = false
     /** The verse band is drawn and reserved only when the verse module fills it. Empty, the dock moves into the space. */
     var showVerseSlot = true
+
+    /** How many columns the card row drew. Three on this home even with one club; the extra columns are not cards. */
+    internal var cardSlots: Int = 0
+
+    /**
+     * What the held place of a club that is not configured does when it is pressed. Null means the host has no picker to
+     * open, and then the slot takes no focus: a control that does nothing is worse than a place that invites nothing.
+     */
+    var onEmptySlot: (() -> Unit)? = null
     /** Each bar control is drawn only when the host gives it a handler: no control is drawn that does nothing. Set before or after bind. */
     var onSearch: (() -> Unit)? = null
         set(v) { field = v; build() }
@@ -200,8 +223,8 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // one and widening the survivors. His words: three cards, not one. A fourth card, if one ever exists, keeps the
         // four-column row it had.
         val slots = maxOf(3, m.cards.size.coerceAtMost(4))
-        val shown = (m.cards + List((slots - m.cards.size).coerceAtLeast(0)) { emptySlot() }).take(slots)
         val n = slots
+        cardSlots = slots
         // A card is never wider than it is in a row of three on this surface: one favourite on a 1558-wide surface used
         // to stretch to 1496 with its score floating in the middle of an empty field, and one card or two is the normal
         // state of his home rather than the rare one. The row lays from the right edge, so a short row reads as a row.
@@ -210,16 +233,26 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // because its neighbours are missing.
         val cw = minOf((span - 15f * (n - 1)) / n, threeCol)
         lastCardW = cw; lastCardH = ch
-        shown.forEachIndexed { i, card ->
-            val v = MatchCardView(context)
-            v.bind(
-                card, skin,
-                crestOf(CrestKeys(card.clubSlug, card.clubFotmobId, card.clubYsId)),
-                crestOf(CrestKeys(card.oppSlug, card.oppFotmobId, card.oppYsId)),
-                cw, ch
-            )
-            HV.put(stage, v, edgeR - cw - i * (cw + 15f), cardsTop, cw, ch)
-            cardViews.add(v)
+        for (i in 0 until slots) {
+            val card = m.cards.getOrNull(i)
+            if (card != null) {
+                val v = MatchCardView(context)
+                v.bind(
+                    card, skin,
+                    crestOf(CrestKeys(card.clubSlug, card.clubFotmobId, card.clubYsId)),
+                    crestOf(CrestKeys(card.oppSlug, card.oppFotmobId, card.oppYsId)),
+                    cw, ch
+                )
+                HV.put(stage, v, edgeR - cw - i * (cw + 15f), cardsTop, cw, ch)
+                cardViews.add(v)
+            } else {
+                // A slot with no match in it is not a card. It keeps its column, because the home always lays out three,
+                // and it draws its own invitation; it is not added to cardViews, so a count of the cards on this home is
+                // a count of the matches, which is what the crest test and the first-frame test both expect.
+                val v = EmptySlotView(context)
+                v.bind(skin, cw, ch, onEmptySlot)
+                HV.put(stage, v, edgeR - cw - i * (cw + 15f), cardsTop, cw, ch)
+            }
         }
         weatherPanel(m, skin)
         prayerPanel(m, skin)
@@ -230,28 +263,6 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         HV.put(stage, ticker, 30f, tickerTopY, span, tickerH)
     }
 
-    /** A club with no fixture keeps its column: the slot carries no match and draws its own empty state. */
-    private fun emptySlot() = CardModel(
-        matchKey = null, clubName = "", clubSlug = null, clubFotmobId = null,
-        oppName = null, oppSlug = null, oppFotmobId = null, competition = null, round = null,
-        state = CardState.NONE, pill = null, clubScore = null, oppScore = null, kickoffText = null, dateText = null,
-        channel = null, commentator = null, sourceMark = null, venue = null,
-        clubScorers = emptyList(), oppScorers = emptyList()
-    )
-
-    /** One focus stop per chip, built by [HomeChips] so both bars agree on what a chip is. */
-    private fun chip(h: Float, skin: HomeSkin, inner: View): View = HomeChips.build(context, h, skin, null, inner)
-
-    /** A row of [icon] and [text] drawn left to right, centred in the chip. */
-    private fun iconText(iconName: String?, s: String, sp: Float, skin: HomeSkin, ink: Int = skin.ink, iconDp: Float = 14f): LinearLayout {
-        val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; layoutDirection = LAYOUT_DIRECTION_LTR }
-        val t = HV.text(context, s, sp, ink, bold = true)
-        val ic = iconName?.let { HV.icon(context, it, skin.accentSoft) }
-        // Icon on the right of the text, as the board does (RTL reading).
-        row.addView(t, LinearLayout.LayoutParams(-2, -2))
-        ic?.let { row.addView(it, LinearLayout.LayoutParams(context.dp(iconDp), context.dp(iconDp)).apply { marginStart = context.dp(4f) }) }
-        return row
-    }
 
     private fun leftRow(m: HomeModel, skin: HomeSkin) {
         val c = context
@@ -616,14 +627,16 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         WeatherIcon.STORM -> "hm_ic_storm"
     }
 
-    private fun panel(x: Float, w: Float, title: String, sub: String?, skin: HomeSkin): FrameLayout {
+    private fun panel(x: Float, w: Float, title: String, sub: String?, skin: HomeSkin, titleSp: Float = PANEL_TITLE_SP): FrameLayout {
         val c = context
         val p = FrameLayout(c)
         p.background = HV.round(HV.withAlpha(skin.card, 0.85f), 14f, c, HV.withAlpha(skin.cardStroke, 0.5f))
         HV.clip(p)
         HV.put(stage, p, x, panelTopY, w, 106f)
-        val t = HV.text(c, title, 11f, skin.accentSoft, bold = true, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
-        HV.put(p, t, w - 12f - 200f, 4f, 200f, null)
+        val t = HV.text(c, title, titleSp, skin.accentSoft, bold = true, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
+        // A title at the panel floor is a 30 dp line box, so it starts at the panel's own top edge and the cells under it
+        // begin two dp lower; the panel's 106 dp already had that room.
+        HV.put(p, t, w - 12f - 200f, if (titleSp > PANEL_TITLE_SP) 0f else 4f, 200f, null)
         sub?.let { HV.put(p, HV.text(c, it, 9f, skin.inkDim, gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL), 12f, 4f, 200f, null) }
         return p
     }
@@ -679,24 +692,34 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
     private fun prayerPanel(m: HomeModel, skin: HomeSkin) {
         val c = context
         val pw = panelW()
-        val p = panel(30f + pw.first + 12f, pw.second, HomeText.PRAYER_TITLE, null, skin)
+        val p = panel(30f + pw.first + 12f, pw.second, HomeText.PRAYER_TITLE, null, skin, titleSp = PANEL_FLOOR_SP)
         val pr = m.prayer
         if (pr !is PrayerModel.Ready) {
-            HV.put(p, HV.text(c, HomeText.PRAYER_UNAVAILABLE, 12f, skin.inkSoft), 12f, 32f, panelW().second - 24f, 56f)
+            HV.put(p, HV.text(c, HomeText.PRAYER_UNAVAILABLE, PANEL_FLOOR_SP, skin.inkSoft), 12f, PANEL_CELL_TOP, panelW().second - 24f, 56f)
             return
         }
         val tw = (pw.second - 24f - 4 * 8f) / 5f
         pr.cells.take(5).forEachIndexed { i, cell ->
             val ink = if (cell.next) skin.onAccent else skin.ink
             val timeInk = if (cell.next) skin.onAccent else skin.accentSoft
-            val ls = arrayListOf<View>(
-                HV.text(c, cell.name, 11f, ink, bold = true),
-                HV.text(c, cell.timeText, 14f, timeInk, bold = true)
-            )
-            if (cell.next && pr.countdown != null) ls.add(HV.digits(c, HomeText.PRAYER_REMAINING + " " + pr.countdown, 9f, skin.onAccent).also { countdownView = it })
+            // Every line the panel draws is at the floor, and the lit cell draws two of them: the prayer with its time,
+            // then the countdown. The time is not dropped from the lit cell - it would then be the only cell in the row
+            // that does not say when its prayer is, which reads as an omission rather than as a decision. Measured at
+            // his window: the widest prayer with its time is 112 dp of the cell's 158, the countdown 115, and the two
+            // lines stack to 60 dp of the cell's 72.
+            val ls = arrayListOf<View>()
+            // The times go through the digits path: the kit prints every string in Latin digits, and every time on this
+            // home but the big clock is Arabic-Indic in the approved pictures.
+            if (cell.next && pr.countdown != null) {
+                ls.add(HV.digits(c, cell.name + " " + cell.timeText, PANEL_FLOOR_SP, ink, true))
+                ls.add(HV.digits(c, HomeText.PRAYER_REMAINING + " " + pr.countdown, PANEL_FLOOR_SP, skin.onAccent).also { countdownView = it })
+            } else {
+                ls.add(HV.text(c, cell.name, PANEL_FLOOR_SP, ink, bold = true))
+                ls.add(HV.digits(c, cell.timeText, PANEL_FLOOR_SP, timeInk, true))
+            }
             val x = 12f + (4 - i) * (tw + 8f)
             val fill = if (cell.next) skin.accent else HV.withAlpha(skin.ink, 0.07f)
-            HV.put(p, tile(ls, fill, if (cell.next) null else HV.withAlpha(skin.cardStroke, 0.45f)), x, 28f, tw, 72f)
+            HV.put(p, tile(ls, fill, if (cell.next) null else HV.withAlpha(skin.cardStroke, 0.45f)), x, PANEL_CELL_TOP, tw, 72f)
         }
     }
 
@@ -885,3 +908,12 @@ private const val DOCK_MIN_W = 160f
 private const val DOCK_MAX_W = 300f
 /** How long a dock shift takes: short enough to read as one move, long enough not to flicker on a television. */
 private const val DOCK_SLIDE_MS = 130L
+
+/** The panel title's own size, the one every panel but the prayer panel still draws at. */
+private const val PANEL_TITLE_SP = 11f
+
+/** The floor every text the prayer panel draws is held to: nothing on that panel may be set below it. */
+private const val PANEL_FLOOR_SP = 18f
+
+/** Where the prayer cells start: under an 18 sp title, which is a 34 dp line box, in a 106 dp panel with 72 dp cells. */
+private const val PANEL_CELL_TOP = 34f
