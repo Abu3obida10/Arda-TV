@@ -526,7 +526,15 @@ class MainActivity : Activity() {
                 is com.uobidah.madridtv.contracts.DataResult.Ok -> t.value
                 is com.uobidah.madridtv.contracts.DataResult.Failure -> t.fallback?.value ?: emptyList()
             }
-            StandingsView(this, tables).also { v -> v.onExit = { if (!r.back()) go(Dest.HOME) } }
+            val v = StandingsView(this, tables) { ys -> ys?.let { crestCache.bitmap("ys:" + it) } }
+            v.onExit = { if (!r.back()) go(Dest.HOME) }
+            // The table names its clubs by ysscores id, so the crest pass asks for those ids; a crest that arrives late
+            // redraws the screen instead of waiting for the next visit.
+            val ids = tables.flatMap { t -> t.rows.mapNotNull { row -> row.teamId?.let { "ys:" + it } } }.distinct()
+            Thread {
+                if (crestCache.warmKeys(ids) > 0) ui.post { v.invalidate() }
+            }.apply { isDaemon = true }.start()
+            v
         }
         router.register(Dest.RADIO) { r ->
             com.uobidah.madridtv.radio.RadioEntry.create(this).also { v ->

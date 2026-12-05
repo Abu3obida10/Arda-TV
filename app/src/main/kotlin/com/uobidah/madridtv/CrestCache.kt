@@ -124,6 +124,30 @@ class CrestCache(
         return added
     }
 
+    /**
+     * Off the main thread. The same pass as [warm], for a screen that holds its clubs as crest keys ("ys:8633") rather
+     * than as cards. Same budget, same retry gate, same cache, so a crest fetched here is the one the cards draw.
+     */
+    fun warmKeys(keys: List<String>): Int {
+        val idx = index ?: readIndex()?.also { index = it } ?: return 0
+        val started = System.currentTimeMillis()
+        var added = 0
+        for (k in keys) {
+            if (added >= maxPerPass || System.currentTimeMillis() - started > passBudgetMs) break
+            if (synchronized(byKey) { byKey.containsKey(k) }) continue
+            val now = System.currentTimeMillis()
+            val last = synchronized(attempted) { attempted[k] } ?: 0L
+            if (now - last < retryAfterMs) continue
+            synchronized(attempted) { attempted[k] = now }
+            val url = idx.crestUrl(k) ?: continue
+            val bytes = http.get(url) ?: continue
+            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: continue
+            synchronized(byKey) { byKey[k] = bmp }
+            added++
+        }
+        return added
+    }
+
     private fun readIndex(): CrestIndex? = when (val r = repo.crests()) {
         is DataResult.Ok -> r.value
         is DataResult.Failure -> r.fallback?.value

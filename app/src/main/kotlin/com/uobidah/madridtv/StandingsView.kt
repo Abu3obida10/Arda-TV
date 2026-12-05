@@ -21,7 +21,12 @@ import com.uobidah.madridtv.designkit.Type
  * walk the leagues, UP and DOWN walk the rows and scroll the table, BACK leaves. The table is drawn from the row the focus
  * is on, so a league with more rows than fit still reaches its last club.
  */
-class StandingsView(context: Context, tables: List<LeagueTable>) : View(context) {
+class StandingsView(
+    context: Context,
+    tables: List<LeagueTable>,
+    /** The club's crest as pixels, by the ysscores team id the table publishes. Null while it is not cached: no crest. */
+    private val crest: (String?) -> android.graphics.Bitmap? = { null }
+) : View(context) {
 
     /** Set by the host: BACK on the table leaves the screen. */
     var onExit: (() -> Unit)? = null
@@ -110,7 +115,19 @@ class StandingsView(context: Context, tables: List<LeagueTable>) : View(context)
             text.textAlign = Paint.Align.RIGHT
             canvas.drawText(r.rank.toString(), w - margin - Space.L, base, text)
             text.textAlign = Paint.Align.LEFT
-            canvas.drawText(r.nameAr, w - margin - Space.XXXL - Space.XL, base, text)
+            val nameX = w - margin - Space.XXXL - Space.XL
+            canvas.drawText(r.nameAr, nameX, base, text)
+            // The crest sits to the left of the name, the same size as a line of the row. No crest, no gap: the name
+            // keeps its place and the row is not drawn short.
+            val bmp = crest(r.teamId)
+            if (bmp != null) {
+                val size = Space.XXL
+                val cx = nameX - Space.XXXL - Space.S - size
+                rect.set(cx, y + (rowH - size) / 2f - Space.XS, cx + size, y + (rowH + size) / 2f - Space.XS)
+                paint.isFilterBitmap = true
+                paint.color = 0xFFFFFFFF.toInt()
+                canvas.drawBitmap(bmp, null, rect, paint)
+            }
             var cx = margin + Space.XXXL
             text.textAlign = Paint.Align.RIGHT
             paint.color = if (index == row) Palette.textPrimary else Palette.textMuted
