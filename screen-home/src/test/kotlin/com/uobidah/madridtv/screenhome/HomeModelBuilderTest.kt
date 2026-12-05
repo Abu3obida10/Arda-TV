@@ -92,6 +92,24 @@ class HomeModelBuilderTest {
         assertEquals("الأربعاء 2 ديسمبر 2026 م", HomeModelBuilder.dateBlock(now, 120))
     }
 
+    @Test fun aDelayedCardShowsTheWordAndNoTime() {
+        // A row a source calls postponed is not a match waiting for its kickoff. The enum folds postponed and delayed
+        // into UNKNOWN, which used to fall through to UPCOMING, and the card printed a kickoff time that was never
+        // going to arrive. It gets its own state, its own word, and no clock.
+        assertEquals(CardState.DELAYED, HomeModelBuilder.cardStateOf(false, false, "postponed"))
+        assertEquals(CardState.DELAYED, HomeModelBuilder.cardStateOf(false, false, "delayed"))
+        assertEquals(CardState.UPCOMING, HomeModelBuilder.cardStateOf(false, false, "not_started"))
+        assertEquals(CardState.UPCOMING, HomeModelBuilder.cardStateOf(false, false, null))
+        assertEquals(CardState.LIVE, HomeModelBuilder.cardStateOf(true, false, null))
+        assertEquals(CardState.FINISHED, HomeModelBuilder.cardStateOf(false, true, null))
+        // The word sits where the time would sit, and the time is gone with it: no digits anywhere in the pill.
+        val pill = HomeModelBuilder.pillFor(CardState.DELAYED, null, false, "5:00 م", HomeText.TODAY)
+        assertEquals(HomeText.DELAYED, pill)
+        assertTrue("a delayed pill printed a number: " + pill, pill!!.none { it in '0'..'9' })
+        // The upcoming card is untouched and still carries its time.
+        assertEquals("اليوم · 5:00 م", HomeModelBuilder.pillFor(CardState.UPCOMING, null, false, "5:00 م", HomeText.TODAY))
+    }
+
     @Test fun liveWordIsTheMinuteHalfTimeOrLiveNeverAPeriodName() {
         // The word travels with the minute: a bare "51" reads as a count or a shirt number from across a room.
         assertEquals(HomeText.LIVE + " 51'", HomeModelBuilder.liveWord("51", false))

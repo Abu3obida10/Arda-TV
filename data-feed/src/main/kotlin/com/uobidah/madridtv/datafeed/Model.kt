@@ -4,7 +4,7 @@ package com.uobidah.madridtv.datafeed
  * Every optional value is null when the source does not give it. Nothing is defaulted to 0, "" or false.
  * Times are epoch milliseconds (UTC) so the module runs on any Android API level.
  */
-enum class MatchStatus { NotStarted, Live, Finished, Unknown }
+enum class MatchStatus { NotStarted, Live, Finished, Delayed, Unknown }
 
 data class DisputedChannel(val channel: String?, val source: String?, val role: String?)
 data class OpponentConflict(val valueUsed: String?, val conflictingValue: String?, val conflictingSource: String?, val resolution: String?)

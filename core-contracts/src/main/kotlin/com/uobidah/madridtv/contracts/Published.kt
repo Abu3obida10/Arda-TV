@@ -17,7 +17,7 @@ enum class CommentatorState {
     fun shownAt(kickoffUtcMs: Long, nowMs: Long): CommentatorState =
         if (this == NOT_ANNOUNCED_YET && kickoffUtcMs > 0 && kickoffUtcMs <= nowMs) UNKNOWN else this
 }
-enum class LiveStatus { NOT_STARTED, LIVE, FINISHED, UNKNOWN }
+enum class LiveStatus { NOT_STARTED, LIVE, FINISHED, DELAYED, UNKNOWN }
 enum class Side { HOME, AWAY, UNKNOWN }
 
 /** match_channels.json matches[].pairs[]. Shown as published: never merged across origins. */
@@ -91,7 +91,10 @@ data class LiveScore(
     val sourceUrl: String?,
     val readAtMs: Long,
     /** The source still prints a period the match has already left. The printed minute is withheld. */
-    val minuteStale: Boolean = false
+    val minuteStale: Boolean = false,
+    /** The status word as the source printed it ("postponed", "delayed"), kept beside the enum because the enum
+     *  folds both into UNKNOWN and the card has to tell a postponed match from one waiting for its kickoff. */
+    val statusRaw: String? = null
 )
 
 /** ys_cards.json rows[].channels[]. */

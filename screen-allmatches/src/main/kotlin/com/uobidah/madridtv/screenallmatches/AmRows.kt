@@ -85,6 +85,9 @@ object AmRows {
             LiveStatus.LIVE -> AmPhase.LIVE
             LiveStatus.FINISHED -> AmPhase.FINISHED
             LiveStatus.NOT_STARTED -> AmPhase.NOT_STARTED
+            // Deliberate gap for 26: a delayed match has not started, so it takes the not-started phase rather than
+            // the no-data one. This list still prints its kickoff time; a delayed phase of its own is 27 work.
+            LiveStatus.DELAYED -> AmPhase.NOT_STARTED
             LiveStatus.UNKNOWN, null -> AmPhase.UNKNOWN
         }
         val scoreShown = (phase == AmPhase.LIVE || phase == AmPhase.FINISHED) &&

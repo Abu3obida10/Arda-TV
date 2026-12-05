@@ -176,6 +176,8 @@ private const val TICKER_MAX_HEADLINES = 24
             }
         }
         CardState.FINISHED -> HomeText.ENDED
+        // The word takes the time's place: a delayed match owns no number, so there is nothing to join with the dot.
+        CardState.DELAYED -> HomeText.DELAYED
         CardState.UPCOMING -> day?.let { statePill(it, kickoff) }
         CardState.NONE -> null
     }
@@ -192,6 +194,18 @@ private const val TICKER_MAX_HEADLINES = 24
 
     private fun isLive(c: MatchCard) = c.live?.status == LiveStatus.LIVE
     private fun isFinished(c: MatchCard) = c.live?.status == LiveStatus.FINISHED
+
+    /**
+     * The card's state from the row. Live and finished own their words. A row a source calls postponed or delayed is
+     * its own state rather than a match waiting for its kickoff: the enum folds both words into UNKNOWN, so without
+     * this the card printed a kickoff time that was never going to arrive. Everything else is upcoming.
+     */
+    fun cardStateOf(live: Boolean, fin: Boolean, statusRaw: String?): CardState = when {
+        live -> CardState.LIVE
+        fin -> CardState.FINISHED
+        statusRaw != null && (statusRaw.equals("postponed", true) || statusRaw.equals("delayed", true)) -> CardState.DELAYED
+        else -> CardState.UPCOMING
+    }
 
     private fun holdsResult(c: MatchCard, now: Long) = now - (c.kickoffUtcMs + FULL_TIME_AFTER_KICKOFF_MS) < RESULT_HOLD_MS
 
@@ -326,8 +340,7 @@ private const val TICKER_MAX_HEADLINES = 24
         val commentator = clean(pair?.commentator) ?: clean(l?.commentatorAr)
         val clubName = clean(if (isHome) c.homeNameAr ?: l?.homeAr else c.awayNameAr ?: l?.awayAr) ?: fav.name
         val oppName = clean(if (isHome) c.awayNameAr ?: l?.awayAr else c.homeNameAr ?: l?.homeAr)
-        val started = live || fin
-        val state = when { live -> CardState.LIVE; fin -> CardState.FINISHED; else -> CardState.UPCOMING }
+        val state = cardStateOf(live, fin, l?.statusRaw)
         return CardModel(
             matchKey = c.matchKey,
             clubName = clubName,
@@ -348,12 +361,13 @@ private const val TICKER_MAX_HEADLINES = 24
             state = state,
             pill = pillFor(
                 state, l?.minute, l?.minuteStale == true,
-                if (started) null else clockMinute(c.kickoffUtcMs, i.tzOffsetMinutes),
+                if (state == CardState.UPCOMING) clockMinute(c.kickoffUtcMs, i.tzOffsetMinutes) else null,
                 dayWord(c.kickoffUtcMs, i.nowMs, i.tzOffsetMinutes)
             ),
             clubScore = if (hasScore) own else null,
             oppScore = if (hasScore) other else null,
-            kickoffText = if (started) null else clockMinute(c.kickoffUtcMs, i.tzOffsetMinutes),
+            // No clock on a delayed card: the time it would print is the one that is not happening.
+            kickoffText = if (state == CardState.UPCOMING) clockMinute(c.kickoffUtcMs, i.tzOffsetMinutes) else null,
             dateText = dateText(c.kickoffUtcMs, i.tzOffsetMinutes),
             channel = channel,
             commentator = commentator,
