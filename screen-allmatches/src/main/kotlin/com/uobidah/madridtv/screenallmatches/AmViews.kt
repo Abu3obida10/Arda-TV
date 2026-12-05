@@ -360,13 +360,42 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
         return AmTheme.fitting(ctx, candidates, Type.CAPTION, AmTheme.secondary, gravity).apply { tag = "scorers:$side" }
     }
 
+    private companion object { const val PROGRESS_DP = 4 }
+
     /** The card as one focusable, pressable surface. */
     fun shell(r: AmRow, content: LinearLayout, padV: Int = 8): View = content.apply {
         tag = "card:${r.matchKey}"
         isFocusable = true
         isClickable = true
         setPadding(dp(ctx, 12), dp(ctx, padV), dp(ctx, 12), dp(ctx, padV))
-        background = AmTheme.focusable(ctx, { CardArt.fill(ctx, Gradients.card, Radius.CARD_S) })
+        // The card keeps the kit's calm card fill, not the strong one: he settled that on a side-by-side at 10:17.
+        background = AmTheme.focusable(ctx, { AmTheme.cardBackground(ctx) })
         setOnClickListener { h.open(r.matchKey) }
+        // A live match says how far through it is without being read: a gold bar along the bottom of its card.
+        progress(r)?.let { addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, PROGRESS_DP))
+            .apply { topMargin = dp(ctx, 6) }) }
+    }
+
+    /**
+     * How far through the match the clock says it is: gold for the part played, the card's own fill for the rest, drawn
+     * inside the card so nothing can clip it. The minute is the only source. A minute that cannot be read draws no bar
+     * at all rather than a made-up position, and ninety minutes is the regulation length, so 90' and past it read full.
+     */
+    private fun progress(r: AmRow): View? {
+        if (r.phase != AmPhase.LIVE) return null
+        val minute = r.minuteText?.filter { it.isDigit() }?.toIntOrNull() ?: return null
+        val played = (minute.toFloat() / 90f).coerceIn(0f, 1f)
+        if (played <= 0f) return null
+        fun bar(tagName: String, color: Int) = View(ctx).apply {
+            tag = tagName
+            background = GradientDrawable().apply { shape = GradientDrawable.RECTANGLE; cornerRadius = dp(ctx, 2).toFloat(); setColor(color) }
+        }
+        return LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            tag = "progress"
+            addView(bar("progressPlayed", AmTheme.gold), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, played))
+            addView(bar("progressRest", Palette.cardStrong), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f - played))
+        }
     }
 }

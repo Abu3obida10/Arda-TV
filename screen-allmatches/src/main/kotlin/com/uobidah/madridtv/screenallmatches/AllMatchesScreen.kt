@@ -13,6 +13,8 @@ import com.uobidah.madridtv.contracts.DataResult
 import com.uobidah.madridtv.contracts.FailureReason
 import com.uobidah.madridtv.contracts.MatchCard
 import com.uobidah.madridtv.contracts.MatchDay
+import com.uobidah.madridtv.designkit.CardArt
+import com.uobidah.madridtv.designkit.Gradients
 import com.uobidah.madridtv.designkit.IconSize
 import com.uobidah.madridtv.designkit.Icons
 import com.uobidah.madridtv.designkit.Palette
@@ -86,7 +88,7 @@ class AllMatchesScreen @JvmOverloads constructor(
         // D6: this screen sets its own direction and never leaves it to a parent. Arabic first, so the reading
         // order is right to left on every host, including one that forgot to declare supportsRtl.
         layoutDirection = LAYOUT_DIRECTION_RTL
-        setBackgroundColor(AmTheme.bg)
+        background = AmTheme.pageGround(context)
         isFocusable = false
     }
 
@@ -216,7 +218,7 @@ class AllMatchesScreen @JvmOverloads constructor(
         val pinned = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             tag = "pinned"
-            setBackgroundColor(AmTheme.bg)
+            background = AmTheme.pageGround(context)
             addView(tabs(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(chips(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
@@ -250,7 +252,7 @@ class AllMatchesScreen @JvmOverloads constructor(
         gravity = Gravity.CENTER_VERTICAL
         setBackgroundColor(AmTheme.header)
         setPadding(dp(context, 10), dp(context, 6), dp(context, 10), dp(context, 6))
-        addView(AmTheme.fit(context, context.getString(R.string.am_title), if (narrow()) Type.BODY else Type.BODY_L, AmTheme.text, bold = true).apply {
+        addView(AmTheme.fit(context, context.getString(R.string.am_title), if (narrow()) Type.BODY else Type.BODY_L, AmTheme.gold, bold = true).apply {
             tag = "title"
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         addView(AmTheme.plainIndic(context, arabicDigits(subtitle()), Type.CAPTION, AmTheme.secondary).apply { tag = "subtitle" },
@@ -337,10 +339,12 @@ class AllMatchesScreen @JvmOverloads constructor(
                 gravity = Gravity.CENTER_VERTICAL
             }
             for (c in chunk) {
+                // A chip is the size of its own word. Stretched across the row they read as a segmented bar, which is a
+                // different app from the one the references draw.
                 line.addView(tabChip(c.label, c.chosen, c.tag, c.onClick),
-                    LinearLayout.LayoutParams(0, dp(context, TAB_H_DP), 1f).apply { marginEnd = dp(context, 6) })
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, TAB_H_DP)).apply { marginEnd = dp(context, 6) })
             }
-            addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            addView(line, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { topMargin = dp(context, 2) })
         }
     }
@@ -375,9 +379,11 @@ class AllMatchesScreen @JvmOverloads constructor(
             gravity = Gravity.CENTER
             isFocusable = true
             isClickable = true
-            setPadding(dp(context, 6), 0, dp(context, 6), 0)
-            background = if (chosen) AmTheme.focusable(context, { AmTheme.solidFill(context, AmTheme.gold) })
-            else AmTheme.focusable(context, { AmTheme.cardBackground(context) })
+            setPadding(dp(context, 14), 0, dp(context, 14), 0)
+            background = if (chosen) AmTheme.focusable(context, { AmTheme.solidFill(context, AmTheme.gold) },
+                focused = { CardArt.fill(context, Gradients.goldFocus, Radius.CHIP, Palette.gold600) })
+            else AmTheme.focusable(context, { AmTheme.cardBackground(context) },
+                focused = { CardArt.fill(context, Gradients.cardFocused, Radius.CHIP, Palette.gold600) })
             setOnClickListener { onClick() }
         }
 

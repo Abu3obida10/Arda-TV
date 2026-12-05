@@ -42,6 +42,12 @@ internal object AmTheme {
     fun mid(narrow: Boolean): Float = if (narrow) Type.LABEL else Type.BODY
     fun small(): Float = Type.CAPTION
 
+    /**
+     * The ground the whole screen sits on: the kit's page gradient, not one flat colour, so the cards sit on a page with
+     * some depth of its own and the hairline is not the only thing separating them from it.
+     */
+    fun pageGround(ctx: Context): GradientDrawable = CardArt.fill(ctx, Gradients.veil, cornerDp = 0f, strokeColor = 0)
+
     /** Card body for a row or a card. */
     fun cardBackground(ctx: Context): GradientDrawable = CardArt.fill(ctx, Gradients.card, Radius.CARD_S)
 
@@ -277,15 +283,15 @@ internal object AmTheme {
      * A fill with a focus look inside its own bounds: a thin ring in the kit focus colour over a wider, fainter one.
      * It never draws outside the view, so no neighbour or edge can clip it.
      */
-    fun focusable(ctx: Context, fill: () -> GradientDrawable): android.graphics.drawable.StateListDrawable =
-        android.graphics.drawable.StateListDrawable().apply {
-            val focused = android.graphics.drawable.LayerDrawable(arrayOf(
-                fill().apply { setStroke(dp(ctx, 6), (Palette.focus and 0x00FFFFFF) or 0x55000000) },
-                fill().apply { setStroke(dp(ctx, 3), Palette.focus) }
-            ))
-            addState(intArrayOf(android.R.attr.state_focused), focused)
-            addState(intArrayOf(), fill())
-        }
+    fun focusable(
+        ctx: Context,
+        fill: () -> GradientDrawable,
+        focused: (() -> GradientDrawable)? = null
+    ): android.graphics.drawable.StateListDrawable = android.graphics.drawable.StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_focused),
+            focused?.invoke() ?: CardArt.fill(ctx, Gradients.cardFocused, Radius.CARD_S, Palette.gold600))
+        addState(intArrayOf(), fill())
+    }
 
     fun solid(ctx: Context, color: Int, cornerDp: Float = Radius.CHIP): Drawable = CardArt.solid(ctx, color, cornerDp)
 
