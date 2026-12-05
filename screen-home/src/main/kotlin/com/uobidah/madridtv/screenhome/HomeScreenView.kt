@@ -5,9 +5,12 @@ import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import com.uobidah.madridtv.designkit.DockWindow
 import com.uobidah.madridtv.designkit.dp
 
 /**
@@ -28,6 +31,19 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
     val dockAppViews = ArrayList<View>()
     /** The all-apps tile. */
     var dockAllAppsView: View? = null
+    /** The dock's band: a clip box exactly the band's width, so a tile sliding in or out is cut at the band's edge. */
+    internal val dockBand = FrameLayout(context).apply { clipChildren = true }
+    /** Every app tile of the current build, by index. Only the window's are children of the band. */
+    private val dockTiles = HashMap<Int, View>()
+    /** The window over the app list: what fits, how wide a tile is, and which run of the list is drawn. */
+    internal var dockWindow: DockWindow? = null
+        private set
+    /** The first index drawn, kept across a rebuild so a resize does not send the row back to the start. */
+    internal var dockFirst = 0
+        private set
+    /** The band's own geometry in whole pixels, so a rounded edge can never land outside it. */
+    private class DockGeometry(val bandPx: Int, val allPx: Int, val gapPx: Int, val tilePx: Int, val topPx: Int, val heightPx: Int)
+    private var dockGeo: DockGeometry? = null
     /** Hide the prayer chip while the island announces the same prayer. */
     var prayerChipVisible = true
     /** The weather chip in the bar duplicates the weather panel; false removes it. */
@@ -684,44 +700,152 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         }
     }
 
+    /**
+     * The dock, on the kit's arithmetic: what fits in the band is drawn at the band's own width, and a list longer than
+     * that scrolls rather than shrinking a tile below legibility or drawing past the band's edge. See [DockWindow].
+     *
+     * The band is its own clip box. Every drawn tile is inside it by construction, and the box is what makes a tile in
+     * flight - sliding in or out of the window - disappear at the band's edge instead of being drawn over the screen
+     * beside it.
+     */
     private fun dock(m: HomeModel, skin: HomeSkin) {
-        val top = dockTopY
         val tileH = 66f
         val allW = 158f
         val gap = 12f
         val left = 32f
-        val room = edgeR - left - allW - gap // what the app tiles may use
-        // Fit as many tiles as fit at the 160 floor and no more: a row that overflows the band draws outside itself, and
-        // clipping is the one thing that never ships. Past that the row stops and all-apps holds the rest, which is what
-        // the dock has always done - it stopped at 84 before this, and 84 is narrower than a label.
-        val maxN = ((room + gap) / (160f + gap)).toInt().coerceAtLeast(0)
-        val apps = m.dock.take(maxN)
-        val n = apps.size
-        // The row fills the band it has, up to a 300 ceiling on a tile, and the leftover centres when the ceiling bites.
-        // Filling is the point: a fixed 160 left 477 units bare beside five apps at his window and 1478 at 2560. The count
-        // above guarantees this width is at least 160, so the floor can never push a tile past the band's edge.
-        val tileW = if (n == 0) 120f else ((room - gap * (n - 1)) / n).coerceIn(160f, 300f)
-        // One contiguous run from the right edge: the app tiles, then all-apps right after the last one.
-        // The dock is chrome, so a tile is always drawn; it becomes a focus stop only when the host gave it something
-        // to do. A tile that takes focus, takes the OK press and answers nothing is the dead button he reports as
-        // «الزرار مابيعملش حاجة», and no wiring mistake may leave one on the screen.
+        val bandW = edgeR - left
+        val win = DockWindow.fit(bandW, allW, gap, DOCK_MIN_W, DOCK_MAX_W, m.dock.size).reveal(dockFirst)
+        // The widths in whole pixels, taken from the band itself: `allW + visible * (tile + gap)` is what the row draws,
+        // so the tile is the band's own width divided by the count, floored. A dp width rounded up is how a row that
+        // fitted in design units crosses its parent by a pixel or two on a denser window.
+        val bandPx = context.dp(bandW)
+        val allPx = context.dp(allW)
+        val gapPx = context.dp(gap)
+        val heightPx = context.dp(tileH)
+        val tilePx = if (win.visible == 0) 0
+                     else minOf(context.dp(win.tileW), (bandPx - allPx - win.visible * gapPx) / win.visible)
+        val tileW = if (tilePx <= 0) win.tileW else tilePx / resources.displayMetrics.density
+        dockWindow = win.copy(tileW = tileW)
+        dockFirst = win.first
+        dockGeo = DockGeometry(bandPx, allPx, gapPx, tilePx, context.dp(dockTopY), heightPx)
+        dockTiles.clear()
+        dockBand.removeAllViews()
+        HV.put(stage, dockBand, left, dockTopY, bandW, tileH)
         val openApp = onApp
         val openAll = onAllApps
-        // The run is centred in its band rather than pinned to the right edge. Pinned, a five-app dock and the
-        // all-apps tile use 1018 of the 1495 band at his window, 1018 of 1216 at 1280 and 1018 of 2496 at 2560, so
-        // the leftover collected as one empty strip beside the row. Centred, it splits evenly and the row reads as a row.
-        // With no apps there is no row to centre, so the lone all-apps tile stays pinned where it has always been, at the
-        // band's right edge: the zero-app frame is the base's, pixel for pixel.
-        val runW = if (n == 0) allW else n * tileW + n * gap + allW
-        val runLeft = if (n == 0) edgeR - allW else left + ((edgeR - left) - runW) / 2f
-        apps.forEachIndexed { i, t ->
-            val tile = dockTile(t.label, t.iconRes, t.icon, skin, tileW, openApp?.let { go -> { go(t) } })
-            HV.put(stage, tile, runLeft + allW + gap + (n - 1 - i) * (tileW + gap), top, tileW, tileH)
-            dockAppViews.add(tile)
+        // A tile is built for every app, but only the window's are children of the band: a tile that is not drawn cannot
+        // take focus, cannot be pressed, and cannot sit outside the band. Moving the window attaches one tile and
+        // detaches another; it never rebuilds the dock, so a move cannot lose the handlers the host gave it.
+        m.dock.forEachIndexed { i, t ->
+            dockTiles[i] = dockTile(t.label, t.iconRes, t.icon, skin, tileW, openApp?.let { go -> { go(t) } })
+                .apply { setOnKeyListener { _, kc, ev -> dockKey(i, kc, ev) } }
         }
         val all = dockTile(HomeText.ALL_APPS, "dk_ic_apps", null, skin, allW, openAll)
         dockAllAppsView = all
-        HV.put(stage, all, runLeft, top, allW, tileH)
+        placeDock(animate = false)
+    }
+
+    /**
+     * Draws the window: the all-apps tile where the row's arithmetic puts it, then the window's tiles, and nothing else.
+     *
+     * [from] is the slide a shift starts from, in tiles: every tile that stays begins that far the other way and eases
+     * into its place, and the tile that leaves the window slides out the same distance and then stops being drawn. Its
+     * layout never moves, so even mid-slide it is inside the band, and the band's own clip is what cuts it at the edge.
+     */
+    private fun placeDock(animate: Boolean, from: Float = 0f) {
+        val win = dockWindow ?: return
+        val g = dockGeo ?: return
+        val stepPx = g.tilePx + g.gapPx
+        val rowPx = g.allPx + win.visible * stepPx
+        val offsetPx = when {
+            win.visible == 0 -> g.bandPx - g.allPx
+            win.scrolls -> 0
+            else -> ((g.bandPx - rowPx) / 2).coerceAtLeast(0)
+        }
+        dockViews.clear()
+        dockAppViews.clear()
+        dockAllAppsView?.let { all ->
+            all.animate().cancel()
+            all.translationX = 0f
+            if (all.parent == null) putPx(dockBand, all, offsetPx, 0, g.allPx, g.heightPx) else movePx(all, offsetPx)
+            dockViews.add(all)
+        }
+        for (i in 0 until win.count) {
+            val t = dockTiles[i] ?: continue
+            if (win.holds(i)) {
+                val x = offsetPx + g.allPx + g.gapPx + (win.last - i) * stepPx
+                if (t.parent == null) putPx(dockBand, t, x, 0, g.tilePx, g.heightPx) else movePx(t, x)
+                if (animate) {
+                    t.animate().cancel()
+                    t.translationX = from * stepPx
+                    t.animate().translationX(0f).setDuration(DOCK_SLIDE_MS)
+                        .setInterpolator(DecelerateInterpolator()).start()
+                } else {
+                    t.animate().cancel()
+                    t.translationX = 0f
+                }
+                dockAppViews.add(t)
+                dockViews.add(t)
+            } else if (t.parent != null) {
+                if (animate) {
+                    t.animate().cancel()
+                    t.animate().translationX(-from * stepPx).setDuration(DOCK_SLIDE_MS)
+                        .setInterpolator(DecelerateInterpolator())
+                        .withEndAction { detachDockTile(t, i) }.start()
+                } else detachDockTile(t, i)
+            }
+        }
+    }
+
+    /** Puts [v] in [p] at a pixel position with a pixel size, so no rounded dp edge can land outside its parent. */
+    private fun putPx(p: FrameLayout, v: View, left: Int, top: Int, w: Int, h: Int) {
+        p.addView(v, FrameLayout.LayoutParams(w, h).apply { leftMargin = left; topMargin = top; gravity = Gravity.LEFT or Gravity.TOP })
+    }
+
+    private fun movePx(v: View, left: Int) {
+        val lp = v.layoutParams as? FrameLayout.LayoutParams ?: return
+        if (lp.leftMargin != left) { lp.leftMargin = left; v.layoutParams = lp }
+    }
+
+    /**
+     * Takes a tile out of the band once its slide is done. It stays in [dockTiles], so the window can bring it back.
+     * A second shift may have brought it back before the slide finished, and a tile the window holds now stays.
+     */
+    private fun detachDockTile(t: View, index: Int) {
+        t.animate().cancel()
+        t.translationX = 0f
+        if (dockWindow?.holds(index) == true) return
+        if (t.parent === dockBand) dockBand.removeView(t)
+    }
+
+    /**
+     * Moves the dock one tile, the way the D-pad asks for it: press left on the leftmost drawn tile and the row slides
+     * one tile, with the tile it revealed taking the focus. Returns false when there is nothing further to draw.
+     */
+    internal fun shiftDock(delta: Int, animate: Boolean = true): Boolean {
+        val win = dockWindow ?: return false
+        val next = win.reveal(if (delta > 0) win.last + 1 else win.first - 1)
+        if (next.first == win.first) return false
+        dockWindow = next
+        dockFirst = next.first
+        placeDock(animate, from = -delta.toFloat())
+        dockTiles[if (delta > 0) next.last else next.first]?.requestFocus()
+        return true
+    }
+
+    /**
+     * The key that moves the row: the D-pad on the edge tile the press came from, and only while there is more of the
+     * list on that side. At the ends of the list it returns false and the D-pad goes where it always went - on the left,
+     * to the all-apps tile, which sits outside the scrolling window and never moves.
+     */
+    private fun dockKey(index: Int, keyCode: Int, ev: KeyEvent): Boolean {
+        if (ev.action != KeyEvent.ACTION_DOWN) return false
+        val win = dockWindow ?: return false
+        return when {
+            keyCode == KeyEvent.KEYCODE_DPAD_LEFT && index == win.last && win.last < win.count - 1 -> shiftDock(1)
+            keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && index == win.first && win.first > 0 -> shiftDock(-1)
+            else -> false
+        }
     }
 
     /** Icon centre at tile top + 26, label centre at + 55, label 10.5sp in its own full-line-box row. */
@@ -751,7 +875,13 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         val d = c.resources.displayMetrics.density
         val lh = HV.heightAt(lab, c.dp(w - 8f)) / d
         HV.put(f, lab, 4f, 51f - lh / 2f, w - 8f, lh)
-        dockViews.add(f)
         return f
     }
 }
+
+/** The narrowest a dock tile is drawn. Under this the label is narrower than its own line, so the row scrolls instead. */
+private const val DOCK_MIN_W = 160f
+/** The widest a dock tile grows: past this a row of two or three tiles reads as panels rather than as an app row. */
+private const val DOCK_MAX_W = 300f
+/** How long a dock shift takes: short enough to read as one move, long enough not to flicker on a television. */
+private const val DOCK_SLIDE_MS = 130L

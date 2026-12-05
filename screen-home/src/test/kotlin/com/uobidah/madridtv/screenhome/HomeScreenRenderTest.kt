@@ -652,6 +652,82 @@ abstract class HomeRenderBase {
         }
     }
 
+    /**
+     * The dock at more apps than the band holds. His eight and fourteen app cases: the row that fitted five drew outside
+     * its band at eight. Every app has to be a D-pad stop, every step of the walk has to stay inside the band, and the
+     * all-apps tile must not move while the row does.
+     */
+    @Test fun theDockScrollsToEveryAppAndNeverLeavesItsBand() {
+        for (n in listOf(8, 14)) {
+            val v = withHandlers(HomeScreenView(ctx))
+            v.bind(model.copy(dock = dockOf(n)), HomeSkins.of(HomeStyle.ROYAL)) { null }
+            HomeAudit.layoutOnly(v, pxW, pxH)
+            val opening = v.dockWindow!!
+            assertTrue("dock $n: ${opening.visible} drawn of $n, so the row scrolls", opening.scrolls)
+            assertTrue("dock $n: tile ${opening.tileW} is under the floor", opening.tileW >= 160f - 0.01f)
+            val band = v.dockBand
+            val allLeft = v.dockAllAppsView!!.left
+            val seen = HashSet<Int>()
+            var steps = 0
+            fun check() {
+                val w = v.dockWindow!!
+                HomeAudit.layoutOnly(v, pxW, pxH)
+                assertEquals("step $steps: the window says ${w.visible} tiles", w.visible, v.dockAppViews.size)
+                for ((k, t) in v.dockAppViews.withIndex()) {
+                    val i = w.first + k
+                    seen.add(i)
+                    assertTrue("step $steps: app $i at ${t.left}..${t.right} of ${band.width}", t.left >= 0 && t.right <= band.width)
+                }
+                val all = v.dockAllAppsView!!
+                assertTrue("step $steps: all-apps at ${all.left}..${all.right} of ${band.width}", all.left >= 0 && all.right <= band.width)
+                assertEquals("step $steps: the all-apps tile does not move", allLeft, all.left)
+                val bad = HomeAudit.clipping(v).filter { it.kind != "text-below-floor" && !it.where.contains("TickerView") }
+                assertTrue("step $steps clipping: " + bad.joinToString("\n"), bad.isEmpty())
+            }
+            check()
+            while (v.shiftDock(1, animate = false)) { steps++; check() }
+            assertEquals("dock $n: the walk left ends on the last app", n - 1, v.dockWindow!!.last)
+            assertEquals("dock $n: every app was drawn on the way", n, seen.size)
+            while (v.shiftDock(-1, animate = false)) { steps++ }
+            assertEquals("dock $n: the walk right ends on the first app", 0, v.dockWindow!!.first)
+        }
+    }
+
+    /** A shift slides rather than jumping, the tile it reveals is already inside the band, and nothing is left behind. */
+    @Test fun aDockShiftSlidesAndLandsInsideTheBand() {
+        val v = withHandlers(HomeScreenView(ctx))
+        v.bind(model.copy(dock = dockOf(8)), HomeSkins.of(HomeStyle.ROYAL)) { null }
+        HomeAudit.layoutOnly(v, pxW, pxH)
+        val before = v.dockWindow!!
+        val allLeft = v.dockAllAppsView!!.left
+        assertTrue("the row moves", v.shiftDock(1))
+        val after = v.dockWindow!!
+        assertEquals("one tile along", before.first + 1, after.first)
+        HomeAudit.layoutOnly(v, pxW, pxH)
+        val incoming = v.dockAppViews.last()
+        assertTrue("the revealed tile starts a tile away, so the row slides rather than jumps", incoming.translationX != 0f)
+        assertTrue("and its own bounds are already inside the band", incoming.left >= 0 && incoming.right <= v.dockBand.width)
+        assertTrue(v.shiftDock(-1, animate = false))
+        HomeAudit.layoutOnly(v, pxW, pxH)
+        assertEquals("the row is back where it started", before.first, v.dockWindow!!.first)
+        assertEquals("the band holds the window and all-apps and nothing else", after.visible + 1, v.dockBand.childCount)
+        assertEquals("the all-apps tile has not moved", allLeft, v.dockAllAppsView!!.left)
+        val bad = HomeAudit.clipping(v).filter { it.kind != "text-below-floor" && !it.where.contains("TickerView") }
+        assertTrue("clipping: " + bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    /** A dock that fits is the dock that shipped: it does not scroll and the D-pad on its ends does not move it. */
+    @Test fun aDockThatFitsDoesNotScroll() {
+        val v = withHandlers(HomeScreenView(ctx))
+        v.bind(model.copy(dock = dockOf(5)), HomeSkins.of(HomeStyle.ROYAL)) { null }
+        HomeAudit.layoutOnly(v, pxW, pxH)
+        val w = v.dockWindow!!
+        assertFalse("five apps fit, so nothing scrolls", w.scrolls)
+        assertEquals(5, v.dockAppViews.size)
+        assertFalse("left on the last tile does not move a row that fits", v.shiftDock(1, animate = false))
+        assertFalse("right on the first tile does not move it either", v.shiftDock(-1, animate = false))
+    }
+
     private fun withHandlers(v: HomeScreenView, hits: IntArray = IntArray(5)): HomeScreenView {
         v.onSettings = { hits[0]++ }; v.onSearch = { hits[1]++ }; v.onMenu = { hits[2]++ }; v.onRadio = { hits[3]++ }; v.onHdmi = { hits[4]++ }
         // The dock's handlers too: a tile is a control only when the host gave it something to do.
