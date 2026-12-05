@@ -2,6 +2,7 @@ package com.uobidah.madridtv.quran
 
 import android.app.Application
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -296,5 +297,30 @@ class QuranRenderTest {
             assertEquals("$w: $ink pixels of the bar are drawn left of its own edge", 0, ink)
         }
         println("BAR-FIT drawn")
+    }
+    /**
+     * The surahs view must not change one pixel when the tafsir assets and their read path come out. The first run
+     * writes the baseline and passes; every run after it compares and fails on any difference, naming the pixel.
+     */
+    @Test fun theSurahsViewIsPixelIdenticalToTheSavedBaseline() {
+        val b = draw(screen(), 2560, 1183, "surahs_baseline_check")
+        val base = File("src/test/resources/quran-baseline-surahs-2560x1183.png")
+        if (!base.exists()) {
+            base.parentFile?.mkdirs()
+            base.outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            println("BASELINE written " + base.absolutePath)
+            return
+        }
+        val saved = BitmapFactory.decodeFile(base.absolutePath)
+        var diff = 0
+        var first = ""
+        for (y in 0 until minOf(b.height, saved.height)) for (x in 0 until minOf(b.width, saved.width)) {
+            if (b.getPixel(x, y) != saved.getPixel(x, y)) {
+                diff++
+                if (first.isEmpty()) first = "first at " + x + "," + y
+            }
+        }
+        println("BASELINE diffPixels=" + diff + " " + first)
+        assertEquals("the surahs view changed: " + diff + " pixels differ (" + first + ")", 0, diff)
     }
 }
