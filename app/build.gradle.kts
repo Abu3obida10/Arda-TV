@@ -112,6 +112,7 @@ dependencies {
     // The player is a screen he can open now, not a module that compiles and ships nowhere.
     implementation(project(":browser-player"))
     implementation(project(":screen-radio"))
+    implementation(project(":match-notifications"))
     implementation(project(":tv-input"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
