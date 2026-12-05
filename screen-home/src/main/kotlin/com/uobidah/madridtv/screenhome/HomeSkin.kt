@@ -52,7 +52,16 @@ data class HomeSkin(
      */
     val livePill: Int,
     /** Ink for text on that red. */
-    val onLivePill: Int
+    val onLivePill: Int,
+    /** The card's own fill: a vertical gradient from [cardTop] to [cardBottom], with [cardStroke] on the edge. */
+    val cardTop: Int = card,
+    val cardBottom: Int = card,
+    /** The pale hairline along the card's top edge: what makes a flat fill read as a lit surface. */
+    val hairline: Int = cardStroke,
+    /** The key number on a card (a score): gold, so the eye lands on it before anything else. */
+    val numberGold: Int = accent,
+    /** Secondary values (a kickoff time): cyan against the navy, never the same ink as the score. */
+    val secondary: Int = accentSoft
 )
 
 object HomeSkins {
@@ -62,7 +71,10 @@ object HomeSkins {
         Palette.textPrimary, Palette.textSecondary, Palette.gold400, Palette.textOnGold, Palette.cardStrong,
         Palette.gold400, Palette.textOnGold, Palette.gold400,
         Palette.gold300, Palette.accent200, Palette.accent500, Palette.textPrimary, 18f,
-        0xFFD0202E.toInt(), 0xFFFFFFFF.toInt()
+        0xFFD0202E.toInt(), 0xFFFFFFFF.toInt(),
+        // Measured off the agreed references: a card that is a lit surface, not a flat rectangle.
+        cardTop = 0xFF182641.toInt(), cardBottom = 0xFF121D33.toInt(), hairline = 0xFFB4C4E0.toInt(),
+        numberGold = 0xFFFBBF24.toInt(), secondary = 0xFF2DD4BF.toInt()
     )
 
     val EMERALD = HomeSkin(

@@ -52,6 +52,8 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         val c = context
         val dens = c.resources.displayMetrics.density
         background = cover(skin, clubCrest, oppCrest)
+        // The pale line along the top edge, inset past the corners: a lit surface rather than a flat rectangle.
+        HV.put(this, View(context).apply { background = HV.round(HV.withAlpha(skin.hairline, 0.55f), 0.5f, context) }, 14f, 0f, W - 28f, 1f)
         contentDescription = listOfNotNull(card.clubName, card.oppName).joinToString(" - ")
         HV.focusable(this, skin, 18f)
 
@@ -150,7 +152,7 @@ class MatchCardView(context: Context) : FrameLayout(context) {
      */
     private fun cover(skin: HomeSkin, club: Drawable?, opp: Drawable?): Drawable {
         val r = context.dp(18f).toFloat()
-        val base = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(skin.chip, skin.card)).apply { cornerRadius = r; setStroke(context.dp(1f), HV.withAlpha(skin.cardStroke, 0.4f)) }
+        val base = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(skin.cardTop, skin.cardBottom)).apply { cornerRadius = r; setStroke(context.dp(1f), skin.cardStroke) }
         val cc = club?.let { HV.dominant(it) }?.let(::deep)
         val oc = opp?.let { HV.dominant(it) }?.let(::deep)
         if (cc == null && oc == null) return base
@@ -222,9 +224,9 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         val cxp = cx * d
         when {
             card.clubScore != null && card.oppScore != null -> {
-                val o = HV.text(c, card.oppScore.toString(), 32f * s, skin.ink, display = true)
+                val o = HV.text(c, card.oppScore.toString(), 32f * s, skin.numberGold, display = true)
                 val dash = HV.text(c, "-", 20f * s, skin.inkSoft, display = true)
-                val k = HV.text(c, card.clubScore.toString(), 32f * s, skin.ink, display = true)
+                val k = HV.text(c, card.clubScore.toString(), 32f * s, skin.numberGold, display = true)
                 val ws = listOf(o, dash, k).map { HV.widthOf(it, c.dp(80f)) }
                 val hs = listOf(o, dash, k).mapIndexed { i, v -> HV.heightAt(v, ws[i]) }
                 val gap = c.dp(6f)
@@ -248,7 +250,7 @@ class MatchCardView(context: Context) : FrameLayout(context) {
             }
             card.kickoffText != null -> {
                 val parts = card.kickoffText.split(" ")
-                val time = HV.text(c, parts[0], 20f * s, skin.accentSoft, display = true)
+                val time = HV.text(c, parts[0], 20f * s, skin.secondary, display = true)
                 val mer = parts.getOrNull(1)?.let { HV.text(c, it, 9f * s, skin.accentSoft, bold = true) }
                 val tw = HV.widthOf(time, c.dp(110f)); val th = HV.heightAt(time, tw)
                 val mw = mer?.let { HV.widthOf(it, c.dp(30f)) } ?: 0

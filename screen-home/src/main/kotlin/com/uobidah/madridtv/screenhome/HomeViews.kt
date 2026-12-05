@@ -112,10 +112,12 @@ internal object HV {
 
     /** Focus look drawn inside the view's own box so no parent clips it: a 2dp ring and a translucent glow band under it. */
     fun focusRing(c: Context, skin: HomeSkin, rDp: Float): Drawable {
-        val ring = GradientDrawable().apply { cornerRadius = c.dp(rDp).toFloat(); setStroke(c.dp(2f), skin.accent) }
+        // Three units of gold, and a fill under it that warms the surface it sits on rather than only outlining it.
+        val ring = GradientDrawable().apply { cornerRadius = c.dp(rDp).toFloat(); setStroke(c.dp(3f), skin.accent) }
+        val warm = GradientDrawable().apply { cornerRadius = c.dp(rDp).toFloat(); setColor(withAlpha(skin.accent, 0.10f)) }
         val glow = GradientDrawable().apply { cornerRadius = c.dp(rDp).toFloat(); setStroke(c.dp(7f), withAlpha(skin.accent, 0.38f)) }
         val glowIn = InsetDrawable(GradientDrawable().apply { cornerRadius = c.dp(rDp).toFloat(); setStroke(c.dp(5f), withAlpha(skin.accent, 0.38f)) }, c.dp(2f))
-        val on = LayerDrawable(arrayOf(glow, glowIn, ring))
+        val on = LayerDrawable(arrayOf(warm, glow, glowIn, ring))
         return StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_focused), on)
             addState(intArrayOf(), GradientDrawable().apply { setColor(Color.TRANSPARENT) })
