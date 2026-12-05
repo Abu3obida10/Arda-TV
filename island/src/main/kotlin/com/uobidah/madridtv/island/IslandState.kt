@@ -52,7 +52,9 @@ sealed interface IslandState {
         val subtitle: String?,
         val elapsedMs: Long,
         val totalMs: Long?,
-        val playing: Boolean
+        val playing: Boolean,
+        /** The app the sound comes from, when the host knows it: the circle draws its icon. Null draws the glyph. */
+        val sourcePackage: String? = null
     ) : IslandState
 
     /** The time has come. [timeText] is the published HH:mm. */
@@ -68,5 +70,7 @@ data class PlaybackSnapshot(
     val subtitle: String?,
     val elapsedMs: Long,
     val totalMs: Long?,
-    val playing: Boolean
+    val playing: Boolean,
+    /** The package the sound comes from, so the island can put that app's icon in its circle. */
+    val sourcePackage: String? = null
 )

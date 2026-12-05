@@ -2,6 +2,7 @@ package com.uobidah.madridtv.island
 
 import android.content.Context
 import android.graphics.Paint
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
@@ -30,6 +31,13 @@ class IslandView(context: Context, val size: IslandSize = IslandSize.DEFAULT) : 
 
     var focusedState: Boolean = false
         set(v) { if (field != v) { field = v; render() } }
+
+    /**
+     * The host's way to an installed app's icon: the island itself never touches the package manager, so a harness can
+     * hand in a stub. Null, or a null answer, draws the fallback glyph in the same circle.
+     */
+    var appIcons: ((String?) -> Drawable?)? = null
+        set(v) { field = v; render() }
 
     private var state: IslandState? = null
 
@@ -65,6 +73,7 @@ class IslandView(context: Context, val size: IslandSize = IslandSize.DEFAULT) : 
 
     private fun measure(p: Piece): Int = when (p) {
         is Piece.Icon -> iconPx()
+        is Piece.AppIcon -> iconPx()
         is Piece.Dot -> (bodyPx() * 0.3f).toInt()
         is Piece.Score -> measure(Piece.Text(p.home.toString(), p.role, true)) + measure(Piece.Text("-", p.role, true)) + measure(Piece.Text(p.away.toString(), p.role, true)) + (2 * u(Space.XS)).toInt()
         is Piece.Text -> {
@@ -131,6 +140,11 @@ class IslandView(context: Context, val size: IslandSize = IslandSize.DEFAULT) : 
                 setImageDrawable(IconArt.drawable(context, ic, role(p.role), iconPx() / d))
             }
             scaleType = ImageView.ScaleType.FIT_CENTER
+        }
+        is Piece.AppIcon -> CircleIconView(context).apply {
+            ringColor = Palette.gold400
+            fallback = IconArt.drawable(context, Icons.Icon.VOLUME, Palette.gold400, iconPx() / d)
+            icon = appIcons?.invoke(p.pkg)
         }
         is Piece.Score -> LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL

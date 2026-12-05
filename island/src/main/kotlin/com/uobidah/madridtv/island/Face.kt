@@ -7,6 +7,12 @@ enum class Role { PRIMARY, SECONDARY, MUTED, GOLD, LIVE }
 sealed interface Piece {
     /** [icon] is a design-kit icon id (Icons.Icon.id). */
     data class Icon(val icon: String, val role: Role) : Piece
+
+    /**
+     * The source app's own icon, drawn in the island's leading circle. [pkg] is null when the host cannot say which app
+     * is playing; the circle then draws the fallback glyph, so it is never an empty ring.
+     */
+    data class AppIcon(val pkg: String?) : Piece
     data class Dot(val role: Role) : Piece
     /**
      * The score as two numbers laid out in the row's own order, so each number sits next to its club in an RTL row and
@@ -95,7 +101,8 @@ object Face {
 
     private fun audio(s: IslandState.Audio, focused: Boolean): List<List<Piece>> {
         fun mmss(ms: Long) = clock(ms)
-        val icon = Piece.Icon(if (s.playing) "volume" else "pause", Role.GOLD)
+        // The circle carries the app that is playing when the host names it, and the play state glyph when it cannot.
+        val icon: Piece = if (s.sourcePackage != null) Piece.AppIcon(s.sourcePackage) else Piece.Icon(if (s.playing) "volume" else "pause", Role.GOLD)
         val times = if (focused) listOfNotNull(
             // one LTR text, total written first so the elapsed lands on the right and leads in RTL reading,
             // the same order as the player bars
