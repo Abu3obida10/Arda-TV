@@ -16,7 +16,7 @@ class DockWindowTest {
     private val real = listOf(1216f, 1494f, 2496f)
 
     /** The same, sampled: the home's band is the design width less 64, and the design width follows the window's aspect. */
-    private val bands = real + (640..2560 step 64).map { it - 64f }
+    private val bands = real + (640..2560 step 64).map { it - 64f } + (260..600 step 20).map { it.toFloat() }
 
     private val counts = (0..20).toList()
     private val floor = 160f
@@ -42,8 +42,18 @@ class DockWindowTest {
     fun aTileNeverGoesUnderTheFloorOrOverTheCeiling() {
         for (band in bands) for (count in counts) {
             val win = DockWindow.fit(band, allW, gap, floor, ceiling, count)
-            assertTrue("band $band, $count apps: tile ${win.tileW}", win.tileW >= floor - 0.001f)
             assertTrue("band $band, $count apps: tile ${win.tileW}", win.tileW <= ceiling + 0.001f)
+            // The floor holds on every band that can pay for it. A band narrower than allW + floor + gap cannot, and
+            // there the floor yields to the band rather than the tile crossing the edge - so the width it may not exceed
+            // is the room it has, not the floor.
+            if (band - allW - gap >= floor) {
+                assertTrue("band $band, $count apps: tile ${win.tileW} is under the floor", win.tileW >= floor - 0.001f)
+            } else {
+                assertTrue(
+                    "band $band, $count apps: tile ${win.tileW} is wider than the ${band - allW - gap} it has",
+                    win.tileW <= band - allW - gap + 0.001f
+                )
+            }
         }
     }
 
@@ -97,6 +107,28 @@ class DockWindowTest {
                 "band $band, $count apps: reveal past the list",
                 (count - win.visible).coerceAtLeast(0), win.reveal(count + 5).first
             )
+        }
+    }
+
+    /**
+     * A band too narrow to hold one tile at the floor: the floor gives way to the band. This is the shape the sweep used
+     * to start above - it began at 576 - and a 260-unit band drew a 160 tile 70 units outside itself because of it.
+     */
+    @Test
+    fun aBandTooNarrowForTheFloorStillDrawsInsideItself() {
+        for (band in (260..576 step 4).map { it.toFloat() }) for (count in counts) {
+            val win = DockWindow.fit(band, allW, gap, floor, ceiling, count)
+            assertTrue(
+                "band $band, $count apps: the row draws ${drawn(win)} of $band",
+                drawn(win) <= band + 0.001f
+            )
+            if (win.visible > 0) {
+                assertTrue("band $band: a tile of ${win.tileW}", win.tileW > 0f)
+                assertTrue(
+                    "band $band: a tile of ${win.tileW} in ${band - allW - gap} of room",
+                    win.tileW <= band - allW - gap + 0.001f
+                )
+            }
         }
     }
 

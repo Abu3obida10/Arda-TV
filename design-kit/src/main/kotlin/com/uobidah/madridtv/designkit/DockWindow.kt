@@ -61,7 +61,13 @@ data class DockWindow(
             val visible = count.coerceIn(0, capacity)
             val n = visible.coerceAtLeast(1)
             val fill = (room - n * gap) / n
-            return DockWindow(fill.coerceIn(floor, ceiling), visible, 0, count)
+            // The floor yields to the band, never the other way round. A band narrower than `allW + floor + gap` cannot
+            // hold one tile at the floor, and the choice there is a tile past the band's edge or a tile under the floor -
+            // and a tile past the edge is the one defect that never ships. Every band that can pay for the floor gets it;
+            // only a band that cannot gets this. A portrait window is the shape that reaches it: a 260-unit band drew a
+            // 160 tile and ran 70 units outside itself before this line existed.
+            val tile = if (fill < floor) fill.coerceAtLeast(1f) else fill.coerceIn(floor, ceiling)
+            return DockWindow(tile, visible, 0, count)
         }
     }
 }

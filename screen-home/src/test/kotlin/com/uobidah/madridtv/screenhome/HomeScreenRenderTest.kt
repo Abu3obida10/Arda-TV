@@ -663,7 +663,10 @@ abstract class HomeRenderBase {
             v.bind(model.copy(dock = dockOf(n)), HomeSkins.of(HomeStyle.ROYAL)) { null }
             HomeAudit.layoutOnly(v, pxW, pxH)
             val opening = v.dockWindow!!
-            assertTrue("dock $n: ${opening.visible} drawn of $n, so the row scrolls", opening.scrolls)
+            // The property, not a count: the row scrolls exactly when the list is longer than the window. At his window
+            // eight apps are seven drawn and the row moves; on a window wider than 2.22:1 all eight fit and the row
+            // correctly stands still. "Eight apps always scroll" is a fact about televisions, not about the dock.
+            assertEquals("dock $n: ${opening.visible} drawn of $n", n > opening.visible, opening.scrolls)
             assertTrue("dock $n: tile ${opening.tileW} is under the floor", opening.tileW >= 160f - 0.01f)
             val band = v.dockBand
             val allLeft = v.dockAllAppsView!!.left
@@ -685,11 +688,17 @@ abstract class HomeRenderBase {
                 assertTrue("step $steps clipping: " + bad.joinToString("\n"), bad.isEmpty())
             }
             check()
-            while (v.shiftDock(1, animate = false)) { steps++; check() }
-            assertEquals("dock $n: the walk left ends on the last app", n - 1, v.dockWindow!!.last)
-            assertEquals("dock $n: every app was drawn on the way", n, seen.size)
-            while (v.shiftDock(-1, animate = false)) { steps++ }
-            assertEquals("dock $n: the walk right ends on the first app", 0, v.dockWindow!!.first)
+            if (opening.scrolls) {
+                while (v.shiftDock(1, animate = false)) { steps++; check() }
+                assertEquals("dock $n: the walk left ends on the last app", n - 1, v.dockWindow!!.last)
+                assertEquals("dock $n: every app was drawn on the way", n, seen.size)
+                while (v.shiftDock(-1, animate = false)) { steps++ }
+                assertEquals("dock $n: the walk right ends on the first app", 0, v.dockWindow!!.first)
+            } else {
+                // A window that holds the whole list draws it all and has nowhere to walk to.
+                assertEquals("dock $n: nothing is hidden", n, opening.visible)
+                assertFalse("dock $n: a row that fits does not move", v.shiftDock(1, animate = false))
+            }
         }
     }
 
@@ -700,6 +709,11 @@ abstract class HomeRenderBase {
         HomeAudit.layoutOnly(v, pxW, pxH)
         val before = v.dockWindow!!
         val allLeft = v.dockAllAppsView!!.left
+        if (!before.scrolls) {
+            // A window wide enough for all eight does not move, and that is the right answer at that shape.
+            assertFalse("a row that fits does not move", v.shiftDock(1))
+            return
+        }
         assertTrue("the row moves", v.shiftDock(1))
         val after = v.dockWindow!!
         assertEquals("one tile along", before.first + 1, after.first)
@@ -722,10 +736,14 @@ abstract class HomeRenderBase {
         v.bind(model.copy(dock = dockOf(5)), HomeSkins.of(HomeStyle.ROYAL)) { null }
         HomeAudit.layoutOnly(v, pxW, pxH)
         val w = v.dockWindow!!
-        assertFalse("five apps fit, so nothing scrolls", w.scrolls)
-        assertEquals(5, v.dockAppViews.size)
-        assertFalse("left on the last tile does not move a row that fits", v.shiftDock(1, animate = false))
-        assertFalse("right on the first tile does not move it either", v.shiftDock(-1, animate = false))
+        assertEquals("five apps fit exactly when the window holds five", 5 > w.visible, w.scrolls)
+        if (!w.scrolls) {
+            assertEquals(5, v.dockAppViews.size)
+            assertFalse("left on the last tile does not move a row that fits", v.shiftDock(1, animate = false))
+            assertFalse("right on the first tile does not move it either", v.shiftDock(-1, animate = false))
+        } else {
+            assertTrue("a window narrower than five apps scrolls instead", v.shiftDock(1, animate = false))
+        }
     }
 
     private fun withHandlers(v: HomeScreenView, hits: IntArray = IntArray(5)): HomeScreenView {
