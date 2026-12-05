@@ -102,6 +102,7 @@ class SideMenuRenderTest {
         var last: String? = null
         override fun openHisn() { last = "hisn" }
         override fun openAllMatches() { last = "all-matches" }
+        override fun openPlayer() {}
 override fun openQuran() {}
     }
 
@@ -152,7 +153,7 @@ override fun openQuran() {}
         val panel = menu.panel
         assertEquals("panel width is not 360dp", (360f * d).toInt(), panel.width)
         // Only rows that reach a real destination: a row that closes the menu and does nothing is the failure he reported.
-        assertEquals("menu items", listOf("القائمة", "الأذكار", "القرآن الكريم", "كل المباريات"), texts(panel))
+        assertEquals("menu items", listOf("القائمة", "الأذكار", "القرآن الكريم", "كل المباريات", "المشغل"), texts(panel))
         shoot(wrap, "menu_open_over_home_1920x1080_harness")
         menu.close()
         assertTrue("menu did not close", !menu.isOpen)

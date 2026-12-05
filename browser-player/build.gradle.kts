@@ -17,7 +17,9 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
-            all { it.maxHeapSize = "700m"; it.useJUnit() }
+            // The render classes paint 2560x1183 bitmaps, so each class gets its own JVM and a heap big enough for one.
+            // On a 2 GB box the suite is run in two invocations; on a bigger box one pass is fine.
+            all { it.maxHeapSize = "768m"; it.useJUnit(); it.forkEvery = 1 }
         }
     }
 }

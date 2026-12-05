@@ -29,14 +29,20 @@ class PureLogicTest {
             assertArrayEquals(intArrayOf(cw, ch), AspectMode.targetSize(AspectMode.STRETCH, cw, ch, vw, vh))
     }
 
-    @Test fun fillCropsAtMostTwelvePercent() {
+    @Test fun fillCoversThePaneAndCropsTheOverflow() {
         for ((cw, ch) in panes) for ((vw, vh) in videos) {
             val t = AspectMode.targetSize(AspectMode.FILL, cw, ch, vw, vh)
-            val fit = AspectMode.targetSize(AspectMode.FIT, cw, ch, vw, vh)
-            assertTrue(t[0] >= fit[0] && t[1] >= fit[1])
-            val visible = minOf(t[0], cw).toDouble() * minOf(t[1], ch) / (t[0].toDouble() * t[1])
-            assertTrue("visible=$visible", visible >= 1 - AspectMode.FILL_MAX_CROP - 0.01)
+            assertTrue("FILL left a bar at $cw x $ch for $vw x $vh: ${t[0]} x ${t[1]}", t[0] >= cw - 1 && t[1] >= ch - 1)
+            assertEquals(vw.toDouble() / vh, t[0].toDouble() / t[1], 0.02)
         }
+    }
+
+    @Test fun fillCropsAboutEighteenPercentOfA169StreamAtHisWindow() {
+        // 2560x1183 is 2.164:1 against the stream's 1.778:1, so covering costs height and never width.
+        val share = AspectMode.cropShare(AspectMode.FILL, 2560, 1183, 1280, 720)
+        assertEquals(0.1785, share.toDouble(), 0.002)
+        assertEquals(0.0, AspectMode.cropShare(AspectMode.FIT, 2560, 1183, 1280, 720).toDouble(), 0.0001)
+        assertEquals(0.0, AspectMode.cropShare(AspectMode.STRETCH, 2560, 1183, 1280, 720).toDouble(), 0.0001)
     }
 
     @Test fun originalIsDecodedPixels() {
@@ -54,12 +60,13 @@ class PureLogicTest {
         }
     }
 
-    @Test fun nextCyclesThroughAllFive() {
+    @Test fun nextCyclesThroughTheThreeHeCanPick() {
         var m = AspectMode.FIT
-        val seen = HashSet<AspectMode>()
-        repeat(5) { seen += m; m = m.next() }
-        assertEquals(5, seen.size)
+        val seen = ArrayList<AspectMode>()
+        repeat(3) { seen += m; m = m.next() }
+        assertEquals(listOf(AspectMode.FIT, AspectMode.FILL, AspectMode.STRETCH), seen)
         assertEquals(AspectMode.FIT, m)
+        assertEquals(AspectMode.USER_MODES, seen)
     }
 
     @Test fun halvesDoNotOverlapAndStayOnScreen() {

@@ -1,21 +1,25 @@
 package com.uobidah.madridtv.browserplayer
 
 /**
- * Video display size inside one pane. Pure math, JVM-testable.
- * FIT: whole picture, original ratio, bars where the ratio differs.
- * FILL: original ratio, grows to hide the bars but crops at most [FILL_MAX_CROP] of the picture.
- * ZOOM: original ratio, covers the pane completely, the overflow is cropped.
- * STRETCH: fills the pane exactly, the ratio is bent.
- * ORIGINAL: the decoded pixels 1:1, centred; clipped by the pane when the video is bigger.
+ * How the picture fills its pane. Pure math, JVM-testable.
+ *
+ * He wants the screen literally full, so FILL is the default and it covers: the picture keeps its ratio and the
+ * overflow is cropped, never squashed. FIT shows the whole picture and leaves bars where the ratios differ. STRETCH
+ * bends the ratio to fill both ways. ZOOM and ORIGINAL stay for the older callers.
  */
 enum class AspectMode {
     FIT, FILL, ZOOM, STRETCH, ORIGINAL;
 
-    fun next(): AspectMode = entries[(ordinal + 1) % entries.size]
+    /** The three the chrome offers, in the order its control walks them. FILL is the one a fresh install opens in. */
+    fun next(): AspectMode = when (this) {
+        FIT -> FILL
+        FILL -> STRETCH
+        else -> FIT
+    }
 
     companion object {
-        /** FILL never crops more than this share of the picture. */
-        const val FILL_MAX_CROP = 0.12f
+        /** What the viewer can pick, in the order the control walks them. */
+        val USER_MODES: List<AspectMode> = listOf(FIT, FILL, STRETCH)
 
         /** Surface size (w, h) for a video of vw x vh in a cw x ch pane. The surface is centred in the pane. */
         fun targetSize(mode: AspectMode, cw: Int, ch: Int, vw: Int, vh: Int): IntArray {
@@ -26,12 +30,22 @@ enum class AspectMode {
             if (mode == ORIGINAL) return intArrayOf(vw, vh)
             val fit = minOf(cw.toFloat() / vw, ch.toFloat() / vh)
             val cover = maxOf(cw.toFloat() / vw, ch.toFloat() / vh)
-            val scale = when (mode) {
-                FIT -> fit
-                ZOOM -> cover
-                else -> minOf(cover, fit / (1f - FILL_MAX_CROP))
-            }
+            val scale = if (mode == FIT) fit else cover
             return intArrayOf((vw * scale).toInt().coerceAtLeast(1), (vh * scale).toInt().coerceAtLeast(1))
+        }
+
+        /**
+         * How much of the picture a mode crops, as a share of one axis: 0 for FIT and STRETCH, and for FILL the share
+         * of the picture that falls outside the pane. At his window (2560x1183) a 16:9 stream loses about 0.18 of its
+         * height, half at the top and half at the bottom, and none of its width.
+         */
+        fun cropShare(mode: AspectMode, cw: Int, ch: Int, vw: Int, vh: Int): Float {
+            if (cw <= 0 || ch <= 0 || vw <= 0 || vh <= 0) return 0f
+            if (mode != FILL && mode != ZOOM) return 0f
+            val cover = maxOf(cw.toFloat() / vw, ch.toFloat() / vh)
+            val drawnW = vw * cover
+            val drawnH = vh * cover
+            return 1f - minOf(cw / drawnW, ch / drawnH)
         }
     }
 }

@@ -7,9 +7,12 @@ import android.content.Context
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.SurfaceView
+import android.view.View
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 
@@ -23,6 +26,8 @@ class PanePlayerView(
     var index: Int,
     private val engineFactory: () -> PaneEngine,
 ) : FrameLayout(context) {
+
+    private var speed: Float = 1f
 
     enum class Content { EMPTY, VIDEO, PAGE }
 
@@ -42,6 +47,72 @@ class PanePlayerView(
         val p = (resources.displayMetrics.density * 6).toInt(); setPadding(p * 2, p, p * 2, p)
     }
 
+    /** The failure state: a reason he can read, and one press that tries the same stream again. */
+    private val errorText = TextView(context).apply {
+        BrowserTheme.styleText(this, Type.BODY_L); gravity = Gravity.CENTER
+        layoutDirection = LAYOUT_DIRECTION_RTL
+        setTextColor(com.uobidah.madridtv.designkit.Palette.textPrimary)
+    }
+    private val retryButton = Button(context).apply {
+        text = context.getString(R.string.bp_retry)
+        contentDescription = context.getString(R.string.bp_retry)
+        isFocusable = true
+        isFocusableInTouchMode = true
+        BrowserTheme.styleChipShape(this, R.drawable.bp_ic_retry, BrowserTheme.ChipShape.PILL)
+        setTextColor(BrowserTheme.textOnAccent)
+        setCompoundDrawablePadding((resources.displayMetrics.density * 6).toInt())
+        setOnClickListener {
+            hideError()
+            engine?.retry()
+        }
+    }
+    private val errorPanel = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        layoutDirection = LAYOUT_DIRECTION_RTL
+        visibility = GONE
+        val d = resources.displayMetrics.density
+        val p = (d * 24).toInt()
+        setPadding(p * 2, p, p * 2, p)
+        background = GradientDrawable().apply {
+            setColor(BrowserTheme.scrim)
+            cornerRadius = d * 20f
+        }
+        addView(errorText)
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = LAYOUT_DIRECTION_RTL
+            gravity = Gravity.CENTER
+            addView(retryButton)
+        }
+        val diagnosticsButton = Button(context).apply {
+            text = context.getString(R.string.bp_diag)
+            contentDescription = context.getString(R.string.bp_diag)
+            isFocusable = true
+            BrowserTheme.styleChipShape(this, R.drawable.bp_ic_options, BrowserTheme.ChipShape.PILL)
+            setTextColor(BrowserTheme.textOnAccent)
+            setCompoundDrawablePadding((resources.displayMetrics.density * 6).toInt())
+            setOnClickListener { onDiagnosticsRequested?.invoke() }
+        }
+        row.addView(diagnosticsButton, LinearLayout.LayoutParams(-2, -2).apply { marginStart = (d * 12).toInt() })
+        addView(row, LinearLayout.LayoutParams(-2, -2).apply { topMargin = (d * 16).toInt() })
+    }
+
+    /**
+     * The pane's frame, drawn above the surface. A SurfaceView is a hole in the window, so a stroke on the pane's own
+     * background disappears under the video whenever the picture fills the pane (FILL, STRETCH, and FILL is the
+     * default). This view is the window side of the same frame, so the pane the D-pad is on is marked in every mode.
+     */
+    private val frameOverlay = View(context)
+
+    /** One press from a dead pane reaches the diagnostics: the host opens its panel. */
+    var onDiagnosticsRequested: (() -> Unit)? = null
+
+    /** The stream's subtitle lines, its track lists and its clock, forwarded to the host view. */
+    var onCues: ((List<String>) -> Unit)? = null
+    var onTracks: ((PaneTracks) -> Unit)? = null
+    var onState: ((PlaybackState) -> Unit)? = null
+
     private var engine: PaneEngine? = null
     private var web: WebView? = null
     private var request: StreamRequest? = null
@@ -49,6 +120,7 @@ class PanePlayerView(
     private var videoH = 0
     private var aspect: AspectMode = AspectMode.FIT
     private var muted = false
+    private var framed = false
 
     init {
         setBackgroundColor(android.graphics.Color.BLACK)
@@ -58,6 +130,8 @@ class PanePlayerView(
         val sp = (resources.displayMetrics.density * 40).toInt()
         addView(spinner, LayoutParams(sp, sp, Gravity.CENTER))
         addView(status, LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
+        addView(errorPanel, LayoutParams(-2, -2, Gravity.CENTER))
+        addView(frameOverlay, LayoutParams(-1, -1))
         surface.visibility = GONE
         spinner.visibility = GONE
         status.visibility = GONE
@@ -67,11 +141,28 @@ class PanePlayerView(
     /** Gold frame on the pane the D-pad controls, thin blue frame otherwise. */
     fun setActive(active: Boolean) {
         val d = (resources.displayMetrics.density * 3).toInt()
+        val stroke = if (active) d * 2 else d
+        val color = if (active) BrowserTheme.accent else BrowserTheme.line
         background = GradientDrawable().apply {
             setColor(android.graphics.Color.BLACK)
-            setStroke(if (active) d * 2 else d, if (active) BrowserTheme.accent else BrowserTheme.line)
+            setStroke(stroke, color)
         }
+        // The same stroke again, this time on the view that sits above the surface.
+        frameOverlay.background = GradientDrawable().apply {
+            setColor(android.graphics.Color.TRANSPARENT)
+            setStroke(stroke, color)
+        }
+        frameOverlay.visibility = if (framed) VISIBLE else GONE
     }
+
+    /** Split draws a frame on both panes; one pane draws none, because there is nothing to tell apart. */
+    fun setFramed(on: Boolean) {
+        framed = on
+        frameOverlay.visibility = if (on) VISIBLE else GONE
+    }
+
+    /** Harness hook: the frame view, so a render can draw the window side above the picture. */
+    fun frameViewForTest(): View = frameOverlay
 
     fun currentRequest(): StreamRequest? = request
     fun isPlaying(): Boolean = engine?.isPlaying == true
@@ -89,6 +180,7 @@ class PanePlayerView(
     fun playVideo(req: StreamRequest, mode: AspectMode) {
         destroyPage()
         stopVideo()
+        hideError()
         placeholder.visibility = GONE
         content = Content.VIDEO
         request = req
@@ -101,9 +193,21 @@ class PanePlayerView(
             override fun onVideoSize(width: Int, height: Int) { videoW = width; videoH = height; applyAspect() }
             override fun onRetrying(attempt: Int) { showStatus(context.getString(R.string.bp_retrying) + " ($attempt)") }
             override fun onFailed(unsupported: Boolean) {
+                // No black pane and no dead end: a reason he can read, and a press that tries again.
                 spinner.visibility = GONE
-                showStatus(context.getString(if (unsupported) R.string.bp_unsupported else R.string.bp_failed))
+                status.visibility = GONE
+                showError(unsupported)
             }
+
+            override fun onTracks(tracks: PaneTracks) { onTracks?.invoke(tracks) }
+
+            override fun onState(state: PlaybackState) {
+                // A reconnect line stays up until the stream actually reports a state again.
+                status.visibility = GONE
+                onState?.invoke(state)
+            }
+
+            override fun onCues(lines: List<String>) { onCues?.invoke(lines) }
         }
         engine = e
         e.attach(surface)
@@ -118,9 +222,22 @@ class PanePlayerView(
         request = null
         spinner.visibility = GONE
         status.visibility = GONE
+        onCues?.invoke(emptyList())
     }
 
+    // ---- the stream's own tracks and clock ---------------------------------------------------------------------
+
+    fun tracks(): PaneTracks = engine?.tracks() ?: PaneTracks()
+    fun selectText(id: String?) { engine?.selectText(id) }
+    fun selectAudio(id: String?) { engine?.selectAudio(id) }
+    fun selectVideo(id: String?) { engine?.selectVideo(id) }
+    fun seekBy(deltaMs: Long) { engine?.seekBy(deltaMs) }
+    fun seekTo(positionMs: Long) { engine?.seekTo(positionMs) }
+    fun state(): PlaybackState = engine?.state ?: PlaybackState(playing = false)
+    fun diagnostics(): PaneDiagnostics? = engine?.diagnostics()
+
     fun setMuted(m: Boolean) { muted = m; engine?.setMuted(m) }
+    fun setSpeed(s: Float) { speed = s; engine?.setPlaybackSpeed(s) }
 
     fun togglePlay() { engine?.let { it.setPlaying(!it.isPlaying) } }
 
@@ -183,13 +300,28 @@ class PanePlayerView(
     }
 
     /** Test hook: pretend the decoder reported this video size. */
-    internal fun setVideoSizeForTest(w: Int, h: Int) { videoW = w; videoH = h; applyAspect() }
+    /** Harness hook: no decoder runs in a render, so the test states the picture size the stream would report. */
+    fun setVideoSizeForTest(w: Int, h: Int) { videoW = w; videoH = h; applyAspect() }
 
     private fun showStatus(text: String) {
         status.text = text
         status.visibility = VISIBLE
-        status.postDelayed({ status.visibility = GONE }, 2500)
     }
+
+    private fun showError(unsupported: Boolean) {
+        errorText.text = context.getString(if (unsupported) R.string.bp_err_unsupported else R.string.bp_err_lost)
+        errorPanel.visibility = VISIBLE
+        retryButton.requestFocus()
+    }
+
+    private fun hideError() {
+        errorPanel.visibility = GONE
+    }
+
+    /** Harness hooks: the failure state as the viewer sees it, and the one control that gets him out of it. */
+    fun errorTextForTest(): String = if (errorPanel.visibility == VISIBLE) errorText.text.toString() else ""
+    fun retryForTest() { retryButton.performClick() }
+    fun errorVisibleForTest(): Boolean = errorPanel.visibility == VISIBLE
 
     override fun onDetachedFromWindow() {
         stopVideo()

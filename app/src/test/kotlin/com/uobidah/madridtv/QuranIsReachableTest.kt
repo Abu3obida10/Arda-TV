@@ -50,6 +50,7 @@ class QuranIsReachableTest {
         val menu = SideMenu(ctx, object : SideMenu.Host {
             override fun openHisn() {}
             override fun openAllMatches() {}
+            override fun openPlayer() {}
             override fun openQuran() { opened++ }
         })
         android.widget.FrameLayout(ctx).addView(menu, android.widget.FrameLayout.LayoutParams(-1, -1))

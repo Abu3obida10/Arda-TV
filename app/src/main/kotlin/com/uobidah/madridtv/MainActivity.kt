@@ -115,6 +115,8 @@ class MainActivity : Activity() {
         override fun player(id: String): android.graphics.Bitmap? = null
     }
     private lateinit var menu: SideMenu
+    /** The one player instance. It lives above the router's container so a corner tile outlives the screen that opened it. */
+    private lateinit var player: LauncherPlayer
 
     /**
      * The bar's clock, once a second. The minute-long refresh redraws the home; this only moves the time, so the seconds
@@ -210,6 +212,9 @@ class MainActivity : Activity() {
         // A tuned input is drawn inside our window, so BACK has to dismiss it before it goes anywhere else.
         val tune = tvTune
         if (tune != null && tune.showing) { tune.dismiss(); tvHost.visibility = View.GONE; return }
+        // A corner tile is the thing on screen over the home, so BACK closes it before anything else moves. It sits after
+        // the tuned-input overlay because that overlay is the interactive one; the tile holds no focus at all.
+        if (this::player.isInitialized && player.isTileShowing) { player.close(); return }
         if (allApps.isOpen) { allApps.close(); return }
         if (menu.isOpen) { menu.close(); return }
         // A settings sub-page is on top of its screen, so BACK closes the page before it leaves the destination.
@@ -323,6 +328,12 @@ class MainActivity : Activity() {
         go(Dest.MATCH_DETAILS)
     }
 
+    /** Opens the player full screen, on [url] when a control carries one and on the player's own list otherwise. */
+    private fun openPlayer(url: String?) {
+        go(Dest.PLAYER)
+        player.open(url)
+    }
+
     private fun go(d: Dest) {
         if (!router.isRegistered(d)) {
             android.util.Log.w("ArdaRouter", "refused: " + d + " has no registered screen")
@@ -391,7 +402,11 @@ class MainActivity : Activity() {
             override fun openHisn() { closeMenuThen { go(Dest.HISN) } }
             override fun openAllMatches() { closeMenuThen { go(Dest.ALL_MATCHES) } }
             override fun openQuran() { closeMenuThen { go(Dest.QURAN) } }
+            override fun openPlayer() { closeMenuThen { openPlayer(null) } }
         })
+        player = LauncherPlayer(this, wrap) { if (!router.back()) go(Dest.HOME) }
+        // The player draws itself over the container, so its destination is the backdrop it sits on.
+        router.register(Dest.PLAYER) { _ -> FrameLayout(this) }
         router.register(Dest.HISN) { r ->
             HisnEntry.create(this).also { v ->
                 // BACK on the first screen leaves Hisn; the phone chip is left unset, so it is hidden, not dead.
@@ -600,6 +615,11 @@ class MainActivity : Activity() {
             android.util.Log.i("ArdaWindow", line)
             com.uobidah.madridtv.diag.StartupGuard.step(this, line)
         }
+    }
+
+    override fun onDestroy() {
+        if (this::player.isInitialized) player.release()
+        super.onDestroy()
     }
 
     override fun onStop() {

@@ -109,6 +109,8 @@ dependencies {
     implementation(project(":screen-allmatches"))
     implementation(project(":screen-details"))
     implementation(project(":screen-prayer"))
+    // The player is a screen he can open now, not a module that compiles and ships nowhere.
+    implementation(project(":browser-player"))
     implementation(project(":screen-radio"))
     implementation(project(":tv-input"))
     testImplementation("junit:junit:4.13.2")
