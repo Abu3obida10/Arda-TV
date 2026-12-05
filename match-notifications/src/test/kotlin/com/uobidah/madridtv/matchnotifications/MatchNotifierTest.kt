@@ -105,6 +105,42 @@ class MatchNotifierTest {
         assertTrue(r.at(kick + 106 * min, LiveStatus.FINISHED, h = 2, a = 1).isEmpty())
     }
 
+    @Test fun aGoalIsAnnouncedFromTheScoreEvenWithNoGoalRows() {
+        // The reviewer's case: a live card at 3-0 whose goal list is empty because match_center has not caught up.
+        val r = Rig()
+        assertTrue(r.at(kick + 5 * min, LiveStatus.LIVE, h = 0, a = 0).none { it.kind == MomentKind.GOAL })
+        val m = r.at(kick + 32 * min, LiveStatus.LIVE, h = 3, a = 0, minute = "32").first { it.kind == MomentKind.GOAL }
+        assertEquals(3, m.scoreHome)
+        assertEquals(0, m.scoreAway)
+        assertEquals("32", m.minuteAr)
+        assertTrue(m.goals.isEmpty())
+        assertTrue(r.at(kick + 33 * min, LiveStatus.LIVE, h = 3, a = 0).none { it.kind == MomentKind.GOAL },
+            "the same 3-0 fired twice")
+    }
+
+    @Test fun aGoalStillFiresFromTheGoalRowsWhenTheScoreIsMissing() {
+        val cards = listOf(card(goals = listOf(goal("محمود صلاح", 15))))
+        val r = Rig()
+        r.n.evaluate(cards, listOf(live("kA", LiveStatus.LIVE, null, null)), emptySet(), kick, false)
+        val m = r.n.evaluate(cards, listOf(live("kA", LiveStatus.LIVE, null, null)), emptySet(), kick + 15 * min, false)
+            .first { it.kind == MomentKind.GOAL }
+        assertEquals("محمود صلاح", m.lastScorerAr)
+    }
+
+    @Test fun aResultFirstSeenAfterARestartStillSaysItself() {
+        // A restart between the last goal and the whistle must not swallow the final result.
+        val r = Rig()
+        val m = r.at(kick + 120 * min, LiveStatus.FINISHED, h = 3, a = 0).single()
+        assertEquals(MomentKind.END, m.kind)
+        assertEquals(3, m.scoreHome)
+        assertTrue(r.at(kick + 121 * min, LiveStatus.FINISHED, h = 3, a = 0).isEmpty(), "the result fired twice")
+    }
+
+    @Test fun anOldFinishedMatchIsNotAnnouncedAsFreshNews() {
+        val r = Rig()
+        assertTrue(r.at(kick + 6 * 60 * min, LiveStatus.FINISHED, h = 2, a = 1).isEmpty())
+    }
+
     @Test fun anAbsentScoreStaysAbsent() {
         val r = Rig()
         r.at(kick, LiveStatus.LIVE, h = null, a = null)
