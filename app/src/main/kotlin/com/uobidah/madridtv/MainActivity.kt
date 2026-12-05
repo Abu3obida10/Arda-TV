@@ -408,6 +408,35 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // A launcher that closes a second after its splash tells nobody why it closed. The launch is guarded, and a
+        // failure is drawn on screen with the step log behind it, so the next report is a cause and not a guess.
+        try {
+            startUp(savedInstanceState)
+        } catch (t: Throwable) {
+            showStartupFailure(t)
+        }
+    }
+
+    private fun showStartupFailure(t: Throwable) {
+        StartupGuard.step(this, "STARTUP FAILED " + t.javaClass.name + ": " + (t.message ?: ""))
+        val body = "STARTUP FAILED\n\n" + t.toString() + "\n\n" +
+            t.stackTrace.take(8).joinToString("\n") { "  at " + it } + "\n\nsteps:\n" + StartupGuard.tail()
+        val text = android.widget.TextView(this).apply {
+            setTextColor(android.graphics.Color.WHITE)
+            textSize = 13f
+            setPadding(40, 40, 40, 40)
+            setTextIsSelectable(true)
+            setText(body)
+        }
+        val scroll = android.widget.ScrollView(this).apply {
+            setBackgroundColor(0xFF101010.toInt())
+            addView(text)
+        }
+        runCatching { setContentView(scroll) }
+    }
+
+    /** The launch itself. Every step it reaches is written to the startup log, so a failure names its own last step. */
+    private fun startUp(savedInstanceState: Bundle?) {
         // The look he picked is installed before anything is built. Royal is the default a fresh install starts on, and
         // an id nobody offers falls back to it, so this can never put an unseen palette on screen.
         ThemeInstall.install(settingsStore.choice(com.uobidah.madridtv.screensettings.ChoiceKey.COLOR_SCHEME).id)
