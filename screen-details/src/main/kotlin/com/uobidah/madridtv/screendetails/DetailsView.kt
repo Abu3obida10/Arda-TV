@@ -165,8 +165,13 @@ class DetailsView(context: Context) : FrameLayout(context) {
 
     /** Call again with the same model when a picture arrives late. */
     fun bind(model: DetailsUi, pictures: DetailsImages = DetailsImages.None) {
-        ui = model
+        // A live read that produced the same page must not rebuild it. The page is torn down and every line measured
+        // again on a rebuild, and the live lane reads every three seconds: the minute moves once a minute, so nineteen
+        // of those twenty rebuilds drew the page that was already on screen.
+        val samePictures = images === pictures
         images = pictures
+        if (ui == model && samePictures && pageW > 0) return
+        ui = model
         wide = null
         if (pageW > 0) rebuild()
     }
