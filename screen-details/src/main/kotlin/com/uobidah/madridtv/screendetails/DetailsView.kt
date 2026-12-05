@@ -216,7 +216,9 @@ class DetailsView(context: Context) : FrameLayout(context) {
             column.addView(framed(card().also { it.addView(text(m.emptyState, Type.BODY_L, Palette.textPrimary)) }), wrapW())
             return
         }
-        val rest = m.sections.filter { it !is SectionUi.Goals }
+        // An empty H2H block is not drawn at all: a title with "no published meetings" under it is a block that only
+        // says what it lacks. His words: no empty blocks.
+        val rest = m.sections.filter { it !is SectionUi.Goals && !(it is SectionUi.H2h && it.rows.isEmpty()) }
         tabs = listOf(
             Ar.TAB_SUMMARY to rest.filter { it is SectionUi.Teams || it is SectionUi.TeamStats || it is SectionUi.H2h || it is SectionUi.Awaiting || it is SectionUi.Lineup },
             Ar.TAB_STATS to rest.filterIsInstance<SectionUi.Stats>(),
