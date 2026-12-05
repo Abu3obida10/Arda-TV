@@ -63,8 +63,8 @@ class HomeHostTest {
         assertEquals("cards on the first frame", 3, h.view.cardViews.size)
         assertTrue("dock tiles ${h.view.dockViews.size}", h.view.dockViews.size >= 2)
         assertNotNull(h.view.ticker.parent)
-        // 15:50 on a 24-hour clock: the bar carries no meridiem, so a 12-hour reading here would be ambiguous.
-        assertTrue("the bar reads 24-hour: " + texts(h.view), texts(h.view).contains("15:50:00"))
+        // The bar reads twelve-hour with an Arabic meridiem beside the seconds; the meridiem is what makes 15:50 unambiguous.
+        assertTrue("the bar reads twelve-hour with its meridiem: " + texts(h.view), texts(h.view).contains("3:50:00") && texts(h.view).contains("م"))
         gate.countDown()
     }
 
