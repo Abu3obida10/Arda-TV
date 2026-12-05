@@ -92,8 +92,16 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
     internal var designW = 1280f
         private set
     internal var designH = 720f
+
+    /**
+     * A phone, not a television: the surface is short enough that 720 design units would be drawn at half size and every
+     * word would be unreadable. The home then keeps its bar, its cards and its dock and drops the bands that only fit a
+     * television, and the cards are allowed to grow into the room that frees up, so their own type grows with them.
+     */
+    internal var compact = false
         private set
     private var scale = 1f
+    private var wasCompact = false
     /** Bands pinned from the bottom of the surface, so the card row above them takes what is left. */
     private var panelTopY = 378f
     private var dockTopY = 528f
@@ -116,11 +124,12 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // no margin around the layout. A wider window hands the extra width to the cards and the gaps; nothing is left
         // as empty band on the sides. He filmed the old fit: a 16:9 box centred with dark margins, which is what
         // "the screen is not full" meant all along.
+        compact = (h / d) < 520f
         val s = h / (720f * d)
         val hd = 720f
         val wd = Math.round((w / (s * d)) * 2f) / 2f
         scale = s
-        if (wd != designW || hd != designH) { designW = wd; designH = hd; build() }
+        if (wd != designW || hd != designH || wasCompact != compact) { designW = wd; designH = hd; wasCompact = compact; build() }
         stage.measure(MeasureSpec.makeMeasureSpec(context.dp(designW), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(context.dp(designH), MeasureSpec.EXACTLY))
     }
 
@@ -175,22 +184,22 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // measured from the layout, not a constant: a constant left a band of empty navy under the cards that grew with
         // the window, which reads as a broken screen. Clamped so a card is never crushed below 240 and never taller than
         // the 298 it was designed at.
-        val tickerH = 38f
+        val tickerH = if (compact) 0f else 38f
         tickerTopY = designH - 26f - tickerH
-        val verseH = if (showVerseSlot) verseBand.requiredHeight(m.verse, span) else VerseBandView.ONE_LINE
+        val verseH = if (showVerseSlot && !compact) verseBand.requiredHeight(m.verse, span) else VerseBandView.ONE_LINE
         val verseTop = tickerTopY - 8f - verseH
         val dockH = 66f
-        val panelH = 106f
-        val cardsTop = 74f
+        val panelH = if (compact) 0f else 106f
+        val cardsTop = if (compact) 64f else 74f
         // First pass with the base gaps, to see what the card row could take.
-        val roomForCards = (if (showVerseSlot) verseTop - 8f else tickerTopY - 14f) - dockH - 14f - panelH - 12f - cardsTop
+        val roomForCards = (if (showVerseSlot && !compact) verseTop - 8f else tickerTopY - 14f) - dockH - 14f - panelH - 12f - cardsTop
         // 256 is the floor the card's own content sets: at 240 a card with four scorers hides two of them, and it only
         // stops hiding them at 256. One guard, measured, rather than a floor plus a second rule for the same failure.
-        val ch = roomForCards.coerceIn(256f, 298f)
+        val ch = roomForCards.coerceIn(240f, if (compact) 470f else 298f)
         // Whatever the card row could not take (because of the 298 ceiling) is spread evenly into the three gaps below
         // it. Without that the leftover collects in one band under the cards, which is the empty navy he saw.
         val spread = ((roomForCards - ch) / 3f).coerceAtLeast(0f)
-        dockTopY = (if (showVerseSlot) verseTop - 8f else tickerTopY - 14f - spread) - dockH
+        dockTopY = (if (showVerseSlot && !compact) verseTop - 8f else tickerTopY - 14f - spread) - dockH
         panelTopY = dockTopY - 14f - spread - panelH
         // The row is sized by the cards he actually has, never padded to a fixed column count. His three clubs are a
         // deliberate row of three: they keep their own width and their own row, and are never reflowed into a four-column
@@ -221,13 +230,17 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
             HV.put(stage, v, edgeR - cw - i * (cw + 15f), cardsTop, cw, ch)
             cardViews.add(v)
         }
-        weatherPanel(m, skin)
-        prayerPanel(m, skin)
+        if (!compact) {
+            weatherPanel(m, skin)
+            prayerPanel(m, skin)
+        }
         dock(m, skin)
-        if (showVerseSlot) { verseBand.bind(m.verse, skin, span); HV.put(stage, verseBand, 30f, verseTop, span, verseH); HV.put(stage, verseSlot, 30f, verseTop, span, verseH) }
-        HV.put(stage, tickerSlot, 30f, tickerTopY, span, tickerH)
-        ticker.bind(m.ticker, skin, span, m.newsBand.stale, m.newsBand.lastRefreshAgeMs, if (showVerseSlot) emptyList() else Religious.LINES)
-        HV.put(stage, ticker, 30f, tickerTopY, span, tickerH)
+        if (!compact) {
+            if (showVerseSlot) { verseBand.bind(m.verse, skin, span); HV.put(stage, verseBand, 30f, verseTop, span, verseH); HV.put(stage, verseSlot, 30f, verseTop, span, verseH) }
+            HV.put(stage, tickerSlot, 30f, tickerTopY, span, tickerH)
+            ticker.bind(m.ticker, skin, span, m.newsBand.stale, m.newsBand.lastRefreshAgeMs, if (showVerseSlot) emptyList() else Religious.LINES)
+            HV.put(stage, ticker, 30f, tickerTopY, span, tickerH)
+        }
     }
 
     /** A club with no fixture keeps its column: the slot carries no match and draws its own empty state. */
