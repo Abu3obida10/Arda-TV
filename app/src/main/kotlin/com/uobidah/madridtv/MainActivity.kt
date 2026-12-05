@@ -659,7 +659,6 @@ class MainActivity : Activity() {
                 // would blur the menu itself.
                 override fun openMenu() { menu.open(home ?: wrap) }
                 override fun openRadio() { closeMenuThen { go(Dest.RADIO) } }
-                override fun openStandings() { closeMenuThen { go(Dest.STANDINGS) } }
                 override fun openHdmi(port: Int) {
                     // The layer is shown before the attempt so TvView.tune has a parent to draw into, and hidden again
                     // when no attempt left a picture behind: a black rectangle over the home is worse than no chip.

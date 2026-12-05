@@ -106,14 +106,14 @@ class StandingsView(context: Context, tables: List<LeagueTable>) : View(context)
             val base = y + Type.BODY
             text.textSize = u(Type.BODY)
             text.typeface = if (index == row) faceBold else face
-            paint.color = if (index == row) Palette.gold300 else Palette.textPrimaryPrimary
+            paint.color = if (index == row) Palette.gold300 else Palette.textPrimary
             text.textAlign = Paint.Align.RIGHT
             canvas.drawText(r.rank.toString(), w - margin - Space.L, base, text)
             text.textAlign = Paint.Align.LEFT
             canvas.drawText(r.nameAr, w - margin - Space.XXXL - Space.XL, base, text)
             var cx = margin + Space.XXXL
             text.textAlign = Paint.Align.RIGHT
-            paint.color = if (index == row) Palette.text else Palette.textPrimaryMuted
+            paint.color = if (index == row) Palette.textPrimary else Palette.textMuted
             for (n in listOf(r.won + r.drawn + r.lost, r.won, r.drawn, r.lost, r.points)) {
                 canvas.drawText(n.toString(), cx, base, text); cx += Space.XXXL
             }
