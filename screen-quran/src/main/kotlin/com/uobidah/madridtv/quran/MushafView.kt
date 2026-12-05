@@ -51,7 +51,10 @@ class MushafView(context: Context) : FrameLayout(context) {
 
     /** The bundled text, checked before it is trusted. A short or padded file is a failure, not a Quran. */
     private fun load(): List<Surah> {
-        val raw = context.assets.open("quran/mushaf.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        // The text is stored gzipped: 1.38 MB of Arabic JSON is 270 KB compressed, and the reader pays a few
+        // milliseconds once to unpack it instead of carrying a megabyte in every install.
+        val raw = java.util.zip.GZIPInputStream(context.assets.open("quran/mushaf.json.gz"))
+            .bufferedReader(Charsets.UTF_8).use { it.readText() }
         val root = JSONObject(raw)
         val arr = root.getJSONArray("surahs")
         val out = ArrayList<Surah>(arr.length())

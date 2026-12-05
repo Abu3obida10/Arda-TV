@@ -89,7 +89,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    androidResources { noCompress.add("json") }
+    androidResources {
+        noCompress.add("json")
+        // Already compressed by the build: a second pass would only cost install time.
+        noCompress.add("gz")
+    }
 }
 
 // A release build must never come out unsigned. Debug and test builds without the key are fine and stay unsigned,
