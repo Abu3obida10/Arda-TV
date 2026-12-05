@@ -60,7 +60,9 @@ class HomeHostTest {
     @Test fun theFirstFrameIsRealChromeBeforeAnyFeedAnswers() {
         val h = HomeHost(ctx, feeds(matchSlow = true, weatherDead = true), clock = { now }, tzOffsetMinutes = { 120 })
         // Nothing has been started and no feed has answered: bar, cards, dock and ticker band already exist.
-        assertEquals("cards on the first frame", 3, h.view.cardViews.size)
+        // Cards plus slots is three, which is the rule CardColumnsTest states: the held place holds its column and is not a card.
+        assertEquals("cards on the first frame", 2, h.view.cardViews.size)
+        assertEquals("columns on the first frame", 3, h.view.cardSlots)
         assertTrue("dock tiles ${h.view.dockViews.size}", h.view.dockViews.size >= 2)
         assertNotNull(h.view.ticker.parent)
         // The bar reads twelve-hour with an Arabic meridiem beside the seconds; the meridiem is what makes 15:50 unambiguous.
