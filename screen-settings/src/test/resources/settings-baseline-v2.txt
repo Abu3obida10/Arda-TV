@@ -35,6 +35,9 @@ section island
     toggle إشعار نهاية المباراة
     toggle المباريات المفضلة فقط
     toggle إشعارات أثناء المشاهدة
+    toggle إشعار التشكيلات
+    toggle إشعار الكروت والتبديلات
+    toggle إشعار قبل المباراة
 section system
   part التشغيل والرجوع
     toggle فتح اللانشر عند تشغيل التلفزيون

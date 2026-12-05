@@ -123,6 +123,12 @@ class FeedRepository(private val fetcher: RawFetcher, private val clock: Clock, 
         return load("ys_lineups.json", { t -> LineupParser.parse(t).also { ts = it.value?.generatedAtUtcMs } }, updated = { ts })
     }
 
+    /** The published match alerts: goals, cards, substitutions, lineups and the match's own moments, as the collector writes them. */
+    fun alerts(): DataResult<AlertFeed> {
+        var ts: Long? = null
+        return load("match_alerts.json", { t -> AlertParser.parse(t).also { ts = it.value?.updatedAtUtcMs } }, updated = { ts })
+    }
+
     fun favorites(): DataResult<FavoritesFeed> {
         var ts: Long? = null
         return load("favorites_fixtures.json", { t -> FeedParsers.favorites(t).also { ts = it.value?.generatedAtUtcMs } }, updated = { ts })
