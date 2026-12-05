@@ -140,8 +140,16 @@ internal object HV {
         }
     }
 
+    /**
+     * The answer is kept per drawable. Reading it rasterises the crest into a 16x16 bitmap on the calling thread, and a
+     * card asks for it up to three times per club on every rebuild - the home rebuilds on every live tick, so the work
+     * was paid again on each one. Crest objects come from CrestCache, so their instances are stable and this holds.
+     */
+    private val dominantCache = java.util.WeakHashMap<Drawable, Int>()
+
     /** Average colour of the opaque pixels of a crest, or null when it has none. Used only for the card's cover wash. */
     fun dominant(d: Drawable): Int? {
+        dominantCache[d]?.let { return it }
         val bmp = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888)
         val cv = Canvas(bmp)
         val old = d.copyBounds()
@@ -151,7 +159,10 @@ internal object HV {
             val p = bmp.getPixel(x, y)
             if (Color.alpha(p) > 200) { r += Color.red(p); g += Color.green(p); b += Color.blue(p); n++ }
         }
-        return if (n == 0) null else Color.rgb((r / n).toInt(), (g / n).toInt(), (b / n).toInt())
+        if (n == 0) return null
+        val c = Color.rgb((r / n).toInt(), (g / n).toInt(), (b / n).toInt())
+        dominantCache[d] = c
+        return c
     }
 
     fun clip(v: ViewGroup) { v.clipChildren = false; v.clipToPadding = false }
