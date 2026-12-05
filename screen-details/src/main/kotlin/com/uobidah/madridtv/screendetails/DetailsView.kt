@@ -469,31 +469,43 @@ class DetailsView(context: Context) : FrameLayout(context) {
         val aCount = awayScore?.trim()?.toIntOrNull()
         if (home.isNotEmpty() || away.isNotEmpty() || (hCount ?: 0) > 0 || (aCount ?: 0) > 0) {
             val h = goalColumn(home, hCount)
-            val a = goalColumn(away, aCount)
+            // The two halves mirror each other: the home column aligns to the card's right edge and the away column to
+            // its left, so each side hugs the outside of the card and the score sits between them. Both columns used to
+            // inherit the RTL leading edge, which put the away side's names against the centre of the card and left the
+            // left third of it empty.
+            val a = goalColumn(away, aCount, away = true)
             if (w) twoUp(c, true, h, a) else { c.addView(h, wrapW(bottom = Space.XS)); c.addView(a, wrapW()) }
         }
         if (unknown.isNotEmpty()) c.addView(goalColumn(unknown), wrapW(top = Space.XS))
     }
 
-    private fun goalColumn(rows: List<GoalRowUi>, score: Int? = null): LinearLayout {
+    private fun goalColumn(rows: List<GoalRowUi>, score: Int? = null, away: Boolean = false): LinearLayout {
         val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        // Leading for the home half, trailing for the away half: in RTL that is right and left, so the two halves mirror
+        // each other instead of both stacking against the centre.
+        val edge = if (away) Gravity.END else Gravity.START
         // A side that scored with nobody named: the count, with the minutes the feed did publish and the count alone
         // when it published none. Never a column of "غير متاح" where the club did score, and never a silence that
         // reads as if it had not.
         if (rows.none { it.player != Ar.ABSENT }) {
-            if (score != null && score > 0) col.addView(text(countLine(score, rows), Type.BODY, Palette.textPrimary, bold = true))
+            if (score != null && score > 0) col.addView(text(countLine(score, rows), Type.BODY, Palette.textPrimary, bold = true).also { it.gravity = edge })
             return col
         }
         for (g in rows) {
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             // The scorer's face sits at the leading edge. No photo, no circle: nothing stands in for it.
-            g.photoUrl?.let { u -> images.playerPhoto(g.playerId, g.player, u) }?.let { row.addView(photo(it)) }
+            // The face sits at the outer edge of its own half, so the away column's faces run down its left side.
+            val face = g.photoUrl?.let { u -> images.playerPhoto(g.playerId, g.player, u) }?.let { photo(it) }
+            if (!away) face?.let { row.addView(it) }
             val cell = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
             // An annulled goal is subordinate to the real ones: muted, regular weight, no strike-through, said in words once.
             val line = text("${g.minute}  ${g.player}", Type.BODY, if (g.struck) Palette.textSecondary else Palette.textPrimary, bold = !g.struck)
             cell.addView(line)
             g.note?.let { cell.addView(text(it, Type.CAPTION, Palette.textMuted)) }
+            line.gravity = edge
+            for (i in 0 until cell.childCount) (cell.getChildAt(i) as? TextView)?.gravity = edge
             row.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (away) face?.let { row.addView(it) }
             col.addView(row, wrapW(bottom = Space.XS))
         }
         return col

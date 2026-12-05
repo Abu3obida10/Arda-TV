@@ -43,6 +43,21 @@ class DetailsRenderAtHisWindowTest {
         )
         fit.layout(0, 0, w, h)
 
+        // Attach to a real window first: an unattached view never resolves its layout direction, and the page asks for
+        // RTL - so without this the whole render comes out mirrored against what the TV shows.
+        val controller = org.robolectric.Robolectric.buildActivity(android.app.Activity::class.java)
+        controller.get().setTheme(android.R.style.Theme_DeviceDefault_NoActionBar_Fullscreen)
+        controller.setup()
+        val act = controller.get()
+        act.setContentView(fit, android.view.ViewGroup.LayoutParams(w, h))
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+        fit.measure(
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)
+        )
+        fit.layout(0, 0, w, h)
+        println("RENDER dir view=" + s.layoutDirection + " rtl=" + View.LAYOUT_DIRECTION_RTL)
+
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         fit.draw(Canvas(bmp))
         val out = File("build/renders").apply { mkdirs() }
