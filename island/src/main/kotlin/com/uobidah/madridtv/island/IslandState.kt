@@ -54,7 +54,12 @@ sealed interface IslandState {
         val totalMs: Long?,
         val playing: Boolean,
         /** The app the sound comes from, when the host knows it: the circle draws its icon. Null draws the glyph. */
-        val sourcePackage: String? = null
+        val sourcePackage: String? = null,
+        /**
+         * A live stream: it has no position and no end, so the card shows neither a clock nor a track. A station is not
+         * at 00:00 of anything, and a bar that never fills would read as a player stuck at the start.
+         */
+        val live: Boolean = false
     ) : IslandState
 
     /** The time has come. [timeText] is the published HH:mm. */
@@ -72,5 +77,7 @@ data class PlaybackSnapshot(
     val totalMs: Long?,
     val playing: Boolean,
     /** The package the sound comes from, so the island can put that app's icon in its circle. */
-    val sourcePackage: String? = null
+    val sourcePackage: String? = null,
+    /** True for a live stream: no position and no total, so the card shows no clock and no track. */
+    val live: Boolean = false
 )

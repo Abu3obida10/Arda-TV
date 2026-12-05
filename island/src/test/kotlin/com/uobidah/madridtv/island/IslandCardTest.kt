@@ -9,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -145,5 +146,32 @@ class IslandCardTest {
         assertNull("a card with no subtitle invented one", bare.subtitle)
         assertEquals("a card with no total did not fall back to the elapsed alone", "00:30", bare.times)
         assertEquals("a card with no total filled the bar anyway", 0f, bare.progress, 0f)
+    }
+
+    /** A station is live: it has no position, so the card shows neither a clock nor a track that never fills. */
+    @Test fun aLiveStreamCarriesNoClockAndNoTrack() {
+        val station = IslandState.Audio("إذاعة القرآن الكريم من القاهرة", "بث مباشر", 0, null, true, null, live = true)
+        val card = Face.card(station)
+        assertNull("a live stream was given a position", card.times)
+        assertEquals("a live stream was given a filled bar", 0f, card.progress, 0f)
+        assertTrue("the card lost the fact that it is live", card.live)
+
+        val v = view(station, focused = true)
+        assertTrue("the live station did not open into a card", v.cardShown)
+        assertFalse("a live stream drew a position", texts(v).any { it.contains("/") })
+        assertTrue("the live station lost its title", texts(v).contains("إذاعة القرآن الكريم من القاهرة"))
+    }
+
+    /**
+     * The host re-binds the island every second while a stream plays. A second of the same sound is painted over the card
+     * that is already there, so the press he is standing on is never taken away by the clock.
+     */
+    @Test fun aSecondOfTheSameSoundKeepsTheCardHeIsOn() {
+        val island = view(audio(), focused = true)
+        val chip = tagged(island, IslandView.CARD_OPEN_TAG)
+        assertNotNull("the card has no open button", chip)
+        island.bind(audio().copy(elapsedMs = 755_000))
+        assertSame("the card was rebuilt for a second of the same sound", chip, tagged(island, IslandView.CARD_OPEN_TAG))
+        assertTrue("the card closed on a second of the same sound", island.cardShown)
     }
 }

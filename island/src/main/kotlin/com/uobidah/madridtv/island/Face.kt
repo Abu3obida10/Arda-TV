@@ -37,7 +37,9 @@ data class AudioCard(
     val times: String?,
     /** How far through, 0..1. Zero when the source has published no total, never a guessed one. */
     val progress: Float,
-    val playing: Boolean
+    val playing: Boolean,
+    /** A live stream: no clock and no track, because it has no position to show and nothing to fill towards. */
+    val live: Boolean = false
 )
 
 /**
@@ -83,9 +85,11 @@ object Face {
             sourcePackage = s.sourcePackage,
             title = s.title,
             subtitle = s.subtitle?.takeIf { it.isNotBlank() },
-            times = if (total != null) "${clock(total)} / $elapsed" else elapsed,
-            progress = if (total != null) (s.elapsedMs.toFloat() / total).coerceIn(0f, 1f) else 0f,
-            playing = s.playing
+            // A live stream has no position: no clock, not a zero one. The subtitle already says it is live.
+            times = if (s.live) null else if (total != null) "${clock(total)} / $elapsed" else elapsed,
+            progress = if (!s.live && total != null) (s.elapsedMs.toFloat() / total).coerceIn(0f, 1f) else 0f,
+            playing = s.playing,
+            live = s.live
         )
     }
 

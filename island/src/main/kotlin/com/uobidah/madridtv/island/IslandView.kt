@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.TextView
 import com.uobidah.madridtv.designkit.CardArt
 import com.uobidah.madridtv.designkit.Digits
 import com.uobidah.madridtv.designkit.Gradients
@@ -42,6 +43,14 @@ class IslandView(context: Context, val size: IslandSize = IslandSize.DEFAULT) : 
 
     private var state: IslandState? = null
 
+    /**
+     * The two things a playing second changes on the card: the clock and the fill. Held so a tick paints them in place
+     * instead of rebuilding the card, which would take the press off whichever button he is standing on.
+     */
+    private var cardTimesView: TextView? = null
+    private var cardFillView: View? = null
+    private var cardFillRoomPx: Int = 0
+
     /** The rung the view chose, for tests and for the host to see what is on screen. */
     var shownRung: Int = -1
         private set
@@ -60,9 +69,42 @@ class IslandView(context: Context, val size: IslandSize = IslandSize.DEFAULT) : 
     init {
         layoutDirection = LAYOUT_DIRECTION_RTL
         clipChildren = false
+        // The card is a press target of its own: OK on the island is the play/pause toggle, the same press the card's
+        // body takes, so a remote that never leaves the island can still pause the sound.
+        setOnClickListener { commands.togglePlayback() }
+        // Focus is the host's to give, and what the island draws follows it: the card exists while the press is on the
+        // island or on one of its two buttons, and the strip comes back the moment focus leaves for the home.
+        setOnFocusChangeListener { _, _ -> syncFocus() }
     }
 
-    fun bind(s: IslandState?) { state = s; render() }
+    /**
+     * True while the press is anywhere on the island, itself or one of the card's buttons. Reading [hasFocus] instead of
+     * the view's own flag is what keeps the card open when the D-pad moves from the card onto فتح or إيقاف.
+     */
+    private fun syncFocus() { focusedState = hasFocus() }
+
+    /** A child that can take the press: any move of the press on it re-reads where it is, so the card follows the D-pad. */
+    private fun watchFocus(v: View) { v.setOnFocusChangeListener { _, _ -> syncFocus() } }
+
+    /**
+     * Binds a state. A state that differs only by the clock is painted over the card that is already there, because a
+     * rebuild would take the press off the button he is standing on once a second while a stream plays.
+     */
+    fun bind(s: IslandState?) {
+        val prev = state
+        state = s
+        if (s is IslandState.Audio && prev is IslandState.Audio && sameAudio(prev, s)) {
+            if (cardShown) { paintCard(s); return }
+            // The strip draws no clock, so a second that moved only the clock changes nothing on screen.
+            if (!focusedState) return
+        }
+        render()
+    }
+
+    /** The card's own facts, the ones a rebuild must follow. The clock is not one of them: it is painted in place. */
+    private fun sameAudio(a: IslandState.Audio, b: IslandState.Audio): Boolean =
+        a.title == b.title && a.subtitle == b.subtitle && a.playing == b.playing &&
+            a.totalMs == b.totalMs && a.sourcePackage == b.sourcePackage && a.live == b.live
 
     private fun role(r: Role): Int = when (r) {
         Role.PRIMARY -> Palette.textPrimary
@@ -100,8 +142,18 @@ class IslandView(context: Context, val size: IslandSize = IslandSize.DEFAULT) : 
     private fun width(row: List<Piece>) = row.sumOf { measure(it) } + gapPx() * (row.size - 1) + padPx() * 2
 
     private fun render() {
+        val hadFocus = hasFocus()
+        draw()
+        // A rebuild inside a focused island keeps the press on the island itself rather than dropping it on the floor.
+        if (hadFocus && !hasFocus()) requestFocus()
+    }
+
+    private fun draw() {
         removeAllViews()
         cardShown = false
+        cardTimesView = null
+        cardFillView = null
+        cardFillRoomPx = 0
         val s = state ?: return
         // N5: the audio pill opens into the card on focus. Nothing else grows into a card, and an unfocused audio pill is
         // the strip it always was, so the island only changes shape once the host has handed it the press.
@@ -193,18 +245,24 @@ class IslandView(context: Context, val size: IslandSize = IslandSize.DEFAULT) : 
         card.times?.let { t ->
             box.addView(Txt.make(context, t, sp(size.textUnits * 0.75f), Palette.liveText, false, 1, Gravity.CENTER_VERTICAL or Gravity.START).also { tv ->
                 tv.textDirection = View.TEXT_DIRECTION_LTR
+                cardTimesView = tv
             }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = gapPx() })
         }
 
-        // The track fills from the right, the same direction the player bars fill in an RTL screen.
-        val fillPx = ((cardW - 2 * padPx()) * card.progress).toInt().coerceAtLeast(if (card.progress > 0f) u(2f).toInt() else 0)
-        val track = FrameLayout(context).apply {
-            layoutDirection = LAYOUT_DIRECTION_RTL
-            background = CardArt.solid(context, Palette.stroke)
-            addView(View(context).apply { background = CardArt.solid(context, Palette.gold400) },
-                FrameLayout.LayoutParams(fillPx, FrameLayout.LayoutParams.MATCH_PARENT))
+        // The track fills from the right, the same direction the player bars fill in an RTL screen. A live stream has no
+        // position, so it gets no track at all rather than one that never moves.
+        if (!card.live) {
+            val fillPx = ((cardW - 2 * padPx()) * card.progress).toInt().coerceAtLeast(if (card.progress > 0f) u(2f).toInt() else 0)
+            val fill = View(context).apply { background = CardArt.solid(context, Palette.gold400) }
+            val track = FrameLayout(context).apply {
+                layoutDirection = LAYOUT_DIRECTION_RTL
+                background = CardArt.solid(context, Palette.stroke)
+                addView(fill, FrameLayout.LayoutParams(fillPx, FrameLayout.LayoutParams.MATCH_PARENT))
+            }
+            cardFillView = fill
+            cardFillRoomPx = cardW - 2 * padPx()
+            box.addView(track, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, u(4f).toInt().coerceAtLeast(2)).apply { topMargin = gapPx() })
         }
-        box.addView(track, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, u(4f).toInt().coerceAtLeast(2)).apply { topMargin = gapPx() })
 
         val buttons = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -234,7 +292,21 @@ class IslandView(context: Context, val size: IslandSize = IslandSize.DEFAULT) : 
             isFocusable = true
             isClickable = true
             setOnClickListener { onPress() }
+            watchFocus(this)
         }
+
+    /**
+     * The card, repainted with a later second of the same sound: the clock text and the fill, nothing else. No view is
+     * created or removed, so the press stays exactly where it was.
+     */
+    private fun paintCard(s: IslandState.Audio) {
+        val card = Face.card(s)
+        cardTimesView?.let { tv -> card.times?.let { if (tv.text.toString() != it) tv.text = it } }
+        val fill = cardFillView ?: return
+        val lp = fill.layoutParams as? FrameLayout.LayoutParams ?: return
+        val w = (cardFillRoomPx * card.progress).toInt().coerceAtLeast(if (card.progress > 0f) u(2f).toInt() else 0)
+        if (lp.width != w) { lp.width = w; fill.layoutParams = lp }
+    }
 
     private fun viewFor(p: Piece): View = when (p) {
         is Piece.Text -> Txt.make(context, p.text, sp(size.textUnits), role(p.role), p.bold, 1, Gravity.CENTER_VERTICAL or Gravity.START).also {
