@@ -48,8 +48,7 @@ class MatchCardFooterTest {
         assertEquals("two values and two labels", 4, v.footerDrawn.size)
         val used = v.footerDrawn.sum() + MatchCardView.FIELD_GAP
         assertTrue("two fields left a gap: $used of ${v.footerRoom}", used <= v.footerRoom + 0.5f)
-        // Both fields are labelled the same way now, so they take the same share: a card with no referee must not leave
-        // one field wider than the other, which is what a special case for the channel would do.
-        assertEquals(v.footerDrawn[0], v.footerDrawn[2], 0.5f)
+        // Shares follow each field's own text now, so they differ; neither may be squeezed.
+        assertTrue(v.footerDrawn[0] >= 40f && v.footerDrawn[2] >= 40f)
     }
 }
