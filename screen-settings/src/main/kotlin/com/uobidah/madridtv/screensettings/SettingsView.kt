@@ -39,6 +39,9 @@ private const val OUT_MS = 120L
 private const val BRAND = "Madrid TV"
 private const val BRAND_SUB = "ULTIMATE LAUNCHER"
 
+/** Tag prefix of one theme thumbnail, so a test can name the swatch of a theme without knowing its position. */
+private const val SWATCH_TAG = "swatch:"
+
 /** Full-bleed background: scheme gradient with a faint diagonal line pattern. Pure canvas, no bitmap. */
 internal class Backdrop(context: Context) : View(context) {
     var scheme: Scheme = Schemes.of("royal")
@@ -403,12 +406,34 @@ class SettingsView(
 
     private fun choiceRow(k: ChoiceKey): View {
         val ctl = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        // The colour scheme is picked by looking at it: one thumbnail of the home each theme draws, beside the name.
+        if (k == ChoiceKey.COLOR_SCHEME) ctl.addView(themeSwatches(k))
         val value = text(settings.choice(k).labelAr, labelSp, scheme.accent, true, 2).also { it.tag = "value" }
         ctl.addView(chevron(scheme.muted)); ctl.addView(value, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(8) })
         val row = rowShell(k.labelAr, k.descAr, ctl)
         row.tag = k
         row.setOnClickListener { settings.setChoice(k, k.next(settings.choice(k))) }
         return row
+    }
+
+    /**
+     * Every theme as a thumbnail of its own home, in the row's own order. A press selects that theme through the same
+     * store call the row press makes, so the screen's own choice listener rebuilds it and the two can never disagree.
+     */
+    private fun themeSwatches(k: ChoiceKey): View {
+        val current = settings.choice(k).id
+        val strip = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        k.values.forEach { v ->
+            val swatch = ThemeSwatchView(context).apply {
+                theme = Schemes.themeOf(v.id)
+                selected = v.id == current
+                tag = SWATCH_TAG + v.id
+                contentDescription = v.labelAr
+                setOnClickListener { settings.setChoice(k, v) }
+            }
+            strip.addView(swatch, LinearLayout.LayoutParams(dp(52), dp(30)).apply { marginStart = dp(6) })
+        }
+        return strip
     }
 
     private fun openRow(dest: Destination): View {

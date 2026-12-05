@@ -33,6 +33,10 @@ object Schemes {
     }
 
     fun of(id: String): Scheme = Scheme(themeFor(id))
+
+    /** The kit theme a stored id reaches. The colour row draws one thumbnail per value from this, so a thumbnail
+     *  can never show a theme that pressing the value does not actually select. */
+    fun themeOf(id: String): ArdaTheme = themeFor(id)
 }
 
 /** Font scale for labels and descriptions. Nothing goes below the kit floor. */
