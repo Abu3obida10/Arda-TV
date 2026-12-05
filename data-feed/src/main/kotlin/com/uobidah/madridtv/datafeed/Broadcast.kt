@@ -151,25 +151,54 @@ object CardJoin {
     private fun goalKind(t: String?): String? = when (t) { null -> null; "penalty_goal" -> "penalty"; else -> t }
 
     /**
-     * The live row the card shows: the live lane's own clock when that read came from the worker and the row is not
-     * itself stale, because the lane polls in seconds while the repo copy of match_live.json lags by minutes.
+     * The live row the card shows: the live lane's own clock and score when that read came from the worker and the row is
+     * not itself stale, because the lane polls in seconds while the repo copy of match_live.json lags by minutes.
      *
      * Otherwise match_live's row is kept, with its clock marked stale whenever the lane has no fresh word for the match:
      * the score may be minutes old, and every screen already treats minuteStale as "behind" (details prints متأخر, the
      * home and the all-matches list withhold the printed minute) rather than passing an old clock off as the current one.
-     * The score never comes from the lane: match_live.score is the single source, and the lane has no team identity of
-     * its own, so taking its goal count is how a card ends up showing a number on the wrong side.
      */
     fun fresherOf(matchLive: LiveScore?, lane: LiveTickMatch?, liveLaneFresh: Boolean): LiveScore? {
         if (matchLive == null) return null
         val inPlay = matchLive.status == LiveStatus.LIVE
         if (lane == null || !liveLaneFresh || lane.stale) return if (inPlay) matchLive.copy(minuteStale = true) else matchLive
-        if (lane.status != "LIVE" && lane.status != "HT") return matchLive
-        return matchLive.copy(
+        val live = lane.status == "LIVE" || lane.status == "HT"
+        val ended = lane.status == "FT"
+        if (!live && !ended) return matchLive
+        val score = laneScore(lane, matchLive, overwrite = ended)
+        val withScore = matchLive.copy(
+            scoreHome = score?.first ?: matchLive.scoreHome,
+            scoreAway = score?.second ?: matchLive.scoreAway,
+        )
+        // A lane that says the match is over ends the card: the file's own row can still read live an hour later, and a
+        // card stuck at مباشر on a match that ended is the same lie as a card with no score.
+        return if (ended) withScore.copy(status = LiveStatus.FINISHED, minute = null, minuteStale = false)
+        else withScore.copy(
             status = LiveStatus.LIVE,
             minute = lane.minuteText ?: lane.minute?.let { "$it'" } ?: matchLive.minute,
             minuteStale = false,
         )
+    }
+
+    /**
+     * The lane's goal count for this match, when it may be shown. The row is keyed by the same match_key as match_live, so
+     * home_goals is the key's home side and there is no side to guess: that was the one reason the count used to be
+     * thrown away, and it does not hold for these two fields. Checked against the published file on 2026-12-05: seven
+     * live rows, every home count on the file's home side.
+     *
+     * A confirmed count is fresher than the repo copy, so it replaces it. A single-source count fills a hole, and at full
+     * time it also replaces the file's number, because the file's row is then a snapshot of a match that has ended. A
+     * disputed or empty count is never shown at all. This is what stops a card sitting at مباشر with no score when
+     * match_live.json has not been republished since before kickoff: the lane knew the score minutes before the file did.
+     */
+    private fun laneScore(lane: LiveTickMatch, matchLive: LiveScore, overwrite: Boolean): Pair<Int, Int>? {
+        val home = lane.homeGoals ?: return null
+        val away = lane.awayGoals ?: return null
+        return when (lane.scoreConfidence) {
+            "confirmed" -> home to away
+            "single" -> if (overwrite || matchLive.scoreHome == null || matchLive.scoreAway == null) home to away else null
+            else -> null
+        }
     }
 
     /** Groups cards by local calendar day (yyyy-MM-dd) in [zone], days ascending. */

@@ -49,7 +49,7 @@ object Mapping {
         for (t in feed.matches) {
             val status = t.statusRaw; val held = t.heldEvents; val stale = t.stale
             if (status == null || held == null || stale == null) { issues.add(ParseIssue("live_ticks[${t.matchKey}]", "row dropped: needs status, held_events and stale")); continue }
-            m[t.matchKey] = LiveTickMatch(t.matchKey, status, stale, held, t.minute, t.minuteText, t.minuteAtUtcMs, t.statusText)
+            m[t.matchKey] = LiveTickMatch(t.matchKey, status, stale, held, t.minute, t.minuteText, t.minuteAtUtcMs, t.statusText, t.homeGoals, t.awayGoals, t.confidenceScore)
         }
         return Mapped(LiveTicks(paused, m), issues)
     }

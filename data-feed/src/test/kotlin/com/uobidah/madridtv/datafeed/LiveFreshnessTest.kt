@@ -54,7 +54,7 @@ class LiveFreshnessTest {
         assertTrue(liveReads.all { it.contains("workers.dev") }, "the live path read the repo copy: $liveReads")
     }
 
-    /** A fresh lane row wins the clock; the score stays match_live's, because the lane is not a source of scores. */
+    /** A fresh lane row wins the clock; with no count of its own it never touches the score. */
     @Test fun theLanesClockBeatsTheRepoCopyAndTheScoreDoesNot() {
         val lane = LiveTickMatch("k", "LIVE", false, 0, 77, "77'", null)
         val shown = CardJoin.fresherOf(repoCopy, lane, liveLaneFresh = true)!!
@@ -63,6 +63,52 @@ class LiveFreshnessTest {
         assertEquals(0, shown.scoreHome)
         assertEquals(0, shown.scoreAway)
         assertEquals(LiveStatus.LIVE, shown.status)
+    }
+
+    /**
+     * His report on 2026-12-05: Man Utd v Coventry sat at مباشر 32' with no score at all. match_live.json had not been
+     * republished since before the delayed kickoff (status delayed, score null) while the lane was in play with a
+     * confirmed 3-0. The lane's count is keyed by the same match_key, so it needs no side guess and can fill the card.
+     */
+    @Test fun aConfirmedLaneCountFillsTheScoreTheRepoCopyDoesNotHave() {
+        val behind = repoCopy.copy(status = LiveStatus.NOT_STARTED, minute = null, scoreHome = null, scoreAway = null)
+        val lane = LiveTickMatch("k", "LIVE", false, 0, 35, "35'", null, homeGoals = 3, awayGoals = 0, scoreConfidence = "confirmed")
+        val shown = CardJoin.fresherOf(behind, lane, liveLaneFresh = true)!!
+        assertEquals(LiveStatus.LIVE, shown.status)
+        assertEquals("35'", shown.minute)
+        assertEquals(3, shown.scoreHome)
+        assertEquals(0, shown.scoreAway)
+    }
+
+    /** A confirmed lane count is fresher than the lagging file, so it corrects a number the file still carries. */
+    @Test fun aConfirmedLaneCountCorrectsTheRepoCopy() {
+        val lane = LiveTickMatch("k", "LIVE", false, 0, 35, "35'", null, homeGoals = 3, awayGoals = 1, scoreConfidence = "confirmed")
+        val shown = CardJoin.fresherOf(repoCopy, lane, liveLaneFresh = true)!!
+        assertEquals(3, shown.scoreHome)
+        assertEquals(1, shown.scoreAway)
+    }
+
+    /** A single-source count fills a hole and never overwrites the published file's own number. */
+    @Test fun aSingleSourceCountOnlyFillsAHole() {
+        val lane = LiveTickMatch("k", "LIVE", false, 0, 35, "35'", null, homeGoals = 3, awayGoals = 0, scoreConfidence = "single")
+        val kept = CardJoin.fresherOf(repoCopy, lane, liveLaneFresh = true)!!
+        assertEquals(0, kept.scoreHome)
+        assertEquals(0, kept.scoreAway)
+        val hole = repoCopy.copy(scoreHome = null, scoreAway = null)
+        val filled = CardJoin.fresherOf(hole, lane, liveLaneFresh = true)!!
+        assertEquals(3, filled.scoreHome)
+        assertEquals(0, filled.scoreAway)
+    }
+
+    /** A disputed count, an empty one, or a row with no count at all never puts a number on the card. */
+    @Test fun aDisputedOrAbsentCountIsNeverShown() {
+        val hole = repoCopy.copy(scoreHome = null, scoreAway = null)
+        val disputed = LiveTickMatch("k", "LIVE", false, 0, 35, "35'", null, homeGoals = 2, awayGoals = 2, scoreConfidence = "disputed")
+        assertTrue(CardJoin.fresherOf(hole, disputed, liveLaneFresh = true)!!.scoreHome == null)
+        val none = LiveTickMatch("k", "LIVE", false, 0, 35, "35'", null, homeGoals = 2, awayGoals = 2, scoreConfidence = "none")
+        assertTrue(CardJoin.fresherOf(hole, none, liveLaneFresh = true)!!.scoreHome == null)
+        val noCount = LiveTickMatch("k", "LIVE", false, 0, 35, "35'", null)
+        assertTrue(CardJoin.fresherOf(hole, noCount, liveLaneFresh = true)!!.scoreHome == null)
     }
 
     /** No lane word for the match, no fresh lane read, or a lane row that lost its source: the clock is marked behind. */

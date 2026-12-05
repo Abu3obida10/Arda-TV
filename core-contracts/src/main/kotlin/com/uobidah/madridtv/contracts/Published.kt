@@ -238,7 +238,16 @@ data class LiveTickMatch(
     /** When the lane read that clock. One poll old, so a fresh score and a fresh clock arrive together. */
     val minuteAt: Long?,
     /** The source's raw period text (1st Half, 2nd Half, Extra Time), null when it gives none. */
-    val statusText: String? = null
+    val statusText: String? = null,
+    /**
+     * The lane's own goal count for the key's home side. The row is keyed by the same match_key as match_live, so this
+     * needs no side guess: home is the key's home. Null when the lane has no count.
+     */
+    val homeGoals: Int? = null,
+    /** The lane's count for the key's away side, on the same terms. */
+    val awayGoals: Int? = null,
+    /** How sure the lane is of that count: confirmed | single | disputed | none. Null when it did not say. */
+    val scoreConfidence: String? = null
 )
 
 /** live_ticks.json as a whole: the rows plus the two file-level facts that decide whether they may be used. */
