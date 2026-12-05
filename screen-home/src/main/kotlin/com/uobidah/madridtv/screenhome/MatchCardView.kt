@@ -138,9 +138,10 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         // carry, so a card whose band has room for one more line draws them under the scoreline at the kit's floor. A
         // card the feed gives neither keeps its space by letting the crest take it back, capped well under the third he
         // objected to: an information-poor card is not allowed to be an empty one.
+        // The referee is drawn once, in the footer strip with the commentator and the channel: showing him here as well
+        // put the same name on the card twice, which is what he filmed. The venue has no other home, so it stays.
         val meta = listOfNotNull(
-            card.venue?.takeIf { it.isNotBlank() }?.let { HomeText.VENUE_LABEL + ": " + it },
-            card.referee?.takeIf { it.isNotBlank() }?.let { HomeText.REFEREE_LABEL + ": " + it }
+            card.venue?.takeIf { it.isNotBlank() }?.let { HomeText.VENUE_LABEL + ": " + it }
         )
         val atShare = minOf(W * CREST_SHARE, bandH - (INK_GAP * 2f + nameH0 + goalsH0)).coerceAtLeast(bandH * 0.28f)
         val metaShown = meta.isNotEmpty() && bandH - (atShare + INK_GAP * 2f + nameH0 + goalsH0) >= META_LINE_H * s
@@ -365,7 +366,10 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         // A goal the feed marks disallowed is not a goal: it is left out of the drawn list and out of every count here,
         // so a 2-1 card can never show three scorers. The published score already excludes it; the card must agree with
         // the number beside it.
-        val list = all.filterNot { it.cancelled }
+        // A goal the feed carries without a name is not a scorer: it was drawn as a bare minute, took one of the three
+        // rows the card reserves, and pushed a named goal off the card. The score beside it already carries the fact that
+        // the goal happened, so an unnamed entry is left out rather than given a row it cannot fill.
+        val list = all.filterNot { it.cancelled || it.name.isBlank() }
         if (list.isEmpty()) {
             // A side that scored and whose goals carry no names says so in words: the feed case, not an edge case. An
             // empty half beside a score reads as a missing line.
