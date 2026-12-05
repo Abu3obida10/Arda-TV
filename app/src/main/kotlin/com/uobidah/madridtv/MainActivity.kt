@@ -202,8 +202,21 @@ class MainActivity : Activity() {
         applyImmersive()
     }
 
+    /**
+     * Hides both bars and keeps them hidden. The legacy flags alone did not hold on his phone (Android 11+): the status bar
+     * came back over the Quran screen's header. On API 30+ the insets controller is the door that works, so it is used there
+     * with a swipe-only transient bar, and the legacy flags stay as the path for older boxes. The flags are set again from
+     * every place the system can drop them: window focus, resume, and any visibility change.
+     */
     @Suppress("DEPRECATION")
     private fun applyImmersive() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false)
+            window.insetsController?.let { c ->
+                c.hide(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
+                c.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            }
+        }
         window.decorView.systemUiVisibility = (
             View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -212,6 +225,9 @@ class MainActivity : Activity() {
                 or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                 or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
             )
+        window.decorView.setOnSystemUiVisibilityChangeListener { vis ->
+            if (vis and View.SYSTEM_UI_FLAG_FULLSCREEN == 0) window.decorView.postDelayed({ applyImmersive() }, 300)
+        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -385,6 +401,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        applyImmersive()
         if (::inputs.isInitialized) refreshInputs()
     }
 
@@ -434,13 +451,18 @@ class MainActivity : Activity() {
             override fun openHisn() { closeMenuThen { go(Dest.HISN) } }
             override fun openAllMatches() { closeMenuThen { go(Dest.ALL_MATCHES) } }
             override fun openQuran() { closeMenuThen { go(Dest.QURAN) } }
+            override fun openRadio() { closeMenuThen { go(Dest.RADIO) } }
+            override fun openSettings() { closeMenuThen { go(Dest.SETTINGS) } }
         })
         router.register(Dest.HISN) { r ->
-            HisnEntry.create(this).also { v ->
-                // BACK on the first screen leaves Hisn; the phone chip is left unset, so it is hidden, not dead.
-                v.onExit = { if (!r.back()) go(Dest.HOME) }
-                hisnView = v
+            val v = HisnEntry.create(this)
+            // BACK on the first screen leaves Hisn; the phone chip is left unset, so it is hidden, not dead.
+            val leave = { if (!r.back()) go(Dest.HOME) }
+            when (v) {
+                is HisnScreen -> { v.onExit = leave; hisnView = v }
+                is com.uobidah.madridtv.hisn.HisnFailureView -> { v.onExit = leave; hisnView = null }
             }
+            v
         }
         router.register(Dest.QURAN) { r ->
             // create() never throws: when the data cannot be read it returns the failure view instead of the screen, so a
@@ -618,6 +640,17 @@ class MainActivity : Activity() {
             }
         }
         setContentView(wrap)
+        applyImmersive()
+        // If a bar is showing anyway (a swipe brought it back), nothing is drawn under it: the content takes the bar's height
+        // as padding while it shows, and none when the bars are hidden, which is the case on the TV.
+        @Suppress("DEPRECATION")
+        wrap.setOnApplyWindowInsetsListener { v, ins ->
+            val top = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+                ins.getInsets(android.view.WindowInsets.Type.statusBars()).top else ins.systemWindowInsetTop
+            if (v.paddingTop != top) v.setPadding(0, top, 0, 0)
+            ins
+        }
+        wrap.requestApplyInsets()
         wrap.addView(menu, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         wrap.addView(tvHost, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         StartupGuard.step(this, "router created")

@@ -129,6 +129,30 @@ class HisnController(
         changed()
     }
 
+    /** A finger on a tab: the same as moving to it with the remote and pressing OK. */
+    fun tapTab(t: Tab) { setTab(t) }
+
+    /** A finger on a card of the chapter grid: the card takes the focus and opens, as OK on it does. */
+    fun tapGrid(idx: Int) {
+        if (inReader || tab != Tab.BROWSE || idx !in 0 until gridCount) return
+        zone = Zone.GRID; gridIndex = idx
+        key(HKey.OK, 0L)
+    }
+
+    /** A finger on a key of the search keyboard: it types that key. */
+    fun tapKey(r: Int, c: Int) {
+        if (inReader || tab != Tab.SEARCH || r !in 0 until Keyboard.ROWS || c !in 0 until Keyboard.rowSize(r)) return
+        zone = Zone.KEYS; keyRow = r; keyCol = c
+        key(HKey.OK, 0L)
+    }
+
+    /** A finger on a search result: it opens, as OK on it does. */
+    fun tapResult(k: Int) {
+        if (inReader || tab != Tab.SEARCH || k !in hits.indices) return
+        zone = Zone.RESULTS; resultIndex = k; resultStar = false
+        key(HKey.OK, 0L)
+    }
+
     private fun setTab(t: Tab) {
         if (inReader) closeReader(silent = true)
         when (t) {

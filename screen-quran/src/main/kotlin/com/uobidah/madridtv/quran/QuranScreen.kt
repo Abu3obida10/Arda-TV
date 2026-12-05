@@ -10,6 +10,8 @@ import android.graphics.Shader
 import android.os.SystemClock
 import android.text.Layout
 import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.View
 import com.uobidah.madridtv.designkit.Palette
 import com.uobidah.madridtv.designkit.Radius
@@ -118,6 +120,52 @@ class QuranScreen(
     }
 
     private var okPending = false
+
+    // ---------------------------------------------------------------- touch
+    // Key-only until now: on a phone every tap did nothing. A tap hits what the last frame drew under the finger, and a
+    // drag moves like the D-pad.
+    private class Hit(val l: Float, val t: Float, val r: Float, val b: Float, val act: () -> Unit)
+    private val hitRects = ArrayList<Hit>()
+    private var downX = 0f
+    private var downY = 0f
+    private var lastStepX = 0f
+    private var lastStepY = 0f
+    private var dragged = false
+    private val slop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+
+    private fun hit(l: Float, t: Float, r: Float, b: Float, act: () -> Unit) { hitRects.add(Hit(l, t, r, b, act)) }
+
+    internal fun tapAt(ux: Float, uy: Float) {
+        hitRects.lastOrNull { ux >= it.l && ux <= it.r && uy >= it.t && uy <= it.b }?.act?.invoke()
+    }
+
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        val u = if (height > 0) height / Stage.H_DP else width / Stage.W_DP
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = e.x; downY = e.y; lastStepX = e.x; lastStepY = e.y; dragged = false
+                if (!hasFocus()) requestFocus()
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val step = 90f
+                var dy = e.y - lastStepY
+                while (dy <= -step) { controller.key(QKey.DOWN); lastStepY -= step; dy += step; dragged = true }
+                while (dy >= step) { controller.key(QKey.UP); lastStepY += step; dy -= step; dragged = true }
+                return true
+            }
+            MotionEvent.ACTION_UP -> {
+                if (!dragged && abs(e.x - downX) < slop * 2 && abs(e.y - downY) < slop * 2) {
+                    performClick()
+                    tapAt(e.x / u, e.y / u)
+                }
+                return true
+            }
+        }
+        return super.onTouchEvent(e)
+    }
+
+    override fun performClick(): Boolean { super.performClick(); return true }
 
     override fun onKeyLongPress(keyCode: Int, event: KeyEvent): Boolean = when (keyCode) {
         KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> { okPending = false; controller.longOk(); true }
@@ -285,6 +333,7 @@ class QuranScreen(
 
     override fun onDraw(canvas: Canvas) {
         drawn.clear()
+        hitRects.clear()
         val u = if (height > 0) height / Stage.H_DP else width / Stage.W_DP
         boxW = width / u
         canvas.save(); canvas.scale(u, u)
@@ -310,6 +359,7 @@ class QuranScreen(
         rrLine(c, margin, Space.M, right, Space.M + 52f, Radius.CARD_S, (Palette.stroke and 0xFFFFFF) or (0x70 shl 24), 1f)
         val tf = text(c, "القرآن الكريم", right - Space.L, 20f, 560f, Type.BODY_L, kufiB, Palette.textPrimary)
         text(c, "${arabicDigits(ct.data.surahs.size.toString())} سورة · ${arabicDigits(ct.data.reciters.size.toString())} قارئاً", right - Space.L - tf.widestLine() - 16f, 27f, 300f, Type.CAPTION, kufi, Palette.textMuted)
+        hit(margin, Space.M, margin + Space.M + 110f, Space.M + 52f) { if (!controller.back()) onExit?.invoke() }
         rr(c, margin + Space.M, Space.M + Space.S, margin + Space.M + 92f, Space.M + 44f, Radius.CHIP, (Palette.cardStrong and 0xFFFFFF) or (0xC0 shl 24))
         textMid(c, "رجوع", 112f, 22f, 54f, 60f, Type.CAPTION, kufi, Palette.textPrimary)
     }
@@ -320,6 +370,7 @@ class QuranScreen(
         for ((i, p) in names.withIndex()) {
             val r = right - Space.L - i * 118f; val l = r - 110f
             val sel = ct.tab == p.second
+            hit(l, 72f, r, 116f) { controller.tapTab(p.second) }
             if (sel) goldFill(c, l, 72f, r, 116f, Radius.CARD_S) else rr(c, l, 72f, r, 116f, Radius.CARD_S, Palette.card)
             textMid(c, p.first, r - Space.S, 72f, 116f, 104f, Type.LABEL, kufiB, if (sel) Palette.textOnGold else Palette.textPrimary, align = Layout.Alignment.ALIGN_CENTER)
             if (ct.zone == QZone.TABS && sel) ring(c, l, 72f, r, 116f, Radius.CARD_S)
@@ -342,6 +393,7 @@ class QuranScreen(
             val idx = row * QuranController.SURAH_COLS + col
             if (idx >= list.size) break
             val cr = right - col * (cardW + gridGap); val y = Grid.TOP + (row - top) * pitch
+            hit(cr - cardW, y, cr, y + cardH) { controller.tapGrid(idx) }
             itemCard(c, Item.S(list[idx]), cr - cardW, y, cr, y + cardH, ct.zone == QZone.GRID && ct.surahIndex == idx, now, true)
         }
         footer(c, "السور", ct.moreBelowSurahs, list.size, footerY)
@@ -394,6 +446,8 @@ class QuranScreen(
         val ct = controller
         // reciter chip
         val rf = ct.zone == QZone.STRIP && ct.stripIndex == 0
+        hit(right - 472f, 116f, right, 170f) { controller.tapStrip(0) }
+        if (ct.hasMoshafChoice) hit(margin, 116f, right - 484f, 170f) { controller.tapStrip(1) }
         chip(c, right - 472f, 116f, right, 170f, rf)
         val ink = if (rf) Palette.textOnGold else Palette.textPrimary
         val sub = if (rf) Palette.textOnGold else Palette.gold300
@@ -495,6 +549,7 @@ class QuranScreen(
             val idx = row * QuranController.SURAH_COLS + col
             if (idx >= items.size) break
             val cr = right - col * (cardW + gridGap); val y = Grid.FAV_TOP + (row - top) * pitch
+            hit(cr - cardW, y, cr, y + cardH) { controller.tapGrid(idx) }
             itemCard(c, items[idx], cr - cardW, y, cr, y + cardH, ct.zone == QZone.GRID && ct.favIndex == idx, now, false)
         }
         footer(c, "المفضلة", ct.moreBelowFavs, items.size, footerY)
@@ -530,12 +585,13 @@ class QuranScreen(
         for (row in 0 until QuranKeyboard.ROWS) {
             val y = 180f + row * 52f
             if (row < QuranKeyboard.LETTER_ROWS) for (col in 0 until QuranKeyboard.COLS) {
-                val rt = 592f - col * 66f; keyCap(c, QuranKeyboard.keyAt(row, col), rt - 60f, y, rt, y + 44f, ct.zone == QZone.KEYS && ct.keyRow == row && ct.keyCol == col)
+                val rt = 592f - col * 66f; hit(rt - 60f, y, rt, y + 44f) { controller.tapKey(row, col) }; keyCap(c, QuranKeyboard.keyAt(row, col), rt - 60f, y, rt, y + 44f, ct.zone == QZone.KEYS && ct.keyRow == row && ct.keyCol == col)
             } else {
                 val widths = listOf(256f, 126f, 126f); var rt = 592f
                 for (col in 0 until 3) {
                     val w = widths[col]
                     val lab = when (QuranKeyboard.BOTTOM[col]) { QuranKeyboard.SPACE -> "مسافة"; QuranKeyboard.DELETE -> "حذف"; else -> "مسح" }
+                    val kc = col; hit(rt - w, y, rt, y + 44f) { controller.tapKey(row, kc) }
                     keyCap(c, lab, rt - w, y, rt, y + 44f, ct.zone == QZone.KEYS && ct.keyRow == row && ct.keyCol == col)
                     rt -= w + 8f
                 }
@@ -558,7 +614,7 @@ class QuranScreen(
             val y = 196f + i * 92f
             when (row) {
                 is ResultRow.Header -> textMid(c, row.text, right - 6f, y, y + 56f, 300f, Type.CAPTION, kufiB, Palette.gold300)
-                is ResultRow.Hit -> itemCard(c, row.item, 640f, y, right, y + 84f, ct.zone == QZone.RESULTS && ct.resultIndex == k, now, true)
+                is ResultRow.Hit -> { hit(640f, y, right, y + 84f) { controller.tapResult(k) } ; itemCard(c, row.item, 640f, y, right, y + 84f, ct.zone == QZone.RESULTS && ct.resultIndex == k, now, true) }
             }
         }
         if (ct.moreBelowResults) chevronDown(c, 946f, 586f, Palette.gold300)
@@ -583,6 +639,7 @@ class QuranScreen(
             val idx = row * QuranController.REC_COLS + col
             if (idx >= ct.data.reciters.size) break
             val cr = right - col * (cardW + gridGap); val y = REC_TOP + (row - top) * (cardH + Grid.ROW_GAP)
+            hit(cr - cardW, y, cr, y + cardH) { controller.tapGrid(idx) }
             reciterCard(c, ct.data.reciters[idx], cr - cardW, y, cr, y + cardH, ct.zone == QZone.GRID && ct.reciterIndex == idx, now)
         }
         val footerY = surahFooterY()
@@ -681,6 +738,7 @@ class QuranScreen(
     private fun playerBar(c: Canvas) {
         val ct = controller; val st = ct.state; val req = st.request ?: return
         val rec = ct.data.reciter(req.reciterId)
+        hit(margin, 600f, right, 684f) { controller.media("toggle") }
         rr(c, margin, 600f, right, 684f, Radius.CARD_S, Palette.cardStrong)
         rrLine(c, margin, 600f, right, 684f, Radius.CARD_S, (Palette.gold400 and 0xFFFFFF) or (0x45 shl 24), 1f)
         if (rec != null) portrait(c, right - 42f, 640f, 22f, rec, false)
