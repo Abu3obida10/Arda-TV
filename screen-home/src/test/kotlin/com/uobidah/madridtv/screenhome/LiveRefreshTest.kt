@@ -52,7 +52,9 @@ class LiveRefreshTest {
         v.bind(model(1, "51"), HomeSkins.of(DEFAULT_HOME_STYLE)) { null }
         val before = v.cardViews.toList()
         // Three columns on the home: the two cards the fixture carries, plus the held place of the club with no card.
-        assertEquals("the fixture should draw three columns", 3, before.size)
+        // The held place holds its column and is not a card, so the cards are two and the columns are three.
+        assertEquals("the fixture should draw two cards", 2, before.size)
+        assertEquals("the fixture should draw three columns", 3, v.cardSlots)
 
         v.refreshLive(model(3, "67"))
 
