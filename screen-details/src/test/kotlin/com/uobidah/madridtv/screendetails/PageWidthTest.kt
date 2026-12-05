@@ -117,9 +117,13 @@ class PageWidthTest {
         for (density in listOf(2f, 3f)) {
             val s = page(w, h, density)
             val fit = hosted(s, w, h)
-            val design = (Stage.W_DP * density).roundToInt()
-            assertEquals("page width at density $density", design, s.measuredWidth)
-            val expected = w.toFloat() / design
+            // PageFit lays the page out on a surface as tall as the kit's 720 units and as wide as this window's own
+            // aspect asks: 3116 px here at density 2, not the kit's 2560. The page is measured on that surface, so the
+            // width assertion belongs in surface px. The kit's own 1280-unit answer is proven separately, by
+            // answersTheKitSurfaceWhenAHostAsksItsWidth.
+            val surfaceW = fit.surface(w, h, density).first
+            assertEquals("page width at density $density, in the kit's surface px", surfaceW, s.measuredWidth)
+            val expected = w.toFloat() / surfaceW
             assertTrue("at density $density the page must be drawn at the kit's scale $expected, was ${fit.scale}", abs(fit.scale - expected) < 0.001f)
             assertTrue("the page must cover the window's width at density $density", abs(s.measuredWidth * fit.scale - w) < 2f)
             val header = s.details.content.getChildAt(0)
