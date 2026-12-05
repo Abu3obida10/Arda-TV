@@ -17,6 +17,7 @@ import com.uobidah.madridtv.diag.StartupGuard
 import com.uobidah.madridtv.feed.HttpFetcher
 import com.uobidah.madridtv.hisn.HisnEntry
 import com.uobidah.madridtv.quran.QuranEntry
+import com.uobidah.madridtv.quran.QuranFailureView
 import com.uobidah.madridtv.quran.QuranScreen
 import com.uobidah.madridtv.hisn.HisnScreen
 import android.graphics.drawable.Drawable
@@ -59,7 +60,7 @@ class MainActivity : Activity() {
     private val settingsStore by lazy { com.uobidah.madridtv.screensettings.Settings(com.uobidah.madridtv.screensettings.PrefsStore(this)) }
     private lateinit var allApps: AllAppsOverlay
     private var hisnView: HisnScreen? = null
-    private var quranView: QuranScreen? = null
+    private var quranView: View? = null
     /** The TvView layer the HDMI chips tune into: it draws inside this window, so it is a layer of its own over the screens. */
     private lateinit var tvHost: FrameLayout
     private var tvTune: com.uobidah.madridtv.tvinput.TvViewApproach? = null
@@ -399,11 +400,16 @@ class MainActivity : Activity() {
             }
         }
         router.register(Dest.QURAN) { r ->
-            QuranEntry.create(this).also { v ->
+            // create() never throws: when the data cannot be read it returns the failure view instead of the screen, so a
+            // press on the menu row always puts something on the television and never takes the app down.
+            val v = QuranEntry.create(this)
+            val leave = { if (!r.back()) go(Dest.HOME) }
+            when (v) {
                 // BACK on the surah list leaves the screen, and the player is released with it.
-                v.onExit = { QuranEntry.release(v); if (!r.back()) go(Dest.HOME) }
-                quranView = v
+                is QuranScreen -> { v.onExit = { QuranEntry.release(v); leave() }; quranView = v }
+                is QuranFailureView -> { v.onExit = leave; quranView = v }
             }
+            v
         }
         router.register(Dest.RADIO) { r ->
             com.uobidah.madridtv.radio.RadioEntry.create(this).also { v ->
