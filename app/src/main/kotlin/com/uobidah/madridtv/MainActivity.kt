@@ -490,6 +490,7 @@ class MainActivity : Activity() {
             override fun openQuran() { closeMenuThen { go(Dest.QURAN) } }
             override fun openMushaf() { closeMenuThen { go(Dest.MUSHAF) } }
             override fun openRadio() { closeMenuThen { go(Dest.RADIO) } }
+                override fun openStandings() { closeMenuThen { go(Dest.STANDINGS) } }
             override fun openSettings() { closeMenuThen { go(Dest.SETTINGS) } }
         })
         router.register(Dest.HISN) { r ->
@@ -517,6 +518,15 @@ class MainActivity : Activity() {
                 is QuranFailureView -> { v.onExit = leave; quranView = v }
             }
             v
+        }
+        router.register(Dest.STANDINGS) { r ->
+            // The league tables the collector publishes. A failed read keeps the last good copy when there is one; with
+            // none, the screen says so in words rather than drawing an empty table.
+            val tables = when (val t = repo.tables()) {
+                is com.uobidah.madridtv.contracts.DataResult.Ok -> t.value
+                is com.uobidah.madridtv.contracts.DataResult.Failure -> t.fallback?.value ?: emptyList()
+            }
+            StandingsView(this, tables).also { v -> v.onExit = { if (!r.back()) go(Dest.HOME) } }
         }
         router.register(Dest.RADIO) { r ->
             com.uobidah.madridtv.radio.RadioEntry.create(this).also { v ->
@@ -649,6 +659,7 @@ class MainActivity : Activity() {
                 // would blur the menu itself.
                 override fun openMenu() { menu.open(home ?: wrap) }
                 override fun openRadio() { closeMenuThen { go(Dest.RADIO) } }
+                override fun openStandings() { closeMenuThen { go(Dest.STANDINGS) } }
                 override fun openHdmi(port: Int) {
                     // The layer is shown before the attempt so TvView.tune has a parent to draw into, and hidden again
                     // when no attempt left a picture behind: a black rectangle over the home is worse than no chip.
