@@ -918,8 +918,6 @@ class HomeScreenRender4by3Test : HomeRenderBase() { override val pxW = 1280; ove
 class HomeScreenRenderScaledPhoneTest : HomeRenderBase() { override val pxW = 2400; override val pxH = 1080; override val exactPixels = false }
 
 /** His window: 2559x1183 at density 1.625. Neither the 1280 stage nor 16:9, so it is the one that matters. */
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w1575dp-h728dp-260dpi-notouch")
 class HomeScreenRenderHisWindowTest : HomeRenderBase() { override val pxW = 2559; override val pxH = 1183; override val exactPixels = false }
 
