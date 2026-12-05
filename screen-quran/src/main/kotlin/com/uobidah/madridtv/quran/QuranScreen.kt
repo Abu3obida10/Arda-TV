@@ -26,8 +26,12 @@ import kotlin.math.sin
  * القرآن الكريم: surah list, reciter grid and player bar, drawn on a 1280x720 design canvas scaled to the view.
  * Reciters follow section 11 of the design spec. The surah list has no spec yet and is built from the same tokens.
  */
-/** The pin hint's left edge. The chevron is placed from it, so the two can never overlap. */
+/**
+ * The pin hint's right edge. Its text is right-aligned on it, so however long the hint gets, its ink never passes this x.
+ */
 private const val PIN_HINT_LEFT = 620f
+/** The more chevron is drawn this far right of that edge, so it clears the hint's letters whatever the hint says. */
+private const val PIN_HINT_CHEVRON_GAP = 20f
 /** The reciter grid's top, which the card height is measured down from. */
 private const val REC_TOP = 132f
 
@@ -621,7 +625,7 @@ class QuranScreen(
         // A count, not a clock: the range and the total read in Arabic-Indic, like the ayah badge and the page counter.
         val line = "$noun ${arabicDigits(a.toString())} – ${arabicDigits(z.toString())} من ${arabicDigits(total.toString())}" + if (more) " · اضغط لأسفل لعرض المزيد" else ""
         text(c, line, right, y, 700f, Type.CAPTION, kufi, Palette.gold300)
-        if (more) chevronDown(c, PIN_HINT_LEFT - 24f, y + 10f, Palette.gold300)
+        if (more) chevronDown(c, PIN_HINT_LEFT + PIN_HINT_CHEVRON_GAP, y + 10f, Palette.gold300)
     }
 
     // ---------------------------------------------------------------- player bar (spec section 11)
