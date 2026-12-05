@@ -417,3 +417,29 @@ enum class StatsState {
         }
     }
 }
+
+/**
+ * match_table.json tables[]: one competition's table, in the source's own order. [complete] is false when the source
+ * itself flagged the table (missing Arabic names, or a read that failed); the screen says so instead of drawing it as
+ * final. Rows carry the crest URL the source published for that club.
+ */
+data class LeagueTable(
+    val id: String,
+    val nameLatin: String,
+    val complete: Boolean,
+    val rows: List<LeagueTableRow>
+)
+
+/** One club's line. Only the facts the table prints: rank, record, goals, points. */
+data class LeagueTableRow(
+    val rank: Int,
+    val teamId: String?,
+    val nameAr: String,
+    val crestUrl: String?,
+    val points: Int,
+    val won: Int,
+    val drawn: Int,
+    val lost: Int,
+    val goalsFor: Int,
+    val goalsAgainst: Int
+)

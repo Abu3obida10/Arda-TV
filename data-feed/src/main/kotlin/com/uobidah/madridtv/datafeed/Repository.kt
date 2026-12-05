@@ -5,6 +5,7 @@ import com.uobidah.madridtv.contracts.FailureReason
 import com.uobidah.madridtv.contracts.LiveScore
 import com.uobidah.madridtv.contracts.LiveTickEvent
 import com.uobidah.madridtv.contracts.LiveTicks
+import com.uobidah.madridtv.contracts.LeagueTable
 import com.uobidah.madridtv.contracts.MatchStatsEntry
 
 /** What a fetch gives back. The integrator adapts core-net to this one-method interface. */
@@ -156,6 +157,12 @@ class FeedRepository(private val fetcher: RawFetcher, private val clock: Clock, 
                 else names[memoKey(e)]?.let { e.copy(playerNameAr = it) } ?: e
             }
         }
+    }
+
+    /** match_table.json, the league tables the standings screen draws. */
+    fun tables(): DataResult<List<LeagueTable>> {
+        var ts: Long? = null
+        return load("match_table.json", { t -> TableParser.parse(t).let { p -> ts = p.value?.updatedMs; Parsed(p.value?.tables, p.issues) } }, updated = { ts })
     }
 
     fun matchStats(): DataResult<Map<String, MatchStatsEntry>> {
