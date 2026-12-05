@@ -917,16 +917,16 @@ class HomeScreenRender4by3Test : HomeRenderBase() { override val pxW = 1280; ove
 @Config(sdk = [34], qualifiers = "w800dp-h360dp-xxhdpi-notouch")
 class HomeScreenRenderScaledPhoneTest : HomeRenderBase() { override val pxW = 2400; override val pxH = 1080; override val exactPixels = false }
 
-/** His window: 2559x1183 at density 1.625. Neither the 1280 stage nor 16:9, so it is the one that matters. */
-@Config(sdk = [34], qualifiers = "w1575dp-h728dp-260dpi-notouch")
-class HomeScreenRenderHisWindowTest : HomeRenderBase() { override val pxW = 2559; override val pxH = 1183; override val exactPixels = false }
-
 /**
  * His TV as the device reports itself: 1920x1080 at 640dp across, density 3.0, so the stage is scaled by half. The home
  * sizes itself from pixel width and height, so every layout audit must hold here too, not only on the hdpi screen.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
+/** His window: 2559x1183 at density 1.625. Neither the 1280 stage nor 16:9, so it is the one that matters. */
+@Config(sdk = [34], qualifiers = "w1575dp-h728dp-260dpi-notouch")
+class HomeScreenRenderHisWindowTest : HomeRenderBase() { override val pxW = 2559; override val pxH = 1183; override val exactPixels = false }
+
 @Config(sdk = [34], qualifiers = "w640dp-h360dp-land-xxhdpi-notouch")
 class HomeScreenRenderTv640Test : HomeRenderBase() { override val pxW = 1920; override val pxH = 1080; override val exactPixels = false }
 
