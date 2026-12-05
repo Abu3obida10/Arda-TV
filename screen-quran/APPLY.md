@@ -34,17 +34,20 @@ androidx.annotation:1.3.0 are in the Gradle cache as POMs only.
 
 ## Assets
 
-The module carries 28 MB of assets, all from public sources, unmodified:
+The module carries under a megabyte of assets, all from public sources, unmodified:
 
-- tafsir/ayah_tafsir_db_surah_001-020.json, 021-060.json, 061-114.json, surah_uloom_db.json: الجامع الوجيز في تفسير آي
-  الكتاب العزيز, CC BY-ND 4.0, github.com/yamanamr/quran-tafsir-jami-wajiz. LICENSE and README.md from that repository
-  ship beside the data, and tafsir-meta.json records title, author, version, licence and URL.
-- tafsir/tafsir-index.json: generated from those three files by tools/gen_tafsir_index.py in this module (6236 records,
-  file + byte offset + byte length per ayah). Regenerate with `python3 tools/gen_tafsir_index.py`.
 - quran/suwar.json, quran/reciters.json: mp3quran snapshots fetched 2026-12-04, with DATA-NOTICE.txt recording the
   source and date.
 - fonts/cairo_v.ttf (OFL, licence text beside it), plus the design-kit fonts the module uses through :design-kit.
 
 ## What the tests are
 
-60 tests: fit, logic, search, render, harness, tafsir, direction, the reader, the player bar.
+52 tests: fit, logic, search, render, harness, direction, the player bar.
+
+## Tafsir removed (the alpha.20 cut, base 2d61c87)
+
+The 27 MB tafsir asset is gone, and with it every read path: TafsirIndex.kt, QuranReader.kt, the screen's reader
+(state, openReader/readerNext/closeReader, its key handling and its draw pass), TafsirTest.kt, and the two reader
+tests in QuranRenderTest.kt. No shipped screen opened the reader - the surah list, reciter grid, search, favourites
+and player bar are untouched - so the screen looks and behaves as it did. `tools/gen_tafsir_index.py` stays as the
+generator it was, for the day the data comes back.

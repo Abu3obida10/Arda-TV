@@ -202,67 +202,6 @@ class QuranRenderTest {
     }
 
     /**
-     * The reader: a surah's ayahs with their tafsir. Every drawn line stays at or above the kit floor, no box takes more
-     * lines than it was laid out for (checked inside draw), and the attribution lines come from the meta file.
-     */
-    @Test fun theReaderDrawsTheAyahsAndTheirTafsirAtBothWidths() {
-        for ((w, h) in listOf(1559 to 720, 1280 to 720)) {
-            val s = screen()
-            // Robolectric cannot open a file descriptor, so the reader reads the same asset files from disk here
-            s.tafsirSource = TafsirTest.DiskSource(TafsirTest.assetsRootForTest())
-            s.openReader(data.surahs.first())
-            val bmp = draw(s, w, h, "reader")
-            assertTrue("reader drew nothing at $w", s.drawn.size > 3)
-            for (d in s.drawn) assertTrue("${d.text.take(20)} sp ${d.sp} is under the floor", d.sp >= Type.MIN)
-            assertTrue("reader drew no ayah", s.drawn.any { it.text.length > 10 })
-            // the licence line is a legal claim: it must be drawn at least a step above the floor, not merely present
-            val lic = s.drawn.firstOrNull { it.text.contains("creativecommons") }
-            assertTrue("no licence line drawn at $w", lic != null)
-            assertTrue("licence line at ${lic!!.sp} is not above the floor (needs ${Type.CAPTION})", lic.sp >= Type.CAPTION)
-            assertTrue("licence line height ${lic.fit.height} is too small to read", lic.fit.height >= Type.CAPTION)
-            // a long tafsir turns its own pages before the reader moves to the next ayah
-            val before = s.readerPosition()
-            s.readerNext(1)
-            val after = s.readerPosition()
-            assertTrue("down skipped to another ayah instead of turning the page: $before -> $after", after.first == before.first || after.first == before.first + 1)
-            assertTrue("reader frame at $w has no ink", colours(bmp) > 8)
-        }
-        println("READER drawn")
-    }
-
-    /**
-     * A tafsir longer than the page: the foot says it continues, and DOWN turns the tafsir's own page before the reader
-     * moves to the next ayah. Drawn, not asserted from a state flag: the two frames are compared by their text.
-     */
-    @Test fun aLongTafsirTurnsItsOwnPageAndSaysItContinues() {
-        for (w in listOf(1559, 1280)) {
-            val s = screen()
-            s.tafsirSource = TafsirTest.DiskSource(TafsirTest.assetsRootForTest())
-            // البقرة carries the longest tafsirs; walk its ayahs until one does not fit a page.
-            s.openReader(data.surahs.first { it.id == 2 })
-            var found = false
-            var guard = 0
-            while (guard++ < 25) {
-                draw(s, w, 720, "reader_scan_$w")
-                if (s.drawn.any { it.text.contains("\u064A\u062A\u0628\u0639") }) { found = true; break }
-                s.readerNext(1)
-            }
-            assertTrue("no ayah of \u0627\u0644\u0628\u0642\u0631\u0629 has a tafsir longer than one page at $w", found)
-            val first = draw(s, w, 720, "reader_continue_1")
-            val p1 = s.readerPosition()
-            val t1 = s.drawn.map { it.text }
-            s.readerNext(1)
-            draw(s, w, 720, "reader_continue_2")
-            val p2 = s.readerPosition()
-            assertEquals("the page turn left the ayah: $p1 -> $p2", p1.first, p2.first)
-            assertTrue("DOWN moved the ayah instead of turning the tafsir page: $p1 -> $p2", p2.second > p1.second)
-            assertTrue("page two drew the same lines as page one", t1 != s.drawn.map { it.text })
-            assertTrue("continued frame at $w has no ink", colours(first) > 8)
-        }
-        println("READER-CONTINUE drawn")
-    }
-
-    /**
      * The player bar's controls are children of the bar, and a bar can be the right width with a child hanging off its
      * end. The repeat chip did exactly that at 1280: the bar was inside the frame, the chip was not. So this checks the
      * children, at both widths: geometry from the same BarGeom the screen draws with, and pixels in the frame's own left

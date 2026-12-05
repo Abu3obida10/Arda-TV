@@ -9,10 +9,6 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.os.SystemClock
 import android.text.Layout
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
 import android.view.KeyEvent
 import android.view.View
 import com.uobidah.madridtv.designkit.Palette
@@ -29,7 +25,6 @@ import kotlin.math.sin
 /**
  * القرآن الكريم: surah list, reciter grid and player bar, drawn on a 1280x720 design canvas scaled to the view.
  * Reciters follow section 11 of the design spec. The surah list has no spec yet and is built from the same tokens.
- * The page reader is not part of this build: it waits on a verified page-to-ayah map.
  */
 class QuranScreen(
     context: Context,
@@ -80,47 +75,6 @@ class QuranScreen(
     class Drawn(val text: String, val sp: Float, val boxW: Float, val boxH: Float, val fit: Fit, val maxLines: Int = 1)
     val drawn = ArrayList<Drawn>()
 
-    /** The surah open in the reader, or null when the tabs are showing. */
-    private var readerSurah: Surah? = null
-    private var readerRows: List<ReaderRow> = emptyList()
-    private var readerTop = 0
-    /** Where the reader's tafsir comes from. The app reads its assets; a harness can point it at the same files on disk. */
-    internal var tafsirSource: TafsirSource? = null
-    private val tafsirIndex by lazy { TafsirIndex(tafsirSource ?: AssetTafsirSource(context.applicationContext.assets)) }
-
-    /** Opens the reader on [surah]: its ayahs with their tafsir, as the data has them. */
-    fun openReader(surah: Surah) {
-        readerSurah = surah
-        readerRows = QuranReader.rows(tafsirIndex, surah.id)
-        readerTop = 0
-        invalidate()
-    }
-
-    /**
-     * Moves through the reader: down first turns the page inside a long tafsir, and only when its lines run out does it
-     * move to the next ayah. Nothing is skipped and nothing is cut.
-     */
-    fun readerNext(delta: Int) {
-        val n = readerRows.size
-        if (n == 0) return
-        if (delta > 0) {
-            if (readerNextLine in 1 until readerLineCount) { readerLine = readerNextLine }
-            else { readerPage = (readerPage + 1).coerceIn(0, n - 1); readerLine = 0 }
-        } else {
-            if (readerLine > 0) readerLine = 0
-            else { readerPage = (readerPage - 1).coerceIn(0, n - 1); readerLine = 0 }
-        }
-        invalidate()
-    }
-
-    /** The page the reader is on, for tests: ayah index and the first line of its tafsir shown. */
-    internal fun readerPosition() = readerPage to readerLine
-
-    fun closeReader() {
-        if (readerSurah == null) return
-        readerSurah = null; readerRows = emptyList(); invalidate()
-    }
-
     init {
         isFocusable = true
         isFocusableInTouchMode = true
@@ -137,8 +91,8 @@ class QuranScreen(
     override fun onDetachedFromWindow() { super.onDetachedFromWindow(); removeCallbacks(tick); attached = false }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean = when (keyCode) {
-        KeyEvent.KEYCODE_DPAD_UP -> if (readerSurah != null) { readerNext(-1); true } else controller.key(QKey.UP)
-        KeyEvent.KEYCODE_DPAD_DOWN -> if (readerSurah != null) { readerNext(1); true } else controller.key(QKey.DOWN)
+        KeyEvent.KEYCODE_DPAD_UP -> controller.key(QKey.UP)
+        KeyEvent.KEYCODE_DPAD_DOWN -> controller.key(QKey.DOWN)
         KeyEvent.KEYCODE_DPAD_LEFT -> controller.key(QKey.LEFT)
         KeyEvent.KEYCODE_DPAD_RIGHT -> controller.key(QKey.RIGHT)
         KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
@@ -151,10 +105,8 @@ class QuranScreen(
         KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> controller.media("forward")
         KeyEvent.KEYCODE_MEDIA_REWIND -> controller.media("rewind")
         KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> {
-            if (readerSurah != null) closeReader() else {
-                val used = controller.back()
-                if (!used) onExit?.invoke()
-            }
+            val used = controller.back()
+            if (!used) onExit?.invoke()
             true
         }
         else -> super.onKeyDown(keyCode, event)
@@ -315,74 +267,6 @@ class QuranScreen(
         }
     }
 
-    // ---------------------------------------------------------------- reader
-
-    /** The reader shows one ayah and its tafsir per page: the tafsir of a single ayah can be longer than the screen. */
-    private var readerPage = 0
-    private var readerLine = 0          // the first line of the current ayah's tafsir that this page shows
-    private var readerNextLine = 0      // the first line the next page should show
-    private var readerLineCount = 0     // how many lines this ayah's tafsir has in total
-
-    /**
-     * The surah's ayahs with their tafsir, one ayah per page. The quoted scripture inside ﴿﴾ is drawn at full ink and bold
-     * at the same size as its line; the explanation around it recedes to the secondary ink; the attribution and licence
-     * sit at the foot in muted ink and never below Type.MIN. An ayah the data does not carry has no page and no badge.
-     * When a tafsir is longer than the page, the rest is not clipped away silently: the foot says it continues.
-     */
-    private fun reader(c: Canvas, surah: Surah) {
-        val rows = readerRows
-        rr(c, margin, Space.M, right, Space.M + 52f, Radius.CARD_S, (Palette.card and 0xFFFFFF) or (0xB0 shl 24))
-        text(c, surah.name, right - Space.L, 20f, 560f, Type.BODY_L, kufiB, Palette.textPrimary)
-        text(c, "${arabicDigits((readerPage + 1).toString())} من ${arabicDigits(rows.size.toString())}", right - Space.L - 320f, 27f, 300f, Type.CAPTION, kufi, Palette.textMuted)
-        rr(c, margin + Space.M, Space.M + Space.S, margin + Space.M + 92f, Space.M + 44f, Radius.CHIP, (Palette.cardStrong and 0xFFFFFF) or (0xC0 shl 24))
-        textMid(c, "رجوع", 112f, 22f, 54f, 60f, Type.CAPTION, kufi, Palette.textPrimary)
-        val r = rows.getOrNull(readerPage) ?: return
-        var x = right - Space.L
-        val num = r.ayah
-        if (num != null) {   // only where the data carries a number, never from the position
-            stroke.color = Palette.gold400; stroke.strokeWidth = 2f; stroke.strokeCap = Paint.Cap.ROUND
-            c.drawCircle(right - 44f, 122f, 18f, stroke)
-            val np = QuranText.paint(cairo7, Type.CAPTION, Palette.gold400)
-            val s2 = arabicDigits(num.toString())
-            c.drawText(s2, right - 44f - np.measureText(s2) / 2f, 127f, np)
-            x = right - 74f
-        }
-        val aw = (x - margin - Space.L).toInt().coerceAtLeast(1)
-        val af = QuranText.fit(r.ayahText, aw, Type.BODY, Type.MIN, 2, kufiB, Palette.textPrimary)
-        c.save(); c.translate(x - aw, 96f); af.layout.draw(c); c.restore()
-        drawn.add(Drawn(r.ayahText, af.sp, aw.toFloat(), af.height.toFloat(), af, 2))
-        val sb = SpannableStringBuilder()
-        for (sp in r.spans) {
-            val start = sb.length
-            sb.append(sp.text)
-            if (sp.quoted) {
-                sb.setSpan(ForegroundColorSpan(Palette.textPrimary), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                sb.setSpan(StyleSpan(android.graphics.Typeface.BOLD), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            } else sb.setSpan(ForegroundColorSpan(Palette.textSecondary), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        val ty = 96f + af.height + Space.M
-        val tf = QuranText.fit(sb, aw, Type.CAPTION, Type.MIN, Int.MAX_VALUE, kufi, Palette.textSecondary)
-        val pageBottom = 552f
-        // how many lines of this tafsir fit on the page from the current line on
-        var line = readerLine.coerceIn(0, maxOf(0, tf.layout.lineCount - 1))
-        var last = line
-        while (last < tf.layout.lineCount && ty + tf.layout.getLineBottom(last) - tf.layout.getLineTop(line) <= pageBottom) last++
-        c.save()
-        c.clipRect((x - aw), ty, x, pageBottom)
-        c.translate(x - aw, ty - tf.layout.getLineTop(line))
-        tf.layout.draw(c)
-        c.restore()
-        drawn.add(Drawn(r.tafsirText, tf.sp, aw.toFloat(), tf.height.toFloat(), tf, Int.MAX_VALUE))
-        readerNextLine = last; readerLineCount = tf.layout.lineCount
-        val more = last < tf.layout.lineCount
-        val m = tafsirIndex.meta()
-        if (more) text(c, "يتبع · اضغط لأسفل", right, 560f, 300f, Type.CAPTION, kufiB, Palette.gold300)
-        // The licence line is a legal claim and a URL: it has to be readable at 1:1, not just present. One step up from
-        // the floor, quiet, and the licence line gets the secondary ink because it carries the claim.
-        text(c, m.creditLine(), right, 588f, right - margin, Type.CAPTION, kufi, Palette.textMuted)
-        text(c, m.licenseLine(), right, 616f, right - margin, Type.CAPTION, kufi, Palette.textSecondary)
-    }
-
     // ---------------------------------------------------------------- frame
 
     override fun onDraw(canvas: Canvas) {
@@ -394,8 +278,6 @@ class QuranScreen(
         fill.alpha = 255
         fill.shader = LinearGradient(0f, 0f, 0f, Stage.H_DP, Palette.bgDeep, Palette.bgRaise, Shader.TileMode.CLAMP)
         canvas.drawRect(0f, 0f, boxW, Stage.H_DP, fill); fill.shader = null
-        val open = readerSurah
-        if (open != null) { reader(canvas, open); canvas.restore(); return }
         header(canvas)
         tabs(canvas)
         when (controller.tab) {
