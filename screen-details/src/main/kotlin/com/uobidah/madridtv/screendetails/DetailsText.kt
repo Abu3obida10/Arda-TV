@@ -53,6 +53,15 @@ internal object Ar {
     /** Said in words under the averages block: two averages close to each other are not a broken total. */
     const val AVERAGE_NOTE = "كل رقم هنا متوسط لكل مباراة في الموسم"
     const val BLOCK_DISCIPLINE = "إحصائيات أخرى"
+    const val BLOCK_CARDS = "الكروت"
+    const val CARDS_NONE = "لا كروت منشورة لهذه المباراة"
+    const val BLOCK_SUBS = "التبديلات"
+    const val SECOND_YELLOW = "صفراء ثانية"
+    const val SUB_ON = "دخل"
+    const val SUB_OFF = "خرج"
+    const val SUBS_WAITING = "تظهر التبديلات مع التشكيل الرسمي للمباراة"
+    const val BLOCK_PREDICTED = "التشكيل المتوقع"
+    const val PREDICTED_WAITING = "لم يُنشر التشكيل المتوقع بعد، ويصل عادة قبل انطلاق المباراة بنحو ساعة"
     const val BLOCK_SQUAD = "المدرب والقائمة"
     const val BLOCK_RATING = "التقييم"
 
@@ -91,6 +100,12 @@ internal object Ar {
     const val LINEUP_ABSENT = "التشكيل غير متاح بعد"
     /** For a match that has finished: "not yet" is a lie on a match that ended, and he can see the date. */
     const val LINEUP_UNAVAILABLE = "التشكيل غير متاح لهذه المباراة"
+    const val CHANNEL = "القناة"
+    const val COMMENTATOR = "المعلق"
+    const val SEC_EXPECTED = "التشكيل المتوقع"
+    const val EXPECTED_WAITING = "لم يُنشر التشكيل المتوقع بعد، ويصل عادة قبل انطلاق المباراة بنحو ساعة"
+    const val SEC_SUBS = "التبديلات"
+    const val SUBS_PAGE_WAITING = "لم تُنشر التبديلات بعد، وتصل مع التشكيل الرسمي للمباراة"
 
     const val GOALS_PARTIAL = "بعض الأهداف غير متاحة"
     const val GOALS_ABSENT = "أهداف المباراة غير متاحة"

@@ -28,6 +28,7 @@ class KitGlyphTest {
         val full = DetailsModel.build(Fixtures.card(Fixtures.live(com.uobidah.madridtv.contracts.LiveStatus.FINISHED, 1, 2)), com.uobidah.madridtv.contracts.DataResult.Ok(Fixtures.fullDetails()))
         fun walk(s: SectionUi) { when (s) {
             is SectionUi.Goals -> s.rows.forEach { strings += it.minute; strings += it.player; it.note?.let(strings::add) }
+            is SectionUi.Awaiting -> { strings += s.title; strings += s.note }
             is SectionUi.Lineups -> listOf(s.home, s.away).forEach { l -> strings += l.starters + l.bench + l.out }
             is SectionUi.Stats -> s.rows.forEach { strings += it.label; it.homeText?.let(strings::add) }
             is SectionUi.H2h -> s.rows.forEach { r -> listOfNotNull(r.date, r.competition, r.home, r.away, r.score).forEach(strings::add) }
@@ -39,6 +40,9 @@ class KitGlyphTest {
                     is TeamBlockUi.Text -> { strings += b.title; b.rows.forEach { r -> strings += r.label; r.home?.let(strings::add); r.away?.let(strings::add) } }
                     is TeamBlockUi.Form -> { strings += b.title; (b.home + b.away).forEach { p -> strings += p.result; p.score?.let(strings::add); p.opponent?.let(strings::add) } }
                     is TeamBlockUi.Players -> { strings += b.title; (b.home + b.away).forEach { p -> strings += p.name; p.value?.let(strings::add); p.rank?.let(strings::add) } }
+                    is TeamBlockUi.Note -> { strings += b.title; strings += b.line }
+                    is TeamBlockUi.Cards -> { strings += b.title; (b.home + b.away).forEach { e -> strings += e.minute; e.name?.let(strings::add) } }
+                    is TeamBlockUi.Subs -> { strings += b.title; (b.home + b.away).forEach { e -> strings += e.minute; e.inName?.let(strings::add); e.outName?.let(strings::add) } }
                 } }
             }
         } }

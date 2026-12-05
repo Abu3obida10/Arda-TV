@@ -82,7 +82,9 @@ data class StatUi(
     val homeText: String?,
     val awayText: String?,
     val homeFrac: Float?,
-    val awayFrac: Float?
+    val awayFrac: Float?,
+    /** Which side leads the row: 0 home, 1 away, null when the two are level or one side holds no value. */
+    val lead: Int? = null
 )
 
 data class H2hRowUi(val date: String?, val competition: String?, val home: String?, val away: String?, val score: String?)
@@ -114,6 +116,25 @@ sealed interface TeamBlockUi {
     }
 
     /** Scorer or assist lines of each side, one line per player. */
+    /**
+     * A block the feed cannot fill yet: the title of what it will hold and one line saying when it arrives. Never a
+     * blank panel and never an invented value, so an empty panel does not read to him as a bug.
+     */
+    data class Note(override val title: String, val line: String) : TeamBlockUi {
+        /** No data row: it carries no value, so it never counts toward whether the card has enough rows to draw. */
+        override val rowCount: Int get() = 0
+    }
+
+    /** The match's cards, one line per event, drawn even when the player behind it is still pending. */
+    data class Cards(override val title: String, val home: List<CardEvent>, val away: List<CardEvent>) : TeamBlockUi {
+        override val rowCount: Int get() = maxOf(home.size, away.size)
+    }
+
+    /** The match's substitutions: who came on and who went off, by minute. */
+    data class Subs(override val title: String, val home: List<SubEvent>, val away: List<SubEvent>) : TeamBlockUi {
+        override val rowCount: Int get() = maxOf(home.size, away.size)
+    }
+
     data class Players(override val title: String, val home: List<PlayerLineUi>, val away: List<PlayerLineUi>) : TeamBlockUi {
         override val rowCount: Int get() = maxOf(home.size, away.size)
     }
@@ -133,6 +154,8 @@ sealed interface SectionUi {
 
     data class Goals(override val title: String, val rows: List<GoalRowUi>, val absentNote: String?) : SectionUi
     data class Lineups(override val title: String, val home: LineupUi, val away: LineupUi) : SectionUi
+    /** A block the design requires that the feed has not published yet: drawn with its own empty state. */
+    data class Awaiting(override val title: String, val note: String) : SectionUi
     data class Stats(override val title: String, val rows: List<StatUi>, val absentNote: String?, val behindNote: String? = null) : SectionUi
     data class H2h(override val title: String, val rows: List<H2hRowUi>, val absentNote: String?) : SectionUi
     /** The team card: team_stats.json's season view of both sides, block by block. Replaces [Teams] when the file has this fixture. */
@@ -172,7 +195,10 @@ object DetailsModel {
         statsAsOfMs: Long? = null,
         nowMs: Long = System.currentTimeMillis(),
         /** team_stats.json for this fixture, or null when the file has no entry or the fetch failed: the page then draws what it drew before. */
-        teamStats: TeamStatsMatch? = null
+        teamStats: TeamStatsMatch? = null,
+        /** The detail payload's cards[] and subs[]. Empty means the payload had none, and no block is drawn for it. */
+        cards: List<CardEvent> = emptyList(),
+        subs: List<SubEvent> = emptyList()
     ): DetailsUi {
         val ok: DataResult.Ok<MatchDetails>?
         var banner: String? = null
@@ -204,7 +230,7 @@ object DetailsModel {
         // team_stats.json replaces the teamInfo table, and carries the four teamInfo facts team_stats does not hold
         // (rating, rating rank, goals per match, goals conceded per match) in its own block, so the tab loses nothing.
         // No team_stats entry for the fixture, or a failed fetch: the teamInfo table is drawn exactly as before.
-        val teamBlock = teamStats?.let { teamStatsSection(homeName, awayName, it, d.teamInfo) }
+        val teamBlock = teamStats?.let { teamStatsSection(homeName, awayName, it, d.teamInfo, cards, subs) }
         if (teamBlock != null) sections += teamBlock else d.teamInfo?.let { t ->
             val rows = teamRows(t.home, t.away)
             if (rows.isNotEmpty()) sections += SectionUi.Teams(Ar.SEC_TEAMS, homeName, awayName, rows,
@@ -214,6 +240,14 @@ object DetailsModel {
         // match that has not started; on a match that ended it is a claim he can see is false.
         val over = card.live?.status == LiveStatus.FINISHED || (!started(card, d, nowMs) && card.kickoffUtcMs + 3 * 3_600_000L < nowMs)
         sections += SectionUi.Lineups(Ar.SEC_LINEUPS, lineup(homeName, d.home, over), lineup(awayName, d.away, over))
+
+        // A match whose team card is not drawn still carries the two blocks the design promises, each with its own
+        // empty state, so a thin fixture never reads as a feature that does not exist. When the card is drawn it
+        // already holds both blocks, and repeating them here would print the same promise twice.
+        if (sections.none { it is SectionUi.TeamStats }) {
+            sections += SectionUi.Awaiting(Ar.SEC_EXPECTED, Ar.EXPECTED_WAITING)
+            sections += SectionUi.Awaiting(Ar.SEC_SUBS, Ar.SUBS_PAGE_WAITING)
+        }
         return DetailsUi(banner, header, sections, null)
     }
 
@@ -325,8 +359,19 @@ object DetailsModel {
 
     private fun infoLines(d: MatchDetails?, card: MatchCard): List<String> {
         val out = ArrayList<String>()
-        (d?.venueAr ?: card.live?.stadiumAr)?.takeIf { it.isNotBlank() }?.let { out += "${Ar.VENUE}: $it" }
-        (d?.refereeAr ?: card.live?.refereeAr)?.takeIf { it.isNotBlank() }?.let { out += "${Ar.REFEREE}: $it" }
+        // Every match carries these, so every one of them keeps its line. A field the source lacks says so in place
+        // once the details have loaded: a gap he can see is a question he can ask, and a gap he cannot see is a bug he
+        // finds on his TV. Before the details land nothing is claimed either way - a loading page that says غير متاح
+        // would be asserting an absence it has not checked yet.
+        val loaded = d != null
+        fun fact(label: String, value: String?) {
+            val v = value?.takeIf { it.isNotBlank() }
+            if (v != null) out += "$label: $v" else if (loaded) out += "$label: ${Ar.ABSENT}"
+        }
+        fact(Ar.VENUE, d?.venueAr ?: card.live?.stadiumAr)
+        fact(Ar.REFEREE, d?.refereeAr ?: card.live?.refereeAr)
+        fact(Ar.CHANNEL, card.live?.channelAr)
+        fact(Ar.COMMENTATOR, card.live?.commentatorAr)
         d?.studio?.let { s ->
             s.presenter?.takeIf { it.isNotBlank() }?.let { out += "${Ar.PRESENTER}: $it" }
             if (s.analysts.isNotEmpty()) out += "${Ar.ANALYSTS}: ${s.analysts.joinToString(Ar_SEP)}"
@@ -444,7 +489,14 @@ object DetailsModel {
      * The team card. Every row is drawn only when at least one side has the value; a block with no rows is dropped,
      * and the card itself is dropped when it would total fewer than three rows, so a one-row frame cannot happen.
      */
-    fun teamStatsSection(homeName: String, awayName: String, t: TeamStatsMatch, info: TeamInfoPair?): SectionUi.TeamStats? {
+    fun teamStatsSection(
+        homeName: String,
+        awayName: String,
+        t: TeamStatsMatch,
+        info: TeamInfoPair?,
+        cards: List<CardEvent> = emptyList(),
+        subs: List<SubEvent> = emptyList()
+    ): SectionUi.TeamStats? {
         val h = t.home
         val a = t.away
         val blocks = ArrayList<TeamBlockUi>()
@@ -465,7 +517,6 @@ object DetailsModel {
         formBlock(h, a)?.let { blocks += it }
         playersBlock(Ar.BLOCK_SCORERS, h?.scorers, a?.scorers)?.let { blocks += it }
         playersBlock(Ar.BLOCK_ASSISTS, h?.assists, a?.assists)?.let { blocks += it }
-        penaltyBlock(h, a)?.let { blocks += it }
 
         val averages = listOfNotNull(
             cmp(Ar.POSSESSION, h?.possession, a?.possession, percent = true),
@@ -486,6 +537,17 @@ object DetailsModel {
         )
         if (discipline.isNotEmpty()) blocks += TeamBlockUi.Compare(Ar.BLOCK_DISCIPLINE, discipline)
 
+        // The order the filled blocks will have, so nothing jumps when the data lands: cards, then substitutions,
+        // then the penalties leader, then the predicted XI at the end.
+        if (cards.isNotEmpty()) blocks += TeamBlockUi.Cards(Ar.BLOCK_CARDS, cards.filter { it.side == Side.HOME }, cards.filter { it.side == Side.AWAY })
+        // No cards published keeps the block and says so, rather than the block vanishing: he asked for the cards by
+        // name, and a block that is simply missing reads as the feature not existing. The words claim only that none
+        // are published, not that the match had none.
+        else blocks += TeamBlockUi.Note(Ar.BLOCK_CARDS, Ar.CARDS_NONE)
+        if (subs.isNotEmpty()) blocks += TeamBlockUi.Subs(Ar.BLOCK_SUBS, subs.filter { it.side == Side.HOME }, subs.filter { it.side == Side.AWAY })
+        else if (blocks.isNotEmpty()) blocks += TeamBlockUi.Note(Ar.BLOCK_SUBS, Ar.SUBS_WAITING)
+        penaltyBlock(h, a)?.let { blocks += it }
+
         val squad = listOfNotNull(
             textRow(Ar.COACH, h?.coach, a?.coach),
             textRow(Ar.SQUAD_SIZE, h?.squad?.size?.toString(), a?.squad?.size?.toString()),
@@ -494,6 +556,13 @@ object DetailsModel {
             textRow(Ar.MARKET_VALUE, h?.squad?.marketValue, a?.squad?.marketValue)
         )
         if (squad.isNotEmpty()) blocks += TeamBlockUi.Text(Ar.BLOCK_SQUAD, squad)
+
+        // The predicted XI closes the block, where the real lineup will sit, and it is drawn even when nothing else in
+        // this card has a value yet. It used to ride along only inside a card that was already drawn, which meant a
+        // match with no published lineup and thin stats showed no lineup block at all, and a missing block reads as a
+        // feature that does not exist. The block says what it is waiting for and when that usually arrives, so the
+        // reader sees the feature and knows the state of it. This is the one block that may stand alone.
+        blocks += TeamBlockUi.Note(Ar.BLOCK_PREDICTED, Ar.PREDICTED_WAITING)
 
         // The four facts only match_stats.json's teamInfo holds. They keep their place in the tab now that the
         // teamInfo table is no longer drawn beside this card.
@@ -505,7 +574,9 @@ object DetailsModel {
         )
         if (rating.isNotEmpty()) blocks += TeamBlockUi.Text(Ar.BLOCK_RATING, rating)
 
-        if (blocks.sumOf { it.rowCount } < MIN_TEAM_ROWS) return null
+        // No floor on the row count any more: the predicted block above is always present, so this card is never an
+        // empty frame, and a match whose source has published nothing but the fixture still draws the block that says
+        // what is coming. A score_only match never reaches this function with a card to draw.
         return SectionUi.TeamStats(Ar.SEC_TEAMS, homeName, awayName, blocks)
     }
 
@@ -521,7 +592,12 @@ object DetailsModel {
             hf = if (top > 0) (maxOf(hd, 0.0) / top).toFloat() else 0f
             af = if (top > 0) (maxOf(ad, 0.0) / top).toFloat() else 0f
         }
-        return StatUi(label, hd?.let { fmtNum(it, percent) }, ad?.let { fmtNum(it, percent) }, hf, af)
+        // Leading versus trailing is one rule for every row on this card: the bigger value is the bright bar and the
+        // smaller one is muted. It is not polarity - the card does not know that cards are bad and goals are good,
+        // and المركز is neither - so the same rule holds for a rank, a count and a percentage alike. Level rows stay
+        // both muted, so a draw reads as a draw.
+        val lead = if (hd != null && ad != null) (if (hd > ad) 0 else if (ad > hd) 1 else null) else null
+        return StatUi(label, hd?.let { fmtNum(it, percent) }, ad?.let { fmtNum(it, percent) }, hf, af, lead)
     }
 
     private fun textRow(label: String, hv: String?, av: String?): TeamRowUi? {

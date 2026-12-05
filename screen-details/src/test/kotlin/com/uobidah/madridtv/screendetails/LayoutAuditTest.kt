@@ -131,6 +131,8 @@ class LayoutAuditTest {
     private val heights = LinkedHashMap<String, Int>()
 
     private fun absX(v: View): Float { var x = 0f; var p: View? = v; while (p != null) { x += p.left; p = p.parent as? View }; return x + v.width / 2f }
+    /** The same for the vertical axis: a view's own top is relative to its parent, so it says nothing about where it is drawn. */
+    private fun absY(v: View): Float { var y = 0f; var p: View? = v; while (p != null) { y += p.top; p = p.parent as? View }; return y }
     private fun findText(v: View, needle: String): TextView? {
         if (v is TextView && v.text.contains(needle)) return v
         if (v is ViewGroup) for (i in 0 until v.childCount) findText(v.getChildAt(i), needle)?.let { return it }
@@ -140,8 +142,18 @@ class LayoutAuditTest {
     private fun goalSides(col: ViewGroup, screen: String, out: MutableList<String>) {
         val home = findText(col, "لوين") ?: return out.let { it += "$screen: home scorer missing" }
         val away = findText(col, "صلاح") ?: return out.let { it += "$screen: away scorer missing" }
-        if (screen.startsWith("tv")) { if (absX(home) <= absX(away)) out += "$screen: home goals not right of away goals" }
-        else if (home.top > away.top && (home.parent.parent.parent as View).top >= 0 && absX(home) < 0) out += "$screen: order"
+        // The branch decides the shape and the shape decides the order: a one-row header puts the home club's goals on the
+        // right of the away club's in RTL, and a stacked one puts them first, above. Keying this on the screen's name
+        // asserted a property of a name rather than of a layout: a 640-unit page is narrow and stacks its goals, which is
+        // correct, and the old rule called that a failure.
+        val homeY = absY(home)
+        val awayY = absY(away)
+        val sameRow = homeY < awayY + away.height && awayY < homeY + home.height
+        if (sameRow) {
+            if (absX(home) <= absX(away)) out += "$screen: on a one-row header the home goals are not right of the away goals"
+        } else if (homeY > awayY) {
+            out += "$screen: stacked, the home goals are below the away goals"
+        }
     }
 
     /** Harness pictures: plain coloured discs, only so the layout around real pictures can be seen. Not real crests or faces. */

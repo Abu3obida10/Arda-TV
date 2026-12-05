@@ -97,7 +97,11 @@ class DetailsView(context: Context) : FrameLayout(context) {
 
     init {
         layoutDirection = LAYOUT_DIRECTION_RTL
-        setBackgroundColor(Palette.bgDeep)
+        // The agreed design's ground: deep navy that falls away toward the bottom, never a flat black field.
+        background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(GROUND_TOP, GROUND_BOTTOM)
+        )
         clipChildren = false
         scroll.isFillViewport = true
         scroll.clipToPadding = false
@@ -107,6 +111,18 @@ class DetailsView(context: Context) : FrameLayout(context) {
         addView(scroll, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         addView(overlay, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.TOP))
         scroll.setOnScrollChangeListener { _, _, _, _, _ -> updatePin() }
+    }
+
+    /** The status as a pill: gold for live, a quiet bordered pill otherwise. Every status in the design is a pill. */
+    private fun statusChip(t: String): TextView {
+        val live = t.startsWith(Ar.LIVE)
+        val v = text(t, Type.LABEL, if (live) Palette.textOnGold else Palette.textSecondary, bold = true)
+        v.setPadding(context.dp(Space.M), context.dp(Space.XS), context.dp(Space.M), context.dp(Space.XS))
+        v.background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = context.dp(999f).toFloat()
+            if (live) setColor(Palette.gold400) else { setColor(Palette.card); setStroke(context.dp(1f), Palette.stroke) }
+        }
+        return v
     }
 
     /** The full page for a picture: the column plus the tab row at its resting place. */
@@ -161,11 +177,16 @@ class DetailsView(context: Context) : FrameLayout(context) {
     }
 
     /**
-     * Wide is a pixel fact, not a density fact. It was width/density >= 700dp, and on his TV the reported density makes
-     * a 1920-pixel window read as roughly 640dp, so a 1080p screen was sent down the narrow branch: one stacked column
-     * hugging an edge with three quarters of the window empty. The window is measured in pixels now.
+     * Wide is a room fact, and the room is measured in design units. It was width/density >= 700dp, which sent a 1080p
+     * TV down the narrow branch because that window reports 640dp across; the answer then was to compare pixels, and that
+     * is the same bug the other way round. A 1080x2336 phone is 1080 pixels, so it took the wide header on a window 411
+     * units across, where the two crests and the score leave each club name a 45px cell for text that needs 247px - and
+     * the fit ladder bottomed out at its 16sp floor still 2px too wide on every line.
+     *
+     * Design units are what the page is drawn in: pageW divided by density. His TV is 1558 units and stays wide, a 1280
+     * unit window stays wide, and a 411 unit window does not.
      */
-    private fun isWide(): Boolean = pageW >= 960
+    private fun isWide(): Boolean = pageW / resources.displayMetrics.density >= 960f
 
     private fun rebuild() {
         val m = ui ?: return
@@ -197,7 +218,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
         }
         val rest = m.sections.filter { it !is SectionUi.Goals }
         tabs = listOf(
-            Ar.TAB_SUMMARY to rest.filter { it is SectionUi.Teams || it is SectionUi.TeamStats || it is SectionUi.H2h },
+            Ar.TAB_SUMMARY to rest.filter { it is SectionUi.Teams || it is SectionUi.TeamStats || it is SectionUi.H2h || it is SectionUi.Awaiting },
             Ar.TAB_STATS to rest.filterIsInstance<SectionUi.Stats>(),
             Ar.TAB_LINEUPS to rest.filterIsInstance<SectionUi.Lineups>()
         ).filter { it.second.isNotEmpty() }
@@ -261,6 +282,10 @@ class DetailsView(context: Context) : FrameLayout(context) {
             row.addView(f, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
         tabRowView = row
+        // Style the chips here as well as on a tab change. Restyling only on selection left the chip the page opens on
+        // wearing whatever the creation loop happened to set, so the first thing he sees was the one chip never drawn
+        // in the chosen state, and nothing he could press would make it right until he moved away and back.
+        restyle(row)
         return row
     }
 
@@ -268,8 +293,10 @@ class DetailsView(context: Context) : FrameLayout(context) {
         for (k in 0 until row.childCount) {
             val cv = (row.getChildAt(k) as FrameLayout).getChildAt(0) as CardView
             val sel = k == tab
-            cv.art(CardShape.PANEL, if (sel) Gradients.cardStrong else Gradients.card)
-            (cv.getChildAt(0) as TextView).setTextColor(if (sel) Palette.gold400 else Palette.textSecondary)
+            // The agreed design's segmented control: the chosen chip is a solid gold pill with dark type on it, not a
+            // blue card with gold type.
+            cv.art(CardShape.PANEL, if (sel) Gradients.goldSheen else Gradients.card)
+            (cv.getChildAt(0) as TextView).setTextColor(if (sel) Palette.textOnGold else Palette.textSecondary)
         }
     }
 
@@ -352,7 +379,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
         if (sub.isNotEmpty()) {
             // The live minute is a centre element, between the two clubs and under the score, never a corner chip.
             val line = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_HORIZONTAL; tag = "centreRow" }
-            h.status?.let { line.addView(text(it, Type.LABEL, if (it.startsWith(Ar.LIVE)) Palette.liveText else Palette.textSecondary, bold = true)) }
+            h.status?.let { line.addView(statusChip(it)) }
             h.kickoff?.let { line.addView(text(it, Type.CAPTION, Palette.textMuted).apply { setPaddingRelative(context.dp(Space.M), 0, 0, 0) }) }
             c.addView(line, wrapW(top = Space.XS))
         }
@@ -408,6 +435,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
         when (s) {
             is SectionUi.Goals -> goals(c, s, w)   // only reached if Goals is not the first section
             is SectionUi.Lineups -> lineups(c, s, w)
+            is SectionUi.Awaiting -> c.addView(text(s.note, Type.BODY_L, Palette.textMuted), wrapW())
             is SectionUi.Stats -> stats(c, s, w)
             is SectionUi.H2h -> {
                 s.absentNote?.let { c.addView(text(it, Type.LABEL, Palette.textMuted)) }
@@ -585,13 +613,24 @@ class DetailsView(context: Context) : FrameLayout(context) {
         val body = card()
         teamLegend(body, s.homeName, s.awayName)
         for (b in s.blocks) {
-            val head = text(b.title, Type.CAPTION, Palette.accent200, bold = true)
-            head.setPadding(0, context.dp(Space.XS), 0, context.dp(Space.XS))
+            val head = text(b.title, Type.CAPTION, Palette.gold400, bold = true)
+            head.setPadding(0, context.dp(Space.M), 0, context.dp(Space.S))
             body.addView(head, wrapW())
             (b as? TeamBlockUi.Compare)?.note?.let { note -> body.addView(text(note, Type.CAPTION, Palette.textMuted), wrapW(bottom = Space.XS)) }
             when (b) {
-                is TeamBlockUi.Compare -> for (r in b.rows) body.addView(statRow(r, absentWord = false), wrapW(bottom = Space.XS))
+                is TeamBlockUi.Compare -> for (r in b.rows) body.addView(statRow(r, absentWord = false), wrapW(bottom = Space.S))
                 is TeamBlockUi.Text -> teamTextRows(body, b.rows)
+                is TeamBlockUi.Note -> body.addView(text(b.line, Type.LABEL, Palette.accent200), wrapW(bottom = Space.S))
+                is TeamBlockUi.Cards -> eventRows(
+                    body,
+                    b.home.map { cardLine(it) },
+                    b.away.map { cardLine(it) }
+                )
+                is TeamBlockUi.Subs -> eventRows(
+                    body,
+                    b.home.map { subLine(it) },
+                    b.away.map { subLine(it) }
+                )
                 is TeamBlockUi.Form -> teamForm(body, b, w)
                 is TeamBlockUi.Players -> teamPlayers(body, b, w)
             }
@@ -663,7 +702,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
             return strip
         }
         for (p in pills) {
-            strip.addView(pill(p), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = context.dp(2f) })
+            strip.addView(pill(p), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = context.dp(Space.XS) })
         }
         return strip
     }
@@ -671,11 +710,13 @@ class DetailsView(context: Context) : FrameLayout(context) {
     /** One result: the outcome and the score on top, the opponent under it. Colour is the outcome, position is the side. */
     private fun pill(p: FormPillUi): View {
         val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        // The agreed chip: a real radius, an edge that is drawn, and enough padding that the word is not tight to it.
         col.background = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = context.dp(Space.XS).toFloat()
+            cornerRadius = context.dp(Radius.CHIP).toFloat()
             setColor(Palette.accent800)
+            setStroke(context.dp(1f), CARD_EDGE)
         }
-        val pad = context.dp(2f)
+        val pad = context.dp(Space.S)
         col.setPadding(pad, pad, pad, pad)
         val word = when (p.result) { "W" -> Ar.WIN; "D" -> Ar.DRAW; "L" -> Ar.LOSS; else -> null }
         val top = listOfNotNull(word, p.score).joinToString(" ")
@@ -895,10 +936,11 @@ class DetailsView(context: Context) : FrameLayout(context) {
         middle.addView(label, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         // Air between the caption and its bar. With the bar sitting straight on the caption's descenders the label read
         // as struck through by the bar line in the dense blocks, so the bar keeps one small step of the card's rhythm
-        // above it.
+        // above it. The bar itself is one step thicker than that air: it is read from across a room, and a hairline
+        // carries the proportion too weakly to compare two rows without reading the numbers.
         middle.addView(
-            BarView(context, r.homeFrac, r.awayFrac),
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, context.dp(Space.S)).apply { topMargin = context.dp(Space.S) }
+            BarView(context, r.homeFrac, r.awayFrac, r.lead),
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, context.dp(Space.M)).apply { topMargin = context.dp(Space.S) }
         )
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         row.addView(value(r.homeText, home = true), LinearLayout.LayoutParams(side, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -932,13 +974,73 @@ class DetailsView(context: Context) : FrameLayout(context) {
     /** A card: design-kit art inside a FocusFrame, so D-pad focus draws the kit ring and glow. */
     private fun framed(content: LinearLayout): View {
         val cv = CardView(context, strong = false, focusableCard = true)
-        cv.art(CardShape.PANEL, Gradients.card)
-        val p = context.dp(Space.M)
+        // The agreed card: a large radius, a fill that lifts off the ground, and an edge drawn rather than implied.
+        cv.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(CARD_TOP, CARD_BOTTOM)
+        ).apply {
+            cornerRadius = context.dp(Radius.PANEL).toFloat()
+            setStroke(context.dp(1f), CARD_EDGE)
+        }
+        // Generous padding, as the agreed cards have: the panel breathes instead of hugging its rows.
+        val p = context.dp(Space.XL)
         cv.setPadding(p, p, p, p)
         cv.addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val f = FocusFrame(context)
         f.addView(cv, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         return f
+    }
+
+
+    /**
+     * One line per event, the home side on the right and the away side on the left, in the same two columns every other
+     * row of the card uses, so a card and a substitution read as part of the same block rather than as a separate list.
+     */
+    private fun eventRows(c: LinearLayout, home: List<View>, away: List<View>) {
+        val n = maxOf(home.size, away.size)
+        for (i in 0 until n) {
+            val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            val h = home.getOrNull(i)
+            if (h != null) row.addView(h, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            else row.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
+            val a = away.getOrNull(i)
+            if (a != null) row.addView(a, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            else row.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
+            c.addView(row, wrapW(bottom = Space.S))
+        }
+    }
+
+    /** A card event: the minute, the kind as a coloured word, and the name when the payload confirmed one. */
+    private fun cardLine(e: CardEvent): View {
+        val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val kind = when (e.kind) {
+            CardKind.YELLOW -> Ar.YELLOW
+            CardKind.RED -> Ar.RED
+            CardKind.SECOND_YELLOW -> Ar.SECOND_YELLOW
+        }
+        val tone = if (e.kind == CardKind.YELLOW) Palette.gold400 else Palette.textPrimary
+        row.addView(text(e.minute, Type.CAPTION, Palette.textMuted).also { it.setPaddingRelative(0, 0, context.dp(Space.XS), 0) })
+        row.addView(text(kind, Type.CAPTION, tone, bold = true))
+        // A pending name draws nothing: the event is still shown by its minute and its kind.
+        e.name?.let { row.addView(text(it, Type.LABEL, Palette.textPrimary).also { t -> t.setPaddingRelative(context.dp(Space.XS), 0, context.dp(Space.XS), 0) }) }
+        return row
+    }
+
+    /** A substitution: the minute, who came on, and who went off. Either name is absent while the payload is pending. */
+    private fun subLine(e: SubEvent): View {
+        val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        row.addView(text(e.minute, Type.CAPTION, Palette.textMuted).also { it.setPaddingRelative(0, 0, context.dp(Space.XS), 0) })
+        row.addView(text(Ar.SUB_ON, Type.CAPTION, Palette.gold400, bold = true))
+        e.inName?.let {
+            row.addView(text(it, Type.LABEL, Palette.textPrimary).also { t ->
+                t.setPaddingRelative(context.dp(Space.XS), 0, context.dp(Space.S), 0)
+            })
+        }
+        e.outName?.let {
+            row.addView(text(Ar.SUB_OFF, Type.CAPTION, Palette.textMuted).also { t -> t.setPaddingRelative(0, 0, context.dp(Space.XS), 0) })
+            row.addView(text(it, Type.LABEL, Palette.textMuted))
+        }
+        return row
     }
 
     private fun text(t: String, sp: Float, color: Int, bold: Boolean = false, center: Boolean = false): TextView =
@@ -948,10 +1050,13 @@ class DetailsView(context: Context) : FrameLayout(context) {
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, context.dp(top), 0, context.dp(bottom)) }
 
     /** Two bars, one colour, growing inward from each end; drawn only when both values exist. Absent data draws nothing. */
-    private class BarView(context: Context, private val home: Float?, private val away: Float?) : View(context) {
+    private class BarView(context: Context, private val home: Float?, private val away: Float?, private val lead: Int? = null) : View(context) {
+        // One rule for every row: the leading side is gold, the trailing side is the muted edge colour, and a level
+        // row is muted on both sides so a draw reads as a draw. Position still says which side is which; the colour
+        // says which one is ahead, which is the thing he needs from three metres without reading a digit.
         private val track = Paint().apply { color = Palette.accent800 }
-        private val homePaint = Paint().apply { color = Palette.accent300 }
-        private val awayPaint = Paint().apply { color = Palette.accent300 }   // colour is not identity: position alone says which side
+        private val homePaint = Paint().apply { color = if (lead == 0) Palette.gold400 else Palette.stroke }
+        private val awayPaint = Paint().apply { color = if (lead == 1) Palette.gold400 else Palette.stroke }
         override fun onDraw(canvas: Canvas) {
             if (home == null || away == null) return
             val w = width.toFloat(); val h = height.toFloat()
@@ -971,6 +1076,13 @@ class DetailsView(context: Context) : FrameLayout(context) {
 
     companion object {
         const val PHOTO_DP = 40f
+        /** The agreed ground, top to bottom. */
+        val GROUND_TOP = 0xFF1B2C43.toInt()
+        val GROUND_BOTTOM = 0xFF0E1729.toInt()
+        /** The agreed card fill and its drawn edge. */
+        val CARD_TOP = 0xFF1C2A45.toInt()
+        val CARD_BOTTOM = 0xFF16203A.toInt()
+        val CARD_EDGE = 0xFF2E476C.toInt()
         /** The widest value readings the feed prints, measured to size the value cell. */
         val VALUE_SAMPLES = listOf("(85%) 379", "100%", "15", "14", "#2")
 

@@ -108,15 +108,27 @@ class DetailsModelTest {
         assertEquals(Ar.LINEUP_ABSENT, l.home.absentNote); assertEquals(Ar.LINEUP_ABSENT, l.away.absentNote)
     }
 
-    @Test fun noInfoRowsWhenNothingPublished() {
+    @Test fun aFieldTheSourceLacksSaysSoInPlace() {
+        // Once the details have loaded, every fact the match carries keeps its line, and one the source lacks says
+        // غير متاح rather than disappearing: a gap he can see is a question he can ask. Nothing is claimed before the
+        // details land, so the loading page carries no absence claims at all.
         val ui = DetailsModel.build(Fixtures.card(), DataResult.Ok(Fixtures.bareDetails()))
-        assertTrue(ui.header.infoLines.isEmpty())
+        val labels = ui.header.infoLines.map { it.substringBefore(":") }
+        assertTrue(Ar.VENUE in labels, "the venue keeps its line")
+        assertTrue(Ar.REFEREE in labels, "the referee keeps his line")
+        assertTrue(Ar.CHANNEL in labels, "the channel keeps its line")
+        assertTrue(Ar.COMMENTATOR in labels, "the commentator keeps his line")
         assertTrue(ui.sections.none { it is SectionUi.Teams })
+        assertTrue(DetailsModel.loading(Fixtures.card()).header.infoLines.isEmpty(), "a loading header claims no absence")
     }
 
     @Test fun lineupsComeLastAndInfoIsInTheHeader() {
         val ui = DetailsModel.build(Fixtures.card(), DataResult.Ok(Fixtures.fullDetails()))
-        assertTrue(ui.sections.last() is SectionUi.Lineups)
+        // The page ends with the substitutions block, drawn with its empty state until the feed publishes it; the
+        // official lineup keeps its place just above.
+        assertTrue(ui.sections.last() is SectionUi.Awaiting)
+        assertEquals(Ar.SEC_SUBS, ui.sections.last().title)
+        assertTrue(ui.sections.any { it is SectionUi.Lineups })
         assertEquals(listOf("${Ar.VENUE}: غوديسون بارك", "${Ar.REFEREE}: مايكل أوليفر"), ui.header.infoLines.take(2))
         assertTrue(ui.header.infoLines.any { it.startsWith(Ar.PRESENTER) })
     }

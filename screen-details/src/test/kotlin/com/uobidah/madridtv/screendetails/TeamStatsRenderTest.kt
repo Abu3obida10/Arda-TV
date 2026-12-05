@@ -44,7 +44,7 @@ import kotlin.math.roundToInt
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34])
+@Config(sdk = [34], qualifiers = "w960dp-h540dp-tvdpi")
 class TeamStatsRenderTest {
 
     private data class Screen(val name: String, val w: Int, val h: Int, val qualifiers: String)
@@ -180,9 +180,16 @@ class TeamStatsRenderTest {
             val v = laidOut(s, uiOf(fullCard(), TeamStatsFixtures.fullWithPenalties), HarnessFaces)
             val col = v.content
             assertNotNull("${s.name}: the penalties row is not drawn", findText(col, Ar.BLOCK_PENALTIES))
-            // Three rows once the penalties row is there: the scorer row, the assist row, and his own line as the away
-            // side's leader. Two would mean the row was not drawn at all.
-            assertEquals("${s.name}: the away leader is not on a row of his own", 3, countText(col, "كيليان مبابي"))
+            // The rule, not a count of rows in one fixture: the same page without the penalties row must name this man
+            // exactly once fewer. A hard 3 here was a number written against one data set, and it broke the moment the
+            // fixture changed; the difference between the two pages is the row the block was asked for.
+            val without = laidOut(s, uiOf(fullCard(), TeamStatsFixtures.full), HarnessFaces)
+            val withRow = countText(col, "كيليان مبابي")
+            val withoutRow = countText(without.content, "كيليان مبابي")
+            assertEquals(
+                "${s.name}: the away leader must gain exactly one row when the penalties row is drawn",
+                withoutRow + 1, withRow
+            )
             val pictures = ArrayList<ImageView>()
             collectPictures(col, pictures)
             // The three rows of this fixture whose own row carries a face: the home scorer, the away scorer, and the
@@ -284,7 +291,9 @@ class TeamStatsRenderTest {
         val col = v.content
         val bmp = Bitmap.createBitmap(col.width, col.height, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
-        canvas.drawColor(Palette.bgDeep)
+        // The page paints its own ground. Filling the canvas first would hide a wrong background behind a right one,
+        // and the agreed design's ground is a gradient that a flat fill would erase.
+        v.background?.let { it.setBounds(0, 0, bmp.width, bmp.height); it.draw(canvas) }
         v.drawFullPage(canvas)
         return bmp
     }
@@ -336,9 +345,12 @@ class TeamStatsRenderTest {
             } else {
                 assertNull("${s.name}/$name: a row too thin for a card drew one", findText(col, Ar.BLOCK_TABLE))
             }
+            // The frame is pinned to the window this run claims: a wrong-size config cannot satisfy its own check.
+            assertEquals("${s.name}: the page is not laid out at the window the render names", s.w, v.width)
             val bmp = Bitmap.createBitmap(s.w, col.height.coerceAtLeast(s.h), Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bmp)
-            canvas.drawColor(Palette.bgDeep)
+            // The page paints its own ground, so the render shows the background the app would draw.
+            v.background?.let { it.setBounds(0, 0, bmp.width, bmp.height); it.draw(canvas) }
             v.drawFullPage(canvas)
             File(out, "team-block-$name-${s.name}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
@@ -528,7 +540,7 @@ class TeamStatsRenderTest {
             return r to changed
         }
 
-        fun segments(px: List<IntArray>): Int = px.count { near(shown.getPixel(it[0], it[1]), Palette.accent300) }
+        fun segments(px: List<IntArray>): Int = px.count { near(shown.getPixel(it[0], it[1]), Palette.gold400) }
 
         // Own goals: 0 on both sides. The bar paints its track and no segment at all.
         val (_, bothPx) = painted(barOn(Ar.OWN_GOALS))
@@ -537,8 +549,8 @@ class TeamStatsRenderTest {
         // Disallowed goals: 0 at home, 4 away. The away half paints a segment, the home half paints none.
         val (oneRect, onePx) = painted(barOn(Ar.DISALLOWED))
         val mid = oneRect.left + oneRect.width() / 2
-        assertEquals("the home side of a 0-4 row painted a segment", 0, onePx.count { it[0] >= mid && near(shown.getPixel(it[0], it[1]), Palette.accent300) })
-        assertTrue("the away side of a 0-4 row painted no segment", onePx.count { it[0] < mid && near(shown.getPixel(it[0], it[1]), Palette.accent300) } > 0)
+        assertEquals("the home side of a 0-4 row painted a segment", 0, onePx.count { it[0] >= mid && near(shown.getPixel(it[0], it[1]), Palette.gold400) })
+        assertTrue("the away side of a 0-4 row painted no segment", onePx.count { it[0] < mid && near(shown.getPixel(it[0], it[1]), Palette.gold400) } > 0)
 
         // The half fixture's goals-against row: absent at home, 0 away. Neither a segment nor the track is painted.
         val halfV = laidOut(Screen("tv1280x720", 1280, 720, "w960dp-h540dp-tvdpi"), uiOf(halfCard(), TeamStatsFixtures.half))

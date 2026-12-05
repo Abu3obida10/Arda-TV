@@ -48,7 +48,8 @@ class TeamStatsBlockTest {
             when (b) {
                 is TeamBlockUi.Compare -> b.rows.map { it.label }
                 is TeamBlockUi.Text -> b.rows.map { it.label }
-                is TeamBlockUi.Form, is TeamBlockUi.Players -> emptyList()
+                is TeamBlockUi.Form, is TeamBlockUi.Players, is TeamBlockUi.Note,
+                is TeamBlockUi.Cards, is TeamBlockUi.Subs -> emptyList()
             }
         }
 
@@ -196,13 +197,25 @@ class TeamStatsBlockTest {
     }
 
     @Test
-    fun aCardWithFewerThanThreeRowsIsNotDrawn() {
-        // The fixture whose file row holds one coach and nothing else, and no teamInfo either: no card at all, so the
-        // page keeps what it drew before. Two rows (the form strip and the coach) are below the floor.
-        assertNull(section(TeamStatsFixtures.neither, info = null))
+    fun aCardIsDrawnEvenWhenOnlyThePredictedBlockHasContent() {
+        // The fixture whose file row holds one coach and nothing else, and no teamInfo either. This card used to be
+        // dropped for being under a three-row floor; the predicted lineup block is now always drawn, so the card
+        // exists and that block is its only content. A reader who sees no lineup block at all reads it as a feature
+        // that does not exist, which is worse than a block that says what it is waiting for.
+        val thin = section(TeamStatsFixtures.neither, info = null)!!
+        assertEquals(Ar.BLOCK_PREDICTED, thin.blocks.last().title)
+        assertTrue((thin.blocks.last() as TeamBlockUi.Note).line.contains("التشكيل المتوقع"))
         // With teamInfo the same fixture does have something to draw - the four rating facts - so the card is built.
         val withInfo = section(TeamStatsFixtures.neither)!!
-        assertEquals(listOf(Ar.BLOCK_FORM, Ar.BLOCK_SQUAD, Ar.BLOCK_RATING), withInfo.blocks.map { it.title })
+        // The data blocks keep their order, and the two blocks the feed cannot fill yet ride along as notes.
+        assertEquals(
+            listOf(Ar.BLOCK_FORM, Ar.BLOCK_SQUAD, Ar.BLOCK_RATING),
+            withInfo.blocks.filterNot { it is TeamBlockUi.Note }.map { it.title }
+        )
+        assertEquals(
+            listOf(Ar.BLOCK_CARDS, Ar.BLOCK_SUBS, Ar.BLOCK_PREDICTED),
+            withInfo.blocks.filterIsInstance<TeamBlockUi.Note>().map { it.title }
+        )
     }
 
     @Test
@@ -235,6 +248,20 @@ class TeamStatsBlockTest {
     }
 
     @Test
+    fun theLeadingSideIsTheBrightBarAndALevelRowIsMutedOnBoth() {
+        // One rule for every row: the bigger value is the bright bar, the smaller is muted, and a level row is muted
+        // on both sides. The card never learns that cards are bad and goals are good, so المركز follows the same rule.
+        val card = section(TeamStatsFixtures.full, info = null)!!
+        val rows = card.blocks.filterIsInstance<TeamBlockUi.Compare>().flatMap { it.rows }
+        val goalsFor = rows.first { it.label == Ar.GOALS_FOR }
+        assertEquals("goals for 19 against 38: the away side leads", 1, goalsFor.lead)
+        val position = rows.first { it.label == Ar.POSITION }
+        assertEquals("position 9 against 2: the home side leads", 0, position.lead)
+        val own = rows.first { it.label == Ar.OWN_GOALS }
+        assertNull("own goals 0 against 0 is a level row", own.lead)
+    }
+
+    @Test
     fun theBlockReplacesTheTeamInfoTableInTheSameTab() {
         val card = Fixtures.card(Fixtures.live(LiveStatus.FINISHED, 1, 2))
         val details = DataResult.Ok(Fixtures.fullDetails())
@@ -247,9 +274,10 @@ class TeamStatsBlockTest {
         assertFalse(withoutFile.sections.any { it is SectionUi.TeamStats })
         assertTrue(withoutFile.sections.any { it is SectionUi.Teams })
 
-        // A file row too thin to be a card is the same as no row at all (no teamInfo here either, so nothing is left).
+        // A file row too thin to be a card used to leave nothing behind. The card is now drawn for its always-present
+        // predicted block, so the page carries that block in place of the old table.
         val thin = DetailsModel.build(card, DataResult.Ok(Fixtures.fullDetails().copy(teamInfo = null)), teamStats = TeamStatsFixtures.neither)
-        assertFalse(thin.sections.any { it is SectionUi.TeamStats })
+        assertTrue(thin.sections.any { it is SectionUi.TeamStats })
         assertFalse("a page with no teamInfo has no team table either", thin.sections.any { it is SectionUi.Teams })
     }
 }

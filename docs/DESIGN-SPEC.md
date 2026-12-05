@@ -300,3 +300,42 @@ sliver, respectively, and the square is sized from the 16sp letter it has to hol
 loader, so the penalties row and the face slots appear in the picture. The stand-in draws a plain disc, not a face: the
 picture proves the row and the slot, never the face itself. The fallback disc is asserted separately, on its ink, its
 letter and its size.
+
+## 18. Match details: the live detail contract
+
+The details page reads two shapes from the live worker, and the block draws from them without guessing:
+
+- `live_ticks.json` every 3 seconds: score, minute, status, events. Small, and never a source of lineup detail.
+- `live_ticks.json?detail=1` every 30 seconds, plus once when a match starts or when it is opened: `lineup`, `cards`,
+  `subs`. ETags differ per shape, so a 304 is "no change" and the page keeps what it drew.
+
+**coverage is the gate.** `full` means the detail is there. `score_only` means score and events only, with no lineup and
+no cards: the block draws nothing at all for it, exactly as it draws nothing for a match with nothing published. An
+empty shell is not drawn because a field exists.
+
+**name_state is the other gate.** `matched` means the name and the photo are confirmed and are drawn. `pending` means
+they are not confirmed, the fields are null, and nothing may be invented. **A pending row is still drawn, with its
+minute, its side and its type, and only the name and the face are absent.** A card that vanishes because the name is
+unconfirmed is a different and worse failure than a card with no name on it: the first says nothing happened, the second
+says something happened and we do not yet know who. The same rule as everywhere else on this page:
+absent is an answer, and a placeholder name is not.
+
+**lineup.** `lineup.home` and `lineup.away` carry `formation`, `is_probable`, `status`, `updated_utc`, `starters[]` and
+`bench[]`. A starter is `id, name, short_name, number, position, photo, x, y`; a bench entry is the same minus `x` and
+`y`. `is_probable` decides the title: true reads التشكيل المتوقع, false reads التشكيل, and the two never share a heading.
+`updated_utc` is drawn as the as-of line, so a lineup that has gone stale says so rather than looking current.
+
+**x and y** are 0 to 100: x across the pitch, y from that team's own goal toward the opponent's. A player whose x or y
+is null gets no coordinate and no invented position, which in practice means the pitch is not drawn until the whole XI
+carries both.
+
+**cards[]** is `seq, minute, added, team, type, player_id, player_name, player_photo, name_state`, where type is
+`yellow`, `red` or `second_yellow`. **subs[]** is `seq, minute, added, team, in{id,name,photo}, out{id,name,photo},
+player_name, player_photo, name_state`, and `player_name` is the player who came on, which is the row's subject.
+
+**Shirt numbers.** A starter carries `number`. A goal row draws a number only after the scorer-to-starter join is proved
+on a real payload; until then the row draws its photo disc and no ring, because a decorative ring is a claim that a
+number exists behind it.
+
+**A match that has not kicked off** has no row of its own; its lineup lives under `upcoming[match_key]` and moves onto
+the row when it starts. The block reads it from there rather than drawing nothing.
