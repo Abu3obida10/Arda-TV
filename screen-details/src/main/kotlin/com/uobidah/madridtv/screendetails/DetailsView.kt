@@ -368,21 +368,26 @@ class DetailsView(context: Context) : FrameLayout(context) {
             it.maxLines = 1
             Txt.fit(it, floorSp = 6f)
         }
+        // The score sits beside its own club's name, not in a centre column between the two: the reference header reads
+        // "ريال مدريد 2" and "1 برشلونة", so the number belongs to the name it scores for and the eye never has to
+        // travel to the middle and back to know who is ahead. The crests keep the slots they had.
+        val scoreSp = if (w) Type.DISPLAY else Type.HEADLINE
+        fun scoreText(v: String): TextView = Txt.display(context, v, scoreSp, Palette.gold400).also {
+            it.gravity = Gravity.CENTER
+            it.setPaddingRelative(context.dp(Space.XS), 0, context.dp(Space.XS), 0)
+        }
+        val hs = h.homeScore
+        val asw = h.awayScore
         row.addView(clubName(h.homeName), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        if (hs != null && asw != null) row.addView(scoreText(hs), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         images.crest(Side.HOME, h)?.let { row.addView(crest(it, crestDp)) }
-        if (h.homeScore != null && h.awayScore != null) {
-            val scoreSp = if (w) Type.DISPLAY else Type.HEADLINE
-            val sc = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(context.dp(Space.M), 0, context.dp(Space.M), 0) }
-            sc.addView(Txt.display(context, h.homeScore, scoreSp, Palette.gold400).also { it.gravity = Gravity.CENTER })
-            sc.addView(Txt.display(context, "-", scoreSp, Palette.textMuted).also { it.gravity = Gravity.CENTER }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(context.dp(Space.M), 0, context.dp(Space.M), 0) })
-            sc.addView(Txt.display(context, h.awayScore, scoreSp, Palette.gold400).also { it.gravity = Gravity.CENTER })
-            row.addView(sc, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        } else {
+        if (hs == null || asw == null) {
             // No score published yet, so nothing sits between the two names. On a narrow window they then read as one
             // string of text; the spacer takes the room the score would have had, so the pair stays two names.
             row.addView(View(context), LinearLayout.LayoutParams(context.dp(if (w) Space.XL else Space.XL * 3), 1))
         }
         images.crest(Side.AWAY, h)?.let { row.addView(crest(it, crestDp)) }
+        if (hs != null && asw != null) row.addView(scoreText(asw), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         row.addView(clubName(h.awayName), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         c.addView(row, wrapW())
         val sub = listOfNotNull(h.status, h.kickoff)
