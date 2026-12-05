@@ -36,6 +36,12 @@ class FeedRepository(private val fetcher: RawFetcher, private val clock: Clock, 
     private val issues = HashMap<String, List<ParseIssue>>()
     private val used = HashMap<String, Int>()
 
+    /** The one file both copies publish, and the event type a scorer's name belongs to. */
+    private val TICKS = "live_ticks.json"
+    private val GOAL = "goal"
+    /** Scorer names filled from the second copy, by [memoKey]. A name does not change once published. */
+    private val names = HashMap<String, String>()
+
     /** True when the last good read of live_ticks.json came from the worker, false when it came from the raw file, null before any read. */
     @Synchronized fun liveTicksFromWorker(): Boolean? = used["live_ticks.json"]?.let { it == 0 }
 
@@ -103,11 +109,53 @@ class FeedRepository(private val fetcher: RawFetcher, private val clock: Clock, 
         }
     }
 
+    /** One read of live_ticks.json: the two mapped halves and the file's own generation time. */
+    private data class TicksRead(val ticks: LiveTicks, val events: Map<String, List<LiveTickEvent>>, val sourceMs: Long?)
+
+    private fun parseTicks(text: String): Parsed<TicksRead> {
+        val p = FeedParsers.liveTicks(text)
+        val feed = p.value ?: return Parsed(null, p.issues)
+        val ticks = Mapping.liveTicks(feed); val events = Mapping.tickEvents(feed)
+        return Parsed(TicksRead(ticks.value, events.value, feed.updatedAtUtcMs ?: feed.generatedUtcMs), p.issues + ticks.issues + events.issues)
+    }
+
+    /**
+     * The worker answers in seconds and the raw file can lag minutes, so the worker is asked first. But the worker only
+     * resolves a scorer's name for a match it re-read while the match was in play, so a goal it publishes nameless stays
+     * nameless there forever; the raw file keeps the resolution. A goal the primary copy does not name is therefore filled
+     * from the other copy by match key, minute and side, which are the same facts in both files. The name is remembered,
+     * so the second copy is fetched once per unnamed goal and not on every refresh.
+     */
     private fun loadTicks(): DataResult<Pair<LiveTicks, Map<String, List<LiveTickEvent>>>> {
-        var feedRef: LiveTickFeed? = null
-        return loadFrom<Pair<LiveTicks, Map<String, List<LiveTickEvent>>>>("live_ticks.json", listOf(urls.worker("live_ticks.json"), urls.of("live_ticks.json")),
-            { t -> FeedParsers.liveTicks(t).let { p -> Parsed(p.value?.let { feedRef = it; Pair(Mapping.liveTicks(it).value, Mapping.tickEvents(it).value) }, p.issues + (p.value?.let { Mapping.liveTicks(it).issues + Mapping.tickEvents(it).issues } ?: emptyList())) } },
-            updated = { feedRef?.updatedAtUtcMs ?: feedRef?.generatedUtcMs })
+        val r = loadFrom(TICKS, listOf(urls.worker(TICKS), urls.of(TICKS)), ::parseTicks, updated = { it.sourceMs })
+        val read = when (r) {
+            is DataResult.Ok -> r
+            is DataResult.Failure -> r.fallback ?: return DataResult.Failure(r.reason, r.detail, r.httpStatus, null)
+        }
+        val missing = read.value.events.values.any { evs -> evs.any { it.type == GOAL && it.playerNameAr.isNullOrBlank() && memoKey(it) !in names } }
+        val events = if (missing) fillNames(read.value.events) else read.value.events
+        return DataResult.Ok(read.value.ticks to events, read.servedFromCache, read.sourceUpdatedMs, read.ageMs)
+    }
+
+    /** match key, minute and side: the three facts both copies of the file agree on for one goal. */
+    private fun memoKey(e: LiveTickEvent) = e.matchKey + "|" + (e.minute ?: -1) + "|" + e.side.name
+
+    /** The names the other copy carries for goals this one left unnamed. Remembered, so it is one extra fetch per goal. */
+    @Synchronized
+    private fun fillNames(events: Map<String, List<LiveTickEvent>>): Map<String, List<LiveTickEvent>> {
+        val otherUrl = if (liveTicksFromWorker() == true) urls.of(TICKS) else urls.worker(TICKS)
+        val body = (fetcher.get(otherUrl) as? Fetched.Body)?.text
+        if (body != null) {
+            for (evs in parseTicks(body).value?.events?.values ?: emptyList()) {
+                for (o in evs) if (o.type == GOAL && !o.playerNameAr.isNullOrBlank()) names[memoKey(o)] = o.playerNameAr
+            }
+        }
+        return events.mapValues { (_, evs) ->
+            evs.map { e ->
+                if (e.type != GOAL || !e.playerNameAr.isNullOrBlank()) e
+                else names[memoKey(e)]?.let { e.copy(playerNameAr = it) } ?: e
+            }
+        }
     }
 
     fun matchStats(): DataResult<Map<String, MatchStatsEntry>> {
