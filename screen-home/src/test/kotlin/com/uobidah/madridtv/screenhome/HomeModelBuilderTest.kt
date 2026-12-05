@@ -85,13 +85,26 @@ class HomeModelBuilderTest {
         assertNull(k.clubScore); assertNull(k.oppScore)
         assertEquals(CardState.UPCOMING, k.state)
         assertEquals("9:50 م", k.kickoffText)
-        assertEquals(HomeText.TODAY, k.pill)
+        // The pill carries the state and the number that state owns, and the date block carries its year.
+        assertEquals("اليوم · 9:50 م", k.pill)
         assertEquals("الأربعاء 2 ديسمبر", k.dateText)
+        // The bar's own block carries the year and the Gregorian م; the card's date line does not.
+        assertEquals("الأربعاء 2 ديسمبر 2026 م", HomeModelBuilder.dateBlock(now, 120))
     }
 
     @Test fun liveWordIsTheMinuteHalfTimeOrLiveNeverAPeriodName() {
         // The word travels with the minute: a bare "51" reads as a count or a shirt number from across a room.
         assertEquals(HomeText.LIVE + " 51'", HomeModelBuilder.liveWord("51", false))
+        // The pill says the state and then the number, with the dot the picture prints between them.
+        assertEquals("مباشر 51'", HomeModelBuilder.pillFor(CardState.LIVE, "51", false, null, null))
+        assertEquals("مباشر 45+2'", HomeModelBuilder.pillFor(CardState.LIVE, "٤٥+٢", false, null, null))
+        assertEquals(HomeText.HALF_TIME, HomeModelBuilder.pillFor(CardState.LIVE, "استراحة", false, null, null))
+        assertEquals(HomeText.LIVE, HomeModelBuilder.pillFor(CardState.LIVE, null, false, null, null))
+        assertEquals(HomeText.LIVE_BEHIND, HomeModelBuilder.pillFor(CardState.LIVE, "51", true, null, null))
+        // Finished owns no number, so it draws no dot and no number.
+        assertEquals(HomeText.ENDED, HomeModelBuilder.pillFor(CardState.FINISHED, "90", false, "9:50 م", "اليوم"))
+        assertEquals("اليوم · 5:00 م", HomeModelBuilder.pillFor(CardState.UPCOMING, null, false, "5:00 م", HomeText.TODAY))
+        assertNull(HomeModelBuilder.pillFor(CardState.UPCOMING, null, false, "5:00 م", null))
         assertEquals(HomeText.LIVE + " 45+2'", HomeModelBuilder.liveWord("٤٥+٢", false))
         assertEquals(HomeText.HALF_TIME, HomeModelBuilder.liveWord("استراحة", false))
         assertEquals(HomeText.LIVE, HomeModelBuilder.liveWord("الشوط التاني", false))
@@ -139,7 +152,7 @@ class HomeModelBuilderTest {
         val next = card("b", "ريال مدريد", "برشلونة", now + 2 * DAY)
         val m = HomeModelBuilder.build(input(listOf(fin, next), listOf(Favourite("ريال مدريد".lowercase(), "x"))))
         assertEquals("a", m.cards.single().matchKey)
-        assertEquals(HomeText.FULL_TIME, m.cards.single().pill)
+        assertEquals(HomeText.ENDED, m.cards.single().pill)
         // fourteen hours after full time the card flips to the next match
         val later = HomeModelBuilder.build(input(listOf(fin, next), listOf(Favourite("ريال مدريد".lowercase(), "x")), at = now + 12 * HOUR))
         assertEquals("b", later.cards.single().matchKey)
@@ -201,10 +214,10 @@ class HomeModelBuilderTest {
         assertNull(HomeModelBuilder.build(input(emptyList(), emptyList())).verse)
     }
 
-    @Test fun digitsAreLatin() {
+    @Test fun theDateBlockCarriesItsYearAndTheHijriItsSuffix() {
         assertEquals("1448 45+2", HomeModelBuilder.toLatinDigits("١٤٤٨ ٤٥+٢"))
         val m = HomeModelBuilder.build(input(emptyList(), emptyList(), prayer = DataResult.Ok(prayerTimes)))
-        assertEquals("22 جمادى الآخرة 1448", m.status.hijriText)
+        assertEquals("22 جمادى الآخرة 1448 هـ", m.status.hijriText)
         val cells = (m.prayer as PrayerModel.Ready).cells
         assertTrue(cells.all { c -> c.timeText.none { it in '\u0660'..'\u0669' } })
     }
@@ -215,8 +228,10 @@ class HomeModelBuilderTest {
         assertEquals("01:10:00", m.countdown)
         assertEquals(listOf("asr" to false, "maghrib" to true), m.cells.filter { it.id == "asr" || it.id == "maghrib" }.map { it.id to it.next })
         assertEquals(1, m.cells.count { it.next })
-        assertEquals("2:41 م", m.cells.first { it.id == "asr" }.timeText)
+        // A prayer time carries a leading zero on the hour, as the approved card prints it.
+        assertEquals("02:41 م", m.cells.first { it.id == "asr" }.timeText)
         assertEquals("11:47 ص", m.cells.first { it.id == "dhuhr" }.timeText)
+        assertEquals("05:03 ص", m.cells.first { it.id == "fajr" }.timeText)
     }
 
     @Test fun afterIshaTomorrowsFajrOrNoCountdownAtAll() {

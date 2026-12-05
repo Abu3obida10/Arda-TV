@@ -25,9 +25,14 @@ class TafsirTest {
      * exit 137, out of memory, with the module's 700m heap. The disk source reads the same bytes in one seek and one
      * small read, which is what the app does on the device through AssetManager. The bytes are the same files.
      */
-    private class DiskSource(private val root: File) : TafsirSource {
+    class DiskSource(private val root: File) : TafsirSource {
         override fun open(path: String): InputStream = FileInputStream(File(root, path))
     }
+    companion object {
+        fun assetsRootForTest(): File = File("screen-quran/src/main/assets").takeIf { File(it, "tafsir/tafsir-index.json").isFile }
+            ?: File("src/main/assets")
+    }
+
     private fun assetsRoot(): File {
         val cands = listOf("screen-quran/src/main/assets", "src/main/assets", "../screen-quran/src/main/assets")
         return cands.map(::File).firstOrNull { File(it, "tafsir/tafsir-index.json").isFile }

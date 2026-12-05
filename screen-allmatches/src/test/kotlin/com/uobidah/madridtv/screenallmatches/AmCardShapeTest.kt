@@ -2,6 +2,10 @@ package com.uobidah.madridtv.screenallmatches
 
 import android.view.View
 import android.widget.TextView
+import com.uobidah.madridtv.contracts.DataResult
+import com.uobidah.madridtv.contracts.LiveStatus
+import com.uobidah.madridtv.contracts.MatchDay
+import com.uobidah.madridtv.contracts.Side
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -27,6 +31,35 @@ class AmCardShapeTest {
 
     private fun rect(s: View, parent: View, tag: String) =
         Harness.absRect(Harness.byTag<View>(parent, tag) ?: error("no $tag under ${parent.tag}"), s)
+
+    private fun unnamedDay(): List<MatchDay> {
+        // الداخلية × طنطا, 2-2 in tonight's feed: the events name only the away goals, and the two home goals are
+        // published with empty player names. The data lane is right not to invent them.
+        val card = Samples.card("u1", Samples.ms(Samples.TODAY, 20), "\u0627\u0644\u062F\u0627\u062E\u0644\u064A\u0629", "\u0637\u0646\u0637\u0627",
+            live = Samples.live("u1", LiveStatus.FINISHED, 2, 2),
+            goals = listOf(
+                Samples.goal("", Side.HOME, 23), Samples.goal("", Side.HOME, 67),
+                Samples.goal("\u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D", Side.AWAY, 40),
+                Samples.goal("\u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D", Side.AWAY, 55)
+            ))
+        return listOf(MatchDay(Samples.TODAY, listOf(card)))
+    }
+
+    @Test fun aSideThatScoredWithNobodyNamedShowsTheCountNotABlank() {
+        for (l in AmLayout.values()) {
+            val s = Harness.screen(d, l, result = DataResult.Ok(unnamedDay()))
+            val c = card(s, "u1")
+            val home = Harness.byTag<TextView>(c, "scorers:home")
+                ?: error("$l drew no line for a side that scored twice with nobody named")
+            val t = home.text.toString()
+            assertTrue("$l: the count is not the dual form: $t", t.contains(s.context.getString(R.string.am_goal_dual)))
+            assertTrue("$l: the published minutes are not drawn: $t", t.contains("23") && t.contains("67"))
+            val away = Harness.byTag<TextView>(c, "scorers:away") ?: error("$l lost the away scorers")
+            assertTrue("$l: the away side drew nothing: ${away.text}", away.text.toString().isNotEmpty())
+            assertTrue("$l: the count is not inside the home column",
+                Harness.absRect(Harness.byTag<View>(c, "column:home")!!, s).contains(Harness.absRect(home, s)))
+        }
+    }
 
     @Test fun eachClubsGoalsSitUnderThatClubOnItsOwnSide() {
         for (l in AmLayout.values()) {

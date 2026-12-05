@@ -16,6 +16,8 @@ import com.uobidah.madridtv.diag.Beat
 import com.uobidah.madridtv.diag.StartupGuard
 import com.uobidah.madridtv.feed.HttpFetcher
 import com.uobidah.madridtv.hisn.HisnEntry
+import com.uobidah.madridtv.quran.QuranEntry
+import com.uobidah.madridtv.quran.QuranScreen
 import com.uobidah.madridtv.hisn.HisnScreen
 import android.graphics.drawable.Drawable
 import java.time.ZoneId
@@ -28,6 +30,12 @@ import java.util.TimeZone
  * Every startup step is logged, the first bind is marked once home has actually bound, and a watchdog reacts to a
  * window that painted nothing.
  */
+/**
+ * A test hands its own switcher so the HDMI path can be driven without a TV input service on the harness. Null in the
+ * app: the real switcher is built in onCreate.
+ */
+internal var switcherForTest: com.uobidah.madridtv.tvinput.InputSwitcher? = null
+
 class MainActivity : Activity() {
     lateinit var router: Router
     /** The router's container. Held so a sub-page can be laid over the destination that opened it. */
@@ -51,11 +59,19 @@ class MainActivity : Activity() {
     private val settingsStore by lazy { com.uobidah.madridtv.screensettings.Settings(com.uobidah.madridtv.screensettings.PrefsStore(this)) }
     private lateinit var allApps: AllAppsOverlay
     private var hisnView: HisnScreen? = null
+    private var quranView: QuranScreen? = null
+    /** The TvView layer the HDMI chips tune into: it draws inside this window, so it is a layer of its own over the screens. */
+    private lateinit var tvHost: FrameLayout
+    private var tvTune: com.uobidah.madridtv.tvinput.TvViewApproach? = null
+    /** One switcher for the whole app, so both chips and any later menu row press the same instance. */
+    private lateinit var inputs: com.uobidah.madridtv.tvinput.InputSwitcher
+    /** The HDMI ports that resolved on the last refresh: read by the bar, never queried by it. */
+    private var livePorts: Set<Int> = emptySet()
     private var home: HomeHost? = null
     private var allMatches: com.uobidah.madridtv.screenallmatches.AllMatchesScreen? = null
     /** What the all-matches screen was last given, so a favourite toggle can rebind it without another read. */
     private var allMatchDays: com.uobidah.madridtv.contracts.DataResult<List<com.uobidah.madridtv.contracts.MatchDay>>? = null
-    private var allMatchesLayout = com.uobidah.madridtv.screenallmatches.AmLayout.GRID
+    private var allMatchesLayout = com.uobidah.madridtv.screenallmatches.AmLayout.LIST
     /** The card the details screen was opened with: the press carries it, so the page never looks a match up twice. */
     private var openCard: com.uobidah.madridtv.contracts.MatchCard? = null
     /** The cards from the last home read, so a press on a home card can open the details with its card in hand. */
@@ -190,11 +206,16 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
+        // A tuned input is drawn inside our window, so BACK has to dismiss it before it goes anywhere else.
+        val tune = tvTune
+        if (tune != null && tune.showing) { tune.dismiss(); tvHost.visibility = View.GONE; return }
         if (allApps.isOpen) { allApps.close(); return }
         if (menu.isOpen) { menu.close(); return }
         // A settings sub-page is on top of its screen, so BACK closes the page before it leaves the destination.
         if (settingsPage != null) { closeSettingsPage(); return }
         if (router.current == Dest.HISN && hisnView != null) { if (!router.back()) go(Dest.HOME); return }
+        // The Quran screen closes its own reader first; once the surah list is on top, BACK leaves the destination.
+        if (router.current == Dest.QURAN && quranView != null) { if (!router.back()) go(Dest.HOME); return }
         // The screen goes up one level at a time (its filter, then its day tab, then out). At its first level it calls
         // onExit, which is the one place that leaves the destination.
         val am = allMatches
@@ -312,6 +333,23 @@ class MainActivity : Activity() {
         router.open(d)
     }
 
+    /**
+     * Resolves which HDMI ports have something behind them, once per start and once per resume, so an input plugged in
+     * later is still picked up. This is the only place the switcher is asked; the bar reads the result as a set.
+     */
+    private fun refreshInputs() {
+        // Both chips are always drawn. canSwitch is false on a TV with no tv_input service and on one whose ports do not
+        // resolve, and gating the chip on it made HDMI 1 and HDMI 2 vanish exactly where he needs to see why they fail.
+        // A press that cannot switch says so in Arabic (see HdmiPress), so the chip always has something to do.
+        livePorts = setOf(1, 2)
+        home?.setLivePorts(livePorts)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::inputs.isInitialized) refreshInputs()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         ThemeInstall.install()
@@ -328,18 +366,49 @@ class MainActivity : Activity() {
             android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
             intArrayOf(skin.bgTop, skin.bgBottom)
         )
+        // The HDMI pair: one switcher, one TvView host. The chain is the written order - ACTION_VIEW first, then
+        // TvView.tune, then the saved inputs app - and it is never reordered on a hunch.
+        tvHost = FrameLayout(this)
+        tvHost.visibility = View.GONE
+        val inputPrefs = com.uobidah.madridtv.tvinput.SharedInputPrefs(this)
+        val tune = com.uobidah.madridtv.tvinput.TvViewApproach(this, { tvHost })
+        tvTune = tune
+        inputs = switcherForTest ?: com.uobidah.madridtv.tvinput.InputSwitcher(
+            inventory = { com.uobidah.madridtv.tvinput.AndroidInventory.read(this) },
+            approaches = listOf(
+                com.uobidah.madridtv.tvinput.ViewPassthroughApproach(this),
+                tune,
+                com.uobidah.madridtv.tvinput.InputsAppApproach(this, inputPrefs),
+            ),
+            prefs = inputPrefs,
+        )
+        refreshInputs()
         router = Router(this, wrap)
         allApps = AllAppsOverlay(this)
         wrap.addView(allApps, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         menu = SideMenu(this, object : SideMenu.Host {
             override fun openHisn() { closeMenuThen { go(Dest.HISN) } }
             override fun openAllMatches() { closeMenuThen { go(Dest.ALL_MATCHES) } }
+            override fun openQuran() { closeMenuThen { go(Dest.QURAN) } }
         })
         router.register(Dest.HISN) { r ->
             HisnEntry.create(this).also { v ->
                 // BACK on the first screen leaves Hisn; the phone chip is left unset, so it is hidden, not dead.
                 v.onExit = { if (!r.back()) go(Dest.HOME) }
                 hisnView = v
+            }
+        }
+        router.register(Dest.QURAN) { r ->
+            QuranEntry.create(this).also { v ->
+                // BACK on the surah list leaves the screen, and the player is released with it.
+                v.onExit = { QuranEntry.release(v); if (!r.back()) go(Dest.HOME) }
+                quranView = v
+            }
+        }
+        router.register(Dest.RADIO) { r ->
+            com.uobidah.madridtv.radio.RadioEntry.create(this).also { v ->
+                // BACK on the radio leaves the screen; the sound keeps playing, which is what the service is for.
+                v.onExit = { if (!r.back()) go(Dest.HOME) }
             }
         }
         // SETTINGS draws only the destination rows the app can back with a page: the diagnostics page exists now, so its
@@ -459,6 +528,20 @@ class MainActivity : Activity() {
                 // The blur goes on the home, never on the container: the menu lives in the container, so blurring it
                 // would blur the menu itself.
                 override fun openMenu() { menu.open(home ?: wrap) }
+                override fun openRadio() { closeMenuThen { go(Dest.RADIO) } }
+                override fun openHdmi(port: Int) {
+                    // The layer is shown before the attempt so TvView.tune has a parent to draw into, and hidden again
+                    // when no attempt left a picture behind: a black rectangle over the home is worse than no chip.
+                    tvHost.visibility = View.VISIBLE
+                    tvHost.bringToFront()
+                    inputs.switchTo(port) { report ->
+                        if (tvTune?.showing != true) tvHost.visibility = View.GONE
+                        HdmiPress.failureLine(report)?.let {
+                            android.widget.Toast.makeText(this@MainActivity, it, android.widget.Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+                override fun canSwitchInput(port: Int) = inputs.canSwitch(port)
                 override fun openApp(tile: com.uobidah.madridtv.screenhome.DockTile) { launch(tile) }
                 override fun openAllApps() {
                     allApps.open(catalog.apps(), com.uobidah.madridtv.screenhome.HomeText.ALL_APPS) { tile ->
@@ -468,6 +551,7 @@ class MainActivity : Activity() {
                 }
             }, crestCache).also { h ->
                 home = h
+                h.setLivePorts(livePorts)
                 // A return to HOME rebinds the model we already hold, with its staleness age, and the refresh replaces it
                 // when it lands. Binding nothing here is what left him looking at the no-data home after BACK.
                 h.bind(lastHome ?: loader.empty())
@@ -475,6 +559,7 @@ class MainActivity : Activity() {
         }
         setContentView(wrap)
         wrap.addView(menu, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        wrap.addView(tvHost, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         StartupGuard.step(this, "router created")
         go(Dest.HOME)
         // The first frame is the real home with nothing in it yet: content, not a blank window, so the guard is satisfied
@@ -542,7 +627,7 @@ class MainActivity : Activity() {
                 if (loaded != null) {
                     lastCards = loaded.cards
                     lastHome = loaded
-                    host.bind(loaded)
+                    host.refreshLive(loaded)
                 }
             }
         }, "home-live").apply { isDaemon = true }.start()
@@ -594,7 +679,7 @@ class MainActivity : Activity() {
                 // A read that threw leaves the home on its own absent state, so no card is drawn and none can be pressed:
                 // the last good set stays as it was instead of being replaced by an empty one.
                 loaded?.let { lastCards = it.cards; lastHome = it }
-                host.bind(loaded)
+                host.refreshLive(loaded)
                 StartupGuard.firstBind = true
                 StartupGuard.step(this, "home bound")
             }
@@ -603,7 +688,7 @@ class MainActivity : Activity() {
             // frame behind a download. Without this pass the home had no crest on any card, because nothing ever fetched one.
             if (loaded != null && crestCache.warm(loaded.cards) > 0) ui.post {
                 if (isFinishing || isDestroyed || home !== host) return@post
-                host.bind(lastHome ?: loaded)
+                host.refreshLive(lastHome ?: loaded)
             }
         }, "home-read").apply { isDaemon = true }.start()
     }

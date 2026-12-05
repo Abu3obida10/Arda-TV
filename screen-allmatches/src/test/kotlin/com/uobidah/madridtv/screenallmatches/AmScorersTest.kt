@@ -83,6 +83,32 @@ class AmScorersDataTest {
         assertEquals(listOf("A"), r.homeScorers.map { it.name })
     }
 
+    @Test fun aSideThatScoredWithNobodyNamedCarriesTheCount() {
+        // الداخلية × طنطا finished 2-2 tonight: the events name only the away goals, and the home goals come from a
+        // second source with empty player names. A blank name is not a scorer, and the side is not silent either.
+        val r = row(card(listOf(goal("", Side.HOME, 23), goal("", Side.HOME, 67)), h = 2, a = 2))
+        assertTrue("a blank name became a scorer", r.homeScorers.isEmpty())
+        assertEquals(2, r.homeUnnamed?.count)
+        assertEquals(listOf("23", "67"), r.homeUnnamed?.minutes)
+    }
+
+    @Test fun aSideThatScoredWithNoGoalRowsAtAllStillCarriesTheCount() {
+        val r = row(card(emptyList(), h = 2, a = 2))
+        assertEquals(2, r.homeUnnamed?.count)
+        assertTrue("no minutes were published", r.homeUnnamed?.minutes?.isEmpty() == true)
+    }
+
+    @Test fun theCountIsTheScoreNotTheRowsTheFeedPublished() {
+        val r = row(card(listOf(goal("", Side.HOME, 10), goal("", Side.HOME, 20), goal("", Side.HOME, 30)), h = 2, a = 2))
+        assertEquals(2, r.homeUnnamed?.count)
+        assertEquals(listOf("10", "20"), r.homeUnnamed?.minutes)
+    }
+
+    @Test fun aSideWithNamedScorersCarriesNoCount() {
+        val r = row(card(listOf(goal("A", Side.HOME, 20)), h = 1, a = 0))
+        assertNull(r.homeUnnamed)
+    }
+
     @Test fun anOwnGoalKeepsItsOwnKind() {
         val r = row(card(listOf(goal("A", Side.AWAY, 20, type = "own_goal"), goal("B", Side.AWAY, 30, type = "penalty")), a = 2))
         assertTrue(r.awayScorers.first { it.name == "A" }.own)
@@ -123,15 +149,24 @@ class AmScorersRenderTest {
         assertTrue("a match with no goals drew a scorer line: ${Harness.byPrefix(none, "scorers").size}", Harness.byPrefix(none, "scorers").isEmpty())
     }
 
-    @Test fun aRowWithGoalsSaysHowManyItLeftOut() {
-        // m1's home side has three goals. Whatever fits, the reading is whole names plus the count of the rest, or the
-        // count alone; it is never a name cut in half.
-        val s = Harness.screen(Harness.tv, AmLayout.LIST)
+    @Test fun aNarrowRowShowsAWholeNameBeforeItFallsBackToACount() {
+        // m1's home side has three goals with ordinary Egyptian Premier League names. At the width he actually watches,
+        // 1920x1080 at 640dp, at least one of them must still be drawn whole: a bare count where a name could fit is the
+        // fit budget being wrong, not the name being long. The count is a count in words, never a stray "+3", and a name
+        // is never cut.
+        val s = Harness.screen(Harness.tv640, AmLayout.LIST)
         val withGoals = card(s, "m1") ?: error("no card m1")
-        val home = Harness.byTag<TextView>(withGoals, "scorers:home") ?: error("no home scorers")
-        val t = home.text.toString()
-        assertTrue("the line is empty", t.isNotEmpty())
-        assertTrue("the line is neither a name nor a count: $t", t.contains("+") || t.contains("'"))
+        val counts = (1..4).map { com.uobidah.madridtv.screenallmatches.AmCount.goals(s.context, it) }
+        val names = listOf("محمود عبد المنعم كهربا", "وسام أبو علي", "حسين الشحات", "أحمد سيد زيزو", "ناصر ماهر")
+        for (side in listOf("home", "away")) {
+            val line = Harness.byTag<TextView>(withGoals, "scorers:$side") ?: error("no $side scorers")
+            val t = line.text.toString()
+            assertTrue("$side: the line is empty", t.isNotEmpty())
+            assertTrue("$side: a name was cut: [$t]", !t.contains("\u2026") && !t.contains("..."))
+            assertTrue("$side: the line is a bare count: [$t]", !Regex("^\\+?\\d").containsMatchIn(t))
+            val whole = names.count { t.contains(it) }
+            assertTrue("$side: not one whole name fits at 640dp: [$t]", whole >= 1 || counts.any { t == it })
+        }
     }
 
     @Test fun thePicturesAreShotAtBothWindowsWithAndWithoutGoals() {

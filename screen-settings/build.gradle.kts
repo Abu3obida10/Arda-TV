@@ -17,6 +17,11 @@ android {
 
 dependencies {
     implementation(project(":design-kit"))
+    // Test-only: the prayer sounds picker is a finished module the host hands in as a panel, so the only way to check it
+    // inside the panel's own box is to build the real one here. Nothing of this reaches the shipped module.
+    testImplementation(project(":screen-prayer"))
+    testImplementation(project(":data-prayer-weather"))
+    testImplementation(project(":core-contracts"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
 }

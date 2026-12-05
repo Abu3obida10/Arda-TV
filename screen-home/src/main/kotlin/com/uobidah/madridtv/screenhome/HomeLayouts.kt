@@ -26,6 +26,9 @@ abstract class AltHomeView(context: Context) : FrameLayout(context) {
     protected var skin: HomeSkin? = null
     protected var crestOf: (CrestKeys) -> Drawable? = { null }
     val dockViews = ArrayList<View>()
+    /** What a dock tile opens. Null means the host wired nothing, and then no tile is drawn: never a dead focus stop. */
+    var onApp: ((DockTile) -> Unit)? = null
+    var onAllApps: (() -> Unit)? = null
     val ticker = TickerView(context)
     protected val edgeR get() = designW - 32f
 
@@ -126,9 +129,15 @@ abstract class AltHomeView(context: Context) : FrameLayout(context) {
         val gap = 10f; val allW = 150f; val tw = 132f
         val maxN = ((room - allW - gap + gap) / (tw + gap)).toInt().coerceAtLeast(0)
         val apps = m.dock.take(maxN)
-        fun tile(label: String, icon: Drawable?, name: String, w: Float, x: Float) {
+        fun tile(label: String, icon: Drawable?, name: String, w: Float, x: Float, press: (() -> Unit)?) {
             val f = FrameLayout(context); f.contentDescription = label
-            f.background = HV.round(HV.withAlpha(s.ink, 0.07f), 14f, context, HV.withAlpha(s.cardStroke, 0.5f)); HV.focusable(f, s, 14f)
+            f.background = HV.round(HV.withAlpha(s.ink, 0.07f), 14f, context, HV.withAlpha(s.cardStroke, 0.5f))
+            // Drawn always, a focus stop only when it has something to do: the same rule the default dock follows.
+            if (press != null) {
+                HV.focusable(f, s, 14f)
+                f.isClickable = true
+                f.setOnClickListener { press() }
+            }
             if (icon != null) {
                 val iv = ImageView(context).apply { setImageDrawable(icon.constantState?.newDrawable()?.mutate() ?: icon); scaleType = ImageView.ScaleType.FIT_CENTER }
                 HV.put(f, iv, w - 36f, 8f, 28f, 28f)
@@ -138,8 +147,12 @@ abstract class AltHomeView(context: Context) : FrameLayout(context) {
             HV.put(f, t, 8f, 22f - th / 2f, w - 46f, th)
             HV.put(stage, f, x, y, w, 44f); dockViews.add(f)
         }
-        apps.forEachIndexed { i, a -> tile(a.label, a.icon, a.iconRes, tw, rightEdge - tw - i * (tw + gap)) }
-        tile(HomeText.ALL_APPS, null, "dk_ic_apps", allW, rightEdge - apps.size * (tw + gap) - allW)
+        val openApp = onApp
+        val openAll = onAllApps
+        apps.forEachIndexed { i, a ->
+            tile(a.label, a.icon, a.iconRes, tw, rightEdge - tw - i * (tw + gap), openApp?.let { go -> { go(a) } })
+        }
+        tile(HomeText.ALL_APPS, null, "dk_ic_apps", allW, rightEdge - apps.size * (tw + gap) - allW, openAll)
     }
 
     protected fun tickerBand(m: HomeModel, s: HomeSkin, y: Float) {

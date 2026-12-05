@@ -1,6 +1,7 @@
 package com.uobidah.madridtv.screenallmatches
 
 import android.content.Context
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -13,6 +14,7 @@ import com.uobidah.madridtv.designkit.IconSize
 import com.uobidah.madridtv.designkit.Icons
 import com.uobidah.madridtv.designkit.Palette
 import com.uobidah.madridtv.designkit.Radius
+import com.uobidah.madridtv.designkit.Space
 import com.uobidah.madridtv.designkit.Type
 import com.uobidah.madridtv.screenallmatches.AmTheme.dp
 
@@ -35,6 +37,14 @@ internal const val STAR_DP = 40
  * Pieces shared by the three directions. Every piece that carries data is tagged so a test can find it:
  * "name:home", "name:away", "score:home", "score:away", "star:home:KEY", "star:away:KEY", "card:KEY".
  */
+/**
+ * The same string with Latin digits written in Arabic-Indic. Only for the strings this screen must draw that way: the
+ * kit's Txt converts every string it makes, so those strings are set after the kit builds the view.
+ */
+internal fun arabicDigits(s: String): String = buildString(s.length) {
+    for (ch in s) append(if (ch in '0'..'9') ('\u0660' + (ch - '0')) else ch)
+}
+
 internal class AmPieces(private val ctx: Context, private val h: Host, private val crests: AmCrests?) {
     interface Host {
         fun open(matchKey: String)
@@ -58,16 +68,85 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
         }
     }
 
-    fun dayBadge(r: AmRow, today: String): View? {
-        val t = dayText(r.date, today) ?: return null
-        return AmTheme.fit(ctx, t, Type.CAPTION, AmTheme.secondary, bold = true).apply {
-            tag = "badge"
+    /**
+     * The card's one pill: the day and the kickoff time, or the live word and the minute, or the finished word.
+     *
+     * The kit's Txt writes every string it makes in Latin digits, and this pill needs Arabic-Indic, so the string is
+     * set on the kit's own view after the kit has built it: same Kufi face, same size floor, no conversion on this
+     * path. The kit is untouched and nothing global flips.
+     *
+     * The pill is RTL like the rest of the card, so its children are added in logical order and land right to left on
+     * the screen: the dot at the right edge, the state word to its left, the minute at the left end. The day and the
+     * kickoff sit the same way, day at the right edge and time at the left. The dot is the state, the word names it,
+     * the number is the value, and the dot is drawn only while a match is live.
+     */
+    /** True while the schedule is drawing: a finished match then carries its day, because the tab lists several days in one run. */
+    var datedFinished = false
+
+    fun pill(r: AmRow, today: String): View? {
+        val live = r.phase == AmPhase.LIVE
+        val finished = r.phase == AmPhase.FINISHED
+        val day = if (live || finished) null else dayText(r.date, today)
+        val number = when {
+            // Latin, like the score on the same line and the scorer minutes under it: a match minute is a count, and
+            // the same quantity takes the same form wherever it appears. The kickoff keeps Arabic-Indic because it is a
+            // wall-clock time with a م/ص suffix, read once rather than glanced at mid-match.
+            // The feed publishes the minute with its own prime, so a second one is never added: 75' stays 75'.
+            live -> r.minuteText?.trim()?.takeIf { it.isNotEmpty() }
+                ?.let { if (it.endsWith("'") || it.endsWith("\u2032")) it else it + "'" }
+            finished -> if (datedFinished) dayText(r.date, today) else null
+            else -> r.timeText?.let { arabicDigits(it) } ?: absent()
+        }
+        val word = when {
+            live -> ctx.getString(R.string.am_live)
+            finished -> ctx.getString(R.string.am_finished)
+            else -> day
+        }
+        // A live match with a stale minute still says it is live: the state is the word, the minute is the value.
+        if (word == null && number == null) return null
+        val wordTag = if (live || finished) "phase" else "badge"
+        val wordColor = when {
+            live -> AmTheme.live
+            finished -> AmTheme.muted
+            else -> AmTheme.secondary
+        }
+        val numberColor = when {
+            live -> AmTheme.live
+            finished -> AmTheme.muted
+            else -> if (r.timeText == null) AmTheme.muted else AmTheme.gold
+        }
+        return LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
-            setPadding(dp(ctx, 10), 0, dp(ctx, 10), 0)
-            background = AmTheme.solid(ctx, Palette.cardStrong, Radius.CHIP)
-            layoutParams = lp(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, LINE_DP))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            tag = "pill"
+            setPadding(dp(ctx, Space.XS), 0, dp(ctx, Space.XS), 0)
+            background = AmTheme.solid(ctx, Palette.cardStrong, Radius.PILL)
+            if (live) addView(View(ctx).apply {
+                tag = "dot"
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(AmTheme.live)
+                }
+            }, lp(dp(ctx, 8), dp(ctx, 8)).apply { marginEnd = dp(ctx, Space.XS) })
+            if (word != null) addView(chip(word, wordColor, wordTag, bold = true),
+                lp(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, LINE_DP)).apply { if (number != null) marginEnd = dp(ctx, Space.XS) })
+            // His reference has no separator between the live word and the minute; the day and the kickoff keep one.
+            if (word != null && number != null && !live) addView(chip("\u00B7", AmTheme.muted, "sep", bold = false),
+                lp(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, LINE_DP)))
+            if (number != null) addView(chip(number, numberColor, if (finished) "finishedDay" else "kickoff", bold = true),
+                lp(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, LINE_DP)))
         }
     }
+
+    /** Kit Kufi text whose string is set after the kit builds the view, so this screen's digits survive. */
+    private fun chip(text: CharSequence, color: Int, tagName: String, bold: Boolean): TextView =
+        AmTheme.label(ctx, text, Type.CAPTION, color, bold).apply {
+            this.text = text.toString()
+            tag = tagName
+            gravity = Gravity.CENTER
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+        }
 
     private fun star(slug: String, key: String, side: String, on: Boolean, size: Int): View {
         val img = AmTheme.icon(ctx, Icons.Icon.STAR, if (on) AmTheme.onGold else AmTheme.muted, IconSize.SM).apply {
@@ -88,11 +167,18 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
         return img.also { it.layoutParams = lp(dp(ctx, size), dp(ctx, size)) }
     }
 
-    /** The host's crest, or nothing: no placeholder shape, so an unknown club never looks like a real one. */
+    /**
+     * The host's crest, or nothing drawn: no placeholder shape, so an unknown club never looks like a real one. The slot
+     * is always in the tree for a club that has a slug, hidden while no crest is known, so that a crest that arrives
+     * later is put in place by [AllMatchesScreen.refreshCrests] and never needs the screen to be rebuilt.
+     */
     private fun crest(slug: String?, size: Int): View? {
-        val d = (if (slug != null) crests?.crest(slug) else null) ?: return null
+        if (slug == null) return null
+        val d = crests?.crest(slug)
         return ImageView(ctx).apply {
+            tag = "crest:$slug"
             setImageDrawable(d)
+            visibility = if (d == null) View.GONE else View.VISIBLE
             scaleType = ImageView.ScaleType.FIT_CENTER
             layoutParams = lp(dp(ctx, size), dp(ctx, size)).apply { marginStart = dp(ctx, 4); marginEnd = dp(ctx, 4) }
         }
@@ -109,8 +195,8 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
         val fav = if (home) r.homeFavourite else r.awayFavourite
         val score = if (home) r.scoreHome else r.scoreAway
         val side = if (home) "home" else "away"
-        val nameView = AmTheme.fit(ctx, name ?: absent(), if (name == null) Type.CAPTION else nameSp,
-            if (name == null) AmTheme.muted else AmTheme.text, bold = name != null, lines = nameLines).apply {
+        val nameView = (if (name == null) AmTheme.fit(ctx, absent(), Type.CAPTION, AmTheme.muted, bold = false, lines = nameLines)
+            else AmTheme.fitName(ctx, name, nameSp, AmTheme.text, nameLines)).apply {
             tag = "name:$side"
             setPadding(dp(ctx, 4), 0, dp(ctx, 4), 0)
         }
@@ -138,28 +224,14 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
         }
     }
 
-    /** Kickoff, or the absent marker. */
-    fun kickoff(r: AmRow, sp: Float): TextView =
-        if (r.timeText != null) AmTheme.display(ctx, r.timeText, sp, AmTheme.gold).apply { tag = "kickoff" }
-        else AmTheme.fit(ctx, absent(), Type.CAPTION, AmTheme.muted).apply { tag = "kickoff" }
-
-    /** The live minute or the finished mark; nothing before kickoff. */
-    fun phase(r: AmRow): TextView? {
-        val (t, c) = when (r.phase) {
-            AmPhase.LIVE -> (r.minuteText ?: ctx.getString(R.string.am_live)) to AmTheme.live
-            AmPhase.FINISHED -> ctx.getString(R.string.am_finished) to AmTheme.muted
-            AmPhase.NOT_STARTED, AmPhase.UNKNOWN -> return null
+    /** The pill centred in the column between the two clubs. */
+    fun centre(r: AmRow, today: String): View? = pill(r, today)?.let { v ->
+        LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            tag = "centre"
+            addView(v, lp(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, LINE_DP)))
         }
-        return AmTheme.fit(ctx, t, Type.CAPTION, c, bold = true).apply { tag = "phase"; gravity = Gravity.CENTER }
-    }
-
-    /** Kickoff over the phase, centred between the two teams. */
-    fun centre(r: AmRow): LinearLayout = LinearLayout(ctx).apply {
-        orientation = LinearLayout.VERTICAL
-        gravity = Gravity.CENTER
-        tag = "centre"
-        addView(kickoff(r, Type.BODY_L).apply { gravity = Gravity.CENTER }, lp(dp(ctx, 76), ViewGroup.LayoutParams.WRAP_CONTENT))
-        phase(r)?.let { addView(it, lp(dp(ctx, 76), dp(ctx, LINE_DP))) }
     }
 
     /** First broadcast line (or the note), the uncertainty mark, and "+n" for the lines left out. Null when there is nothing to say. */
@@ -175,12 +247,42 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             tag = "broadcast"
-            addView(AmTheme.fit(ctx, text, Type.CAPTION, if (first != null) AmTheme.secondary else AmTheme.muted), lp(0, dp(ctx, LINE_DP), 1f))
+            addView(if (first != null) channelLine(first) else AmTheme.fit(ctx, text, Type.CAPTION, AmTheme.muted), lp(0, dp(ctx, LINE_DP), 1f))
             if (first != null && r.broadcastUncertain) addView(AmTheme.fit(ctx, ctx.getString(R.string.am_unconfirmed), Type.CAPTION, AmTheme.gold, bold = true).apply { tag = "unconfirmed" },
                 lp(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, LINE_DP)).apply { marginStart = dp(ctx, 8) })
             val more = r.broadcastLines.size - 1
             if (more > 0) addView(AmTheme.fit(ctx, "\u200E+$more", Type.CAPTION, AmTheme.gold, bold = true).apply { tag = "more" },
                 lp(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, LINE_DP)).apply { marginStart = dp(ctx, 8) })
+        }
+    }
+
+    /**
+     * The channel and its commentator as one line that never cuts a person's name. When the whole line does not fit it
+     * gives up the channel's quality tag first (HD, SD, FHD, 4K), then the channel's trailing words down to its first
+     * two, and only then the commentator, which leaves the channel alone. The channel is the part he can guess; the
+     * commentator is the part he is looking for. A channel too long even alone loses trailing whole words; a name is never cut.
+     */
+    private fun channelLine(line: String): TextView {
+        val at = line.indexOf(" - ")
+        val channel = if (at < 0) line else line.substring(0, at)
+        val person = if (at < 0) null else line.substring(at + 3)
+        val tags = setOf("HD", "SD", "FHD", "UHD", "4K")
+        val words = channel.split(' ').filter { it.isNotEmpty() }
+        val plain = words.filter { it.uppercase() !in tags }.ifEmpty { words }
+        val candidates = ArrayList<String>()
+        fun add(c: String) { if (c !in candidates) candidates += c }
+        if (person == null) {
+            add(channel); add(plain.joinToString(" "))
+        } else {
+            add(line)
+            add(plain.joinToString(" ") + " - " + person)
+            for (n in plain.size - 1 downTo 2) add(plain.take(n).joinToString(" ") + " - " + person)
+            add(channel)
+        }
+        // Last resort, channel alone and still too wide: whole words of the channel only, never a cut word or a person.
+        for (n in plain.size - 1 downTo 1) add(plain.take(n).joinToString(" "))
+        return AmTheme.fitting(ctx, candidates, Type.CAPTION, AmTheme.secondary, Gravity.START or Gravity.CENTER_VERTICAL).apply {
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
         }
     }
 
@@ -202,11 +304,26 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
         }
         col.addView(teamBox(r, home, nameSp, nameLines, height, scoreInward, starSize, scoreSp),
             lp(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, height)))
-        sideScorers(if (home) r.homeScorers else r.awayScorers, if (home) "home" else "away",
-            if (home) Gravity.RIGHT else Gravity.LEFT)?.let {
-            col.addView(it, lp(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, LINE_DP)))
-        }
+        val side = if (home) "home" else "away"
+        val gravity = if (home) Gravity.RIGHT else Gravity.LEFT
+        val named = sideScorers(if (home) r.homeScorers else r.awayScorers, side, gravity)
+        // A side that scored with nobody named says how many it scored instead of showing an empty slot.
+        val line = named ?: unnamedLine(if (home) r.homeUnnamed else r.awayUnnamed, side, gravity)
+        line?.let { col.addView(it, lp(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, LINE_DP))) }
         return col
+    }
+
+    /**
+     * The goals a side scored whose scorer the feed did not name: the count, with the minutes it published when it
+     * published any, and the count alone when it did not. The minutes drop before the count does, because the count is
+     * the fact and the minutes are the detail.
+     */
+    private fun unnamedLine(u: AmUnnamed?, side: String, gravity: Int): TextView? {
+        if (u == null) return null
+        val count = AmCount.goals(ctx, u.count)
+        val full = if (u.minutes.isEmpty()) count else count + " " + u.minutes.joinToString("\u060C ") { "$it'" }
+        return AmTheme.fitting(ctx, if (full == count) listOf(count) else listOf(full, count),
+            Type.CAPTION, AmTheme.secondary, gravity).apply { tag = "scorers:$side" }
     }
 
     /**
@@ -218,17 +335,28 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
     private fun sideScorers(list: List<AmScorer>, side: String, gravity: Int): TextView? {
         if (list.isEmpty()) return null
         val own = ctx.getString(R.string.am_own_goal)
-        fun line(n: Int, marks: Boolean, minutes: Boolean): String {
+        fun line(n: Int, marks: Boolean, minutes: Boolean, count: Boolean = true): String {
             val shown = list.take(n).joinToString("\u060C ") { s ->
                 val mark = if (marks && s.own) " ($own)" else ""
                 s.name + if (minutes) " " + s.minute + "'" + mark else ""
             }
             val rest = list.size - n
-            return shown + if (rest > 0) "  +$rest" else ""
+            return shown + if (count && rest > 0) " +$rest" else ""
         }
         val candidates = ArrayList<String>()
-        for (minutes in listOf(true, false)) for (marks in listOf(true, false)) for (n in list.size downTo 1) candidates += line(n, marks, minutes)
-        candidates += "+" + list.size
+        for (minutes in listOf(true, false)) for (marks in listOf(true, false)) for (n in list.size downTo 1) {
+            candidates += line(n, marks, minutes)
+            // The same names without the trailing count. A whole name is worth more than the number of the ones left out,
+            // so on a narrow half the count is the first thing dropped, not the last: a side with ordinary Egyptian
+            // Premier League names must still draw one of them whole rather than a bare number.
+            if (n < list.size) candidates += line(n, marks, minutes, count = false)
+        }
+        // One whole name on its own, each scorer in the feed's order. The ladder above only ever offers the first scorer
+        // as a single name, so one long first name would force the count even when a shorter name from the same side
+        // fits: at 1920x1080 a column is about 125dp, a long name measures 167dp and an ordinary one about 96dp.
+        if (list.size > 1) for (s in list) candidates += s.name
+        // The count alone, in words. "+3" with no unit reads as a stray glyph at three metres.
+        candidates += AmCount.goals(ctx, list.size)
         return AmTheme.fitting(ctx, candidates, Type.CAPTION, AmTheme.secondary, gravity).apply { tag = "scorers:$side" }
     }
 

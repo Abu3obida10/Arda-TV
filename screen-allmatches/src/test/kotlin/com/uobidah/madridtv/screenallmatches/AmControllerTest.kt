@@ -7,9 +7,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AmControllerTest {
-    @Test fun aFreshScreenIsTodayGridWithNoFilter() {
+    @Test fun aFreshScreenIsTodayTableWithNoFilter() {
         val s = AmState()
-        assertEquals(AmTab.TODAY, s.tab); assertEquals(AmLayout.GRID, s.layout); assertFalse(s.favouritesOnly)
+        assertEquals(AmTab.TODAY, s.tab); assertEquals(AmLayout.LIST, s.layout); assertFalse(s.favouritesOnly)
     }
 
     @Test fun eachTabResolvesToItsDay() {

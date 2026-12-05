@@ -77,6 +77,27 @@ class BaselineTest {
      * the integrator sets SETTINGS_REQUIRE_READERS=1 once every screen module is in the tree, and then an unread key fails the build.
      * Either way the unread keys are printed.
      */
+
+    /**
+     * The four approved colour schemes, in the approved order, each on its own kit theme, under the names he approved.
+     * He approved four and banned the bright turquoise that came with the full kit; this is the guard, so a merge cannot
+     * put a sixth theme, or a different palette behind one of the four, on the screen without turning this red.
+     */
+    @Test fun theColourSchemesAreExactlyTheFourApprovedOnes() {
+        val ids = ChoiceKey.COLOR_SCHEME.values.map { it.id }
+        assertEquals("the colour-scheme values, in order", listOf("royal", "emerald_gold", "navy_gold", "teal_mint"), ids)
+        assertEquals(
+            "the names on screen",
+            listOf("كحلي ملكي", "زمردي وذهبي", "كحلي وذهبي", "فيروزي ونعناعي"),
+            ChoiceKey.COLOR_SCHEME.values.map { it.labelAr }
+        )
+        val themes = ids.map { Schemes.of(it).themeId }
+        assertEquals("the kit theme each value reaches", listOf("ROYAL", "EMERALD_GOLD", "NAVY_GOLD_PATTERN", "TEAL_MINT"), themes)
+        assertEquals("no two values may share a theme", ids.size, themes.toSet().size)
+        assertEquals("a stored id nobody offers falls back to royal, never to a sixth theme", "ROYAL", Schemes.of("day").themeId)
+        assertEquals("and so does a stale one", "ROYAL", Schemes.of("turquoise").themeId)
+    }
+
     @Test fun everyKeyIsReadOutsideThisModuleWhenAllModulesArePresent() {
         val root = File("..").canonicalFile
         val mine = File(".").canonicalFile

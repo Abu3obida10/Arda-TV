@@ -43,6 +43,10 @@
     <string name="am_count_dual">مباراتان</string>
     <string name="am_count_few">%1$s مباريات</string>
     <string name="am_count_many">%1$s مباراة</string>
+    <string name="am_goal_one">هدف واحد</string>
+    <string name="am_goal_dual">هدفان</string>
+    <string name="am_goal_few">%1$s أهداف</string>
+    <string name="am_goal_many">%1$s هدفاً</string>
     <string name="am_unconfirmed">غير مؤكد</string>
     <string name="am_more_channels">%1$s</string>
     <string name="am_subtitle_schedule">كل الأيام</string>

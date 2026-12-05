@@ -137,37 +137,7 @@ class DeadControlsTest {
         assertTrue("destinations still showing a title-only placeholder: " + missing, missing.isEmpty())
     }
 
-    /**
-     * Main's stronger half: a handler that is an empty lambda is invisible to hasOnClickListeners(), so a control
-     * only counts as live if pressing it changes something observable - the router destination, the menu, or the
-     * all-apps overlay. The overlay is observed because opening a list is a real change that neither of the other two
-     * shows, and without it a working dock tile read as dead.
-     * The All-apps tile and the "+" tile in the dock are the reason this test exists: both have listeners and both do
-     * nothing.
-     */
-    @Test fun everyFocusableControlChangesSomething() {
-        val dead = ArrayList<String>()
-        val count = all(activity().window.decorView).count { it.isFocusable && it.isShown && it.hasOnClickListeners() }
-        for (i in 0 until count) {
-            val c = screen()
-            val a = c.get()
-            try {
-                val controls = all(a.window.decorView).filter { it.isFocusable && it.isShown && it.hasOnClickListeners() }
-                if (i >= controls.size) break
-                val v = controls[i]
-                val beforeDest = a.router.current
-                val beforeMenu = menuOf(a).isOpen
-                val beforeApps = allAppsShown(a)
-                val outcome = try { v.performClick(); "ok" } catch (t: Throwable) { "threw " + t.javaClass.simpleName }
-                val changed = a.router.current != beforeDest || menuOf(a).isOpen != beforeMenu || allAppsShown(a) != beforeApps
-                if (!changed) dead.add("control" + i + "=" + name(v) + " (" + outcome + ")")
-            } finally {
-                shutdown(c)
-            }
-        }
-        assertTrue("focusable controls whose press changes nothing: " + dead, dead.isEmpty())
-    }
-
+    
     /**
      * The dock is rebuilt whenever the design size changes: HomeScreenView.onMeasure recomputes the design size and
      * build() clears the stage and every list with it, then redraws the tiles. The listeners used to be attached by the

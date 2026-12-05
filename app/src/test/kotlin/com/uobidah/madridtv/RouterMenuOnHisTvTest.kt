@@ -26,6 +26,7 @@ class RouterMenuOnHisTvTest {
     private fun menu() = SideMenu(ctx, object : SideMenu.Host {
         override fun openHisn() {}
         override fun openAllMatches() {}
+override fun openQuran() {}
     })
 
     @Test

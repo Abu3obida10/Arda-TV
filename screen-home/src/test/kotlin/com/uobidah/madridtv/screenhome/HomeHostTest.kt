@@ -63,7 +63,8 @@ class HomeHostTest {
         assertEquals("cards on the first frame", 2, h.view.cardViews.size)
         assertTrue("dock tiles ${h.view.dockViews.size}", h.view.dockViews.size >= 2)
         assertNotNull(h.view.ticker.parent)
-        assertTrue(texts(h.view).any { it.startsWith("3:50:") })
+        // 15:50 on a 24-hour clock: the bar carries no meridiem, so a 12-hour reading here would be ambiguous.
+        assertTrue("the bar reads 24-hour: " + texts(h.view), texts(h.view).contains("15:50:00"))
         gate.countDown()
     }
 

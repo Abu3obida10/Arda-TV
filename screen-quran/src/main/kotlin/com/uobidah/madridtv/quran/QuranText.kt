@@ -11,7 +11,6 @@ import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.text.style.ForegroundColorSpan
 import android.text.style.MetricAffectingSpan
-import com.uobidah.madridtv.designkit.Digits
 import com.uobidah.madridtv.designkit.Kufi
 
 /** The two faces this screen draws with: Noto Kufi (text) and Cairo (numerals), both OFL, both bundled. */
@@ -72,5 +71,12 @@ internal object QuranText {
         }
     }
 
-    fun latin(s: String) = Digits.toLatin(s)
+    /**
+     * A count reads in Arabic-Indic. There is deliberately no Latin twin here: a digit decision belongs where the
+     * string is BUILT, never where it is DRAWN, and a helper that converts on the way to the glyph overrides every
+     * caller while each call site still looks correct. The clock is Latin because fmt() builds Latin digits.
+     */
+    fun arabic(s: String) = buildString {
+        for (ch in s) append(if (ch in '0'..'9') ('\u0660' + (ch - '0')) else ch)
+    }
 }

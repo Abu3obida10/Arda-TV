@@ -54,7 +54,12 @@ data class HeaderUi(
      * joined on; a club with no id draws no crest rather than a crest guessed from its name.
      */
     val homeYsId: String? = null,
-    val awayYsId: String? = null
+    val awayYsId: String? = null,
+    /**
+     * "channel - commentator" as the feed published it, one line each, repeats merged. Empty when the feed published
+     * nothing: the block is then absent, not blank, and no word of ours stands in for a channel.
+     */
+    val broadcast: List<String> = emptyList()
 )
 
 /** [playerId] is the FilGoal player id when the feed has one: the key for the scorer's photo. */
@@ -117,8 +122,11 @@ sealed interface TeamBlockUi {
 /** [result] is W, D or L as the file prints it; [opponent] is read off the two names in that form line, null when they do not say. */
 data class FormPillUi(val result: String, val score: String?, val opponent: String?)
 
-/** [photoUrl] is the published face for this player, or null when the source has none: the row then draws no face. */
-data class PlayerLineUi(val name: String, val value: String?, val rank: String?, val photoUrl: String? = null)
+/**
+ * [photoUrl] is the published face for this player, or null when the source has none: the row then draws his initial.
+ * [playerId] is the id the face was published under, kept so the image cache is keyed by id and never by a name.
+ */
+data class PlayerLineUi(val name: String, val value: String?, val rank: String?, val photoUrl: String? = null, val playerId: String? = null)
 
 sealed interface SectionUi {
     val title: String
@@ -164,9 +172,7 @@ object DetailsModel {
         statsAsOfMs: Long? = null,
         nowMs: Long = System.currentTimeMillis(),
         /** team_stats.json for this fixture, or null when the file has no entry or the fetch failed: the page then draws what it drew before. */
-        teamStats: TeamStatsMatch? = null,
-        /** league_scorers.json for this fixture's competition: only the penalty counts and faces the block joins on. */
-        league: LeagueScorers? = null
+        teamStats: TeamStatsMatch? = null
     ): DetailsUi {
         val ok: DataResult.Ok<MatchDetails>?
         var banner: String? = null
@@ -198,7 +204,7 @@ object DetailsModel {
         // team_stats.json replaces the teamInfo table, and carries the four teamInfo facts team_stats does not hold
         // (rating, rating rank, goals per match, goals conceded per match) in its own block, so the tab loses nothing.
         // No team_stats entry for the fixture, or a failed fetch: the teamInfo table is drawn exactly as before.
-        val teamBlock = teamStats?.let { teamStatsSection(homeName, awayName, it, d.teamInfo, league) }
+        val teamBlock = teamStats?.let { teamStatsSection(homeName, awayName, it, d.teamInfo) }
         if (teamBlock != null) sections += teamBlock else d.teamInfo?.let { t ->
             val rows = teamRows(t.home, t.away)
             if (rows.isNotEmpty()) sections += SectionUi.Teams(Ar.SEC_TEAMS, homeName, awayName, rows,
@@ -256,7 +262,11 @@ object DetailsModel {
             homeSlug = card.homeSlug, awaySlug = card.awaySlug,
             homeFotmobId = card.homeFotmobId, awayFotmobId = card.awayFotmobId,
             infoLines = infoLines(d, card),
-            homeYsId = card.homeYsId, awayYsId = card.awayYsId
+            homeYsId = card.homeYsId, awayYsId = card.awayYsId,
+            broadcast = card.pairs.mapNotNull { p ->
+                val ch = p.channel.trim()
+                if (ch.isEmpty()) null else p.commentator?.trim()?.takeIf { it.isNotEmpty() }?.let { "$ch - $it" } ?: ch
+            }.distinct()
         )
     }
 
@@ -434,7 +444,7 @@ object DetailsModel {
      * The team card. Every row is drawn only when at least one side has the value; a block with no rows is dropped,
      * and the card itself is dropped when it would total fewer than three rows, so a one-row frame cannot happen.
      */
-    fun teamStatsSection(homeName: String, awayName: String, t: TeamStatsMatch, info: TeamInfoPair?, league: LeagueScorers? = null): SectionUi.TeamStats? {
+    fun teamStatsSection(homeName: String, awayName: String, t: TeamStatsMatch, info: TeamInfoPair?): SectionUi.TeamStats? {
         val h = t.home
         val a = t.away
         val blocks = ArrayList<TeamBlockUi>()
@@ -453,9 +463,9 @@ object DetailsModel {
         if (table.isNotEmpty()) blocks += TeamBlockUi.Compare(Ar.BLOCK_TABLE, table)
 
         formBlock(h, a)?.let { blocks += it }
-        playersBlock(Ar.BLOCK_SCORERS, h?.scorers, a?.scorers, league)?.let { blocks += it }
-        playersBlock(Ar.BLOCK_ASSISTS, h?.assists, a?.assists, league)?.let { blocks += it }
-        penaltyBlock(h, a, league)?.let { blocks += it }
+        playersBlock(Ar.BLOCK_SCORERS, h?.scorers, a?.scorers)?.let { blocks += it }
+        playersBlock(Ar.BLOCK_ASSISTS, h?.assists, a?.assists)?.let { blocks += it }
+        penaltyBlock(h, a)?.let { blocks += it }
 
         val averages = listOfNotNull(
             cmp(Ar.POSSESSION, h?.possession, a?.possession, percent = true),
@@ -520,52 +530,51 @@ object DetailsModel {
         return if (h == null && a == null) null else TeamRowUi(label, h, a)
     }
 
-    private fun playersBlock(title: String, h: List<PlayerLine>?, a: List<PlayerLine>?, league: LeagueScorers?): TeamBlockUi.Players? {
+    private fun playersBlock(title: String, h: List<PlayerLine>?, a: List<PlayerLine>?): TeamBlockUi.Players? {
         // A list whose every value is zero carries no information (the source prints 0 for every assist in a
         // competition with no assist data). That list is dropped whole. A zero beside other values still draws.
         if (allZero(h) && allZero(a)) return null
-        val hl = h.orEmpty().map { line(it, league) }
-        val al = a.orEmpty().map { line(it, league) }
+        val hl = h.orEmpty().map { line(it) }
+        val al = a.orEmpty().map { line(it) }
         if (hl.isEmpty() && al.isEmpty()) return null
         return TeamBlockUi.Players(title, hl, al)
     }
 
-    private fun line(p: PlayerLine, league: LeagueScorers?): PlayerLineUi =
-        PlayerLineUi(p.name, p.value?.toString(), p.rank?.let { r -> "#$r" }, photoOf(league, p.playerId))
-
-    /** The published face for a player id, or null: a name is never used to guess one. */
-    private fun photoOf(league: LeagueScorers?, playerId: String?): String? {
-        if (league == null || playerId.isNullOrBlank()) return null
-        return league.rows.firstOrNull { it.playerId == playerId }?.photo
-    }
+    /** The row's own face, off the row's own player. A name is never used to look one up. */
+    private fun line(p: PlayerLine): PlayerLineUi =
+        PlayerLineUi(p.name, p.value?.toString(), p.rank?.let { r -> "#$r" }, p.photo, p.playerId)
 
     /**
-     * The penalties row: each side's own player with the most penalties the file publishes, with his count.
+     * The penalties row: each side's own player with the most penalties his own row prints, with his count.
+     *
+     * The count comes off the same row the scorers block draws: the team file's top-scorers row, keyed by the ys player
+     * id that row already carries, under the Arabic name that row already carries. There is no second file and no
+     * second id space, so no name is ever matched and no English name reaches an Arabic card.
      *
      * A count of zero is not drawn, and that is deliberate. This row is read as a leader - "the man who takes their
-     * penalties" - and the file is the competition's top fifteen scorers, so a zero there says only that the listed
-     * players have none, not that nobody in the squad has one. A zero shown as a leading value is a claim the data
-     * cannot support, and a claim we cannot support is worse than a row we do not draw. A missing count is treated the
-     * same way: no line. This is the one place the "a published zero draws" rule does not apply, because the number is
-     * being presented as a leader rather than as a stat.
+     * penalties" - and a published zero says only that this listed player has none, not that nobody in the squad has
+     * one. A zero shown as a leading value is a claim the data cannot support, and a row we do not draw is better than
+     * a claim we cannot support. An absent count is treated the same way: no line. This is the one place the "a
+     * published zero draws" rule does not apply, because the number is presented as a leader rather than as a stat.
+     *
+     * The row draws exactly where the stats block draws and nowhere else: a competition the team file has no season
+     * view for has no player rows either, so there is nothing to read a count from.
      */
-    private fun penaltyBlock(h: TeamSeason?, a: TeamSeason?, league: LeagueScorers?): TeamBlockUi.Players? {
-        if (league == null || league.rows.isEmpty()) return null
-        val home = penaltyLeader(h, league)
-        val away = penaltyLeader(a, league)
+    private fun penaltyBlock(h: TeamSeason?, a: TeamSeason?): TeamBlockUi.Players? {
+        val home = penaltyLeader(h)
+        val away = penaltyLeader(a)
         if (home == null && away == null) return null
         return TeamBlockUi.Players(Ar.BLOCK_PENALTIES, listOfNotNull(home), listOfNotNull(away))
     }
 
-    private fun penaltyLeader(side: TeamSeason?, league: LeagueScorers): PlayerLineUi? {
-        val teamId = side?.ysTeamId?.takeIf { it.isNotBlank() } ?: return null
-        val own = league.rows.filter { it.teamId != null && it.teamId == teamId && (it.penalties ?: 0) > 0 }
+    private fun penaltyLeader(side: TeamSeason?): PlayerLineUi? {
+        val own = side?.scorers.orEmpty().filter { (it.penalties ?: 0) > 0 }
         if (own.isEmpty()) return null
-        // One line per player even if the file repeats him; the higher count wins, then the earlier name for a stable pick.
+        // One line per player even if the row repeats him; the higher count wins, then the earlier name for a stable pick.
         val best = own.groupBy { it.playerId ?: it.name }.values.map { g -> g.maxByOrNull { it.penalties ?: -1 }!! }
-            .maxWithOrNull(compareBy<LeagueScorerRow> { it.penalties ?: -1 }.thenByDescending { it.name })
+            .maxWithOrNull(compareBy<PlayerLine> { it.penalties ?: -1 }.thenByDescending { it.name })
             ?: return null
-        return PlayerLineUi(best.name, best.penalties?.toString(), null, best.photo)
+        return PlayerLineUi(best.name, best.penalties?.toString(), null, best.photo, best.playerId)
     }
 
     private fun allZero(l: List<PlayerLine>?): Boolean = l.isNullOrEmpty() || l.all { (it.value ?: 0) == 0 }

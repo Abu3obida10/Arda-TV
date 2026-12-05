@@ -61,7 +61,7 @@ class QuranFitTest {
         for (s in data.surahs) {
             val n = QuranText.fit(s.name, cardText, Type.LABEL, Type.MIN, 1, kufiB, white)
             val kind = if (s.makki) "مكية" else "مدنية"
-            val k = QuranText.fit(QuranText.latin("$kind · الصفحة ${s.startPage}"), cardText, Type.CAPTION, Type.MIN, 1, kufi, white)
+            val k = QuranText.fit(QuranText.arabic("$kind · الصفحة ${s.startPage}"), cardText, Type.CAPTION, Type.MIN, 1, kufi, white)
             check("surah ${s.id}", n, cardText, 1, rowH); check("surah ${s.id} sub", k, cardText, 1, rowH)
             assertTrue("surah ${s.id} name is not smaller than its meta", n.sp >= k.sp)
             assertTrue("surah ${s.id} stacked height ${n.height + k.height}", n.height + k.height <= rowH)
@@ -107,7 +107,7 @@ class QuranFitTest {
         for (s in data.surahs) { val n = QuranText.fit(s.name, cardText, Type.LABEL, Type.MIN, 1, kufiB, white); check("fav surah ${s.id}", n, cardText, 1, rowH) }
         for (r in data.reciters) {
             val n = QuranText.fit(r.name, cardText, Type.LABEL, Type.MIN, 1, kufiB, white); check("fav reciter ${r.id}", n, cardText, 1, rowH)
-            val k = QuranText.fit(QuranText.latin("قارئ · ${r.moshafs.first().surahs.size} سورة"), cardText, Type.CAPTION, Type.MIN, 1, kufi, white); check("fav reciter ${r.id} meta", k, cardText, 1, rowH)
+            val k = QuranText.fit(QuranText.arabic("قارئ · ${r.moshafs.first().surahs.size} سورة"), cardText, Type.CAPTION, Type.MIN, 1, kufi, white); check("fav reciter ${r.id} meta", k, cardText, 1, rowH)
             assertTrue("fav reciter ${r.id} stacked height ${n.height + k.height}", n.height + k.height <= rowH)
         }
     }
@@ -119,7 +119,7 @@ class QuranFitTest {
         for (s in data.surahs) check("res surah ${s.id}", QuranText.fit(s.name, resText, Type.LABEL, Type.MIN, 1, kufiB, white), resText, 1, rowH)
         for (r in data.reciters) {
             val n = QuranText.fit(r.name, resText, Type.LABEL, Type.MIN, 1, kufiB, white); check("res reciter ${r.id}", n, resText, 1, rowH)
-            val k = QuranText.fit(QuranText.latin("قارئ · ${r.moshafs.first().surahs.size} سورة"), resText, Type.CAPTION, Type.MIN, 1, kufi, white)
+            val k = QuranText.fit(QuranText.arabic("قارئ · ${r.moshafs.first().surahs.size} سورة"), resText, Type.CAPTION, Type.MIN, 1, kufi, white)
             assertTrue("res reciter ${r.id} name is not smaller than its meta", n.sp >= k.sp)
         }
     }

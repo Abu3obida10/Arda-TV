@@ -264,3 +264,39 @@ Match details (other owner).
 ## 16. What these renders prove
 
 Every image in this document is a design harness render. They prove the design (grid, sizes, colour, states), never the code. The proof that a module works is a render produced by the actual app on the TV profile.
+
+## 17. Match details: the team card's player rows
+
+The team card draws, in this order, each side's top scorers, top assists, then the penalties row. The three are one
+kind of row: a rank, a name, a value, and the player's face at the row's outer edge.
+
+**The penalties row.** Each side's own player with the most penalties his own row prints, with his count. The count is
+read off the same team_stats top-scorers row the scorers block already draws, keyed by the ys_player_id that row already
+carries, under the Arabic name that row already carries. There is no second file, no second id space, and no name
+matching anywhere in it.
+
+**A zero is never drawn as a leader, and a side with no such player gets no line.** This is deliberate and it must not
+be "fixed" into a zero. The rows are the competition's listed scorers, so a zero there says only that this listed player
+has none, not that nobody in the squad takes penalties. A zero shown as a leading value is a claim the data cannot
+support, and a row we do not draw is better than a claim we cannot support. An absent count is treated the same way as a
+zero here, and only here: the number is a leader, not a stat. Absent and published-zero stay different things: a player
+with a published 0 and no row drawn is correct, and a player with no published count and a 0 drawn is the defect.
+
+**The row draws exactly where the stats block draws, and nowhere else.** It reads the same team row the block already
+draws, so a fixture with no season view has no player rows and therefore no penalties row: there is nothing to read a
+count from. No join and no coverage figure is needed to state that, and it must not be widened by matching a
+competition or a player by name. The same holds per side: a side whose listed scorers carry no count above zero draws no
+line on that side.
+
+**Faces.** The face comes off the same row as the count and the Arabic name, the team file's own player row, keyed by
+the ys_player_id it carries. Never looked up by name, never a silhouette, never another player's face. A row with no
+face draws the player's initial on a disc in the card ink. The face keeps its own 32dp square: a slot that wraps its
+content gives a real photo its bitmap's size and a letter its text's size, which is a head taller than the row and a
+sliver, respectively, and the square is sized from the 16sp letter it has to hold, because an Arabic line box is about
+1.87 times its font size and a 28dp square clipped that letter at every density.
+
+**What the harness render proves.** `TeamStatsRenderTest` writes `team-block-full-tv1280x720.png` and
+`team-block-full-tv2560x1183.png` from a fixture that carries a count and a face on its player rows, with a stand-in
+loader, so the penalties row and the face slots appear in the picture. The stand-in draws a plain disc, not a face: the
+picture proves the row and the slot, never the face itself. The fallback disc is asserted separately, on its ink, its
+letter and its size.

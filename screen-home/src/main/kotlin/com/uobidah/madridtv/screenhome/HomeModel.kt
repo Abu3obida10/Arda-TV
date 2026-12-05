@@ -42,7 +42,10 @@ data class StatusModel(
     /** True when any match data on screen is an old cached copy. */
     val oldData: Boolean,
     /** 12-hour clock text such as "3:50 ص". */
-    val clockText: String = ""
+    val clockText: String = "",
+    /** The bar's own reading: 24-hour, seconds kept, no meridiem. The approved bar prints "09:45" and nothing else,
+     *  and a 24-hour clock needs no marker to say which half of the day it is. */
+    val clock24Text: String = ""
 )
 
 enum class CardState { LIVE, FINISHED, UPCOMING, NONE }
@@ -82,7 +85,10 @@ data class CardModel(
     val oppScorers: List<ScorerModel>,
     /** The ysscores team ids the crest is joined on. Null when the published ids do not carry them: then no crest. */
     val clubYsId: String? = null,
-    val oppYsId: String? = null
+    val oppYsId: String? = null,
+    /** The side's Latin name as the feed publishes it, drawn under the Arabic. Null when it has none: then no line. */
+    val clubLatin: String? = null,
+    val oppLatin: String? = null
 )
 
 data class PrayerCell(val id: String, val name: String, val timeText: String, val next: Boolean)

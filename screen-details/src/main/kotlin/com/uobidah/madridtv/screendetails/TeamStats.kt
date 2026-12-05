@@ -68,21 +68,21 @@ data class FormLine(
 
 /**
  * A line of the competition's scorer or assist list, filtered to this team. [playerId] is the id the file publishes for
- * him (ys_player_id); it is what a photo and a penalty count are looked up by, never his name.
+ * him (ys_player_id). The face and the penalty count are read off this same row, so neither is ever looked up by name.
  */
-data class PlayerLine(val rank: Int?, val name: String, val value: Int?, val playerId: String? = null)
-
-/**
- * One row of league_scorers.json, kept as published: the player id, his team id, the penalties he has scored and his
- * photo. [penalties] is null when the file does not carry a count, which is not the same as zero.
- */
-data class LeagueScorerRow(val playerId: String?, val name: String, val teamId: String?, val penalties: Int?, val photo: String?)
-
-/**
- * league_scorers.json for the fixture's competition, read only for what the team block joins on: the scorer rows of
- * each side's own team id. An empty list is the file having nothing for this competition, never a zero.
- */
-data class LeagueScorers(val rows: List<LeagueScorerRow>)
+data class PlayerLine(
+    val rank: Int?,
+    val name: String,
+    val value: Int?,
+    val playerId: String? = null,
+    /** The face the file publishes for him, when it publishes one. Absent, the row draws his initial on a disc. */
+    val photo: String? = null,
+    /**
+     * The penalties he has scored, as this same row prints them beside his goals. Absent when the page has no such
+     * column, which is not the same as zero: a published 0 is a count, an absent one is no count at all.
+     */
+    val penalties: Int? = null
+)
 
 /** squad of team_stats.json. All four values arrive as printed strings in the file and are read as numbers where they are numbers. */
 data class Squad(

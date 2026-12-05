@@ -15,6 +15,8 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import com.uobidah.madridtv.designkit.ArdaText
+import com.uobidah.madridtv.designkit.Kufi
+import com.uobidah.madridtv.designkit.Type
 import com.uobidah.madridtv.designkit.Txt
 import com.uobidah.madridtv.designkit.dp
 
@@ -40,6 +42,44 @@ internal object HV {
         v.floor = unitPx(c, floorSp)
         v.sizePx(px)
         v.textAlignment = View.TEXT_ALIGNMENT_GRAVITY
+        return v
+    }
+
+    /**
+     * Text that keeps its own digits.
+     *
+     * The kit's Txt prints every string on every screen in Latin digits, and that stays true: this is the one path that
+     * does not pass through it, and it exists because the approved screens split the two systems by string, not by
+     * screen. The clock and the score are Latin; the date block, the hijri line, the card pill's time and every prayer
+     * time are Arabic-Indic. So this draws the same face, the same RTL paragraph and the same never-clip measure as
+     * [text], without the digit conversion. Nothing else on the home may use it, and a string that belongs on this path
+     * is named at its call site.
+     */
+    fun digits(
+        c: Context, s: String, size: Float, color: Int, bold: Boolean = false, gravity: Int = Gravity.CENTER,
+        lines: Int = 1, floorSp: Float = 8f, display: Boolean = false
+    ): ArdaText {
+        val px = unitPx(c, size)
+        val v = ArdaText(c).apply {
+            sizePx(px)
+            face(if (display) Kufi.displayHeavy(c) else if (bold) Kufi.bold(c) else Kufi.medium(c))
+            // The model keeps one canonical reading of every value, in Latin digits, and this path is where the bar's
+            // own digit system is applied: the date block, the hijri line, a card pill's time and every prayer time are
+            // printed Arabic-Indic on the approved screens, so the conversion happens here, once, at draw time.
+            text = s.map { if (it in '0'..'9') '\u0660' + (it - '0') else it }.joinToString("")
+            setTextColor(color)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            textDirection = View.TEXT_DIRECTION_RTL
+            this.gravity = gravity
+            wantedLines = lines
+            maxLines = lines
+            ellipsize = null
+            includeFontPadding = false
+            setLineSpacing(0f, Type.LINE)
+            if (display) letterSpacing = Type.TRACK_DISPLAY
+            floor = unitPx(c, floorSp)
+            textAlignment = View.TEXT_ALIGNMENT_GRAVITY
+        }
         return v
     }
 

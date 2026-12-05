@@ -66,6 +66,22 @@ class AllMatchesScreen @JvmOverloads constructor(
     private var noticeIsError = false
     private var lastWidthDp = -1
 
+    /** False until the host has bound once: before that the screen knows nothing, and "no days" would be a false claim. */
+    private var bound = false
+
+    /** How many listed days the schedule tab has built so far; it grows a day at a time as he scrolls. */
+    private var scheduleShown = 0
+
+    /**
+     * When the days the screen is holding last arrived, so a failed read can say how old what he is looking at is.
+     * The source's own stamp when it has one, otherwise the moment the read landed.
+     */
+    private var heldStamp: Long? = null
+
+    /** What the last render drew, so a bind that would draw the same thing leaves the tree alone. */
+    private var drawn: Drawn? = null
+    private data class Drawn(val state: AmState, val favourites: Set<String>, val notice: String?, val isError: Boolean, val minute: Long)
+
     init {
         // D6: this screen sets its own direction and never leaves it to a parent. Arabic first, so the reading
         // order is right to left on every host, including one that forgot to declare supportsRtl.
@@ -83,28 +99,64 @@ class AllMatchesScreen @JvmOverloads constructor(
         when (result) {
             is DataResult.Ok -> {
                 days = result.value
-                val stamp = result.sourceUpdatedMs ?: if (result.servedFromCache && result.ageMs > 0) clock() - result.ageMs else null
-                notice = if (result.servedFromCache && stamp != null) updateText(stamp) else null
+                val stamp = result.sourceUpdatedMs ?: if (result.servedFromCache && result.ageMs > 0) clock() - result.ageMs else clock()
+                heldStamp = stamp
+                notice = if (result.servedFromCache) updateText(stamp) else null
                 noticeIsError = false
             }
             is DataResult.Failure -> {
                 val fb = result.fallback
-                days = fb?.value ?: emptyList()
+                // A failed read never throws away the days already on screen. An empty screen is a claim that there are
+                // no matches, and a read that failed cannot make that claim: what he was looking at stays, and the bar
+                // says why it is old and how old it is. Nothing is drawn from a guess.
+                days = fb?.value ?: state.days
+                if (fb != null) heldStamp = fb.sourceUpdatedMs ?: if (fb.ageMs > 0) clock() - fb.ageMs else clock()
                 val why = context.getString(reasonRes(result.reason))
-                val stamp = fb?.let { it.sourceUpdatedMs ?: if (it.ageMs > 0) clock() - it.ageMs else null }
-                notice = if (fb != null) listOfNotNull(why, context.getString(R.string.am_old_data), stamp?.let { updateText(it) }).joinToString(" - ") else why
+                notice = if (days.isEmpty()) why else
+                    listOfNotNull(why, context.getString(R.string.am_old_data), heldStamp?.let { updateText(it) }).joinToString(" - ")
                 noticeIsError = true
             }
         }
-        state = AmController.reduce(state.copy(layout = layout), AmEvent.DaysChanged(days, today()))
-        render()
+        val next = AmController.reduce(state.copy(layout = layout), AmEvent.DaysChanged(days, today()))
+        val first = !bound
+        bound = true
+        // One bind per change, not per call: the same days, favourites, notice and minute draw the same screen, so the
+        // tree stays and only what can differ without a rebuild, the crests, is refreshed in place.
+        if (!first && drawn == Drawn(next, favourites, notice, noticeIsError, clock() / 60_000L)) {
+            state = next
+            refreshCrests()
+            return
+        }
+        state = next
+        render(keepScroll = !first && drawn?.state?.let { it.tab == next.tab && it.layout == next.layout } == true)
+    }
+
+    /**
+     * Puts every crest the host now has into its slot, in place. A crest that arrives after the schedule is on screen
+     * never costs a rebuild: no view is added or removed, no scroll or focus is lost.
+     */
+    fun refreshCrests() {
+        val source = crests ?: return
+        var changed = false
+        fun walk(v: View) {
+            val t = v.tag as? String
+            if (t != null && t.startsWith("crest:") && v is android.widget.ImageView) {
+                val d = source.crest(t.removePrefix("crest:"))
+                val want = if (d == null) View.GONE else View.VISIBLE
+                if (v.drawable !== d) { v.setImageDrawable(d); changed = true }
+                if (v.visibility != want) { v.visibility = want; changed = true }
+            }
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(this)
+        if (changed) requestLayout()
     }
 
     /** Handles Back. Returns false (and tells the listener) when the screen is already at its first level. */
     fun handleBack(): Boolean {
         val r = AmController.back(state)
         state = r.state
-        if (r.consumed) { render(); return true }
+        if (r.consumed) { scheduleShown = 0; render(); return true }
         listener?.onExit()
         return false
     }
@@ -146,7 +198,14 @@ class AllMatchesScreen @JvmOverloads constructor(
      * Pinning is structural: the bar is a sibling above the list, not a translated child of it, so nothing can
      * paint over it and its position does not depend on scroll events.
      */
-    private fun render() {
+    private fun render(keepScroll: Boolean = false) {
+        // Nothing is drawn before the first bind: an empty state is not the same as a feed that has no days.
+        if (!bound) return
+        // The day is read when the screen is drawn, not only when the data was bound, so a screen that has been open past
+        // midnight, or a clock the TV corrected, shows the right today and the right header date.
+        val nowToday = today()
+        if (state.today != nowToday) state = state.copy(today = nowToday)
+        val keepY = if (keepScroll) (findViewWithTag<View>("scroll") as? ScrollView)?.scrollY ?: 0 else 0
         removeAllViews()
         val widthDp = widthDp()
         val root = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -163,8 +222,13 @@ class AllMatchesScreen @JvmOverloads constructor(
         }
         root.addView(pinned, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val rows = AmRows.rowsForTab(state, favourites, zone, clock())
-        val body = if (rows.isEmpty()) emptyView() else renderers.render(state.layout, rows, widthDp, state.today)
-        val scroll = ScrollView(context).apply {
+        var more: (() -> Boolean)? = null
+        val body = when {
+            rows.isEmpty() -> emptyView()
+            state.tab == AmTab.SCHEDULE -> scheduleBody(rows, widthDp).also { more = it.second }.first
+            else -> renderers.render(state.layout, rows, widthDp, state.today)
+        }
+        val scroll = KeepScroll(context).apply {
             tag = "scroll"
             isFillViewport = true
             isVerticalScrollBarEnabled = false
@@ -174,6 +238,9 @@ class AllMatchesScreen @JvmOverloads constructor(
         }
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         addView(root, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        drawn = Drawn(state, favourites, notice, noticeIsError, clock() / 60_000L)
+        scroll.pendingY = keepY
+        scroll.more = more
     }
 
     // ---- header: title, the day it shows, the count, and the way back ----
@@ -186,7 +253,7 @@ class AllMatchesScreen @JvmOverloads constructor(
         addView(AmTheme.fit(context, context.getString(R.string.am_title), if (narrow()) Type.BODY else Type.BODY_L, AmTheme.text, bold = true).apply {
             tag = "title"
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        addView(AmTheme.fit(context, subtitle(), Type.CAPTION, AmTheme.secondary).apply { tag = "subtitle" },
+        addView(AmTheme.plainIndic(context, arabicDigits(subtitle()), Type.CAPTION, AmTheme.secondary).apply { tag = "subtitle" },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(context, 12) })
         addView(AmTheme.fit(context, AmCount.text(context, count()), Type.CAPTION, AmTheme.gold, bold = true).apply {
             tag = "count"
@@ -200,9 +267,45 @@ class AllMatchesScreen @JvmOverloads constructor(
     /** The day the tab shows, with its weekday; the whole schedule says so instead. */
     private fun subtitle(): String {
         val date = AmController.dateFor(state.tab, state.today) ?: return context.getString(R.string.am_subtitle_schedule)
+        return dayLabel(date)
+    }
+
+    /** A day as the header writes it: the weekday and day/month. */
+    private fun dayLabel(date: String): String {
         val d = runCatching { LocalDate.parse(date) }.getOrNull() ?: return date
         val weekday = context.getString(WEEKDAYS[d.dayOfWeek.value - 1])
         return "$weekday ${d.dayOfMonth}/${d.monthValue}"
+    }
+
+    /**
+     * The schedule: every listed day under its own day heading, built a day at a time. A television box cannot carry
+     * a whole season as thousands of views, so the first days are built now and [KeepScroll] asks for the next day as he
+     * nears the end of what exists. The count in the header is still the whole schedule's. The second value is the
+     * loader: true when it added a day.
+     */
+    private fun scheduleBody(rows: List<AmRow>, widthDp: Int): Pair<View, () -> Boolean> {
+        val groups = rows.groupBy { it.date }
+        val dates = groups.keys.toList()
+        val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; tag = "schedule" }
+        fun addDay(i: Int) {
+            val date = dates[i]
+            box.addView(AmTheme.plainIndic(context, arabicDigits(dayLabel(date)), Type.LABEL, AmTheme.gold).apply {
+                tag = "day:$date"
+                setPadding(dp(context, 14), dp(context, 14), dp(context, 14), dp(context, 2))
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            box.addView(renderers.render(state.layout, groups.getValue(date), widthDp, state.today, dated = true),
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        var built = 0
+        var rowsBuilt = 0
+        val want = maxOf(scheduleShown, 1)
+        while (built < dates.size && (built < want || rowsBuilt < FIRST_ROWS)) {
+            addDay(built); rowsBuilt += groups.getValue(dates[built]).size; built++
+        }
+        scheduleShown = built
+        return box to {
+            if (scheduleShown < dates.size) { addDay(scheduleShown); scheduleShown++; true } else false
+        }
     }
 
     private fun backChip(): View = AmTheme.icon(context, Icons.Icon.CHEVRON, AmTheme.text, IconSize.MD, mirror = true).apply {
@@ -244,7 +347,7 @@ class AllMatchesScreen @JvmOverloads constructor(
 
     private fun tabs(): View = chipBlock(AmTab.values().map { tab ->
         Chip("tab:${tab.name}", context.getString(tabName(tab)), tab == state.tab) {
-            if (state.tab != tab) { state = AmController.reduce(state, AmEvent.SelectTab(tab)); render() }
+            if (state.tab != tab) { scheduleShown = 0; state = AmController.reduce(state, AmEvent.SelectTab(tab)); render() }
         }
     }, if (narrow()) 3 else 5)
 
@@ -311,8 +414,52 @@ class AllMatchesScreen @JvmOverloads constructor(
         setPadding(dp(context, 20), dp(context, 40), dp(context, 20), dp(context, 40))
     }
 
+    /** A scroller that puts a remembered position back once it has been laid out, so a rebuild does not throw him to the top. */
+    private class KeepScroll(ctx: Context) : ScrollView(ctx) {
+        var pendingY = 0
+
+        /** Asks the schedule for its next day; true when one was added. Null on every tab that builds everything at once. */
+        var more: (() -> Boolean)? = null
+
+        /** True while the next day is being added, so a layout pass cannot ask for it twice. */
+        private var loading = false
+
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            super.onLayout(changed, l, t, r, b)
+            if (pendingY > 0) { val y = pendingY; pendingY = 0; scrollTo(0, y) }
+            loadWhileNear()
+        }
+
+        override fun onScrollChanged(l: Int, t: Int, oldl: Int, oldt: Int) {
+            super.onScrollChanged(l, t, oldl, oldt)
+            loadWhileNear()
+        }
+
+        /**
+         * Adds days while the end of what is built is within a screen and a half of the bottom of the window.
+         * Called straight from the scroll and layout callbacks rather than from a posted task: a view that is not
+         * attached to a window holds its posted work until it attaches, so a posted load would never run in a harness
+         * that lays the screen out by hand, and the test would then be proving something the box does not do.
+         */
+        private fun loadWhileNear() {
+            val load = more ?: return
+            if (loading) return
+            val body = getChildAt(0) ?: return
+            if (height <= 0 || body.height <= 0) return
+            if (body.height - (scrollY + height) < height * 3 / 2) {
+                loading = true
+                try {
+                    if (load()) requestLayout()
+                } finally {
+                    loading = false
+                }
+            }
+        }
+    }
+
     private companion object {
         const val TAB_H_DP = 40
+        const val FIRST_ROWS = 24
         val WEEKDAYS = intArrayOf(
             R.string.am_wd_1, R.string.am_wd_2, R.string.am_wd_3, R.string.am_wd_4,
             R.string.am_wd_5, R.string.am_wd_6, R.string.am_wd_7

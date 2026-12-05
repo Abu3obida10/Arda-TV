@@ -218,15 +218,44 @@ class AmInteractionTest {
         assertNotNull(title)
         assertTrue(Harness.texts(s).contains(s.context.getString(R.string.am_title)))
         assertTrue(Harness.texts(s).contains("6 مباريات"))
-        assertTrue("the subtitle names the weekday and the date", Harness.texts(s).any { it.contains("4/12") })
+        // The date block is one of the strings that is Arabic-Indic, so it is proved on the ٤ and the ٢, never on a
+        // digit that looks the same in both forms.
+        val subtitle = Harness.texts(s).firstOrNull { it.contains("\u0664/\u0661\u0662") }
+        assertNotNull("the subtitle names the weekday and the Arabic-Indic date: ${Harness.texts(s)}", subtitle)
+        assertTrue("the subtitle does not name the weekday: $subtitle", subtitle!!.length > "\u0664/\u0661\u0662".length)
+        assertTrue("the date block is still Latin: ${Harness.texts(s)}", Harness.texts(s).none { it.contains("4/12") })
         press(s, "tab:${AmTab.SCHEDULE.name}")
         assertTrue(Harness.texts(s).contains(s.context.getString(R.string.am_subtitle_schedule)))
     }
 
-    @Test fun everyCardCarriesItsDayBadge() {
+    /** The number a pill carries, by tag: the kickoff for a match that has not started, the minute for a live one. */
+    private fun pillNumber(s: AllMatchesScreen, key: String): String {
+        val card = cards(s).firstOrNull { it.tag == "card:$key" } ?: error("no card $key")
+        val n = Harness.byTag<android.widget.TextView>(card, "kickoff") ?: error("no pill number on $key: ${Harness.texts(card)}")
+        return n.text.toString()
+    }
+
+    private fun hasArabicIndic(t: String) = t.any { it in '\u0660'..'\u0669' }
+
+    @Test fun aLivePillsMinuteIsLatin() {
+        // m1 is live. The score on the same line is Latin and the scorer minutes under it are Latin, so the minute is
+        // Latin too: one quantity, one form.
+        val t = pillNumber(Harness.screen(d), "m1")
+        assertFalse("the live minute is Arabic-Indic: $t", hasArabicIndic(t))
+        assertTrue("the live minute is not a Latin minute: $t", t.matches(Regex("[0-9]+(\\+[0-9]+)?'")))
+    }
+
+    @Test fun aNotStartedPillsKickoffIsArabicIndic() {
+        // m2 has not started. A kickoff is a wall-clock time and this screen writes it in Arabic-Indic.
+        val t = pillNumber(Harness.screen(d), "m2")
+        assertTrue("the kickoff is not Arabic-Indic: $t", hasArabicIndic(t))
+        assertFalse("the kickoff is Latin: $t", t.matches(Regex("[0-9]+:[0-9]+")))
+    }
+
+    @Test fun everyCardCarriesItsPill() {
         val s = Harness.screen(d)
-        for (card in cards(s)) assertNotNull("a card without a day badge", Harness.byTag<View>(card, "badge"))
-        assertEquals(6, cards(s).count { Harness.byTag<View>(it, "badge") != null })
+        for (card in cards(s)) assertNotNull("a card without its pill", Harness.byTag<View>(card, "pill"))
+        assertEquals(6, cards(s).count { Harness.byTag<View>(it, "pill") != null })
         press(s, "tab:${AmTab.SCHEDULE.name}")
         val badges = cards(s).mapNotNull { Harness.byTag<View>(it, "badge") }.map { (it as android.widget.TextView).text.toString() }.distinct()
         assertTrue("the schedule mixes days: $badges", badges.size >= 3)

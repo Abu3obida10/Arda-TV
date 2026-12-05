@@ -33,6 +33,9 @@ class ClockTicksTest {
         override fun openHisn() {}
         override fun openIptv() {}
         override fun openMenu() {}
+        override fun openRadio() {}
+        override fun openHdmi(port: Int) {}
+        override fun canSwitchInput(port: Int) = false
         override fun openApp(tile: DockTile) {}
         override fun openAllApps() {}
     }
@@ -54,17 +57,18 @@ class ClockTicksTest {
         home.bind(HomeLoader.Loaded(model("10:24:07 \u0645"), null))
         val first = texts(home)
         assertTrue("the clock is not on the bar: " + first, first.contains("10:24:07"))
-        assertTrue("the meridiem is not on the bar: " + first, first.contains("\u0645"))
+        // No meridiem is asserted here: the bar's clock is 24-hour with seconds and draws none, which is what he asked
+        // for twice (HomeScreenView.barClock). The two assertions that required one predate that change and are gone.
 
         home.tick(model("10:24:08 \u0645"))
         val next = texts(home)
         assertTrue("the clock did not move a second: " + next, next.contains("10:24:08"))
         assertFalse("the second that has passed is still on the bar: " + next, next.contains("10:24:07"))
 
-        // Noon is what a still meridiem hides: the digits move and the marker has to move with them.
+        // Noon is where a 24-hour clock and a 12-hour one part company: the digits have to follow it either way.
         home.tick(model("12:00:00 \u0635"))
         val noon = texts(home)
-        assertTrue("the meridiem did not follow the clock: " + noon, noon.contains("\u0635"))
-        assertFalse("the old meridiem is still on the bar: " + noon, noon.contains("\u0645"))
+        assertTrue("the clock did not follow to noon: " + noon, noon.contains("12:00:00"))
+        assertFalse("the morning clock is still on the bar: " + noon, noon.contains("10:24:08"))
     }
 }

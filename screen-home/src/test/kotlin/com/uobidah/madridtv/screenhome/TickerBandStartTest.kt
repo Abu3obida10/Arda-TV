@@ -9,6 +9,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * He filmed the band with the start of its first headline missing, cut off right beside the عاجل tag. Two things were
@@ -20,6 +21,7 @@ import org.robolectric.annotation.Config
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w1280dp-h720dp-mdpi-notouch")
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 class TickerBandStartTest {
     private val ctx = RuntimeEnvironment.getApplication()
     private val skin = HomeSkins.of(DEFAULT_HOME_STYLE)
@@ -29,9 +31,16 @@ class TickerBandStartTest {
         null
     )
 
+    /** The religious line keeps a slot at the band's left end, so the news line has less room than it used to. This line
+     * is long enough to overflow what is left, with margin: the fixture, not the assertion, carries that. */
+    private val third = TickerEntry.Headline(
+        "\u0627\u0644\u0646\u0635\u0631 \u064a\u0646\u062a\u0638\u0631 \u0627\u0644\u062e\u0628\u0631 \u0627\u0644\u0645\u0642\u0628\u0644 \u0645\u0646 \u0627\u0644\u062f\u0648\u0631\u064a", null)
+    private val fourth = TickerEntry.Headline(
+        "\u062e\u0628\u0631 \u062c\u062f\u064a\u062f \u0648\u0635\u0644 \u0648\u0647\u0648 \u0641\u064a \u0627\u0644\u0643\u0627\u0631\u062a", null)
+
     private fun band(): TickerView {
         val v = TickerView(ctx)
-        v.bind(listOf(long, TickerEntry.Headline("\u062e\u0628\u0631 \u062b\u0627\u0646", null)), skin, W)
+        v.bind(listOf(long, TickerEntry.Headline("\u062e\u0628\u0631 \u062b\u0627\u0646", null), third, fourth), skin, W)
         val w = ctx.dp(W); val h = ctx.dp(50f)
         v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
         v.layout(0, 0, w, h)

@@ -102,6 +102,7 @@ class SideMenuRenderTest {
         var last: String? = null
         override fun openHisn() { last = "hisn" }
         override fun openAllMatches() { last = "all-matches" }
+override fun openQuran() {}
     }
 
     private fun crest(color: Int) = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
@@ -188,6 +189,9 @@ class MenuChipStopTest {
             override fun openHisn() {}
             override fun openIptv() {}
             override fun openMenu() { opened++ }
+        override fun openRadio() {}
+        override fun openHdmi(port: Int) {}
+        override fun canSwitchInput(port: Int) = false
             override fun openApp(tile: com.uobidah.madridtv.screenhome.DockTile) {}
             override fun openAllApps() {}
         }, NoCrest)

@@ -45,7 +45,14 @@ data class HomeSkin(
     val badge: Int,
     /** Ink on the badge fill. */
     val onBadge: Int,
-    val radiusDp: Float
+    val radiusDp: Float,
+    /**
+     * The live pill's own red. It is not the live colour: the approved card draws the live pill red on a blue card and
+     * on a red one, so the pill carries its own fill and the card's colour never shows through it.
+     */
+    val livePill: Int,
+    /** Ink for text on that red. */
+    val onLivePill: Int
 )
 
 object HomeSkins {
@@ -54,14 +61,16 @@ object HomeSkins {
         HomeStyle.ROYAL, Palette.accent800, Palette.bgDeep, Palette.card, Palette.stroke,
         Palette.textPrimary, Palette.textSecondary, Palette.gold400, Palette.textOnGold, Palette.cardStrong,
         Palette.gold400, Palette.textOnGold, Palette.gold400,
-        Palette.gold300, Palette.accent200, Palette.accent500, Palette.textPrimary, 18f
+        Palette.gold300, Palette.accent200, Palette.accent500, Palette.textPrimary, 18f,
+        0xFFD0202E.toInt(), 0xFFFFFFFF.toInt()
     )
 
     val EMERALD = HomeSkin(
         HomeStyle.EMERALD, 0xFF0C3223.toInt(), 0xFF04170F.toInt(), 0xFF0E3A28.toInt(), 0xFFD4AF37.toInt(),
         0xFFFFFFFF.toInt(), 0xFFC6DCCB.toInt(), 0xFFD4AF37.toInt(), 0xFF0A2A1C.toInt(), 0xFF1B5C3F.toInt(),
         0xFFD4AF37.toInt(), 0xFF0A2A1C.toInt(), 0xFFD4AF37.toInt(),
-        0xFFE9CF6B.toInt(), 0xFFB8D4C0.toInt(), 0xFF1B5C3F.toInt(), 0xFFFFFFFF.toInt(), 18f
+        0xFFE9CF6B.toInt(), 0xFFB8D4C0.toInt(), 0xFF1B5C3F.toInt(), 0xFFFFFFFF.toInt(), 18f,
+        0xFFD0202E.toInt(), 0xFFFFFFFF.toInt()
     )
 
     fun of(style: HomeStyle): HomeSkin = when (style) {

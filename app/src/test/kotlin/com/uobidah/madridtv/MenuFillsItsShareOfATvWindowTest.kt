@@ -43,6 +43,7 @@ class MenuFillsItsShareOfATvWindowTest {
         val menu = SideMenu(ctx, object : SideMenu.Host {
             override fun openHisn() {}
             override fun openAllMatches() {}
+override fun openQuran() {}
         })
         val home = View(ctx)
         val wrap = FrameLayout(ctx)

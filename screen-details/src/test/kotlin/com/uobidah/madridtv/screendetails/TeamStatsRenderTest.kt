@@ -5,13 +5,16 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import com.uobidah.madridtv.contracts.DataResult
 import com.uobidah.madridtv.contracts.LiveStatus
 import com.uobidah.madridtv.contracts.MatchCard
+import com.uobidah.madridtv.contracts.Side
 import com.uobidah.madridtv.designkit.Palette
 import com.uobidah.madridtv.designkit.Space
 import org.junit.Assert.assertEquals
@@ -27,6 +30,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.time.Instant
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /**
  * The team block drawn by the real view: clipping is measured on the laid-out tree, the bars are measured by diffing
@@ -49,6 +53,9 @@ class TeamStatsRenderTest {
         // His TV as it reports itself: 1920x1080 at 640dp across, density 3.0.
         Screen("tv1920x1080dp640", 1920, 1080, "w640dp-h360dp-xxhdpi"),
         Screen("tv1280x720", 1280, 720, "w960dp-h540dp-tvdpi"),
+        // His TV's other window: 1559x720, the same layout at a wider window than 1280x720. A row that fits at 1559 and
+        // hangs off at 1280 is the defect he reports first, so both are rendered and both are audited.
+        Screen("tv1559x720", 1559, 720, "w1169dp-h540dp-tvdpi"),
         Screen("tv2560x1183", 2560, 1183, "w1280dp-h592dp-xhdpi")
     )
 
@@ -105,10 +112,10 @@ class TeamStatsRenderTest {
             teamStats = t
         )
 
-    private fun laidOut(s: Screen, ui: DetailsUi): DetailsView {
+    private fun laidOut(s: Screen, ui: DetailsUi, images: DetailsImages = DetailsImages.None): DetailsView {
         RuntimeEnvironment.setQualifiers(s.qualifiers)
         val v = DetailsView(ctx())
-        v.bind(ui, DetailsImages.None)
+        v.bind(ui, images)
         fun lay() {
             v.measure(View.MeasureSpec.makeMeasureSpec(s.w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(s.h, View.MeasureSpec.EXACTLY))
             v.layout(0, 0, s.w, s.h)
@@ -130,6 +137,108 @@ class TeamStatsRenderTest {
         return null
     }
 
+    /** How many drawn labels carry [needle]: a name on three rows is a different picture from a name on two. */
+    private fun countText(v: View, needle: String): Int {
+        var n = if (v is TextView && v.text.contains(needle)) 1 else 0
+        if (v is ViewGroup) for (i in 0 until v.childCount) n += countText(v.getChildAt(i), needle)
+        return n
+    }
+
+    /** Every picture the page actually draws, found by type: a face slot that holds an image. */
+    private fun collectPictures(v: View, out: MutableList<ImageView>) {
+        if (v is ImageView) { if (v.drawable != null) out += v; return }
+        if (v is ViewGroup) for (i in 0 until v.childCount) collectPictures(v.getChildAt(i), out)
+    }
+
+    /**
+     * Harness pictures for the face slot: a plain disc, so a row that has a face can be seen to hold one. Not a face, and
+     * no crest, because this test is about the player rows and a crest would change the header under the audit.
+     */
+    private object HarnessFaces : DetailsImages {
+        private fun disc(color: Int) = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
+        override fun crest(side: Side, header: HeaderUi) = null
+        override fun playerPhoto(playerId: String?, playerName: String, imageUrl: String) = disc(0xFFA8C0FA.toInt())
+    }
+
+    /**
+     * The two things the block was asked for by voice, drawn and counted rather than assumed: the penalties row with the
+     * away side's own leader, and a face in every player row whose file row carries one. The loader stands in with a
+     * plain disc, so what this proves is the row and the slot, never the face itself.
+     *
+     * The home side's only listed player has a published 0, which is a count and not a leader: that side of the row is
+     * empty, and this picture is where that shape is seen rather than described.
+     */
+    @Test
+    fun theBlockDrawsThePenaltiesRowAndAFaceForEveryPlayerWhoHasOne() {
+        for (s in listOf(
+            Screen("tv1280x720", 1280, 720, "w960dp-h540dp-tvdpi"),
+        // His TV's other window: 1559x720, the same layout at a wider window than 1280x720. A row that fits at 1559 and
+        // hangs off at 1280 is the defect he reports first, so both are rendered and both are audited.
+        Screen("tv1559x720", 1559, 720, "w1169dp-h540dp-tvdpi"),
+            Screen("tv2560x1183", 2560, 1183, "w1280dp-h592dp-xhdpi")
+        )) {
+            val v = laidOut(s, uiOf(fullCard(), TeamStatsFixtures.fullWithPenalties), HarnessFaces)
+            val col = v.content
+            assertNotNull("${s.name}: the penalties row is not drawn", findText(col, Ar.BLOCK_PENALTIES))
+            // Three rows once the penalties row is there: the scorer row, the assist row, and his own line as the away
+            // side's leader. Two would mean the row was not drawn at all.
+            assertEquals("${s.name}: the away leader is not on a row of his own", 3, countText(col, "كيليان مبابي"))
+            val pictures = ArrayList<ImageView>()
+            collectPictures(col, pictures)
+            // The three rows of this fixture whose own row carries a face: the home scorer, the away scorer, and the
+            // away penalty leader, whose count and face come off that same row.
+            assertTrue(
+                "${s.name}: ${pictures.size} face slots hold an image: the three rows that carry a face must hold one",
+                pictures.size >= 3
+            )
+        }
+    }
+
+    /** Every disc the page draws in a face slot, found by its shape, never by its place in the tree. */
+    private fun collectDiscs(v: View, out: MutableList<TextView>) {
+        val bg = v.background
+        if (v is TextView && bg is GradientDrawable && bg.shape == GradientDrawable.OVAL) out += v
+        if (v is ViewGroup) for (i in 0 until v.childCount) collectDiscs(v.getChildAt(i), out)
+    }
+
+    private fun collectNames(v: View, out: MutableList<TextView>, skip: View) {
+        if (v is TextView && v !== skip) out += v
+        if (v is ViewGroup) for (i in 0 until v.childCount) collectNames(v.getChildAt(i), out, skip)
+    }
+
+    /**
+     * What a player row draws when the loader returns nothing for his face: his own initial on a disc, in the muted ink,
+     * in the face's own square. Nothing asserted this before, and an unasserted fallback is how a blank row or a
+     * silhouette reaches the screen. The letter is checked against the names in the disc's own row, so it can only be
+     * his own.
+     */
+    @Test
+    fun aPlayerWithoutAFaceDrawsHisInitialOnADisc() {
+        val s = Screen("tv1280x720", 1280, 720, "w960dp-h540dp-tvdpi")
+        val v = laidOut(s, uiOf(fullCard(), TeamStatsFixtures.full), DetailsImages.None)
+        val col = v.content
+        val discs = ArrayList<TextView>()
+        collectDiscs(col, discs)
+        assertTrue("the loader returned nothing and only ${discs.size} face slots drew a disc", discs.size >= 5)
+        val face = (ctx().resources.displayMetrics.density * 32f).roundToInt()
+        for (d in discs) {
+            assertEquals("a disc is not the face's own width: ${d.width}", face, d.width)
+            assertEquals("a disc is not the face's own height: ${d.height}", face, d.height)
+            val letter = d.text.toString()
+            assertEquals("a disc does not carry one letter: '$letter'", 1, letter.length)
+            assertEquals("a disc is not in the muted ink", Palette.textMuted, d.currentTextColor)
+            val bg = d.background as GradientDrawable
+            assertEquals("a disc is not on the card ink", Palette.cardStrong, bg.color?.defaultColor)
+            val row = d.parent as? ViewGroup ?: error("a disc is not inside a row")
+            val names = ArrayList<TextView>()
+            collectNames(row, names, d)
+            assertTrue(
+                "the disc's letter '$letter' starts no name in its own row",
+                names.any { it.text.toString().trim().startsWith(letter) }
+            )
+        }
+    }
+
     private fun rectIn(root: View, v: View): Rect {
         var x = 0
         var y = 0
@@ -139,7 +248,7 @@ class TeamStatsRenderTest {
     }
 
     /** The width every value cell of the card has: one number column at each edge. */
-    private fun cellWidth(): Int = (ctx().resources.displayMetrics.density * 150f).toInt()
+    private fun cellWidth(): Int = DetailsView.valueCellPx(ctx())
 
     /**
      * The value cell of one side that belongs to [label]: the cell of the shared width nearest it on its own line, on
@@ -160,7 +269,9 @@ class TeamStatsRenderTest {
                 "the card's cells are at " + cells.map { rectIn(col, it).toString() }
         }
         val pick = line.sortedBy { gapOf(it.second) }.first()
-        val slack = (ctx().resources.displayMetrics.density * 24f).toInt()
+        // A player row now carries his face between the name and the value cell, so the air between them is the face,
+        // its two margins and the slack this check always allowed.
+        val slack = dp(32f + 2f * Space.XS + 24f)
         assertTrue(
             "'$label': the nearest ${if (home) "home" else "away"} value cell '${pick.first.text}' is " +
                 "${gapOf(pick.second)}px away, not beside it",
@@ -343,7 +454,10 @@ class TeamStatsRenderTest {
         RuntimeEnvironment.setQualifiers("w960dp-h540dp-tvdpi")
         val v = laidOut(Screen("tv1280x720", 1280, 720, "w960dp-h540dp-tvdpi"), uiOf(fullCard(), TeamStatsFixtures.full))
         val col = v.content
-        val near = (ctx().resources.displayMetrics.density * 20f).toInt()
+        // The value is beside its name with the player's face between them, so the gap allowed is the face and its two
+        // margins plus the air the test already allowed. What this still catches is the old defect: a value pinned to
+        // the far edge of the other side's half, hundreds of pixels from its name.
+        val near = dp(32f + 2f * Space.XS + 20f)
         val minGap = dp(Space.XS.toFloat())
         fun check(name: String, value: String, home: Boolean) {
             val t = findText(col, name) ?: error("no scorer line $name")

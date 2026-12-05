@@ -23,9 +23,10 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
     private var narrow = false
     private var today = ""
 
-    fun render(layout: AmLayout, rows: List<AmRow>, widthDp: Int, today: String): View {
+    fun render(layout: AmLayout, rows: List<AmRow>, widthDp: Int, today: String, dated: Boolean = false): View {
         narrow = widthDp < 600
         this.today = today
+        p.datedFinished = dated
         val root = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             tag = "layout:" + layout.name
@@ -73,7 +74,7 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
         val box = column()
         if (narrow) {
             topLine(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
-            box.addView(centreLine(r, badge = false), fixed(ViewGroup.LayoutParams.MATCH_PARENT, NAME1_DP))
+            p.pill(r, today)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP)) }
             box.addView(p.teamColumn(r, true, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), grow())
             box.addView(p.teamColumn(r, false, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), grow())
         } else {
@@ -98,7 +99,11 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
             gravity = Gravity.CENTER_VERTICAL
             tag = "clubs"
             addView(p.teamColumn(r, true, nameSp, nameLines, nameHeight, scoreInward = true, scoreSp = scoreSp), cell(1f))
-            addView(p.centre(r), fixed(CENTRE_DP, CENTRE_H_DP))
+            // The centre takes exactly the width of its pill and no more: a fixed slot there steals the width a long
+            // two-line club name needs, and a name that wraps to three lines in a two-line box is clipped.
+            p.centre(r, today)?.let {
+                addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, CENTRE_H_DP)))
+            }
             addView(p.teamColumn(r, false, nameSp, nameLines, nameHeight, scoreInward = true, scoreSp = scoreSp), cell(1f))
         }
 
@@ -107,7 +112,7 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
     private fun listRow(r: AmRow): View {
         val box = column()
         if (narrow) {
-            box.addView(centreLine(r, badge = true), fixed(ViewGroup.LayoutParams.MATCH_PARENT, NAME1_DP))
+            p.pill(r, today)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP)) }
             box.addView(p.teamColumn(r, true, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), grow())
             box.addView(p.teamColumn(r, false, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), grow())
             p.competition(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
@@ -118,7 +123,8 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
             val line = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                p.dayBadge(r, today)?.let { addView(it, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP)) }
+                // No pill here: it sits in the centre between the two clubs, and a row that draws it at its start as
+                // well states the same state and the same minute twice.
                 addView(clubs(r, Type.BODY, 1, NAME1_DP, Type.BODY_L), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 p.broadcast(r)?.let { addView(it, fixed(CHANNEL_DP, LINE_DP, GAP_DP)) }
             }
@@ -133,7 +139,7 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
     private fun compactRow(r: AmRow): View {
         val box = column()
         if (narrow) {
-            box.addView(centreLine(r, badge = true), fixed(ViewGroup.LayoutParams.MATCH_PARENT, NAME1_DP))
+            p.pill(r, today)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP)) }
             box.addView(p.teamColumn(r, true, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L, starSize = 32), grow())
             box.addView(p.teamColumn(r, false, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L, starSize = 32), grow())
             p.broadcast(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
@@ -143,7 +149,7 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
             val line = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                p.dayBadge(r, today)?.let { addView(it, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP)) }
+                // No pill here, for the same reason as the list row: the centre between the clubs carries it.
                 addView(clubs(r, Type.BODY, 1, NAME1_DP, Type.BODY_L), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 // Last child, so it lands on the far edge: in this layout's reading order that is the left side.
                 p.broadcast(r)?.let { addView(it, fixed(CHANNEL_DP, LINE_DP, GAP_DP)) }
@@ -155,32 +161,18 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
 
     // ---- shared pieces ----
 
-    /** Competition at the start of the card, the day badge beside it. Null when the card has neither. */
+    /** Competition at the start of the card. The day travels in the card's pill, so it is not drawn twice. */
     private fun topLine(r: AmRow): View? {
-        val comp = p.competition(r)
-        val badge = p.dayBadge(r, today)
-        if (comp == null && badge == null) return null
+        val comp = p.competition(r) ?: return null
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            if (comp != null) addView(comp, LinearLayout.LayoutParams(0, dp(ctx, LINE_DP), 1f))
-            if (badge != null) addView(badge, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP, GAP_DP))
+            addView(comp, LinearLayout.LayoutParams(0, dp(ctx, LINE_DP), 1f))
         }
-    }
-
-    /** Kickoff and the phase side by side, with the day badge in front of them when [badge] is set. */
-    private fun centreLine(r: AmRow, badge: Boolean): View = LinearLayout(ctx).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        if (badge) p.dayBadge(r, today)?.let { addView(it, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP)) }
-        addView(p.kickoff(r, Type.BODY_L).apply { gravity = Gravity.CENTER }, fixed(KICKOFF_DP, NAME1_DP, if (badge) GAP_DP else 0))
-        p.phase(r)?.let { addView(it, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP, GAP_DP)) }
     }
 
     private companion object {
         const val GAP_DP = 8
-        const val CENTRE_DP = 96
         const val CHANNEL_DP = 220
-        const val KICKOFF_DP = 88
     }
 }

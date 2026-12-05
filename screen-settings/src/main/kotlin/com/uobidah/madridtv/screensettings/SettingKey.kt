@@ -108,7 +108,10 @@ enum class SettingKey(
 enum class Destination(val part: PartId, val labelAr: String, val descAr: String) {
     FAVOURITE_TEAMS(PartId.MATCHES_TEAMS, "تعديل الفرق المفضلة", "اختيار الفرق التي تتابعها في الرئيسية"),
     SCORE_SOURCES(PartId.MATCHES_SOURCES, "تعديل مصادر النتائج", "ترتيب مصادر النتائج ومصدرها الأول"),
-    DEVICE_DIAGNOSTICS(PartId.ABOUT_DEVICE, "تشخيص الجهاز", "حالة الذاكرة والتخزين وإصدار النظام")
+    DEVICE_DIAGNOSTICS(PartId.ABOUT_DEVICE, "تشخيص الجهاز", "حالة الذاكرة والتخزين وإصدار النظام"),
+    // The prayer sounds picker lives in its own module and is built by the host; this row is the way in. It is drawn only
+    // when the host says it can back it with a panel, so a build without that wiring shows no row rather than a dead one.
+    PRAYER_SOUNDS(PartId.PRAYER_TIMES, "أصوات التنبيه", "التنبيه والأذان والإقامة لكل صلاة")
 }
 
 /** A setting with a fixed list of values. The stored value is the value's [id]. Every one is read live by the module in [reader]. */

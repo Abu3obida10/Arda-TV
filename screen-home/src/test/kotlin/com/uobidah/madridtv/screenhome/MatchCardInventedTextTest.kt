@@ -68,8 +68,9 @@ class MatchCardInventedTextTest {
     @Test
     fun aCardWithTheFeedsValuesStillPrintsTheRows() {
         val all = texts(bound("بي إن سبورت 3", "علي سعيد الكعبي", "أتلتيك بلباو"))
-        assertTrue("the commentator row must still be drawn when the feed names one: " + all, all.contains(HomeText.COMMENTATOR_LABEL))
-        assertTrue("the channel row must still be drawn when the feed names one: " + all, all.contains(HomeText.CHANNEL_LABEL))
+        // The approved card's strip reads "beIN 1 HD | المعلق: رؤوف خليف": the commentator's label carries its colon and
+        // the channel is drawn bare, with no label of its own.
+        assertTrue("the commentator label must still be drawn when the feed names one: " + all, all.any { it.startsWith(HomeText.COMMENTATOR_LABEL) })
         assertTrue("the commentator the feed named must be on the card: " + all, all.contains("علي سعيد الكعبي"))
         assertTrue("the channel the feed named must be on the card: " + all, all.contains("بي إن سبورت 3"))
         assertTrue("the opponent the feed named must be on the card: " + all, all.contains("أتلتيك بلباو"))

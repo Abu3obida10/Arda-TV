@@ -27,13 +27,38 @@ class TickerView(context: Context) : FrameLayout(context) {
     private var tagView: View? = null
     /** What the band is showing now, so its scroll position can be recognised again after a rebind or a new view. */
     private var signature: String? = null
+    /** The two pieces drawn over the reading-start end of the line, so they can be lifted while the line is not cut there. */
+    private var startCap: View? = null
+    private var startFade: View? = null
+    /** The religious line's slot: it turns to the next item every 20 seconds while the band is on screen. */
+    private var relView: android.widget.TextView? = null
+    private var relTexts: List<String> = emptyList()
+    private var relIdx = 0
+    /** How many dissolve bands this band is drawing: two per cut end, none when the line fits. */
+    internal var edgeBands = 0
+        private set
+    private val relTick = object : Runnable {
+        override fun run() {
+            val v = relView ?: return
+            if (relTexts.isEmpty()) return
+            relIdx = (relIdx + 1) % relTexts.size
+            v.text = relTexts[relIdx]
+            postDelayed(this, RELIGIOUS_MS)
+        }
+    }
+    /** The news line's own box, so a check measures it instead of the whole band. */
+    internal val newsViewport: FrameLayout get() = viewport
 
     init { layoutDirection = LAYOUT_DIRECTION_LTR; HV.clip(this) }
 
-    fun bind(entries: List<TickerEntry>, skin: HomeSkin, wDp: Float = 1218f, stale: Boolean = false, ageMs: Long? = null) {
+    /** [religious] is the line list the slot draws; production passes his eight, a render may pass its own worst case. */
+    fun bind(entries: List<TickerEntry>, skin: HomeSkin, wDp: Float = 1218f, stale: Boolean = false, ageMs: Long? = null,
+             religious: List<ReligiousLine> = Religious.LINES) {
         val W = wDp
         stop()
+        edgeBands = 0
         removeAllViews(); viewport.removeAllViews(); track.removeAllViews()
+        startCap = null; startFade = null
         val c = context
         background = HV.round(HV.withAlpha(skin.card, 0.85f), 14f, c, HV.withAlpha(skin.cardStroke, 0.5f))
         if (entries.isEmpty()) return
@@ -47,12 +72,26 @@ class TickerView(context: Context) : FrameLayout(context) {
         val noteW = 150f
         // The line ends a clear gap short of the tag: at 8 units the first headline's cut edge sat right against the
         // badge and read as the badge eating the words.
-        val vpW = if (stale) W - 8f - tagW - TAG_GAP - 12f - noteW - 8f else W - 8f - tagW - TAG_GAP - 12f
+        // The religious line keeps its own small slot at the band's left end, so the news line is never drawn over it.
+        val slot = relSlot(c, W * REL_SHARE, religious)
+        val relW = if (slot.texts.isEmpty()) 0f else slot.width + 8f
+        val vpW = (if (stale) W - 8f - tagW - TAG_GAP - 12f - noteW - 8f else W - 8f - tagW - TAG_GAP - 12f) - relW
         if (stale) {
             val note = HV.text(c, HomeText.STALE + " " + agoText(ageMs), 11f, skin.inkSoft, false)
             HV.put(this, note, 12f + vpW + 8f, 0f, noteW, H)
         }
         HV.put(this, viewport, 12f, 0f, vpW, H)
+        // A religious line turns every 20 seconds at the band's left end, in small type: a companion to the news, not a
+        // second headline. With no list nothing is drawn and the news keeps the whole width.
+        if (slot.texts.isNotEmpty()) {
+            relIdx = 0
+            relTexts = slot.texts
+            val rel = HV.text(c, slot.texts[0], slot.sp, skin.inkSoft, false, gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL)
+            HV.put(this, rel, 12f + vpW + 8f, 0f, slot.width, H)
+            relView = rel
+            removeCallbacks(relTick)
+            postDelayed(relTick, RELIGIOUS_MS)
+        }
         // A child wider than its parent is only cut at the parent's box when a clip rect says so.
         viewport.clipBounds = android.graphics.Rect(0, 0, c.dp(vpW), c.dp(H))
         entries.forEachIndexed { i, e ->
@@ -86,14 +125,20 @@ class TickerView(context: Context) : FrameLayout(context) {
         // own colour. A line that fits draws neither, so its first glyph is never dimmed.
         if (overflow > 0) {
             val band = over(skin.card, 0.85f, skin.bgBottom)
+            edgeBands = 4
             HV.put(this, cap(c, band), 12f, 6f, CLEAR, H - 12f)
             HV.put(this, fade(c, band, opaqueFirst = true), 12f + CLEAR, 6f, FADE, H - 12f)
-            HV.put(this, fade(c, band, opaqueFirst = false), 12f + vpW - CLEAR - FADE, 6f, FADE, H - 12f)
-            HV.put(this, cap(c, band), 12f + vpW - CLEAR, 6f, CLEAR, H - 12f)
+            startFade = fade(c, band, opaqueFirst = false).also { HV.put(this, it, 12f + vpW - CLEAR - FADE, 6f, FADE, H - 12f) }
+            startCap = cap(c, band).also { HV.put(this, it, 12f + vpW - CLEAR, 6f, CLEAR, H - 12f) }
         }
+        // The dissolve belongs to a line that is cut at its start edge; a line standing at its beginning is not cut there.
+        startDissolve(if (track.translationX > 0.5f) 1f else 0f)
         // Built here, not in onAttachedToWindow, so the cycle exists before the view is in a window and a test can drive it.
         arm(overflow.toFloat())
     }
+
+    /** The band's own dissolve over the reading-start end: lifted while the line is not cut there, so the first words read whole. */
+    private fun startDissolve(a: Float) { startCap?.alpha = a; startFade?.alpha = a }
 
     private fun cap(c: Context, band: Int): View = View(c).apply { setBackgroundColor(band) }
 
@@ -132,9 +177,13 @@ class TickerView(context: Context) : FrameLayout(context) {
     internal fun planForTest(): BandPlan? = plan
     internal fun animationForTest(): ValueAnimator? = anim
     internal fun tagForTest(): View? = tagView
+    /** How opaque the band's own dissolve is over the reading-start end of the line, where the first headline begins. */
+    internal fun startDissolveAlphaForTest(): Float = startFade?.alpha ?: 0f
     /** How far the line has to travel to be read to its end: zero when it fits the band. */
     internal fun overflowForTest(): Float = overflow.toFloat()
     internal fun viewportForTest(): View = viewport
+    /** What a detached band does on its way out: save its place and stop. A test has no window to detach from. */
+    internal fun stopForTest() = stop()
 
     /** True when the line is longer than the band and so scrolls. */
     val scrolls: Boolean get() = overflow > 0
@@ -191,7 +240,11 @@ class TickerView(context: Context) : FrameLayout(context) {
             interpolator = LinearInterpolator()
             repeatCount = ValueAnimator.INFINITE
             repeatMode = ValueAnimator.RESTART
-            addUpdateListener { track.translationX = it.animatedValue as Float }
+            addUpdateListener {
+                val tx = it.animatedValue as Float
+                track.translationX = tx
+                startDissolve(if (tx > 0.5f) 1f else 0f)
+            }
         }
         // A rebind on a view that is already in the window has no attach to start it.
         if (isAttachedToWindow) runBand()
@@ -200,18 +253,19 @@ class TickerView(context: Context) : FrameLayout(context) {
     override fun onDetachedFromWindow() { stop(); super.onDetachedFromWindow() }
 
     private fun stop() {
+        removeCallbacks(relTick)
         // Save before the animation goes: a rebind and a detached view both come through here.
         signature?.let { sig -> if (overflow > 0) TickerState.save(sig, track.translationX) }
         anim?.cancel(); anim = null
     }
 
     /** What the band is showing, in one string: the same band keeps its place, a new one starts at the beginning. */
-    private fun signatureOf(entries: List<TickerEntry>): String = entries.joinToString("\u0001") { e ->
+    private fun signatureOf(entries: List<TickerEntry>): String = entries.firstOrNull()?.let { e ->
         when (e) {
             is TickerEntry.Headline -> "H" + e.title
-            is TickerEntry.Match -> "M" + e.home + "|" + e.away + "|" + e.status + "|" + e.homeScore + "|" + e.awayScore
+            is TickerEntry.Match -> "M" + e.home + "|" + e.away
         }
-    }
+    }.orEmpty()
 
     companion object {
         const val H = 50f
@@ -238,4 +292,34 @@ object TickerState {
 
     /** The saved position when the same band is coming back, 0 when it is a different one. */
     @Synchronized fun take(sig: String): Float = if (sig == signature) offset else 0f
+
+    /** Forget the place kept for the process, so a test starts from a known band and not from the last one's. */
+    @Synchronized fun forget() { signature = null; offset = 0f }
+}
+
+/** Twenty seconds a line, as he asked, and the share of the band the religious slot may take before its type shrinks. */
+private const val RELIGIOUS_MS = 20000L
+private const val REL_SHARE = 0.34f
+
+/** The type size, the width and the lines of the religious slot. */
+private class RelSlot(val sp: Float, val width: Float, val texts: List<String>)
+
+/**
+ * The widest religious line at the largest type from 10sp down that fits the width it is allowed. Measured on the text
+ * itself, so a long line shrinks instead of being cut, and the slot keeps one width for every line it will show.
+ */
+private fun relSlot(c: android.content.Context, capDp: Float, lines: List<ReligiousLine>): RelSlot {
+    val texts = lines.map { it.drawn() }
+    if (texts.isEmpty()) return RelSlot(10f, 0f, emptyList())
+    val d = c.resources.displayMetrics.density
+    fun natural(s: String, sp: Float): Float {
+        val v = HV.text(c, s, sp, android.graphics.Color.GRAY)
+        v.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        return v.measuredWidth / d
+    }
+    for (sp in floatArrayOf(10f, 9.5f, 9f, 8.5f, 8f)) {
+        val w = texts.maxOf { natural(it, sp) }
+        if (w <= capDp) return RelSlot(sp, w, texts)
+    }
+    return RelSlot(8f, capDp, texts)
 }

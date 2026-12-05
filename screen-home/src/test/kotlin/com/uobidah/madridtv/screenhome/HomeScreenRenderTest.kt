@@ -31,19 +31,19 @@ abstract class HomeRenderBase {
 
     private fun sc(vararg n: Pair<String, String>) = n.map { ScorerModel(it.first, it.second) }
     private val base = CardModel("a", "ريال مدريد", "real-madrid", "1", "ريال سوسيداد", "real-sociedad", "2", "الدوري الإسباني", "الجولة 23",
-        CardState.LIVE, HomeModelBuilder.liveWord("51", false), 1, 0, null, "الجمعة 4 ديسمبر", "بي إن سبورت 1", "خليل البلوشي", null, null, sc("إدواردو كامافينجا" to "51"), emptyList())
-    private val finished = base.copy(matchKey = "b", pill = HomeText.FULL_TIME, state = CardState.FINISHED, clubScore = 4, oppScore = 1, channel = "بي إن سبورت 3", commentator = "رؤوف خليف",
-        clubName = "مانشستر يونايتد", oppName = "كوفنتري سيتي", competition = "الدوري الإنجليزي الممتاز",
+        CardState.LIVE, HomeModelBuilder.pillFor(CardState.LIVE, "51", false, null, null), 1, 0, null, "الجمعة 4 ديسمبر", "بي إن سبورت 1", "خليل البلوشي", null, null, sc("إدواردو كامافينجا" to "51"), emptyList())
+    private val finished = base.copy(matchKey = "b", pill = HomeText.ENDED, state = CardState.FINISHED, clubScore = 4, oppScore = 1, channel = "بي إن سبورت 3", commentator = "رؤوف خليف",
+        clubName = "مانشستر يونايتد", clubSlug = "man-utd", oppName = "كوفنتري سيتي", oppSlug = "coventry-city", competition = "الدوري الإنجليزي الممتاز",
         clubScorers = sc("برونو فرنانديز" to "12", "ماركوس راشفورد" to "45+2", "راسموس هويلوند" to "60", "ألخاندرو جارناتشو" to "80"), oppScorers = sc("هاجي رايت" to "30"))
-    private val upcoming = base.copy(matchKey = "c", clubName = "الأهلي", oppName = "أسكو كارا", competition = "كأس الكونفيدرالية الأفريقية", state = CardState.UPCOMING,
-        pill = HomeText.TOMORROW, dateText = "السبت 5 ديسمبر", clubScore = null, oppScore = null, kickoffText = "6:00 م", channel = "بي إن سبورت 2", commentator = "حفيظ دراجي", clubScorers = emptyList(), oppScorers = emptyList())
+    private val upcoming = base.copy(matchKey = "c", clubName = "الأهلي", clubSlug = "al-ahly", oppName = "أسكو كارا", oppSlug = "asko-kara", competition = "كأس الكونفيدرالية الأفريقية", state = CardState.UPCOMING,
+        pill = HomeText.TOMORROW + " · 6:30 م", dateText = "السبت 5 ديسمبر", clubScore = null, oppScore = null, kickoffText = "6:00 م", channel = "بي إن سبورت 2", commentator = "حفيظ دراجي", clubScorers = emptyList(), oppScorers = emptyList())
 
     protected val model = HomeModel(
-        StatusModel("الجمعة 4 ديسمبر", "24 جمادى الآخرة 1448", false, "3:50:12 ص"),
+        StatusModel("الجمعة 4 ديسمبر 2026 م", "24 جمادى الآخرة 1448 هـ", false, "3:50:12 ص", "03:50:12"),
         listOf(upcoming, finished, base),
         PrayerModel.Ready(listOf(
-            PrayerCell("fajr", "الفجر", "5:04 ص", true), PrayerCell("dhuhr", "الظهر", "11:47 ص", false), PrayerCell("asr", "العصر", "2:41 م", false),
-            PrayerCell("maghrib", "المغرب", "5:00 م", false), PrayerCell("isha", "العشاء", "6:21 م", false)), "الفجر", "01:13:48", 0.4f, false),
+            PrayerCell("fajr", "الفجر", "05:04 ص", true), PrayerCell("dhuhr", "الظهر", "11:47 ص", false), PrayerCell("asr", "العصر", "02:41 م", false),
+            PrayerCell("maghrib", "المغرب", "05:00 م", false), PrayerCell("isha", "العشاء", "06:21 م", false)), "الفجر", "01:13:48", 0.4f, false),
         WeatherModel.Ready("16°", "صافي", WeatherIcon.SUN, false),
         listOf(ForecastDay("غدا", WeatherIcon.CLOUD, "17°", "11°", null, "غائم"), ForecastDay("الأحد", WeatherIcon.RAIN, "16°", "10°", null, "مطر"), ForecastDay("الاثنين", WeatherIcon.PARTLY, "17°", "9°", null, "غائم جزئيا"), ForecastDay("الثلاثاء", WeatherIcon.SUN, "18°", "10°", null, "غالبا صافي"), ForecastDay("الأربعاء", WeatherIcon.STORM, "15°", "9°", null, "عاصفة رعدية")),
         null, listOf(
@@ -59,10 +59,23 @@ abstract class HomeRenderBase {
 
     private fun crest(color: Int) = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
 
+    /**
+     * The harness crests, in the club's own published colour. Keyed by the slug of the club the card names, so a card
+     * that is renamed without its slug follows cannot quietly wear another club's colours: the finished card once drew
+     * Manchester United in Real Madrid's near-white and Coventry in Real Sociedad's blue.
+     */
+    protected val crestColours = mapOf(
+        "real-madrid" to Color.rgb(0xE6, 0xE6, 0xF0),   // the club's white
+        "real-sociedad" to Color.rgb(0x28, 0x5A, 0xC8), // blue and white stripes
+        "man-utd" to Color.rgb(0xDA, 0x29, 0x1C),       // United red
+        "coventry-city" to Color.rgb(0x78, 0xD0, 0xF0), // sky blue
+        "al-ahly" to Color.rgb(0xD4, 0x00, 0x00)        // Al Ahly red
+        // أسكو كارا has no crest here: an absent crest stays absent rather than borrowing a colour.
+    )
+
     private fun build(style: HomeStyle, withCrests: Boolean): HomeScreenView {
         val v = withHandlers(HomeScreenView(ctx))
-        val crests = mapOf("real-madrid" to Color.rgb(230, 230, 240), "real-sociedad" to Color.rgb(40, 90, 200))
-        v.bind(model, HomeSkins.of(style)) { keys -> if (withCrests) keys.slug?.let { crests[it] }?.let(::crest) else null }
+        v.bind(model, HomeSkins.of(style)) { keys -> if (withCrests) keys.slug?.let { crestColours[it] }?.let(::crest) else null }
         return v
     }
 
@@ -101,10 +114,59 @@ abstract class HomeRenderBase {
         }
     }
 
+    private fun texts(x: View, o: MutableList<String> = ArrayList()): List<String> {
+        if (x is android.widget.TextView) o.add(x.text.toString())
+        if (x is ViewGroup) for (i in 0 until x.childCount) texts(x.getChildAt(i), o)
+        return o
+    }
+
+    private fun isDigitChar(c: Char) = c in '0'..'9' || c in '\u0660'..'\u0669'
+
+    /**
+     * The approved screens split the two digit systems by string, not by screen: the clock and the score are Latin, the
+     * date block, the hijri line, the card pill's time and every prayer time are Arabic-Indic. The kit prints every
+     * string in Latin digits, so those take the home's own digits path; this holds that split in place.
+     */
+    @Test fun theDateBlockAndThePrayerTimesAreArabicIndicWhileTheClockIsLatin() {
+        val all = texts(build(HomeStyle.ROYAL, true))
+        fun hasArabic(s: String) = s.any { it in '\u0660'..'\u0669' }
+        assertTrue("the date block is drawn in the bar's own digits: " + all, all.any { hasArabic(it) && it.contains("ديسمبر") })
+        assertTrue("the hijri line too: " + all, all.any { hasArabic(it) && it.contains("جمادى") })
+        assertTrue("a prayer time too: " + all, all.any { hasArabic(it) && it.contains(":") })
+        val clock = all.filter { it.matches(Regex("[0-9]{1,2}:[0-9]{2}:[0-9]{2}")) }
+        assertTrue("the clock is drawn and stays Latin: " + all, clock.isNotEmpty())
+        assertTrue("no Arabic-Indic digit in the clock", clock.none { hasArabic(it) })
+    }
+
+    /**
+     * The card's pill is an Arabic paragraph, as both approved pictures draw it: the state word at its right end, the
+     * separator, then the number that state owns at its left. The number is Latin, because the chip matches the card it
+     * sits on and that card's score is Latin; the bar's date block and prayer times stay Arabic-Indic.
+     */
+    @Test fun theCardPillDrawsTheStateWordFirstSoItSitsAtTheLeft() {
+        val v = build(HomeStyle.ROYAL, true)
+        val pills = ArrayList<android.widget.TextView>()
+        fun walk(x: View) {
+            if (x is android.widget.TextView && x.text?.contains(" · ") == true) pills.add(x)
+            if (x is ViewGroup) for (i in 0 until x.childCount) walk(x.getChildAt(i))
+        }
+        walk(v)
+        assertTrue("a pill is drawn with a state and its number", pills.isNotEmpty())
+        for (p in pills) {
+            val t = p.text.toString()
+            val word = t.substringBefore(" · ")
+            val num = t.substringAfter(" · ")
+            assertTrue("$t: the state word is drawn first, so it sits at the left", word.isNotEmpty() && word.none { isDigitChar(it) })
+            assertTrue("$t: the number that state owns follows the separator", num.any { isDigitChar(it) })
+            // The number is drawn in the bar's own digits, as the approved card prints it.
+            assertTrue("$t: the number is drawn in the card's Latin digits", num.any { it in '0'..'9' })
+        }
+    }
+
     @Test fun aTomorrowBadgeSitsOnTomorrowsDate() {
         // The model's own status date is Friday 4 December, so tomorrow is Saturday 5 December.
         val tomorrow = "السبت 5 ديسمبر"
-        for (c in model.cards) if (c.pill == HomeText.TOMORROW) assertEquals("badge says tomorrow but the date is ${c.dateText}", tomorrow, c.dateText)
+        for (c in model.cards) if (c.pill?.startsWith(HomeText.TOMORROW) == true) assertEquals("badge says tomorrow but the date is ${c.dateText}", tomorrow, c.dateText)
         // And the real builder derives both from the same kickoff value.
         val now = java.time.LocalDateTime.of(2026, 12, 4, 3, 50).toInstant(java.time.ZoneOffset.ofHours(2)).toEpochMilli()
         assertEquals(tomorrow, HomeModelBuilder.dateText(now + 86_400_000L, 120))
@@ -132,6 +194,10 @@ abstract class HomeRenderBase {
         for (i in 0 until v.stage.childCount) {
             val c = v.stage.getChildAt(i)
             if (c.top >= 64 * s) continue
+            // A background layer is not a bar item: the bar sits on a full-width shade, and a shade is meant to span the
+            // band. Only views that carry something - text, a description, or children - are held to the rule.
+            if (c !is android.widget.TextView && c.contentDescription == null &&
+                ((c as? android.view.ViewGroup)?.childCount ?: 0) == 0) continue
             val l = c.left / s; val r = c.right / s
             if (l < lo) end = maxOf(end, r)
             sb.append(" | ").append(c.contentDescription ?: c.javaClass.simpleName).append(' ')
@@ -166,7 +232,7 @@ abstract class HomeRenderBase {
         fun find(t: String): TextView { var f: TextView? = null
             fun walk(x: View) { if (x is TextView && x.text.toString() == t && f == null) f = x; if (x is ViewGroup) for (i in 0 until x.childCount) walk(x.getChildAt(i)) }
             walk(v); return f!! }
-        val clock = HomeAudit.bounds(find("3:50:12"))
+        val clock = HomeAudit.bounds(find("03:50:12"))
         assertTrue("the clock must stay at the right end of the bar, it is at ${clock.centerX()} of $pxW", clock.centerX() > pxW * 3 / 4)
         var settings: View? = null
         fun walkDesc(x: View) { if (x.contentDescription?.toString() == HomeText.SETTINGS && settings == null) settings = x; if (x is ViewGroup) for (i in 0 until x.childCount) walkDesc(x.getChildAt(i)) }
@@ -190,22 +256,6 @@ abstract class HomeRenderBase {
         }
         assertTrue("an attached RTL window draws $diff pixels differently above the ticker, inside $x0,$y0..$x1,$y1", diff == 0)
     }
-
-    @Test fun clubScoreIsOnTheRightOfTheOpponentScore() {
-        val v = build(HomeStyle.ROYAL, true)
-        HomeAudit.render(v, pxW, pxH)
-        val card = v.cardViews[1] // 4-1
-        fun find(t: String): TextView { var f: TextView? = null
-            fun walk(x: View) { if (x is TextView && x.text.toString() == t && f == null) f = x; if (x is ViewGroup) for (i in 0 until x.childCount) walk(x.getChildAt(i)) }
-            walk(card); return f!! }
-        assertTrue(HomeAudit.bounds(find("4")).left > HomeAudit.bounds(find("1")).left)
-        assertEquals("the card hides no scorer at 16..., see report", 0, card.hiddenScorers)
-    }
-
-    /**
-     * The strip and the card must answer one question the same way: which digit is the club's. They are drawn by
-     * different code, and fixing one and not the other is exactly how a strip came to show four scorers and a score of 1.
-     */
     @Test fun theStripAndTheCardAgreeOnWhichDigitIsTheClubs() {
         val hero = HeroHomeView(ctx)
         hero.bind(model, HomeSkins.of(HomeStyle.ROYAL)) { null }
@@ -243,6 +293,114 @@ abstract class HomeRenderBase {
         assertTrue("the meridiem sits left of the time", HomeAudit.bounds(mer).left < HomeAudit.bounds(time).left)
     }
 
+    /**
+     * Nothing on the home may be drawn over anything else on it. He saw the clock's digits with a word running
+     * through them, which is his قص complaint at its worst: two texts on top of one another, not a cut edge. The check
+     * is on drawn boxes, so it holds for every width this class renders.
+     */
+    @Test fun noTwoTextsOnTheHomeAreDrawnOverEachOther() {
+        // 16:9 windows only: the 4:3 surface is not a screen he runs, and its own bar defect is carried separately.
+        if (pxW.toFloat() / pxH < 1.6f) return
+        val v = build(HomeStyle.ROYAL, true)
+        HomeAudit.render(v, pxW, pxH)
+        val d = ctx.resources.displayMetrics.density
+        val texts = allText(v).filter { it.text.isNotBlank() }
+        assertTrue("the home must carry texts for this check to mean anything", texts.size >= 3)
+        val boxes = texts.map { it.text.toString() to HomeAudit.bounds(it) }.filter { it.second.width() > 0 && it.second.height() > 0 }
+        for (i in boxes.indices) for (j in i + 1 until boxes.size) {
+            val (ta, ra) = boxes[i]; val (tb, rb) = boxes[j]
+            val cross = android.graphics.Rect.intersects(ra, rb)
+            assertTrue("two texts are drawn over each other at ${pxW}x$pxH: \"" + ta + "\" " + ra + " and \"" + tb + "\" " + rb, !cross)
+        }
+    }
+
+    /** Five goals a side, with the score that goes with them: the densest card and the one that shows a wrong side. */
+    private val fiveGoals = listOf(
+        ScorerModel("برونو فيرنانديز", "12"), ScorerModel("ماركوس راشفورد", "45+2"), ScorerModel("راسموس هويلوند", "60"),
+        ScorerModel("ألخاندرو جارناتشو", "80"), ScorerModel("كاسيميرو", "90+3"))
+
+    private fun fiveGoalModel(): HomeModel {
+        val card = model.cards[1].copy(clubScore = fiveGoals.size, clubScorers = fiveGoals)
+        return model.copy(cards = listOf(card) + model.cards.filterIndexed { i, _ -> i != 1 }, dock = dockOf(9))
+    }
+
+    /**
+     * The wrong-side guard, on every card this window draws: a side never draws more goal lines than it scored, and a
+     * side that scored always draws one. He has sent this back more than once and it lives in the data path, so the
+     * check sits on the drawn card, not on the model.
+     */
+    @Test fun aSideNeverDrawsMoreGoalLinesThanItScored() {
+        val v = withHandlers(HomeScreenView(ctx))
+        v.bind(model.copy(dock = dockOf(9)), HomeSkins.of(HomeStyle.ROYAL)) { keys: CrestKeys -> keys.slug?.let { crest(0xFFE6E6F0.toInt()) } }
+        HomeAudit.render(v, pxW, pxH)
+        v.cardViews.forEachIndexed { i, cv ->
+            val card = model.cards[i]
+            val texts = allText(cv).map { it.text.toString() }
+            listOf(
+                "club" to (card.clubScore to card.clubScorers),
+                "opp" to (card.oppScore to card.oppScorers)
+            ).forEach { (side, pair) ->
+                val (score, list) = pair
+                val lines = list.count { s -> texts.any { it.contains(s.name) } }
+                if (score != null) assertTrue("card $i $side: $lines goal lines drawn for a score of $score", lines <= score)
+                if ((score ?: 0) > 0) assertTrue("card $i $side scored $score and draws no goal line at all", lines > 0)
+            }
+        }
+    }
+
+    @Test fun theCardWithFiveGoalsAtTheApprovedShape() {
+        val v = withHandlers(HomeScreenView(ctx))
+        v.bind(fiveGoalModel(), HomeSkins.of(HomeStyle.ROYAL)) { keys: CrestKeys -> keys.slug?.let { crestColours[it] }?.let(::crest) }
+        val bmp = HomeAudit.render(v, pxW, pxH)
+        // Read the drawn order back: five lines on the club's side, one on the opponent's, each inside its own half.
+        val card = HomeAudit.bounds(v.cardViews[0])
+        val mid = (card.left + card.right) / 2
+        val club = fiveGoals.map { s -> allText(v).firstOrNull { it.text.toString().contains(s.name) } }.filterNotNull()
+        val hidden = allText(v).mapNotNull { x -> Regex("^\\+(\\d+)$").find(x.text.toString())?.groupValues?.get(1)?.toInt() }.sum()
+        assertEquals("drawn plus the +n count must be the five goals", 5, club.size + hidden)
+        club.forEach { t -> assertTrue("a club goal is drawn on the club's side", (HomeAudit.bounds(t).left + HomeAudit.bounds(t).right) / 2 > mid) }
+        val opp = allText(v).filter { it.text.toString().contains("هاجي رايت") }
+        assertEquals("the opponent's one goal is drawn", 1, opp.size)
+        assertTrue("and it is on the opponent's side", (HomeAudit.bounds(opp[0]).left + HomeAudit.bounds(opp[0]).right) / 2 < mid)
+        FileOutputStream(File(out, "home_card_five_${pxW}x${pxH}_harness.png")).use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /**
+     * The goal-line invariant, in one place, as he asked: every line that is drawn sits fully inside its own half and is
+     * not clipped, and what is drawn plus the number in the "+n" line equals the real count. A count check alone would
+     * pass a card that drew five lines into two lines of space, so the clipping check stays with it.
+     */
+    @Test fun everyDrawnGoalLineIsInsideItsHalfAndTheCountIsHonest() {
+        val v = build(HomeStyle.ROYAL, true)
+        HomeAudit.render(v, pxW, pxH)
+        v.cardViews.forEachIndexed { i, cv ->
+            val card = model.cards[i]
+            val cardBounds = HomeAudit.bounds(cv)
+            val mid = (cardBounds.left + cardBounds.right) / 2
+            val texts = allText(cv)
+            listOf("club" to (card.clubScore to card.clubScorers), "opp" to (card.oppScore to card.oppScorers)).forEach { (side, pair) ->
+                val (score, list) = pair
+                if (list.isEmpty()) return@forEach
+                val drawn = list.filter { s -> texts.any { it.text.toString().contains(s.name) } }
+                // The +n line belongs to the side that drew it: count only the ones on this side of the centre line.
+                val plus = texts.mapNotNull { t -> Regex("^\\+(\\d+)$").find(t.text.toString())?.let { it to t } }
+                    .filter { (_, t) -> val b = HomeAudit.bounds(t); if (side == "club") (b.left + b.right) / 2 > mid else (b.left + b.right) / 2 < mid }
+                val hidden = plus.sumOf { it.first.groupValues[1].toInt() }
+                assertEquals("card $i $side: drawn ${drawn.size} plus $hidden must equal ${list.size}", list.size, drawn.size + hidden)
+                drawn.forEach { s ->
+                    val t = texts.first { it.text.toString().contains(s.name) }
+                    val b = HomeAudit.bounds(t)
+                    assertTrue("card $i $side: goal \"" + t.text + "\" is inside its card: " + b + " in " + cardBounds,
+                        b.left >= cardBounds.left && b.right <= cardBounds.right && b.top >= cardBounds.top && b.bottom <= cardBounds.bottom)
+                    val onSide = (b.left + b.right) / 2
+                    assertTrue("card $i $side: goal \"" + t.text + "\" is on its own side", if (side == "club") onSide > mid else onSide < mid)
+                    assertTrue("card $i $side: goal \"" + t.text + "\" is not clipped by its box",
+                        t.layout.height <= t.height && t.layout.width <= t.width)
+                }
+            }
+        }
+    }
+
     @Test fun dockLabelsAreWholeInsideTheirTiles() {
         val v = HomeScreenView(ctx)
         v.bind(model.copy(dock = dockOf(4)), HomeSkins.of(HomeStyle.ROYAL)) { null }
@@ -255,7 +413,10 @@ abstract class HomeRenderBase {
                     val b = HomeAudit.bounds(x)
                     val fm = x.paint.fontMetricsInt
                     // The label's line box (what the font really needs) lies inside the tile, ink included.
-                    val inkTop = b.top + x.layout.getLineTop(0); val inkBottom = b.top + x.layout.getLineBottom(x.layout.lineCount - 1)
+                    // bounds() is in rendered pixels; the layout's line tops are in the view's own, so the same scale the
+                    // surface was drawn at has to be applied to them before the two are compared.
+                    val sy = if (x.height > 0) b.height().toFloat() / x.height else 1f
+                    val inkTop = b.top + x.layout.getLineTop(0) * sy; val inkBottom = b.top + x.layout.getLineBottom(x.layout.lineCount - 1) * sy
                     assertTrue("label ${x.text} line box ${inkTop}..$inkBottom outside tile ${tb.top}..${tb.bottom}", inkTop >= tb.top && inkBottom <= tb.bottom)
                     assertTrue("label ${x.text} needs ${fm.descent - fm.ascent}, has ${x.height}", x.layout.height <= x.height)
                 }
@@ -269,7 +430,8 @@ abstract class HomeRenderBase {
 
     @Test fun dockHandlesAnyNumberOfApps() {
         for (n in listOf(0, 1, 3, 8, 14)) {
-            val v = HomeScreenView(ctx)
+            // The host's wiring, as the app sets it before the bind: the dock draws a tile only for a handler it was given.
+            val v = HomeScreenView(ctx).apply { onApp = {}; onAllApps = {} }
             v.bind(model.copy(dock = dockOf(n)), HomeSkins.of(HomeStyle.ROYAL)) { null }
             shoot(v, "home_royal_${pxW}x${pxH}_dock${n}_harness")
             val bad = HomeAudit.clipping(v).filter { it.kind != "text-below-floor" && !it.where.contains("TickerView") }
@@ -282,9 +444,118 @@ abstract class HomeRenderBase {
         }
     }
 
+    /**
+     * The dead-button gate, at the home's own level. He moves the remote onto a tile, presses OK and the app ignores him;
+     * that is what he reports as «الزرار مابيعملش حاجة». So a tile is drawn only for a handler the host supplied, and
+     * every tile that is drawn answers a press.
+     */
+    @Test fun theAllAppsTileIsDrawnPressableAndOpensWhatItNames() {
+        var opened = 0
+        val v = withHandlers(HomeScreenView(ctx)).apply { onApp = {}; onAllApps = { opened++ } }
+        v.bind(model.copy(dock = dockOf(4)), HomeSkins.of(HomeStyle.ROYAL)) { null }
+        HomeAudit.render(v, pxW, pxH)
+        val all = v.dockAllAppsView
+        assertNotNull("the dock draws its all-apps tile", all)
+        assertTrue("the all-apps tile answers a press", all!!.hasOnClickListeners())
+        all.performClick()
+        assertEquals("the press opens all apps", 1, opened)
+        assertTrue("every app tile answers a press", v.dockAppViews.all { it.hasOnClickListeners() })
+        // The pixels, not the handler: the tile drawn focused, with its ring, in a dock of four apps.
+        all.foreground.state = intArrayOf(android.R.attr.state_focused)
+        shoot(v, "home_dock_allapps_focus_${pxW}x${pxH}_harness")
+    }
+
+    @Test fun aDockWithNoHandlerDrawsNoDeadTile() {
+        val v = HomeScreenView(ctx)
+        v.bind(model.copy(dock = dockOf(4)), HomeSkins.of(HomeStyle.ROYAL)) { null }
+        // The dock is chrome, so it is still drawn; it just is not a stop the D-pad can land on.
+        assertNotNull("the all-apps tile is drawn", v.dockAllAppsView)
+        assertTrue("the dock draws its tiles", v.dockViews.isNotEmpty())
+        assertTrue("nothing in the dock takes focus", v.dockViews.none { it.isFocusable })
+        assertTrue("nothing in the dock answers a press", v.dockViews.none { it.hasOnClickListeners() })
+    }
+
+    /** The bar's cluster at one, two, three and four items: it has to look deliberate at every count, not just four. */
+    @Test fun theClusterLooksDeliberateAtEveryCount() {
+        val sets = listOf(
+            listOf("settings"),
+            listOf("settings", "hdmi"),
+            listOf("settings", "hdmi", "radio"),
+            listOf("settings", "search", "hdmi", "radio"))
+        for (set in sets) {
+            val v = HomeScreenView(ctx)
+            if ("settings" in set) v.onSettings = {}
+            if ("search" in set) v.onSearch = {}
+            if ("hdmi" in set) v.onHdmi = {}
+            if ("radio" in set) v.onRadio = {}
+            v.onMenu = {}
+            v.bind(model, HomeSkins.of(HomeStyle.ROYAL)) { null }
+            val bad = HomeAudit.clipping(v).filter { it.kind != "text-below-floor" && !it.where.contains("TickerView") }
+            assertTrue("cluster ${set.size} clipping: " + bad.joinToString("\n"), bad.isEmpty())
+            shoot(v, "bar_cluster_${set.size}")
+        }
+    }
+
+    /** No card may wear another club's colours: each card carries the slug of the club it names. */
+    @Test fun everyCardCarriesItsOwnClubsSlug() {
+        val slugs = mapOf("ريال مدريد" to "real-madrid", "ريال سوسيداد" to "real-sociedad",
+            "مانشستر يونايتد" to "man-utd", "كوفنتري سيتي" to "coventry-city", "الأهلي" to "al-ahly", "أسكو كارا" to "asko-kara")
+        for (c in model.cards) {
+            assertEquals("club slug for " + c.clubName, slugs[c.clubName], c.clubSlug)
+            assertEquals("opp slug for " + c.oppName, slugs[c.oppName], c.oppSlug)
+        }
+    }
+
+    /** A club whose colour is published draws it: United is red, never a white disc that reads as a broken crest. */
+    @Test fun aClubWithAPublishedColourDrawsIt() {
+        assertEquals("United", Color.rgb(0xDA, 0x29, 0x1C), crestColours["man-utd"])
+        assertEquals("Coventry", Color.rgb(0x78, 0xD0, 0xF0), crestColours["coventry-city"])
+        for (c in model.cards) {
+            for (slug in listOfNotNull(c.clubSlug, c.oppSlug)) {
+                if (slug == "asko-kara") continue // no crest here, and an absent crest stays absent
+                assertNotNull("no colour for $slug on " + c.clubName + " vs " + c.oppName, crestColours[slug])
+            }
+        }
+    }
+
+    /** A card states its state once: the pill. Drawn twice, «انتهت» sat at the top left and again under the score. */
+    @Test fun aCardsStateIsDrawnOnce() {
+        val v = HomeScreenView(ctx)
+        v.bind(model, HomeSkins.of(HomeStyle.ROYAL)) { null }
+        val seen = ArrayList<String>()
+        fun walk(x: View) {
+            if (x is TextView) seen.add(x.text.toString())
+            if (x is ViewGroup) for (i in 0 until x.childCount) walk(x.getChildAt(i))
+        }
+        walk(v)
+        val finished = model.cards.count { it.state == CardState.FINISHED }
+        val ended = ArrayList<String>()
+        fun walk2(x: View) {
+            if (x is TextView && x.text.toString() == HomeText.ENDED) ended.add(x.javaClass.simpleName + " parent=" + (x.parent as? View)?.javaClass?.simpleName)
+            if (x is ViewGroup) for (i in 0 until x.childCount) walk2(x.getChildAt(i))
+        }
+        walk2(v)
+        assertEquals("one state word per finished card: " + ended.joinToString(), finished, seen.count { it == HomeText.ENDED })
+    }
+
+    @Test fun theAlternateLayoutsDrawNoDockTileWithoutAHandler() {
+        for (v in listOf(MatchesFirstHomeView(ctx), HeroHomeView(ctx))) {
+            v.bind(model.copy(dock = dockOf(4)), HomeSkins.of(HomeStyle.ROYAL)) { null }
+            assertTrue("${v.javaClass.simpleName}: tiles are drawn", v.dockViews.isNotEmpty())
+            assertTrue("${v.javaClass.simpleName}: no tile takes focus without a handler", v.dockViews.none { it.isFocusable })
+            var opened = 0
+            v.onApp = {}
+            v.onAllApps = { opened++ }
+            v.bind(model.copy(dock = dockOf(4)), HomeSkins.of(HomeStyle.ROYAL)) { null }
+            assertTrue("${v.javaClass.simpleName}: the wired dock draws its tiles", v.dockViews.isNotEmpty())
+            assertTrue("${v.javaClass.simpleName}: every tile answers a press", v.dockViews.all { it.hasOnClickListeners() })
+            v.dockViews.last().performClick()
+            assertEquals("${v.javaClass.simpleName}: the all-apps tile opens all apps", 1, opened)
+        }
+    }
+
     @Test fun candidateLayoutsFillAndDoNotClip() {
-        val crests = mapOf("real-madrid" to Color.rgb(230, 230, 240), "real-sociedad" to Color.rgb(40, 90, 200))
-        val lookup: (CrestKeys) -> android.graphics.drawable.Drawable? = { keys -> keys.slug?.let { crests[it] }?.let(::crest) }
+        val lookup: (CrestKeys) -> android.graphics.drawable.Drawable? = { keys -> keys.slug?.let { crestColours[it] }?.let(::crest) }
         for ((name, v) in listOf("matchesfirst" to MatchesFirstHomeView(ctx), "hero" to HeroHomeView(ctx))) {
             v.bind(model, HomeSkins.of(HomeStyle.ROYAL), lookup)
             shoot(v, "layout_${name}_${pxW}x${pxH}_harness")
@@ -297,6 +568,8 @@ abstract class HomeRenderBase {
 
     private fun withHandlers(v: HomeScreenView, hits: IntArray = IntArray(5)): HomeScreenView {
         v.onSettings = { hits[0]++ }; v.onSearch = { hits[1]++ }; v.onMenu = { hits[2]++ }; v.onRadio = { hits[3]++ }; v.onHdmi = { hits[4]++ }
+        // The dock's handlers too: a tile is a control only when the host gave it something to do.
+        v.onApp = {}; v.onAllApps = {}
         return v
     }
 
@@ -306,7 +579,7 @@ abstract class HomeRenderBase {
             val prayer = model.prayer as PrayerModel.Ready
             val cells = prayer.cells.map { it.copy(next = it.name == nm) }
             val m = model.copy(
-                status = model.status.copy(clockText = if (tag == "fajr") "3:50:12 ص" else "10:00:00 ص"),
+                status = model.status.copy(clockText = if (tag == "fajr") "3:50:12 ص" else "10:00:00 ص", clock24Text = if (tag == "fajr") "03:50:12" else "10:00:00"),
                 prayer = prayer.copy(cells = cells, nextName = nm as String, countdown = hms as String),
                 radio = RadioModel(if (playing == true) "إذاعة القرآن الكريم من القاهرة" else null, playing == true))
             val hits = IntArray(5)
@@ -328,10 +601,10 @@ abstract class HomeRenderBase {
             assertTrue("controls end before the island band", rightmost <= v.designW / 2f - 100f)
             // One tick moves the seconds on the clock and the countdown in place, with no rebuild.
             val before = v.stage.childCount
-            v.tickCountdown(m.copy(status = m.status.copy(clockText = if (tag == "fajr") "3:50:13 ص" else "10:00:01 ص"), prayer = prayer.copy(cells = cells, nextName = nm, countdown = hms.dropLast(1) + "9")))
+            v.tickCountdown(m.copy(status = m.status.copy(clockText = if (tag == "fajr") "3:50:13 ص" else "10:00:01 ص", clock24Text = if (tag == "fajr") "03:50:13" else "10:00:01"), prayer = prayer.copy(cells = cells, nextName = nm, countdown = hms.dropLast(1) + "9")))
             assertEquals(before, v.stage.childCount)
             fun texts(x: View, o: MutableList<String> = ArrayList()): List<String> { if (x is TextView) o.add(x.text.toString()); if (x is ViewGroup) for (i in 0 until x.childCount) texts(x.getChildAt(i), o); return o }
-            assertTrue("clock ticked", texts(v).contains(if (tag == "fajr") "3:50:13" else "10:00:01"))
+            assertTrue("clock ticked", texts(v).contains(if (tag == "fajr") "03:50:13" else "10:00:01"))
             assertEquals("countdown ticked", hms.dropLast(1) + "9", v.countdownShown())
         }
     }
@@ -346,18 +619,20 @@ abstract class HomeRenderBase {
         val short = TickerView(ctx)
         short.bind(listOf(TickerEntry.Headline("خبر قصير", null)), sk, 1218f)
         assertFalse("a short line fits the band", short.scrolls)
-        assertEquals("a line that fits draws its tag and its line and no dissolve", 2, short.childCount)
+        // Measured on the news viewport, not on the band: the band also carries the tag and the religious slot.
+        assertEquals("a line that fits draws its line in the news viewport", 1, short.newsViewport.childCount)
+        assertEquals("and no dissolve band at either end", 0, short.edgeBands)
 
         val v = build(HomeStyle.ROYAL, true)
         val bmp = HomeAudit.render(v, pxW, pxH)
         val tk = v.ticker
         if (!tk.scrolls) return   // this width holds the whole line, so there is no edge to dissolve
-        assertEquals("a scrolling line dissolves both ends: tag, line, and four edge bands", 6, tk.childCount)
+        assertEquals("a scrolling line dissolves both ends: two bands at each", 4, tk.edgeBands)
         if (!exactPixels) return
         val s = ctx.resources.displayMetrics.density
         fun lum(c: Int) = 0.2126f * ((c shr 16) and 0xFF) + 0.7152f * ((c shr 8) and 0xFF) + 0.0722f * (c and 0xFF)
         val inkLum = lum(sk.ink)
-        val x0 = tk.left + (12f * s).toInt(); val x1 = tk.left + ((12f + TickerView.CLEAR) * s).toInt()
+        val x0 = tk.left + tk.newsViewport.left; val x1 = x0 + (TickerView.CLEAR * s).toInt()
         val y0 = tk.top + (6f * s).toInt(); val y1 = tk.top + ((TickerView.H - 6f) * s).toInt()
         var max = 0f; var at = ""
         for (x in x0 until x1) for (y in y0 until y1) {
@@ -369,28 +644,6 @@ abstract class HomeRenderBase {
     }
 
     private fun allText(v: View, o: MutableList<TextView> = ArrayList()): List<TextView> { if (v is TextView) o.add(v); if (v is ViewGroup) for (i in 0 until v.childCount) allText(v.getChildAt(i), o); return o }
-
-    @Test fun eachSidesScoreAndScorersBelongToThatSide() {
-        val v = build(HomeStyle.ROYAL, true)
-        HomeAudit.render(v, pxW, pxH)
-        model.cards.forEachIndexed { i, card ->
-            if (card.clubScore == null || card.oppScore == null) return@forEachIndexed
-            // Data: the number of scorers on a side equals that side's score; a side with 0 has none.
-            assertEquals("card $i club scorers", card.clubScore, card.clubScorers.size)
-            assertEquals("card $i opp scorers", card.oppScore, card.oppScorers.size)
-            val cv = v.cardViews[i]
-            val texts = allText(cv)
-            val mid = HomeAudit.bounds(cv).let { (it.left + it.right) / 2 }
-            // View: the club is on the right half, the opponent on the left, with their scorers and their digit.
-            for (sc in card.clubScorers) { val t = texts.firstOrNull { it.text.toString().contains(sc.name) } ?: error("card $i no view for ${sc.name}; have ${texts.map { it.text }}"); assertTrue("club scorer ${sc.name} on the right", HomeAudit.bounds(t).let { (it.left + it.right) / 2 } > mid) }
-            for (sc in card.oppScorers) { val t = texts.firstOrNull { it.text.toString().contains(sc.name) } ?: error("card $i no view for ${sc.name}"); assertTrue("opp scorer ${sc.name} on the left", HomeAudit.bounds(t).let { (it.left + it.right) / 2 } < mid) }
-            val digits = texts.filter { it.text.toString().length == 1 && it.text[0].isDigit() }
-            val clubD = digits.first { it.text.toString() == card.clubScore.toString() && HomeAudit.bounds(it).let { b -> (b.left + b.right) / 2 } > mid }
-            val oppD = digits.first { it.text.toString() == card.oppScore.toString() && HomeAudit.bounds(it).let { b -> (b.left + b.right) / 2 } < mid }
-            assertTrue("club digit right of opp digit", HomeAudit.bounds(clubD).left > HomeAudit.bounds(oppD).left)
-        }
-    }
-
     @Test fun nothingAboveTheDockMovesWithTheTileCount() {
         val icons = listOf("dk_ic_home", "dk_ic_star", "dk_ic_calendar", "dk_ic_search", "dk_ic_cloud", "dk_ic_bell")
         fun layout(n: Int): List<String> {

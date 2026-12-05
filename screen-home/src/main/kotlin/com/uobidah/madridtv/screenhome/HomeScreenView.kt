@@ -53,7 +53,6 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         set(v) { field = v; build() }
     /** Called with 1 or 2. Without it the HDMI chips are not drawn. */
     var onHdmi: ((Int) -> Unit)? = null
-        set(v) { field = v; build() }
     internal val hdmiChips = ArrayList<View>()
     internal var radioChip: View? = null
     internal var settingsChip: View? = null
@@ -117,6 +116,30 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         build()
     }
 
+    private var lastCardW = 0f
+    private var lastCardH = 0f
+
+    /**
+     * A live read that changed a score but not the card set. Every card view keeps its instance, its listener and its
+     * place in the focus order, and only its content is rebound. This is the path a live match takes, so that a tick
+     * can never take the D-pad off what he was on and a press can never land on a view that has been thrown away.
+     */
+    fun refreshLive(m: HomeModel) {
+        val skin = skin ?: return
+        val crestOf = crestOf
+        model = m
+        cardViews.forEachIndexed { i, v ->
+            val card = m.cards.getOrNull(i) ?: return@forEachIndexed
+            v.bind(
+                card, skin,
+                crestOf(CrestKeys(card.clubSlug, card.clubFotmobId, card.clubYsId)),
+                crestOf(CrestKeys(card.oppSlug, card.oppFotmobId, card.oppYsId)),
+                lastCardW, lastCardH
+            )
+        }
+        tickCountdown(m)
+    }
+
     /** Lays the screen out for the current design size. Edge things pin to the edges; the cards take what is left between. */
     private fun build() {
         val m = model ?: return
@@ -132,7 +155,7 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // measured from the layout, not a constant: a constant left a band of empty navy under the cards that grew with
         // the window, which reads as a broken screen. Clamped so a card is never crushed below 240 and never taller than
         // the 298 it was designed at.
-        val tickerH = 50f
+        val tickerH = 38f
         tickerTopY = designH - 26f - tickerH
         val verseH = 46f
         val verseTop = tickerTopY - 8f - verseH
@@ -155,6 +178,7 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         val shown = m.cards.take(4)
         val n = shown.size.coerceAtLeast(1)
         val cw = (span - 15f * (n - 1)) / n
+        lastCardW = cw; lastCardH = ch
         shown.forEachIndexed { i, card ->
             val v = MatchCardView(context)
             v.bind(
@@ -209,11 +233,15 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         val settingsW = if (onSettings != null) 32f else 0f
         val searchW = if (onSearch != null) 32f else 0f
         val hdmi = onHdmi
+        // Only the ports the host can really switch get a chip: the bar never draws one that opens nothing.
+        // Both ports get a chip whenever the app can attempt a switch. Hiding a port the TV did not resolve is what made
+        // HDMI 1 and HDMI 2 disappear on a set that cannot answer, so the chip stays and the press explains itself.
+        val hdmiPorts = if (hdmi != null) listOf(1, 2) else emptyList()
         val radioOn = onRadio != null
         val p = m.prayer as? PrayerModel.Ready
         val next = p?.cells?.firstOrNull { it.next }
         val stripOn = prayerChipVisible && p != null && next != null
-        val fixedCount = listOf(settingsW > 0, searchW > 0, hdmi != null, hdmi != null, radioOn, stripOn).count { it }
+        val fixedCount = listOf(settingsW > 0, searchW > 0, hdmiPorts.isNotEmpty(), hdmiPorts.isNotEmpty(), radioOn, stripOn).count { it }
         val gaps = (fixedCount - 1).coerceAtLeast(0) * gap
         val dig = ('0'..'9').maxOf { wOf(it.toString(), 13f, true) }
         val colW = wOf(":", 13f, true)
@@ -230,7 +258,7 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         val radioNameW = if (radioName != null) 8f + 14f + 4f + wOf(radioName, 10f, true) + 12f else 0f
         val hdmiFull = 78f; val hdmiNarrow = 44f; val hdmiTight = 36f; val radioGlyph = 30f
         val base = settingsW + searchW + gaps
-        fun hdmiW(w: Float) = if (hdmi != null) 2 * w else 0f
+        fun hdmiW(w: Float) = hdmiPorts.size * w
         val stripFullW = if (stripOn) stripNeed(true) else 0f
         val stripNoTimeW = if (stripOn) stripNeed(false) else 0f
         val radioF = if (radioOn) radioWordW else 0f; val radioG = if (radioOn) radioGlyph else 0f
@@ -252,7 +280,46 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
             base + hdmiW(hdmiNarrow) + radioG + stripNoTimeW <= avail -> { hdmiForm = hdmiNarrow; radioForm = 0; stripTime = false }
             else -> { hdmiForm = hdmiTight; radioForm = 0; stripTime = false }
         }
+        // The target's container: one rounded box holding the tiles that have a handler, icon above label, in the
+        // target's own order (settings, search, HDMI 2, HDMI 1). Built from what is set, so one item looks like one
+        // item and not like a box with a hole in it. The radio is not in it: he asked for a separate radio button.
+        val tileW = 46f; val tileGap = 6f; val boxPad = 8f; val boxH = 48f
+        val tiles = ArrayList<Pair<String, () -> Unit>>()
+        onSettings?.let { tiles.add(HomeText.SETTINGS to it) }
+        onSearch?.let { tiles.add(HomeText.SEARCH to it) }
+        if (hdmi != null) { tiles.add("HDMI 2" to { hdmi(2) }); tiles.add("HDMI 1" to { hdmi(1) }) }
+        val boxW = boxPad * 2 + tiles.size * tileW + (tiles.size - 1).coerceAtLeast(0) * tileGap
+        val radioNeed = if (radioOn) (if (radioForm == 2 && radioName != null) radioNameW else if (radioForm > 0) radioWordW else radioGlyph) + gap else 0f
+        val stripNeed = if (stripOn) (if (stripTime) stripFullW else stripNoTimeW) + gap else 0f
+        val useContainer = tiles.isNotEmpty() && 30f + boxW + radioNeed + stripNeed <= avail + 30f
         var x = 30f
+        if (useContainer) {
+            val box = FrameLayout(c).apply {
+                background = HV.round(HV.withAlpha(skin.ink, 0.07f), 16f, c, HV.withAlpha(skin.cardStroke, 0.55f))
+            }
+            tiles.forEachIndexed { i, (label, action) ->
+                val t = FrameLayout(c).apply { contentDescription = label }
+                HV.focusable(t, skin, 12f)
+                val icon = when {
+                    label == HomeText.SETTINGS -> "dk_ic_settings"
+                    label == HomeText.SEARCH -> "dk_ic_search"
+                    else -> "dk_ic_hdmi"
+                }
+                HV.icon(c, icon, skin.ink)?.let { HV.put(t, it, 14f, 6f, 18f, 18f) }
+                val lab = HV.text(c, label, 8.5f, skin.inkSoft, false, Gravity.CENTER)
+                val lh = HV.heightAt(lab, c.dp(tileW)) / d
+                HV.put(t, lab, 0f, 26f, tileW, lh)
+                t.setOnClickListener { action() }
+                HV.put(box, t, boxPad + i * (tileW + tileGap), 0f, tileW, boxH)
+                when {
+                    label == HomeText.SETTINGS -> settingsChip = t
+                    label == HomeText.SEARCH -> searchChip = t
+                    else -> hdmiChips.add(t)
+                }
+            }
+            HV.put(stage, box, 30f, 8f, boxW, boxH)
+            x = 30f + boxW + gap
+        } else {
         onSettings?.let { go ->
             val f = FrameLayout(c).apply { contentDescription = HomeText.SETTINGS }
             HV.icon(c, "dk_ic_settings", skin.ink)?.let { f.addView(it, FrameLayout.LayoutParams(c.dp(15f), c.dp(15f), Gravity.CENTER)) }
@@ -265,14 +332,15 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
             val ch = chip(h, skin, f); ch.setOnClickListener { go() }
             HV.put(stage, ch, x, y, 32f, h); searchChip = ch; x += 32f + gap
         }
-        if (hdmi != null) for (n in 1..2) {
+        for (n in hdmiPorts) {
             val w = hdmiForm
             val full = w >= hdmiFull - 0.01f
             val label = if (full) "HDMI $n" else "$n"
             val ch = chip(h, skin, iconText("dk_ic_hdmi", label, 12f, skin, iconDp = if (full) 13f else if (w >= hdmiNarrow - 0.01f) 18f else 15f))
             ch.contentDescription = "HDMI $n"
-            ch.setOnClickListener { hdmi(n) }
+            ch.setOnClickListener { hdmi?.invoke(n) }
             HV.put(stage, ch, x, y, w, h); hdmiChips.add(ch); x += w + gap
+        }
         }
         onRadio?.let { go ->
             val playing = m.radio?.playing == true
@@ -305,25 +373,71 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         f.contentDescription = p.nextName
         // The strip reads the next prayer and its countdown. There is no prayer-times screen to open, so it is a
         // readout: focusable would mean a D-pad stop whose press does nothing.
-        f.background = HV.round(skin.accent, 15f, c)
+        // Measured on the target at full resolution: the pill's fill is dark navy (10,20,56 at its middle) with a GOLD
+        // line along its bottom edge, and its text is light. Not a gold block with a dark line.
+        f.background = HV.round(skin.card, 15f, c, HV.withAlpha(skin.accent, 0.45f), 1f)
         f.isFocusable = false
         f.isClickable = false
-        HV.put(f, HV.text(c, p.nextName, 11f, skin.onAccent, true, Gravity.RIGHT or Gravity.CENTER_VERTICAL), sw - 8f - nameW, 0f, nameW, h)
-        if (stripTime) HV.put(f, HV.text(c, next.timeText, 10f, skin.onAccent, false, Gravity.RIGHT or Gravity.CENTER_VERTICAL), sw - 8f - nameW - 8f - timeW, 0f, timeW, h)
+        // The gold carries the prayer and the white carries the time left: on the target «العصر» and its time are both
+        // gold, the name bright and the time a touch softer, and only «متبقي» and its digits are light.
+        HV.put(f, HV.text(c, p.nextName, 11f, skin.accent, true, Gravity.RIGHT or Gravity.CENTER_VERTICAL), sw - 8f - nameW, 0f, nameW, h)
+        if (stripTime) HV.put(f, HV.digits(c, next.timeText, 10f, skin.accentSoft, false, Gravity.RIGHT or Gravity.CENTER_VERTICAL), sw - 8f - nameW - 8f - timeW, 0f, timeW, h)
         val cd = p.countdown
         if (cd != null) {
             // hh:mm:ss in cells as wide as the widest digit's real advance, so nothing moves as the seconds change.
             var cx = 10f
             for (ch in cd) {
                 val cw = if (ch == ':') colW else dig
-                val t = HV.text(c, ch.toString(), 13f, skin.onAccent, true)
+                val t = HV.digits(c, ch.toString(), 13f, skin.ink, true)
                 HV.put(f, t, cx, 0f, cw, h); countdownCells.add(t); cx += cw
             }
             // "متبقي" sits right after the digits, so the number is read as time left, not as the clock.
-            HV.put(f, HV.text(c, HomeText.PRAYER_REMAINING, 10f, skin.onAccent, false, Gravity.CENTER), cx + 6f, 0f, remW, h)
+            HV.put(f, HV.text(c, HomeText.PRAYER_REMAINING, 10f, skin.inkSoft, false, Gravity.CENTER), cx + 6f, 0f, remW, h)
+            // The progress line runs along the pill's bottom edge, the way the target draws it: between two numbers it
+            // read as a third number. Its track is the whole interval and the filled part is what has passed.
+            val lineL = 10f
+            val lineR = sw - 10f
+            val lineW = lineR - lineL
+            if (lineW >= 26f) {
+                val ly = h - 4.5f
+                HV.put(f, View(c).apply { background = HV.round(HV.withAlpha(skin.ink, 0.20f), 1.5f, c) }, lineL, ly, lineW, 3f)
+                // What has passed of the interval, so the line grows towards the prayer rather than away from it.
+                val fillW = (lineW * (1f - (p.remaining ?: 0f)).coerceIn(0f, 1f))
+                if (fillW >= 2f) HV.put(f, View(c).apply { background = HV.round(skin.accent, 1.5f, c) }, lineL, ly, fillW, 3f)
+            }
         }
         HV.put(stage, f, x, y, sw, h)
     }
+
+    /** A filled eight-point star, the shape of the badge on his bar. Drawn here: the kit's star is a shared asset. */
+    private fun eightPointStar(c: android.content.Context, color: Int): View = object : View(c) {
+        private val path = android.graphics.Path()
+        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color
+            style = android.graphics.Paint.Style.FILL
+        }
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            val w = width.toFloat(); val h = height.toFloat()
+            if (w <= 0f || h <= 0f) return
+            val cx = w / 2f; val cy = h / 2f
+            val outer = minOf(w, h) / 2f
+            val inner = outer * 0.44f
+            path.reset()
+            for (i in 0 until 16) {
+                val r = if (i % 2 == 0) outer else inner
+                val a = Math.toRadians(-90.0 + i * 22.5)
+                val px = cx + (r * Math.cos(a)).toFloat()
+                val py = cy + (r * Math.sin(a)).toFloat()
+                if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
+            }
+            path.close()
+            canvas.drawPath(path, paint)
+        }
+    }
+
+    /** The bar's clock: 24-hour with seconds, no meridiem. */
+    private fun barClock(m: HomeModel): String =
+        m.status.clock24Text.ifEmpty { m.status.clockText.substringBefore(' ') }
 
     private fun bar(m: HomeModel, skin: HomeSkin) {
         val c = context
@@ -333,42 +447,87 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // is the one the D-pad OK lands on. A description on the icon inside it names a child nothing can press.
         val menu = FrameLayout(c).apply { contentDescription = HomeText.MENU }
         HV.icon(c, "hm_ic_menu", skin.ink)?.let { menu.addView(it, FrameLayout.LayoutParams(c.dp(17f), c.dp(17f), Gravity.CENTER)) }
-        onMenu?.let { go -> val mc = chip(32f, skin, menu); mc.setOnClickListener { go() }; HV.put(stage, mc, edgeR - 32f, 16f, 32f, 32f); menuChip = mc }
-        val parts = m.status.clockText.split(" ")
-        val num = HV.text(c, parts[0], 34f, skin.ink, display = true, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
-        val mer = HV.text(c, parts.getOrNull(1).orEmpty(), 13f, skin.accentSoft, bold = true, gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL)
+        // The target draws the menu as a rounded square with a border, 40 units, not a circle.
+        onMenu?.let { go ->
+            val mc = FrameLayout(c).apply {
+                contentDescription = HomeText.MENU
+                background = HV.round(HV.withAlpha(skin.ink, 0.10f), 12f, c, HV.withAlpha(skin.cardStroke, 0.6f))
+            }
+            HV.focusable(mc, skin, 12f)
+            HV.icon(c, "hm_ic_menu", skin.ink)?.let { HV.put(mc, it, 11f, 11f, 18f, 18f) }
+            mc.setOnClickListener { go() }
+            HV.put(stage, mc, edgeR - 40f, 12f, 40f, 40f); menuChip = mc
+        }
+        // The bar's clock carries no meridiem: his approved bar reads 09:45 and nothing else. The seconds stay, because
+        // he asked for seconds on this bar and the picture has none only because it is a still.
+        // 24-hour and no meridiem: the approved bar prints "09:45" and nothing else, and a 24-hour clock leaves
+        // nothing ambiguous at 03:50 either. The seconds stay - he asked for them on this bar.
+        val barClockText = barClock(m)
+        val num = HV.text(c, barClockText, 34f, skin.ink, display = true, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
         val d = c.resources.displayMetrics.density
-        val widest = HV.text(c, parts[0].map { if (it.isDigit()) '0' else it }.joinToString(""), 34f, skin.ink, display = true)
+        val widest = HV.text(c, barClockText.map { if (it.isDigit()) '0' else it }.joinToString(""), 34f, skin.ink, display = true)
         val nw = maxOf(HV.widthOf(num, c.dp(200f)), HV.widthOf(widest, c.dp(200f))); val nh = HV.heightAt(num, nw)
         clockNum = num
-        val mw = if (parts.size > 1) HV.widthOf(mer, c.dp(40f)) else 0; val mh = HV.heightAt(mer, maxOf(mw, 1))
-        clockMer = if (mw > 0) mer else null
+        clockMer = null
         val clockR = edgeR - 44f
         val numLeft = clockR - nw / d
         HV.put(stage, num, numLeft, 26f - nh / d / 2f, nw / d, nh / d)
-        if (mw > 0) HV.put(stage, mer, numLeft - 4f - mw / d, 26f + nh / d / 2f - mh / d - 5f, mw / d, mh / d)
-        val dateRight = numLeft - 4f - mw / d - 14f
-        val bandR = designW / 2f + 244f
+        // His badge and wordmark sit between the date block and the clock: a 26-unit gold ring with the star in it, then
+        // «مدريد TV», the pair ending 14 units short of the clock. Measured from the target at 1559.
+        val mark = HV.text(c, HomeText.WORDMARK, 15f, skin.ink, bold = true, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
+        val markW = HV.widthOf(mark, c.dp(200f)) / d
+        val markH = HV.heightAt(mark, c.dp(200f)) / d
+        val markRight = numLeft - 14f
+        // The centre band stays empty. On a window narrow enough that the wordmark would reach into it, the wordmark is
+        // not drawn at all: a badge crowding the clock island is worse than no badge, and the date block keeps its room.
+        val bandEdge = designW / 2f + 244f
+        val showMark = markRight - markW - 6f - 26f >= bandEdge + 8f
+        if (showMark) {
+            HV.put(stage, mark, markRight - markW, 26f - markH / 2f, markW, markH)
+            val badge = FrameLayout(c).apply {
+                background = HV.round(HV.withAlpha(skin.accent, 0.16f), 13f, c, skin.accent, 1.5f)
+            }
+            HV.put(badge, eightPointStar(c, skin.accent), 6f, 6f, 14f, 14f)
+            HV.put(stage, badge, markRight - markW - 6f - 26f, 13f, 26f, 26f)
+        }
+        val dateRight = if (showMark) markRight - markW - 6f - 26f - 14f else numLeft - 14f
+        // The band 400..880 stays empty on a 1280 design, but on a 4:3 window the same reservation leaves the date
+        // column about 30 units wide - narrower than one word. The column keeps at least 120 units; only a window too
+        // narrow for both gives the band its width back.
+        val bandR = minOf(designW / 2f + 244f, dateRight - 120f)
         val dateW = dateRight - bandR
         // The bar is 64 units tall and the date block is centred on 26. On a 4:3 window the design surface is only 960
         // units wide, the date column is thin, the date wraps to more lines than the band holds, and the block was drawn
         // from y=-7 - above the top of the screen - with the hijri line crossing into the reserved band. The block is
         // measured at a smaller size until it fits, and its top is clamped inside the band whatever it measures.
         var dateSize = 12f
-        var date = HV.text(c, m.status.dateText, dateSize, skin.ink, bold = true, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
-        var dh = HV.heightAt(date, c.dp(dateW))
-        var hij = m.status.hijriText?.let { HV.text(c, it, 10f, skin.inkSoft, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL) }
+        fun dated(text: String, size: Float): android.widget.TextView =
+            HV.digits(c, text, size, skin.ink, bold = true, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
+        fun hijred(text: String): android.widget.TextView =
+            HV.digits(c, text, 10f, skin.accentSoft, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
+        var date: android.widget.TextView? = dated(m.status.dateText, dateSize)
+        var dh = HV.heightAt(date!!, c.dp(dateW))
+        var hij: android.widget.TextView? = m.status.hijriText?.let { hijred(it) }
         var hh = hij?.let { HV.heightAt(it, c.dp(dateW)) } ?: 0
-        while (dateSize > 8f && (dh + hh) / d > 58f) {
+        val fits = { (dh + hh) / d <= 58f }
+        while (dateSize > 8f && !fits()) {
             dateSize -= 1f
-            date = HV.text(c, m.status.dateText, dateSize, skin.ink, bold = true, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
+            date = dated(m.status.dateText, dateSize)
             dh = HV.heightAt(date, c.dp(dateW))
-            hij = m.status.hijriText?.let { HV.text(c, it, 10f, skin.inkSoft, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL) }
+            hij = m.status.hijriText?.let { hijred(it) }
             hh = hij?.let { HV.heightAt(it, c.dp(dateW)) } ?: 0
         }
+        // Below that, drop what the column cannot hold, in order of what he needs least: the weekday, then the hijri
+        // line, then the date itself. A block drawn clipped is worse than a block not drawn.
+        if (!fits()) {
+            date = dated(m.status.dateText.substringAfter(' ', m.status.dateText), dateSize)
+            dh = HV.heightAt(date, c.dp(dateW))
+        }
+        if (!fits()) { hij = null; hh = 0 }
+        if (!fits()) { date = null; dh = 0 }
         val blockH = (dh + hh) / d
         val top = (26f - blockH / 2f).coerceIn(2f, (62f - blockH).coerceAtLeast(2f))
-        HV.put(stage, date, bandR, top, dateW, dh / d)
+        date?.let { HV.put(stage, it, bandR, top, dateW, dh / d) }
         hij?.let { HV.put(stage, it, bandR, top + dh / d, dateW, hh / d) }
         dateView = date
         hijriView = hij
@@ -380,9 +539,8 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
      * a still clock cannot happen while this is called.
      */
     fun tickCountdown(m: HomeModel) {
-        val parts = m.status.clockText.split(" ")
-        clockNum?.text = parts[0]
-        clockMer?.text = parts.getOrNull(1).orEmpty()
+        clockNum?.text = barClock(m)
+        clockMer?.text = null
         dateView?.text = m.status.dateText
         hijriView?.text = m.status.hijriText ?: ""
         val p = m.prayer as? PrayerModel.Ready ?: return
@@ -500,30 +658,38 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // they stay at 120.
         val tileW = if (n == 0) 120f else minOf(160f, (room - gap * (n - 1)) / n)
         // One contiguous run from the right edge: the app tiles, then all-apps right after the last one.
+        // The dock is chrome, so a tile is always drawn; it becomes a focus stop only when the host gave it something
+        // to do. A tile that takes focus, takes the OK press and answers nothing is the dead button he reports as
+        // «الزرار مابيعملش حاجة», and no wiring mistake may leave one on the screen.
+        val openApp = onApp
+        val openAll = onAllApps
         apps.forEachIndexed { i, t ->
-            val tile = dockTile(t.label, t.iconRes, t.icon, skin, tileW).apply {
-                isClickable = true
-                setOnClickListener { onApp?.invoke(t) }
-            }
+            val tile = dockTile(t.label, t.iconRes, t.icon, skin, tileW, openApp?.let { go -> { go(t) } })
             HV.put(stage, tile, edgeR - tileW - i * (tileW + gap), top, tileW, tileH)
             dockAppViews.add(tile)
         }
         val allX = edgeR - n * (tileW + gap) - allW
-        val all = dockTile(HomeText.ALL_APPS, "dk_ic_apps", null, skin, allW).apply {
-            isClickable = true
-            setOnClickListener { onAllApps?.invoke() }
-        }
+        val all = dockTile(HomeText.ALL_APPS, "dk_ic_apps", null, skin, allW, openAll)
         dockAllAppsView = all
         HV.put(stage, all, allX, top, allW, tileH)
     }
 
     /** Icon centre at tile top + 26, label centre at + 55, label 10.5sp in its own full-line-box row. */
-    private fun dockTile(label: String, iconName: String, icon: android.graphics.drawable.Drawable?, skin: HomeSkin, w: Float): View {
+    private fun dockTile(
+        label: String, iconName: String, icon: android.graphics.drawable.Drawable?, skin: HomeSkin, w: Float,
+        press: (() -> Unit)?
+    ): View {
         val c = context
         val f = FrameLayout(c)
         f.contentDescription = label
         f.background = HV.round(HV.withAlpha(skin.ink, 0.07f), 18f, c, HV.withAlpha(skin.cardStroke, 0.5f))
-        HV.focusable(f, skin, 18f)
+        // A press handler is what makes a tile a control. Without one it is drawn and read, never focused and never
+        // pressed, so the D-pad can never land on a tile that answers nothing.
+        if (press != null) {
+            HV.focusable(f, skin, 18f)
+            f.isClickable = true
+            f.setOnClickListener { press() }
+        }
         if (icon != null) {
             // An installed app's own icon, drawn as it is (not tinted).
             val iv = android.widget.ImageView(c)

@@ -9,6 +9,10 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.os.SystemClock
 import android.text.Layout
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.view.KeyEvent
 import android.view.View
 import com.uobidah.madridtv.designkit.Palette
@@ -38,6 +42,8 @@ class QuranScreen(
     var onExit: (() -> Unit)? = null
 
     private val kufi = QuranFonts.kufi(context, false)
+    /** The bar typeface, so a test measures the elapsed label with the paint the screen draws it with. */
+    internal val kufiForTest get() = kufi
     private val kufiB = QuranFonts.kufi(context, true)
     private val cairo7 = QuranFonts.cairo(context, 700)
     /** The box width in design units for the frame being drawn: the view's width over its unit. */
@@ -74,6 +80,47 @@ class QuranScreen(
     class Drawn(val text: String, val sp: Float, val boxW: Float, val boxH: Float, val fit: Fit, val maxLines: Int = 1)
     val drawn = ArrayList<Drawn>()
 
+    /** The surah open in the reader, or null when the tabs are showing. */
+    private var readerSurah: Surah? = null
+    private var readerRows: List<ReaderRow> = emptyList()
+    private var readerTop = 0
+    /** Where the reader's tafsir comes from. The app reads its assets; a harness can point it at the same files on disk. */
+    internal var tafsirSource: TafsirSource? = null
+    private val tafsirIndex by lazy { TafsirIndex(tafsirSource ?: AssetTafsirSource(context.applicationContext.assets)) }
+
+    /** Opens the reader on [surah]: its ayahs with their tafsir, as the data has them. */
+    fun openReader(surah: Surah) {
+        readerSurah = surah
+        readerRows = QuranReader.rows(tafsirIndex, surah.id)
+        readerTop = 0
+        invalidate()
+    }
+
+    /**
+     * Moves through the reader: down first turns the page inside a long tafsir, and only when its lines run out does it
+     * move to the next ayah. Nothing is skipped and nothing is cut.
+     */
+    fun readerNext(delta: Int) {
+        val n = readerRows.size
+        if (n == 0) return
+        if (delta > 0) {
+            if (readerNextLine in 1 until readerLineCount) { readerLine = readerNextLine }
+            else { readerPage = (readerPage + 1).coerceIn(0, n - 1); readerLine = 0 }
+        } else {
+            if (readerLine > 0) readerLine = 0
+            else { readerPage = (readerPage - 1).coerceIn(0, n - 1); readerLine = 0 }
+        }
+        invalidate()
+    }
+
+    /** The page the reader is on, for tests: ayah index and the first line of its tafsir shown. */
+    internal fun readerPosition() = readerPage to readerLine
+
+    fun closeReader() {
+        if (readerSurah == null) return
+        readerSurah = null; readerRows = emptyList(); invalidate()
+    }
+
     init {
         isFocusable = true
         isFocusableInTouchMode = true
@@ -90,8 +137,8 @@ class QuranScreen(
     override fun onDetachedFromWindow() { super.onDetachedFromWindow(); removeCallbacks(tick); attached = false }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean = when (keyCode) {
-        KeyEvent.KEYCODE_DPAD_UP -> controller.key(QKey.UP)
-        KeyEvent.KEYCODE_DPAD_DOWN -> controller.key(QKey.DOWN)
+        KeyEvent.KEYCODE_DPAD_UP -> if (readerSurah != null) { readerNext(-1); true } else controller.key(QKey.UP)
+        KeyEvent.KEYCODE_DPAD_DOWN -> if (readerSurah != null) { readerNext(1); true } else controller.key(QKey.DOWN)
         KeyEvent.KEYCODE_DPAD_LEFT -> controller.key(QKey.LEFT)
         KeyEvent.KEYCODE_DPAD_RIGHT -> controller.key(QKey.RIGHT)
         KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
@@ -104,9 +151,11 @@ class QuranScreen(
         KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> controller.media("forward")
         KeyEvent.KEYCODE_MEDIA_REWIND -> controller.media("rewind")
         KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_ESCAPE -> {
-            val used = controller.back()
-            if (!used) onExit?.invoke()
-            used || onExit != null
+            if (readerSurah != null) closeReader() else {
+                val used = controller.back()
+                if (!used) onExit?.invoke()
+            }
+            true
         }
         else -> super.onKeyDown(keyCode, event)
     }
@@ -155,7 +204,7 @@ class QuranScreen(
         c: Canvas, s: String, right: Float, top: Float, w: Float, sp: Float, tf: android.graphics.Typeface, color: Int,
         maxLines: Int = 1, floor: Float = min(sp, QuranText.FLOOR_SP), align: Layout.Alignment = Layout.Alignment.ALIGN_NORMAL
     ): Fit {
-        val f = QuranText.fit(QuranText.latin(s), w.toInt(), sp, floor, maxLines, tf, color, align)
+        val f = QuranText.fit(s, w.toInt(), sp, floor, maxLines, tf, color, align)
         c.save(); c.translate(right - w.toInt(), top); f.layout.draw(c); c.restore()
         drawn.add(Drawn(s, f.sp, w, f.height.toFloat(), f, maxLines))
         return f
@@ -166,7 +215,7 @@ class QuranScreen(
         c: Canvas, s: String, right: Float, top: Float, bottom: Float, w: Float, sp: Float, tf: android.graphics.Typeface,
         color: Int, maxLines: Int = 1, align: Layout.Alignment = Layout.Alignment.ALIGN_NORMAL
     ): Fit {
-        val f = QuranText.fit(QuranText.latin(s), w.toInt(), sp, min(sp, QuranText.FLOOR_SP), maxLines, tf, color, align)
+        val f = QuranText.fit(s, w.toInt(), sp, min(sp, QuranText.FLOOR_SP), maxLines, tf, color, align)
         c.save(); c.translate(right - w.toInt(), (top + bottom - f.height) / 2f); f.layout.draw(c); c.restore()
         drawn.add(Drawn(s, f.sp, w, f.height.toFloat(), f, maxLines))
         return f
@@ -177,7 +226,7 @@ class QuranScreen(
      * never split a word (the المصحف defect: a 56-wide box for a word that needs more).
      */
     private fun labelLine(c: Canvas, s: String, right: Float, top: Float, sp: Float, tf: android.graphics.Typeface, color: Int): Fit {
-        val w = ceil(QuranText.paint(tf, sp, color).measureText(QuranText.latin(s))).toInt() + 2
+        val w = ceil(QuranText.paint(tf, sp, color).measureText(s)).toInt() + 2
         return text(c, s, right, top, w.toFloat(), sp, tf, color, 1)
     }
 
@@ -218,9 +267,7 @@ class QuranScreen(
 
 
     /** Arabic-Indic digits, for the strings that need them: times and dates, never the clock or a score. */
-    private fun arabicDigits(s: String) = buildString {
-        for (ch in s) append(if (ch in '0'..'9') ('\u0660' + (ch - '0')) else ch)
-    }
+    private fun arabicDigits(s: String) = QuranText.arabic(s)
 
     private fun fmt(ms: Long): String {
         val s = (ms / 1000).coerceAtLeast(0); val h = s / 3600; val m = (s % 3600) / 60; val sec = s % 60
@@ -236,9 +283,10 @@ class QuranScreen(
         }
     }
 
-    private fun badge(c: Canvas, right: Float, top: Float, now: Long, anim: Boolean) {
-        goldFill(c, right - margin, top, right, top + 22f, 11f)
-        equaliser(c, right - 15f, top + 11f, 12f, Palette.textOnGold, now, anim)
+    private fun badge(c: Canvas, right: Float, top: Float, now: Long, anim: Boolean, onGold: Boolean = false) {
+        // on a gold (selected) card a gold pill disappears: the pill goes dark and the bars gold, so the indicator still reads
+        if (onGold) rr(c, right - margin, top, right, top + 22f, Radius.PILL, Palette.bgDeep) else goldFill(c, right - margin, top, right, top + 22f, Radius.PILL)
+        equaliser(c, right - 15f, top + 11f, 12f, if (onGold) Palette.gold400 else Palette.textOnGold, now, anim)
     }
 
     private fun portrait(c: Canvas, cx: Float, cy: Float, r: Float, reciter: Reciter, big: Boolean) {
@@ -267,6 +315,74 @@ class QuranScreen(
         }
     }
 
+    // ---------------------------------------------------------------- reader
+
+    /** The reader shows one ayah and its tafsir per page: the tafsir of a single ayah can be longer than the screen. */
+    private var readerPage = 0
+    private var readerLine = 0          // the first line of the current ayah's tafsir that this page shows
+    private var readerNextLine = 0      // the first line the next page should show
+    private var readerLineCount = 0     // how many lines this ayah's tafsir has in total
+
+    /**
+     * The surah's ayahs with their tafsir, one ayah per page. The quoted scripture inside ﴿﴾ is drawn at full ink and bold
+     * at the same size as its line; the explanation around it recedes to the secondary ink; the attribution and licence
+     * sit at the foot in muted ink and never below Type.MIN. An ayah the data does not carry has no page and no badge.
+     * When a tafsir is longer than the page, the rest is not clipped away silently: the foot says it continues.
+     */
+    private fun reader(c: Canvas, surah: Surah) {
+        val rows = readerRows
+        rr(c, margin, Space.M, right, Space.M + 52f, Radius.CARD_S, (Palette.card and 0xFFFFFF) or (0xB0 shl 24))
+        text(c, surah.name, right - Space.L, 20f, 560f, Type.BODY_L, kufiB, Palette.textPrimary)
+        text(c, "${arabicDigits((readerPage + 1).toString())} من ${arabicDigits(rows.size.toString())}", right - Space.L - 320f, 27f, 300f, Type.CAPTION, kufi, Palette.textMuted)
+        rr(c, margin + Space.M, Space.M + Space.S, margin + Space.M + 92f, Space.M + 44f, Radius.CHIP, (Palette.cardStrong and 0xFFFFFF) or (0xC0 shl 24))
+        textMid(c, "رجوع", 112f, 22f, 54f, 60f, Type.CAPTION, kufi, Palette.textPrimary)
+        val r = rows.getOrNull(readerPage) ?: return
+        var x = right - Space.L
+        val num = r.ayah
+        if (num != null) {   // only where the data carries a number, never from the position
+            stroke.color = Palette.gold400; stroke.strokeWidth = 2f; stroke.strokeCap = Paint.Cap.ROUND
+            c.drawCircle(right - 44f, 122f, 18f, stroke)
+            val np = QuranText.paint(cairo7, Type.CAPTION, Palette.gold400)
+            val s2 = arabicDigits(num.toString())
+            c.drawText(s2, right - 44f - np.measureText(s2) / 2f, 127f, np)
+            x = right - 74f
+        }
+        val aw = (x - margin - Space.L).toInt().coerceAtLeast(1)
+        val af = QuranText.fit(r.ayahText, aw, Type.BODY, Type.MIN, 2, kufiB, Palette.textPrimary)
+        c.save(); c.translate(x - aw, 96f); af.layout.draw(c); c.restore()
+        drawn.add(Drawn(r.ayahText, af.sp, aw.toFloat(), af.height.toFloat(), af, 2))
+        val sb = SpannableStringBuilder()
+        for (sp in r.spans) {
+            val start = sb.length
+            sb.append(sp.text)
+            if (sp.quoted) {
+                sb.setSpan(ForegroundColorSpan(Palette.textPrimary), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(StyleSpan(android.graphics.Typeface.BOLD), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            } else sb.setSpan(ForegroundColorSpan(Palette.textSecondary), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        val ty = 96f + af.height + Space.M
+        val tf = QuranText.fit(sb, aw, Type.CAPTION, Type.MIN, Int.MAX_VALUE, kufi, Palette.textSecondary)
+        val pageBottom = 552f
+        // how many lines of this tafsir fit on the page from the current line on
+        var line = readerLine.coerceIn(0, maxOf(0, tf.layout.lineCount - 1))
+        var last = line
+        while (last < tf.layout.lineCount && ty + tf.layout.getLineBottom(last) - tf.layout.getLineTop(line) <= pageBottom) last++
+        c.save()
+        c.clipRect((x - aw), ty, x, pageBottom)
+        c.translate(x - aw, ty - tf.layout.getLineTop(line))
+        tf.layout.draw(c)
+        c.restore()
+        drawn.add(Drawn(r.tafsirText, tf.sp, aw.toFloat(), tf.height.toFloat(), tf, Int.MAX_VALUE))
+        readerNextLine = last; readerLineCount = tf.layout.lineCount
+        val more = last < tf.layout.lineCount
+        val m = tafsirIndex.meta()
+        if (more) text(c, "يتبع · اضغط لأسفل", right, 560f, 300f, Type.CAPTION, kufiB, Palette.gold300)
+        // The licence line is a legal claim and a URL: it has to be readable at 1:1, not just present. One step up from
+        // the floor, quiet, and the licence line gets the secondary ink because it carries the claim.
+        text(c, m.creditLine(), right, 588f, right - margin, Type.CAPTION, kufi, Palette.textMuted)
+        text(c, m.licenseLine(), right, 616f, right - margin, Type.CAPTION, kufi, Palette.textSecondary)
+    }
+
     // ---------------------------------------------------------------- frame
 
     override fun onDraw(canvas: Canvas) {
@@ -278,6 +394,8 @@ class QuranScreen(
         fill.alpha = 255
         fill.shader = LinearGradient(0f, 0f, 0f, Stage.H_DP, Palette.bgDeep, Palette.bgRaise, Shader.TileMode.CLAMP)
         canvas.drawRect(0f, 0f, boxW, Stage.H_DP, fill); fill.shader = null
+        val open = readerSurah
+        if (open != null) { reader(canvas, open); canvas.restore(); return }
         header(canvas)
         tabs(canvas)
         when (controller.tab) {
@@ -295,7 +413,7 @@ class QuranScreen(
         rr(c, margin, Space.M, right, Space.M + 52f, Radius.CARD_S, (Palette.card and 0xFFFFFF) or (0xB0 shl 24))
         rrLine(c, margin, Space.M, right, Space.M + 52f, Radius.CARD_S, (Palette.stroke and 0xFFFFFF) or (0x70 shl 24), 1f)
         val tf = text(c, "القرآن الكريم", right - Space.L, 20f, 560f, Type.BODY_L, kufiB, Palette.textPrimary)
-        text(c, "${ct.data.surahs.size} سورة · ${ct.data.reciters.size} قارئاً", right - Space.L - tf.widestLine() - 16f, 27f, 300f, Type.CAPTION, kufi, Palette.textMuted)
+        text(c, "${arabicDigits(ct.data.surahs.size.toString())} سورة · ${arabicDigits(ct.data.reciters.size.toString())} قارئاً", right - Space.L - tf.widestLine() - 16f, 27f, 300f, Type.CAPTION, kufi, Palette.textMuted)
         rr(c, margin + Space.M, Space.M + Space.S, margin + Space.M + 92f, Space.M + 44f, Radius.CHIP, (Palette.cardStrong and 0xFFFFFF) or (0xC0 shl 24))
         textMid(c, "رجوع", 112f, 22f, 54f, 60f, Type.CAPTION, kufi, Palette.textPrimary)
     }
@@ -392,7 +510,7 @@ class QuranScreen(
             val np = QuranText.paint(cairo7, Type.CAPTION, badgeInk)
             c.drawText(num, cx - np.measureText(num) / 2f, cy + 5f, np)
             name = surah.name
-            meta = if (dim) "اختر قارئاً آخر" else (if (surah.makki) "مكية" else "مدنية") + " · الصفحة ${surah.startPage}"
+            meta = if (dim) "اختر قارئاً آخر" else (if (surah.makki) "مكية" else "مدنية") + " · الصفحة ${arabicDigits(surah.startPage.toString())}"
         } else {
             val rec = (item as Item.R).reciter
             portrait(c, cx, cy, 22f, rec, false)
@@ -402,7 +520,7 @@ class QuranScreen(
         val textRight = r - 66f
         val textW = (textRight - (l + Space.L)).toInt()
         val nf = QuranText.fit(name, textW, Type.LABEL, Type.MIN, 1, kufiB, ink)
-        val sf = QuranText.fit(QuranText.latin(meta), textW, Type.CAPTION, Type.MIN, 1, kufi, sub)
+        val sf = QuranText.fit(meta, textW, Type.CAPTION, Type.MIN, 1, kufi, sub)
         val total = nf.height + sf.height
         val y0 = (t + b - total) / 2f
         c.save(); c.translate(textRight - textW, y0); nf.layout.draw(c); c.restore()
@@ -410,7 +528,7 @@ class QuranScreen(
         drawn.add(Drawn(name, nf.sp, textW.toFloat(), b - t, nf)); drawn.add(Drawn(meta, sf.sp, textW.toFloat(), b - t, sf))
         val starX = l + Space.XL
         if (showPin && ct.isPinned(item)) star(c, starX, cy, 9f, true, if (focused) Palette.textOnGold else Palette.gold400)
-        if (playing) badge(c, starX + 44f, cy - 11f, now, true)
+        if (playing) badge(c, starX + 44f, cy - 11f, now, true, onGold = focused)
         if (focused) ring(c, l, t, r, b, Radius.CARD_S)
     }
 
@@ -508,7 +626,7 @@ class QuranScreen(
 
     // ---------------------------------------------------------------- reciters (spec section 11)
 
-    private fun countLabel(n: Int) = when { n == 1 -> "سورة واحدة"; n == 2 -> "سورتان"; n in 3..10 -> "$n سور"; else -> "$n سورة" }
+    private fun countLabel(n: Int) = when { n == 1 -> "سورة واحدة"; n == 2 -> "سورتان"; n in 3..10 -> "${arabicDigits(n.toString())} سور"; else -> "${arabicDigits(n.toString())} سورة" }
 
     private fun reciters(c: Canvas, now: Long) {
         val ct = controller
@@ -538,7 +656,7 @@ class QuranScreen(
         val inner = (rt - l - Space.M * 2).coerceAtLeast(Type.MIN)
         val nf = QuranText.fit(r.name, inner.toInt(), Type.LABEL, Type.MIN, 2, kufiB, Palette.textPrimary, Layout.Alignment.ALIGN_CENTER)
         val rf = QuranText.fit(m.riwaya, inner.toInt(), Type.CAPTION, Type.MIN, 2, kufi, Palette.textMuted, Layout.Alignment.ALIGN_CENTER)
-        val kf = QuranText.fit(QuranText.latin(countLabel(m.surahs.size)), inner.toInt(), Type.CAPTION, Type.MIN, 1, kufi, Palette.gold300, Layout.Alignment.ALIGN_CENTER)
+        val kf = QuranText.fit(countLabel(m.surahs.size), inner.toInt(), Type.CAPTION, Type.MIN, 1, kufi, Palette.gold300, Layout.Alignment.ALIGN_CENTER)
         var y = t + 68f
         for (f in listOf(nf, rf, kf)) { c.save(); c.translate(cx - inner / 2f, y); f.layout.draw(c); c.restore(); y += f.height }
         drawn.add(Drawn(r.name, nf.sp, inner, 0f, nf, 2)); drawn.add(Drawn(m.riwaya, rf.sp, inner, 0f, rf, 2)); drawn.add(Drawn(countLabel(m.surahs.size), kf.sp, inner, 0f, kf))
@@ -552,7 +670,8 @@ class QuranScreen(
 
     private fun footer(c: Canvas, noun: String, more: Boolean, total: Int, y: Float) {
         val (a, z) = controller.footerRange()
-        val line = "$noun $a – $z من $total" + if (more) " · اضغط لأسفل لعرض المزيد" else ""
+        // A count, not a clock: the range and the total read in Arabic-Indic, like the ayah badge and the page counter.
+        val line = "$noun ${arabicDigits(a.toString())} – ${arabicDigits(z.toString())} من ${arabicDigits(total.toString())}" + if (more) " · اضغط لأسفل لعرض المزيد" else ""
         text(c, line, right, y, 700f, Type.CAPTION, kufi, Palette.gold300)
         if (more) chevronDown(c, 640f, y + 10f, Palette.gold300)
     }
@@ -571,6 +690,41 @@ class QuranScreen(
         const val CLEAR = 20f
         fun trackLeft(boxRight: Float, frac: Float) = boxRight - TRACK_RIGHT - TRACK_W * frac.coerceIn(0f, 1f)
         fun trackRightEdge(boxRight: Float) = boxRight - TRACK_RIGHT
+        const val PREV_R = 17f
+        const val PLAY_R = 20f
+        const val NEXT_R = 17f
+        const val SPEED_W = 68f
+        const val REPEAT_W = 120f
+        /** Base gaps inside the cluster, right to left: prev|play, play|next, next|speed, speed|repeat. */
+        const val GAP_A = 15f
+        const val GAP_B = 15f
+        const val GAP_C = 15f
+        const val GAP_D = 16f
+        /** How close the cluster's right edge may come to the elapsed label. */
+        const val CLUSTER_CLEAR = 24f
+        /**
+         * The cluster's five x positions: the repeat pill's left, the speed pill's left, and the three control centres.
+         * Fitted: the cluster keeps the right edge it always had when there is room, moves right toward the elapsed
+         * label when there is not, and shrinks its gaps before it would ever run past the frame's margin.
+         */
+        fun cluster(boxRight: Float, elapsedLeft: Float, margin: Float): FloatArray {
+            val w = 2 * PREV_R + 2 * PLAY_R + 2 * NEXT_R + SPEED_W + REPEAT_W
+            val gaps = GAP_A + GAP_B + GAP_C + GAP_D
+            val rightEdge = minOf(boxRight - 953f, elapsedLeft - CLUSTER_CLEAR)
+            var g = 1f
+            var left = rightEdge - (w + gaps)
+            if (left < margin) {
+                g = ((gaps - (margin - left)) / gaps).coerceIn(0.15f, 1f)
+                left = rightEdge - (w + gaps * g)
+                if (left < margin) left = margin
+            }
+            val repeatLeft = left
+            val speedLeft = repeatLeft + REPEAT_W + GAP_D * g
+            val nextX = speedLeft + SPEED_W + GAP_C * g + NEXT_R
+            val playX = nextX + NEXT_R + GAP_B * g + PLAY_R
+            val prevX = playX + PLAY_R + GAP_A * g + PREV_R
+            return floatArrayOf(repeatLeft, speedLeft, prevX, playX, nextX)
+        }
         fun elapsedBox(boxRight: Float, w: Float) = floatArrayOf(boxRight - ELAPSED_RIGHT - w, boxRight - ELAPSED_RIGHT)
         fun remainingBox(boxRight: Float, w: Float) = floatArrayOf(boxRight - REMAINING_RIGHT - w, boxRight - REMAINING_RIGHT)
     }
@@ -589,9 +743,9 @@ class QuranScreen(
         c.save(); c.translate(right - 80f - 240f, y0 + tf.height); sf.layout.draw(c); c.restore()
         drawn.add(Drawn(req.surahName, tf.sp, 240f, 0f, tf)); drawn.add(Drawn(req.reciterName, sf.sp, 240f, 0f, sf))
         val tp = QuranText.paint(cairo7, Type.CAPTION, Palette.textSecondary)
-        // a duration in the player bar is a time in a pill: Arabic-Indic digits, drawn straight to the canvas so the
-        // screen's Latin conversion (QuranText.latin) does not touch it
-        val el = arabicDigits(fmt(st.positionMs)); val rem = "\u2212" + arabicDigits(fmt(maxOf(0, st.durationMs - st.positionMs)))
+        // The clock is Latin, everywhere: he read Arabic-Indic ٥ as ٧ and a four-dot ٠٠:٠٠ as a cut time. Arabic-Indic
+        // stays where a number is a count (the ayah badge, the page counter), never where it is a clock.
+        val el = fmt(st.positionMs); val rem = "\u2212" + fmt(maxOf(0, st.durationMs - st.positionMs))
         val elX = BarGeom.elapsedBox(right, tp.measureText(el))[0]; val remX = BarGeom.remainingBox(right, tp.measureText(rem))[0]
         // progress: x 470..870, fills from the right
         rr(c, BarGeom.trackLeft(right, 1f), 637f, BarGeom.trackRightEdge(right), 643f, Radius.PILL, Palette.stroke)
@@ -601,18 +755,24 @@ class QuranScreen(
         c.drawText(el, elX, 644f, tp); c.drawText(rem, remX, 644f, tp)
         val fz = ct.zone == QZone.PLAYER
         fun foc(i: Int) = fz && ct.playerIndex == i
+        // The cluster is fitted to the frame the way the chrome is: measured widths, gaps that shrink, and a right edge
+        // that gives way to the elapsed label. Fixed offsets hung the repeat chip off the left edge at 1280, and a bar
+        // can be the right width and still have a child hanging off its end.
+        val cl = BarGeom.cluster(right, BarGeom.elapsedBox(right, tp.measureText(el))[0], margin)
+        val repeatLeft = cl[0]; val speedLeft = cl[1]; val prevX = cl[2]; val playX = cl[3]; val nextX = cl[4]
         // prev points right, next points left (mirrored in RTL)
-        control(c, right - 970f, 640f, 17f, foc(0)) { skip(c, right - 970f, 640f, pointRight = true) }
-        control(c, right - 1022f, 640f, 20f, foc(1), gold = true) { playGlyph(c, right - 1022f, 640f, st.status == PlayStatus.PLAYING) }
-        control(c, right - 1074f, 640f, 17f, foc(2)) { skip(c, right - 1074f, 640f, pointRight = false) }
+        control(c, prevX, 640f, 17f, foc(0)) { skip(c, prevX, 640f, pointRight = true) }
+        control(c, playX, 640f, 20f, foc(1), gold = true) { playGlyph(c, playX, 640f, st.status == PlayStatus.PLAYING) }
+        control(c, nextX, 640f, 17f, foc(2)) { skip(c, nextX, 640f, pointRight = false) }
         val sp = (if (st.speed % 1f == 0f) st.speed.toInt().toString() else st.speed.toString()) + "×"
-        pill(c, right - 1174f, 626f, right - 1106f, 658f, foc(3), false) {
+        pill(c, speedLeft, 626f, speedLeft + BarGeom.SPEED_W, 658f, foc(3), false) {
             val p = QuranText.paint(cairo7, Type.CAPTION, if (foc(3)) Palette.textOnGold else Palette.textPrimary)
-            c.drawText(sp, right - 1140f - p.measureText(sp) / 2f, 647f, p)
+            c.drawText(sp, speedLeft + BarGeom.SPEED_W / 2f - p.measureText(sp) / 2f, 647f, p)
         }
-        pill(c, right - 1310f, 626f, right - 1190f, 658f, foc(4), st.repeat) {
+        pill(c, repeatLeft, 626f, repeatLeft + BarGeom.REPEAT_W, 658f, foc(4), st.repeat) {
             val col = if (foc(4) || st.repeat) Palette.textOnGold else Palette.textPrimary
-            textMid(c, "تكرار السورة", right - 1198f, 626f, 658f, 104f, Type.CAPTION, kufi, col, align = Layout.Alignment.ALIGN_CENTER)
+            // textMid takes the box's right edge, as the fixed version did: inside the chip, 8 clear of its border.
+            textMid(c, "تكرار السورة", repeatLeft + BarGeom.REPEAT_W - 8f, 626f, 658f, BarGeom.REPEAT_W - 16f, Type.CAPTION, kufi, col, align = Layout.Alignment.ALIGN_CENTER)
         }
     }
 

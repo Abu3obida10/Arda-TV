@@ -8,6 +8,8 @@ import com.uobidah.madridtv.designkit.Themes
  * a theme fills the same named slots, so this screen never knows which one is on.
  */
 class Scheme(val theme: ArdaTheme) {
+    /** The kit theme behind this palette, so a test can name which one a stored id really reaches. */
+    val themeId: String get() = theme.id
     private val s = theme.slots
     val bg: Int get() = s.bgDeep
     val bgRaise: Int get() = s.bgRaise

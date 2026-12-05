@@ -15,9 +15,16 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 
-class FakeProbes(var handler: String? = null, var feature: Boolean? = true) : Probes {
+class FakeProbes(
+    var handler: String? = null, var feature: Boolean? = true,
+    var avc: List<DecoderEntry>? = listOf(DecoderEntry("OMX.mtk.video.decoder.avc", true, 4), DecoderEntry("OMX.google.h264.decoder", false, 32)),
+    var hevc: List<DecoderEntry>? = listOf(DecoderEntry("OMX.mtk.video.decoder.hevc", true, null)),
+    var ram: Long? = 1024L * 1048576
+) : Probes {
     override fun passthroughHandler(inputId: String) = handler
     override fun liveTvFeature() = feature
+    override fun videoDecoders(mime: String) = if (mime == "video/avc") avc else hevc
+    override fun totalRamBytes() = ram
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -56,6 +63,23 @@ class SummaryTest {
         for (x in texts(summary(Inventory.NoService))) assertTrue("blank or dash: '$x'", x.isNotBlank() && x != "-" && x != "—")
     }
     @Test fun noRowCarriesTwoAnswersJoinedByAPipe() { for (x in texts(summary(inv))) assertFalse("pipe in '$x'", x.contains("|")) }
+    @Test fun decoderAndRamRowsReportWhatThePlatformGave() {
+        val t = texts(summary(inv))
+        for (l in listOf("مفكّكات avc", "أقصى تشغيل متزامن avc", "مفكّكات hevc", "أقصى تشغيل متزامن hevc", "إجمالي الرام اللي الجهاز بيقوله")) assertTrue(l, t.contains(l))
+        assertTrue(t.contains("الكل 2، عتاد 1")); assertTrue(t.contains("الكل 1، عتاد 1"))
+        assertTrue(t.any { it.contains("OMX.mtk.video.decoder.avc = 4") }); assertFalse("software decoder not counted as hardware", t.any { it.contains("OMX.google.h264.decoder") })
+        assertTrue(t.contains("1024 ميجا"))
+    }
+    @Test fun unknownDecoderFactsAreGhairMaaroofNotZero() {
+        val t = texts(summary(inv, FakeProbes(avc = null, hevc = listOf(DecoderEntry("x.hevc", null, null)), ram = null)))
+        assertEquals(3, t.count { it == "غير معروف" })
+        assertTrue(t.contains("الكل 1، عتاد 0، 1 غير معروف")); assertTrue(t.any { it.contains("x.hevc = غير معروف") })
+        assertFalse(t.contains("0 ميجا"))
+    }
+    @Test fun emptyDecoderListSaysThereIsNone() {
+        val t = texts(summary(inv, FakeProbes(avc = emptyList())))
+        assertEquals(2, t.count { it == "مفيش مفكّك" })
+    }
     @Test fun noHandlerIsAnAnswerNotAnUnknown() { assertTrue(texts(summary(inv, FakeProbes(null))).any { it.contains("لا، مفيش تطبيق بيفتحه") }) }
     @Test fun lastTvViewResultIsShownOnceTried() {
         val (s, _, p) = chain(inv, v = Outcome.FAILED, t = Outcome.FAILED, a = Outcome.FAILED); s.switchTo(1)

@@ -45,8 +45,8 @@ class AssetTafsirSource(private val assets: AssetManager) : TafsirSource {
     /** Works when the build stored the asset instead of deflating it (noCompress in build.gradle.kts). */
     override fun seekable(path: String): InputStream? = try {
         assets.openFd(path).createInputStream()
-    } catch (e: Exception) {
-        null
+    } catch (t: Throwable) {
+        null   // not stored, or a harness that cannot open a descriptor: fall back to a plain stream
     }
 }
 

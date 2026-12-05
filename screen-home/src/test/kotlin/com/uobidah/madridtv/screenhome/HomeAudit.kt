@@ -55,11 +55,24 @@ object HomeAudit {
         return parts.takeLast(4).joinToString("/")
     }
 
+    /**
+     * Where a view is in the rendered bitmap. The home draws its surface at a scale of its own choosing (a 4:3 window
+     * scales a 960-unit surface by 1.333), so the walk has to carry every ancestor's scale with it: summing left and top
+     * alone returns design units and the bitmap is in pixels, which sampled the wrong place and reported low contrast on
+     * text that sits on a bright fill.
+     */
     private fun abs(v: View): android.graphics.Rect {
-        var x = 0; var y = 0; var c: View? = v
+        var x = 0f; var y = 0f; var sx = 1f; var sy = 1f
+        var c: View? = v
         val stop = rootView
-        while (c != null) { x += c.left; y += c.top; if (c === stop) break; c = c.parent as? View }
-        return android.graphics.Rect(x, y, x + v.width, y + v.height)
+        while (c != null && c !== stop) {
+            val p = c.parent as? View ?: break
+            x = (x + c.left + c.translationX) * p.scaleX + p.translationX
+            y = (y + c.top + c.translationY) * p.scaleY + p.translationY
+            sx *= p.scaleX; sy *= p.scaleY
+            c = p
+        }
+        return android.graphics.Rect(Math.round(x), Math.round(y), Math.round(x + v.width * sx), Math.round(y + v.height * sy))
     }
 
     fun clipping(root: View): List<Finding> {

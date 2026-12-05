@@ -36,6 +36,9 @@ class AppBarSuppliesHandlersTest {
         override fun openHisn() {}
         override fun openIptv() {}
         override fun openMenu() { menu++ }
+        override fun openRadio() {}
+        override fun openHdmi(port: Int) {}
+        override fun canSwitchInput(port: Int) = false
         override fun openApp(tile: DockTile) {}
         override fun openAllApps() {}
     }

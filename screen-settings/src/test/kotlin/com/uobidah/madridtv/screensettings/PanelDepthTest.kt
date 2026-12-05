@@ -46,13 +46,13 @@ class PanelDepthTest {
 
     private class Built(val view: SettingsView, val opened: MutableList<Destination>, val left: MutableList<LeaveTo>, val activity: Activity)
 
-    private fun build(wPx: Int, hPx: Int, section: SectionId = SectionId.values().first()): Built {
+    private fun build(wPx: Int, hPx: Int, section: SectionId = SectionId.values().first(), openable: Set<Destination> = Destination.values().toSet()): Built {
         val ctl = Robolectric.buildActivity(Activity::class.java).setup()
         ctl.visible()
         val act = ctl.get()
         val opened = ArrayList<Destination>()
         val left = ArrayList<LeaveTo>()
-        val v = SettingsView(act, Settings(MemoryStore()), { opened.add(it) }, { left.add(it) }, section)
+        val v = SettingsView(act, Settings(MemoryStore()), { opened.add(it) }, { left.add(it) }, section, openable)
         act.setContentView(v)
         layout(v, wPx, hPx)
         return Built(v, opened, left, act)
@@ -240,6 +240,36 @@ class PanelDepthTest {
         idle()
         assertTrue("the panel is still up", b.view.panelOpen)
         assertTrue("and still the page he opened", all(b.view).contains(p))
+    }
+
+
+    /**
+     * The prayer sounds picker is a module of its own, built by the host and handed to this screen as a panel. The row
+     * that opens it lives in the prayer section, and it only exists when the host says it can back it.
+     */
+    @Test
+    fun thePrayerSoundsRowOpensThePickerOverTheSettings() {
+        val b = build(1280, 720, SectionId.PRAYER)
+        idle()
+        layout(b.view, 1280, 720)
+        val row = all(b.view).firstOrNull { it.tag == Destination.PRAYER_SOUNDS }
+        assertNotNull("the prayer section offers the sounds picker", row)
+        row!!.performClick()
+        assertEquals("the row asks the host for the picker it cannot build itself", listOf(Destination.PRAYER_SOUNDS), b.opened)
+
+        val picker = page(b.activity, "رجوع", { b.view.closePanel() })
+        b.view.openPanel(picker, row)
+        idle()
+        assertTrue("the picker comes up over the settings", b.view.panelOpen)
+        press(b.view, KeyEvent.KEYCODE_BACK)
+        assertFalse("one back press takes it down", b.view.panelOpen)
+        assertTrue("and leaves the settings where it was", b.left.isEmpty())
+
+        // Without the host offering it, no row is drawn: a row that leads nowhere is worse than a missing row.
+        val noHost = build(1280, 720, SectionId.PRAYER, openable = setOf(Destination.FAVOURITE_TEAMS))
+        idle()
+        layout(noHost.view, 1280, 720)
+        assertTrue("a picker the host cannot back draws no row", all(noHost.view).none { it.tag == Destination.PRAYER_SOUNDS })
     }
 
     // ---- renders: the panel over the settings, at his two stage sizes ----

@@ -18,6 +18,14 @@ object AmCount {
         else -> Form.MANY
     }
 
+    /** The same four forms for goals, so a side's count reads as Arabic and not as a numeral with a noun glued on. */
+    fun goals(ctx: Context, n: Int): String = when (form(n)) {
+        Form.DUAL -> ctx.getString(R.string.am_goal_dual)
+        Form.FEW -> ctx.getString(R.string.am_goal_few, n.toString())
+        Form.ONE -> ctx.getString(R.string.am_goal_one)
+        Form.MANY -> ctx.getString(R.string.am_goal_many, n.toString())
+    }
+
     fun text(ctx: Context, n: Int): String = when (form(n)) {
         // The dual says two by itself, so it carries no numeral.
         Form.DUAL -> ctx.getString(R.string.am_count_dual)

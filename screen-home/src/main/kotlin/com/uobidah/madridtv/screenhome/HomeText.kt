@@ -8,6 +8,12 @@ object HomeText {
     const val LIVE_BEHIND = "مباشر متأخر"
     const val HALF_TIME = "انتهاء الشوط الأول"
     const val FULL_TIME = "انتهاء المباراة"
+    /** The short word the corner pill uses when the match is over: the pill is a state, not a sentence. */
+    const val ENDED = "انتهت"
+    /** The hijri year's own suffix, as his bar prints it: «١٤٤٨ هـ». */
+    const val HIJRI_SUFFIX = "هـ"
+    /** The Gregorian year's own suffix, as his bar prints it: «٢٠٢٦ م». */
+    const val GREGORIAN_SUFFIX = "م"
     const val TODAY = "اليوم"
     const val TOMORROW = "غدا"
     const val AM = "ص"
@@ -29,6 +35,8 @@ object HomeText {
     const val VERSE_TITLE = "آية اليوم"
     const val NO_MATCH = "لا توجد مباراة معلنة"
     const val TICKER_URGENT = "عاجل"
+    /** His wordmark, drawn in the top bar beside the badge. */
+    const val WORDMARK = "مدريد TV"
     /** "last update", drawn with the age when the strip has not refreshed inside its own interval. */
     const val STALE = "\u0622\u062E\u0631 \u062A\u062D\u062F\u064A\u062B"
     const val MINUTE_WORD = "\u062F"

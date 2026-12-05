@@ -20,6 +20,7 @@ import com.uobidah.madridtv.designkit.CardView
 import com.uobidah.madridtv.designkit.FocusFrame
 import com.uobidah.madridtv.designkit.Gradients
 import com.uobidah.madridtv.designkit.Palette
+import com.uobidah.madridtv.designkit.Radius
 import com.uobidah.madridtv.designkit.Space
 import com.uobidah.madridtv.designkit.Stage
 import com.uobidah.madridtv.designkit.Txt
@@ -161,7 +162,13 @@ class DetailsView(context: Context) : FrameLayout(context) {
 
         m.banner?.let { column.addView(text(it, Type.LABEL, Palette.gold300, bold = true), wrapW(bottom = Space.XS)) }
         val goalsSection = m.sections.firstOrNull() as? SectionUi.Goals
-        val hf = framed(headerCard(m.header, w).also { if (goalsSection != null) goalsInHeader(it, goalsSection, w) })
+        // Clubs, then each club's goals under it, then the reference block: the channel at the far edge and the
+        // venue facts under it. The goals sit directly under the clubs they belong to rather than below the reference
+        // paragraph, which used to push them apart.
+        val hf = framed(headerCard(m.header, w).also {
+            if (goalsSection != null) goalsInHeader(it, goalsSection, w, m.header)
+            referenceBlock(it, m.header, w)
+        })
         headerFrame = hf
         column.addView(hf, wrapW())
         if (m.loading) { loadingCards(side); return }
@@ -301,7 +308,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
     // ---- header
 
     private fun headerCard(h: HeaderUi, w: Boolean): LinearLayout {
-        val c = card()
+        val c = card().apply { tag = "headerCard" }
         h.competition?.let { c.addView(text(it, Type.CAPTION, Palette.textMuted, center = true), wrapW(bottom = Space.XS)) }
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val nameSp = if (w) Type.HEADLINE else Type.TITLE
@@ -324,23 +331,47 @@ class DetailsView(context: Context) : FrameLayout(context) {
         c.addView(row, wrapW())
         val sub = listOfNotNull(h.status, h.kickoff)
         if (sub.isNotEmpty()) {
-            val line = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_HORIZONTAL }
+            // The live minute is a centre element, between the two clubs and under the score, never a corner chip.
+            val line = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_HORIZONTAL; tag = "centreRow" }
             h.status?.let { line.addView(text(it, Type.LABEL, if (it.startsWith(Ar.LIVE)) Palette.liveText else Palette.textSecondary, bold = true)) }
             h.kickoff?.let { line.addView(text(it, Type.CAPTION, Palette.textMuted).apply { setPaddingRelative(context.dp(Space.M), 0, 0, 0) }) }
             c.addView(line, wrapW(top = Space.XS))
+        }
+        return c
+    }
+
+    /**
+     * The reference block: the channel and the commentator together at the far edge of the card, then the venue, the
+     * referee and the studio under them. This is reference material, not headline, so it is the smallest type on the
+     * card and it is the first thing that yields when there is no room.
+     */
+    private fun referenceBlock(c: LinearLayout, h: HeaderUi, w: Boolean) {
+        if (h.broadcast.isNotEmpty()) {
+            val row = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.END
+                tag = "broadcastRow"
+            }
+            val block = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.START
+                tag = "broadcast"
+            }
+            for (line in h.broadcast) block.addView(text(line, Type.CAPTION, Palette.textMuted))
+            row.addView(block, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            c.addView(row, wrapW(top = Space.XS))
         }
         if (h.infoLines.isNotEmpty()) {
             // One flowing paragraph: each fact on its own line when narrow, joined when there is room.
             val joined = if (w) h.infoLines.joinToString("      ") else h.infoLines.joinToString("\n")
             c.addView(text(joined, Type.CAPTION, Palette.textSecondary, center = true), wrapW(top = Space.XS))
         }
-        return c
     }
 
     /** Goals sit under the score in the header card: two columns, home on the right, away on the left. */
-    private fun goalsInHeader(c: LinearLayout, s: SectionUi.Goals, w: Boolean) {
+    private fun goalsInHeader(c: LinearLayout, s: SectionUi.Goals, w: Boolean, h: HeaderUi) {
         val inner = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        goals(inner, s, w)
+        goals(inner, s, w, h.homeScore, h.awayScore)
         if (inner.childCount > 0) c.addView(inner, wrapW(top = Space.S))
     }
 
@@ -382,21 +413,30 @@ class DetailsView(context: Context) : FrameLayout(context) {
         into.addView(l, wrapW())
     }
 
-    private fun goals(c: LinearLayout, s: SectionUi.Goals, w: Boolean) {
+    private fun goals(c: LinearLayout, s: SectionUi.Goals, w: Boolean, homeScore: String? = null, awayScore: String? = null) {
         s.absentNote?.let { c.addView(text(it, Type.LABEL, Palette.textMuted)) }
         val home = s.rows.filter { it.side == Side.HOME }
         val away = s.rows.filter { it.side == Side.AWAY }
         val unknown = s.rows.filter { it.side == Side.UNKNOWN }
-        if (home.isNotEmpty() || away.isNotEmpty()) {
-            val h = goalColumn(home)
-            val a = goalColumn(away)
+        val hCount = homeScore?.trim()?.toIntOrNull()
+        val aCount = awayScore?.trim()?.toIntOrNull()
+        if (home.isNotEmpty() || away.isNotEmpty() || (hCount ?: 0) > 0 || (aCount ?: 0) > 0) {
+            val h = goalColumn(home, hCount)
+            val a = goalColumn(away, aCount)
             if (w) twoUp(c, true, h, a) else { c.addView(h, wrapW(bottom = Space.XS)); c.addView(a, wrapW()) }
         }
         if (unknown.isNotEmpty()) c.addView(goalColumn(unknown), wrapW(top = Space.XS))
     }
 
-    private fun goalColumn(rows: List<GoalRowUi>): LinearLayout {
+    private fun goalColumn(rows: List<GoalRowUi>, score: Int? = null): LinearLayout {
         val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        // A side that scored with nobody named: the count, with the minutes the feed did publish and the count alone
+        // when it published none. Never a column of "غير متاح" where the club did score, and never a silence that
+        // reads as if it had not.
+        if (rows.none { it.player != Ar.ABSENT }) {
+            if (score != null && score > 0) col.addView(text(countLine(score, rows), Type.BODY, Palette.textPrimary, bold = true))
+            return col
+        }
         for (g in rows) {
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             // The scorer's face sits at the leading edge. No photo, no circle: nothing stands in for it.
@@ -410,6 +450,44 @@ class DetailsView(context: Context) : FrameLayout(context) {
             col.addView(row, wrapW(bottom = Space.XS))
         }
         return col
+    }
+
+    /** The goals a side scored whose scorer the page cannot name: the count, then the minutes it did publish. */
+    private fun countLine(score: Int, rows: List<GoalRowUi>): String {
+        val count = Ar.goals(score)
+        val minutes = rows.map { it.minute }.distinct().take(score)
+        return if (minutes.isEmpty()) count else count + " " + minutes.joinToString(Ar.SEP) { "$it'" }
+    }
+
+    /**
+     * A player row's face: the published photo when the file gave one, otherwise his initial on a disc. Never a
+     * silhouette, never a blank, and never someone else's face - the image is looked up by the published id.
+     */
+    private fun playerFace(p: PlayerLineUi): View? {
+        val d = p.photoUrl?.let { u -> images.playerPhoto(p.playerId, p.name, u) }
+        if (d != null) {
+            return ImageView(context).apply {
+                setImageDrawable(d)
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                outlineProvider = object : ViewOutlineProvider() {
+                    override fun getOutline(view: View, outline: Outline) { outline.setOval(0, 0, view.width, view.height) }
+                }
+                clipToOutline = true
+            }
+        }
+        val initial = p.name.trim().firstOrNull()?.toString() ?: return null
+        // The letter is drawn at the type floor, so the square has to hold it: an Arabic line box is about 1.87x its
+        // font size, and a 16sp letter measures 40px at tvdpi and 92px at density 3, which a 28dp square (37px and
+        // 84px) clipped at every size. The harness audit found that on its first run. [FACE_DP] is sized from the
+        // letter, not the letter shrunk to the square.
+        return text(initial, Type.CAPTION, Palette.textMuted, center = true).apply {
+            gravity = Gravity.CENTER
+            includeFontPadding = false
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(Palette.cardStrong)
+            }
+        }
     }
 
     private fun photo(d: android.graphics.drawable.Drawable): View = ImageView(context).apply {
@@ -528,7 +606,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
      * starts on the same line. A side with no value draws nothing in its cell: no dash and no absent word.
      */
     private fun teamTextRows(c: LinearLayout, rows: List<TeamRowUi>) {
-        val side = context.dp(STAT_VALUE_DP)
+        val side = valueCellPx(context)
         fun cell(v: String?, home: Boolean) = text(v ?: "", Type.LABEL, Palette.textPrimary).also {
             it.gravity = innerGravity(home) or Gravity.CENTER_VERTICAL
             Txt.fit(it, floorSp = 8f)
@@ -601,16 +679,19 @@ class DetailsView(context: Context) : FrameLayout(context) {
      * the two edges of the card, and the rank and the name fill inward from there.
      */
     private fun teamPlayers(c: LinearLayout, b: TeamBlockUi.Players, w: Boolean) {
+        // The penalties row is one number per side, so its number is drawn in the gold block the kickoff card uses for a
+        // single number. The cell is the same measured width every other value in the card uses, so the column still holds.
+        val gold = b.title == Ar.BLOCK_PENALTIES
         if (!w) {
-            for (p in b.home) c.addView(playerLine(p, false), wrapW(bottom = Space.XS))
-            for (p in b.away) c.addView(playerLine(p, true), wrapW(bottom = Space.XS))
+            for (p in b.home) c.addView(playerLine(p, false, gold), wrapW(bottom = Space.XS))
+            for (p in b.away) c.addView(playerLine(p, true, gold), wrapW(bottom = Space.XS))
             return
         }
         val n = maxOf(b.home.size, b.away.size)
         for (i in 0 until n) {
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-            row.addView(playerLine(b.home.getOrNull(i), false), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = context.dp(Space.L) })
-            row.addView(playerLine(b.away.getOrNull(i), true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(playerLine(b.home.getOrNull(i), false, gold), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = context.dp(Space.L) })
+            row.addView(playerLine(b.away.getOrNull(i), true, gold), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             c.addView(row, wrapW(bottom = Space.XS))
         }
     }
@@ -621,10 +702,10 @@ class DetailsView(context: Context) : FrameLayout(context) {
      * lands beside the other side's and never reads as part of the name.
      * The name is capped at a third of the window and shrinks inside that cap, so a long name cannot push the value inward.
      */
-    private fun playerLine(p: PlayerLineUi?, away: Boolean): View {
+    private fun playerLine(p: PlayerLineUi?, away: Boolean, gold: Boolean = false): View {
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         if (p == null) return row
-        val side = context.dp(STAT_VALUE_DP)
+        val side = valueCellPx(context)
         // Rank and name share what is left of the line, the name taking the room, so neither can push the value cell out
         // of the row on a narrow screen. The name is aligned toward its own value and the rank sits on the inner side, so
         // the value is always next to its name: value, name, rank from the card's edge inward, on both sides.
@@ -633,18 +714,42 @@ class DetailsView(context: Context) : FrameLayout(context) {
         }
         val name = text(p.name, Type.LABEL, Palette.textPrimary).also {
             it.gravity = (if (away) Gravity.END else Gravity.START) or Gravity.CENTER_VERTICAL
-            Txt.fit(it, floorSp = 8f)
+            // A narrow window (1920x1080 at density 3 is 640dp across) leaves this column about 68dp once the value
+            // cell, the face and the rank have theirs, and an 8sp floor still measured wider than the box. A name set
+            // smaller is readable; a name clipped is the defect he reports first.
+            Txt.fit(it, floorSp = 6f)
         }
         val unit = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val face = playerFace(p)
+        // The face keeps its own square. A wrap_content slot would give a real photo its bitmap's own size and a letter
+        // its text's size: the one a head taller than the row, the other a sliver. [playerFace] builds the view, this is
+        // what gives it the slot.
+        fun faceSlot() = LinearLayout.LayoutParams(context.dp(FACE_DP), context.dp(FACE_DP)).apply {
+            marginStart = context.dp(Space.XS)
+            marginEnd = context.dp(Space.XS)
+        }
         if (away) {
             rank?.let { unit.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
             unit.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            face?.let { unit.addView(it, faceSlot()) }
         } else {
+            face?.let { unit.addView(it, faceSlot()) }
             unit.addView(name, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             rank?.let { unit.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)) }
         }
-        val value = text(p.value ?: "", Type.LABEL, Palette.gold400, bold = true)
-            .also { it.gravity = innerGravity(!away) or Gravity.CENTER_VERTICAL }
+        val value = text(p.value ?: "", Type.LABEL, if (gold) Palette.textOnGold else Palette.gold400, bold = true)
+            .also {
+                it.gravity = innerGravity(!away) or Gravity.CENTER_VERTICAL
+                if (gold) {
+                    // One number, one block: the same gold the kickoff card holds a single number in.
+                    it.background = android.graphics.drawable.GradientDrawable().apply {
+                        shape = android.graphics.drawable.GradientDrawable.RECTANGLE
+                        cornerRadius = context.dp(Radius.CHIP).toFloat()
+                        setColor(Palette.gold400)
+                    }
+                    it.setPadding(context.dp(Space.S), context.dp(Space.XS), context.dp(Space.S), context.dp(Space.XS))
+                }
+            }
         val unitParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         // Air between the number and its name. The value cell is as wide as every other value cell of the card and its
         // number hugs the inner edge, so without this the two touched and read as one word ("كيليان مبابي14"). The
@@ -664,7 +769,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
     /** How many stat columns this window can hold: two value cells and a label a person can read, the same rule as the stats tab. */
     private fun statColumns(): Int {
         val dp = width / resources.displayMetrics.density
-        val perColumn = STAT_VALUE_DP * 2f + STAT_LABEL_MIN_DP
+        val perColumn = STAT_VALUE_MAX_DP * 2f + STAT_LABEL_MIN_DP
         return (dp / perColumn).toInt().coerceIn(1, 3)
     }
 
@@ -755,7 +860,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
         // Both values keep a cell of their own at the ends, sized for the widest reading the feed prints - "(85%) 379" and
         // its like. They used to be wrap_content with only a minimum, so a long value took room from the middle cell, the
         // label was squeezed to less than its own text, and the label and the value drew over each other at the row ends.
-        val side = context.dp(STAT_VALUE_DP)
+        val side = valueCellPx(context)
         // The team card draws nothing at all in a cell with no value, so it asks for no absent word here.
         fun value(t: String?, home: Boolean) = text(
             t ?: if (absentWord) Ar.ABSENT else "",
@@ -845,10 +950,43 @@ class DetailsView(context: Context) : FrameLayout(context) {
         }
     }
 
-    private companion object {
+    companion object {
         const val PHOTO_DP = 40f
-        /** The two value cells at each end of a stat row. */
-        const val STAT_VALUE_DP = 150f
+        /** The widest value readings the feed prints, measured to size the value cell. */
+        val VALUE_SAMPLES = listOf("(85%) 379", "100%", "15", "14", "#2")
+
+        /**
+         * The value cell's width in pixels, measured from the widest readings the card prints - a percentage with a
+         * count, a bare percentage, a rank, a goal count - so every value column in the card is the same width and every
+         * number starts on the same line, without reserving room no value ever uses. 150dp was wider than any of them.
+         */
+        fun valueCellPx(context: Context): Int {
+            var widest = 0
+            for (v in VALUE_SAMPLES) {
+                val tv = Txt.make(context, v, Type.LABEL, Palette.textPrimary, bold = true)
+                tv.measure(
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+                )
+                if (tv.measuredWidth > widest) widest = tv.measuredWidth
+            }
+            return (widest + context.dp(Space.S))
+                .coerceIn(context.dp(STAT_VALUE_MIN_DP), context.dp(STAT_VALUE_MAX_DP))
+        }
+
+        /**
+         * A player row's face: smaller than a goal's photo, so the row keeps its height and the name keeps its room,
+         * and large enough to hold the initial drawn in it at the 16sp type floor without clipping the letter.
+         */
+        const val FACE_DP = 32f
+        /**
+         * The two value cells at each end of a stat row, sized from the widest reading the feed actually prints rather
+         * than a constant. 150dp was wider than any value needs: it held a two-digit number and a percent sign with room
+         * to spare, and took that room from the name beside it.
+         */
+        const val STAT_VALUE_MAX_DP = 90f
+        /** Below this the cell cannot hold "100%" at the label size, so it is a floor, not a target. */
+        const val STAT_VALUE_MIN_DP = 56f
         /** The least width a stat row may leave its label. Narrower and the label wraps to one character per line. */
         const val STAT_LABEL_MIN_DP = 140f
     }

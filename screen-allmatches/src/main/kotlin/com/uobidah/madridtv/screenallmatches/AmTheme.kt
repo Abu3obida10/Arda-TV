@@ -70,6 +70,25 @@ internal object AmTheme {
         }
 
     /**
+     * A kit-Kufi line whose digits stay exactly as written. Every kit factory, this module's included, folds a string
+     * to Latin on the way in, and the date block is one of the strings that has to be Arabic-Indic, so this one is
+     * built without that fold. Short fixed strings only: it does not shrink or wrap.
+     */
+    fun plainIndic(ctx: Context, text: CharSequence, sp: Float, color: Int = this.text): TextView =
+        TextView(ctx).apply {
+            this.text = text.toString()
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp)
+            setTextColor(color)
+            typeface = com.uobidah.madridtv.designkit.Kufi.medium(ctx)
+            ellipsize = null
+            maxLines = 1
+            includeFontPadding = false
+            textDirection = View.TEXT_DIRECTION_RTL
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        }
+
+    /**
      * One fixed-height line. The text steps down 1sp at a time to the kit floor to fit the width; if it still does not
      * fit it is cut at a whole word and closed with an ellipsis, so the row never grows.
      */
@@ -195,6 +214,53 @@ internal object AmTheme {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         }
     }
+
+    /**
+     * A club name that never ends in an ellipsis. It takes the full name at the base size and steps down to the floor
+     * while it does not fit. At the floor it moves down a ladder of whole readings: the name without its qualifier (the
+     * phrase that starts at a word beginning with the preposition "li", as in "للألعاب الرياضية"), then the name without
+     * a leading "نادي", then fewer whole words. No step adds dots or cuts a word. Short names said aloud are not
+     * invented here; they need a data file, and the ladder takes them in [shortNames] when one is supplied.
+     */
+    class NameFit(ctx: Context, private val full: String, private val baseSp: Float, private val lines: Int, private val shortNames: List<String>) : TextView(ctx) {
+        private fun ladder(): List<String> {
+            val out = ArrayList<String>()
+            fun add(c: String) { val t = c.trim(); if (t.isNotEmpty() && t !in out) out += t }
+            add(full)
+            val words = full.split(' ').filter { it.isNotEmpty() }
+            val q = words.indexOfFirst { it.length > 2 && it.startsWith("\u0644\u0644") }
+            if (q > 0) add(words.take(q).joinToString(" "))
+            shortNames.forEach { add(it) }
+            val noClub = if (words.size > 2 && words[0] == "\u0646\u0627\u062F\u064A") words.drop(1) else words
+            add(noClub.joinToString(" "))
+            for (n in noClub.size - 1 downTo 1) add(noClub.take(n).joinToString(" "))
+            return out
+        }
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val avail = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, baseSp)
+            if (avail > 0 && full.isNotEmpty()) {
+                fun count(s: String) = android.text.StaticLayout.Builder.obtain(s, 0, s.length, paint, avail).setIncludePad(false).build().lineCount
+                var sp = baseSp
+                while (sp > Type.MIN && count(full) > lines) { sp -= 1f; setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp) }
+                val shown = ladder().firstOrNull { count(it) <= lines } ?: ladder().last()
+                if (text.toString() != shown) text = shown
+            }
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
+    }
+
+    fun fitName(ctx: Context, text: String, sp: Float, color: Int, lines: Int, shortNames: List<String> = emptyList()): TextView =
+        NameFit(ctx, com.uobidah.madridtv.designkit.Digits.toLatin(text), sp, lines, shortNames).apply {
+            setTextColor(color)
+            typeface = com.uobidah.madridtv.designkit.Kufi.bold(ctx)
+            maxLines = lines
+            includeFontPadding = false
+            textDirection = View.TEXT_DIRECTION_RTL
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        }
 
     fun fit(ctx: Context, text: CharSequence, sp: Float, color: Int = this.text, bold: Boolean = false, lines: Int = 1): TextView =
         FitText(ctx, com.uobidah.madridtv.designkit.Digits.toLatin(text.toString()), sp, lines).apply {

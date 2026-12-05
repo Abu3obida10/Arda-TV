@@ -24,6 +24,13 @@ enum class AmNote { NONE, NOT_ANNOUNCED, NO_BROADCAST_INFO }
 data class AmScorer(val name: String, val minute: String, val own: Boolean = false, val penalty: Boolean = false)
 
 /**
+ * The goals a side scored that the feed named nobody for. One source can carry the goals and another the events
+ * without names, so a side can score and still have no named scorer. [count] is the score, which is what says how many
+ * there were; [minutes] holds the ones the feed did publish, earliest first and never more than the count.
+ */
+data class AmUnnamed(val count: Int, val minutes: List<String>)
+
+/**
  * One match, prepared for drawing. A null field is an absent value and is drawn as absent.
  * Nothing here names the source a value came from.
  */
@@ -57,7 +64,13 @@ data class AmRow(
      * draws no scorer line at all: an empty list is never a reason to write a word of our own.
      */
     val homeScorers: List<AmScorer> = emptyList(),
-    val awayScorers: List<AmScorer> = emptyList()
+    val awayScorers: List<AmScorer> = emptyList(),
+    /**
+     * Set only when a side scored and the feed named nobody: the count stands in for the names, so the card never shows
+     * an empty slot beside a score and never reads as if that club had scored nothing.
+     */
+    val homeUnnamed: AmUnnamed? = null,
+    val awayUnnamed: AmUnnamed? = null
 ) {
     /** A kickoff time with no team is not a match: with neither team name known the row is not drawn. */
     val isEmpty: Boolean get() = homeName == null && awayName == null
@@ -103,7 +116,9 @@ object AmRows {
             note = note,
             broadcastUncertain = lines.isNotEmpty() && (card.sourceStatus == "single-source" || card.sourceStatus == "conflict"),
             homeScorers = scorers(card.goals, Side.HOME, if (scoreShown) live?.scoreHome else null),
-            awayScorers = scorers(card.goals, Side.AWAY, if (scoreShown) live?.scoreAway else null)
+            awayScorers = scorers(card.goals, Side.AWAY, if (scoreShown) live?.scoreAway else null),
+            homeUnnamed = unnamed(card.goals, Side.HOME, if (scoreShown) live?.scoreHome else null),
+            awayUnnamed = unnamed(card.goals, Side.AWAY, if (scoreShown) live?.scoreAway else null)
         )
     }
 
@@ -121,7 +136,11 @@ object AmRows {
     fun rowsForTab(state: AmState, favourites: Set<String>, zone: ZoneId, nowMs: Long): List<AmRow> {
         val date = AmController.dateFor(state.tab, state.today)
         val days = if (state.tab == AmTab.SCHEDULE) state.days.sortedBy { it.date } else state.days.filter { it.date == date }
-        return days.flatMap { rowsFor(it, favourites, state.favouritesOnly, zone, nowMs) }
+        val rows = days.flatMap { rowsFor(it, favourites, state.favouritesOnly, zone, nowMs) }
+        // What is happening now comes first on today. A live match at its kickoff position can sit below the fold
+        // behind three finished ones, which is the screen hiding the only thing that is happening. This is display
+        // order only: the publisher's order is untouched inside each group, because sortedWith is stable.
+        return if (state.tab == AmTab.TODAY) rows.sortedWith(compareByDescending { it.phase == AmPhase.LIVE }) else rows
     }
 
     /**
@@ -138,15 +157,43 @@ object AmRows {
      */
     private fun scorers(goals: List<Goal>, side: Side, cap: Int?): List<AmScorer> {
         val kept = goals
-            .filter { it.side == side && it.state != GoalState.CANCELLED }
+            .filter { it.side == side && it.state != GoalState.CANCELLED && it.playerNameAr.isNotBlank() }
             .distinctBy { it.playerNameAr to it.minute }
             .sortedBy { it.minute }
             .let { if (cap == null) it else it.take(cap.coerceAtLeast(0)) }
         return kept.map { g ->
-            val minute = g.added?.takeIf { it > 0 }?.let { "${g.minute}+$it" } ?: "${g.minute}"
-            AmScorer(g.playerNameAr, minute, own = g.type == "own" || g.type == "own_goal", penalty = g.type == "penalty")
+            AmScorer(g.playerNameAr, minuteText(g), own = g.type == "own" || g.type == "own_goal", penalty = g.type == "penalty")
         }
     }
+
+    /**
+     * A side that scored with no name to put on it. The score is the count: a feed that published three rows for a side
+     * that scored two does not get to say three, and a feed that published no rows at all still leaves the goals the
+     * club did score. The minutes are the ones it published for those unnamed goals, capped at the count.
+     *
+     * The count is what the score says beyond the names that side already carries: a side whose goals are all named has
+     * nothing left to count, so it draws its names and no count at all. Only the goals the names do not cover are
+     * counted, which is the same arithmetic the names line uses from the other end.
+     */
+    private fun unnamed(goals: List<Goal>, side: Side, score: Int?): AmUnnamed? {
+        if (score == null || score <= 0) return null
+        val named = goals
+            .filter { it.side == side && it.state != GoalState.CANCELLED && it.playerNameAr.isNotBlank() }
+            .distinctBy { it.playerNameAr to it.minute }
+            .count()
+        val rest = score - named
+        if (rest <= 0) return null
+        val minutes = goals
+            .filter { it.side == side && it.state != GoalState.CANCELLED && it.playerNameAr.isBlank() }
+            .sortedBy { it.minute }
+            .map { minuteText(it) }
+            .distinct()
+            .take(rest)
+        return AmUnnamed(rest, minutes)
+    }
+
+    private fun minuteText(g: Goal): String =
+        g.added?.takeIf { it > 0 }?.let { "${g.minute}+$it" } ?: "${g.minute}"
 
     private fun pairLine(p: ChannelPair): String? {
         val ch = p.channel.trim()

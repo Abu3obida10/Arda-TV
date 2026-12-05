@@ -1,23 +1,32 @@
 package com.uobidah.madridtv.screenhome
 
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorFilter
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
+import android.widget.LinearLayout
 import com.uobidah.madridtv.designkit.dp
 
 /**
- * One favourite club's card on the home's design surface. The club is on the right and its opponent on the left.
- * The score is two views placed left to right as opponent, dash, club, so no bidi pass can swap them. A crest is drawn
- * only when the host has one: a missing crest leaves its place empty (no monogram, no placeholder).
- * Every height below comes from measuring the text. Nothing sizes a box from a glyph height.
+ * One favourite club's card, as he specified it himself: the channel and the commentator as one block at the far left,
+ * the two clubs facing each other with each side's scorers under its own crest, and the live minute centred between
+ * them. Each club is bounded to its own column, so a long scorer list can never reach the centre minute or the other
+ * club: what does not fit becomes a "+n" line and [hiddenScorers] reports the count.
+ *
+ * Every gap here is measured on drawn ink, never on a layout box: the Kufi advance is narrower than its ink, so a gap
+ * taken from the advance closes on screen and the next element lands on the text.
  */
 class MatchCardView(context: Context) : FrameLayout(context) {
-    /** Scorers that did not fit and are summed in a "+n" line, so the screen can report the number. */
+    /** Scorers that did not fit and are counted in a "+n" line, so the screen can report the number. */
     var hiddenScorers = 0
         private set
 
@@ -29,191 +38,328 @@ class MatchCardView(context: Context) : FrameLayout(context) {
     private var W = DEFAULT_W
     private var H = DEFAULT_H
 
+    /**
+     * The card's parts scale with the height the layout hands it, so a tall card fills itself instead of ending in a dead
+     * field: a card that is mostly empty is the thing he calls فاضي. 246 is the shipped height, so 1 at the shipped size.
+     */
+    private val s: Float get() = (H / DEFAULT_H).coerceIn(0.9f, 1.45f)
+
     /** [w] and [h] are the card's size in design-surface units. 246 high is the shipped size; other aspects hand it more or less room. */
     fun bind(card: CardModel, skin: HomeSkin, clubCrest: Drawable?, oppCrest: Drawable?, w: Float = DEFAULT_W, h: Float = DEFAULT_H) {
         W = w; H = h
         removeAllViews()
         hiddenScorers = 0
         val c = context
+        val dens = c.resources.displayMetrics.density
         background = cover(skin, clubCrest, oppCrest)
         contentDescription = listOfNotNull(card.clubName, card.oppName).joinToString(" - ")
         HV.focusable(this, skin, 18f)
 
-        // Top row: competition on the right, day badge on the left.
-        val compW = (W - 2 * PAD) * 0.72f
-        val comp = HV.text(c, card.competition.orEmpty(), 11f, skin.accentSoft, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
-        if (card.competition != null) HV.put(this, comp, W - PAD - compW, 8f, compW, null)
+        // Top row, as the approved card has it: competition on the right, the state badge on the left.
+        card.competition?.let { comp ->
+            val compW = (W - 2 * PAD) * 0.6f
+            val v = HV.text(c, comp, 11f, skin.accentSoft, gravity = Gravity.RIGHT or Gravity.TOP)
+            HV.put(this, v, W - PAD - compW, 8f, compW, HV.heightAt(v, c.dp(compW)) / dens)
+        }
         card.pill?.let { pill ->
             val live = card.state == CardState.LIVE
-            val v = HV.text(c, pill, 10f, if (live) skin.onLive else skin.onBadge, bold = true)
-            val padH = c.dp(7f)
-            v.setPadding(padH, 0, padH, 0)
-            v.background = HV.round(if (live) skin.live else skin.badge, 10f, c)
-            val pw = maxOf(c.dp(50f), HV.widthOf(v, c.dp(150f)))
-            val hh = maxOf(c.dp(20f), HV.heightAt(v, pw))
-            addView(v, LayoutParams(pw, hh).apply { leftMargin = c.dp(PAD); topMargin = c.dp(8f); gravity = Gravity.LEFT or Gravity.TOP })
+            // The pill as both approved pictures draw it: an Arabic paragraph, so the state word sits at its right end
+            // and the number that state owns at its left, with the dot between them. The live pill adds its red status
+            // dot past the word, at the pill's right edge, and a red rim round a red wash of its own; the other states
+            // take the plain pale wash.
+            // The row itself is left-to-right so the text comes first and the status dot follows it at the right edge;
+            // the text inside keeps its own right-to-left paragraph, so مباشر sits at the text's right, next to the dot,
+            // and the minute at the far left. That is his launcher's order: 51' مباشر ●.
+            val row = LinearLayout(c).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_LTR
+            }
+            row.setPadding(c.dp(9f), 0, c.dp(9f), 0)
+            // The pill's time is Latin: the corrected target draws this chip in Latin because Arabic-Indic ٥ and ٠ are
+            // the same small ring at this size, and because the score in the middle of the same card is Latin too. The
+            // rule the pictures follow is that the chip matches the card it sits on, and the bar matches the bar.
+            val tv = HV.text(c, pill, 11f, if (live) skin.onLivePill else skin.ink, bold = true, gravity = Gravity.CENTER)
+            row.addView(tv, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+            if (live) {
+                val dot = View(c).apply { background = HV.round(skin.livePill, 3f, c) }
+                row.addView(dot, LinearLayout.LayoutParams(c.dp(6f), c.dp(6f)).apply { marginStart = c.dp(5f) })
+            }
+            row.background = if (live) HV.round(HV.withAlpha(skin.livePill, 0.18f), 12f, c, skin.livePill)
+            else HV.round(HV.withAlpha(Color.WHITE, 0.13f), 12f, c)
+            val pw = maxOf(c.dp(50f), HV.widthOf(row, c.dp(190f)))
+            val hh = maxOf(c.dp(22f), HV.heightAt(row, pw))
+            addView(row, LayoutParams(pw, hh).apply { leftMargin = c.dp(PAD); topMargin = c.dp(8f); gravity = Gravity.LEFT or Gravity.TOP })
         }
 
-        // Crests: 52-unit circles, centred 44 units from each end. Missing crest: nothing.
-        // A card with no scorers has room to spare: its crest block sits lower so the card is not left with a void.
-        val crestTop = if (card.clubScorers.isEmpty() && card.oppScorers.isEmpty()) 54f else 38f
-        crest(clubCrest, W - 44f - 26f, crestTop)
-        crest(oppCrest, 44f - 26f, crestTop)
+        // Crests on their own sides, the club on the right and the opponent on the left, as the approved card shows.
+        // Each half stops a gap short of the centre column, so a name box can never reach the score or its state word.
+        val halfW = (W - 2 * PAD - CENTRE_W - 12f) / 2f
+        val clubCx = W - PAD - halfW / 2f
+        val oppCx = PAD + halfW / 2f
+        val crestSize = W * CREST_SHARE
+        crest(clubCrest, clubCx - crestSize / 2f, CREST_TOP * s)
+        crest(oppCrest, oppCx - crestSize / 2f, CREST_TOP * s)
 
-        // Centre: score, or kickoff time, or the not-yet word.
-        centre(card, skin, crestTop + 26f)
+        // The score on the centre line, with the state word under it: his live minute sits between the two clubs.
+        centre(card, skin, W / 2f, CREST_TOP * s + 26f * s)
 
-        // Names: 13-unit bold, anchored to the card edges, two lines allowed. The block is as tall as the measured text.
-        val nameW = (W - 2 * PAD) / 2f - 6f
-        val clubName = HV.text(c, card.clubName, 13f, skin.ink, bold = true, gravity = Gravity.RIGHT or Gravity.TOP, lines = 2, floorSp = 11f)
-        // An opponent the feed does not name draws no name: the left slot stays empty rather than carrying a word the
-        // feed never said. A name is not a place for a placeholder.
-        val oppName = card.oppName?.let { HV.text(c, it, 13f, skin.ink, bold = true, gravity = Gravity.LEFT or Gravity.TOP, lines = 2, floorSp = 11f) }
-        val nameTop = crestTop + 52f + 4f
-        val nh = maxOf(HV.heightAt(clubName, c.dp(nameW)), oppName?.let { HV.heightAt(it, c.dp(nameW)) } ?: 0)
-        val nhDp = nh / c.resources.displayMetrics.density
-        HV.put(this, clubName, W - PAD - nameW, nameTop, nameW, nhDp)
-        oppName?.let { HV.put(this, it, PAD, nameTop, nameW, nhDp) }
+        // Under each crest, that club's name and then its own goals on its own side, inside its own half.
+        val clubTop = side(card.clubName, clubCrest != null, clubCx, halfW, true, skin)
+        val oppTop = card.oppName?.let { side(it, oppCrest != null, oppCx, halfW, false, skin) } ?: (CREST_TOP * s + 52f * s + INK_GAP)
+        val room = (H - STRIP_H * s - 6f)
+        scorers(card.clubScorers, card.clubScore, skin, clubCx, halfW, clubTop, room, true)
+        scorers(card.oppScorers, card.oppScore, skin, oppCx, halfW, oppTop, room, false)
 
-        // Divider and footer rows, laid from the bottom up, each as tall as its text. A row exists only when the feed
-        // gives its value: an absent channel, commentator or ground draws no row at all, because a row reading a word we
-        // invented says the feed answered when it did not.
-        val comm = card.commentator?.let { row(HomeText.COMMENTATOR_LABEL, it, 10f, skin) }
-        val chan = card.channel?.let { row(HomeText.CHANNEL_LABEL, it, 10.5f, skin) }
-        val venue = card.venue?.let { row(HomeText.VENUE_LABEL, it, 10f, skin) }
-        val d = c.resources.displayMetrics.density
-        val rowH = listOfNotNull(comm, chan, venue).maxOfOrNull { it.second }?.div(d) ?: 0f
-        var y = H - 6f - rowH
-        val commTop = if (comm != null) y.also { y -= rowH + 2f } else null
-        val chanTop = if (chan != null) y.also { y -= rowH + 2f } else null
-        val venueTop = if (venue != null) y else null
-        val dividerY = (venueTop ?: chanTop ?: commTop)?.minus(8f)
-        dividerY?.let {
-            val line = View(c).apply { setBackgroundColor(HV.withAlpha(skin.accent, 0.4f)) }
-            addView(line, LayoutParams((W - 2 * PAD).let { c.dp(it) }, maxOf(1, c.dp(1f))).apply { leftMargin = c.dp(PAD); topMargin = c.dp(it); gravity = Gravity.LEFT or Gravity.TOP })
+        // The bottom strip: the channel and the commentator along the card's bottom, at the far left.
+        val strip = View(c).apply { background = HV.round(HV.withAlpha(skin.bgBottom, 0.55f), 12f, c) }
+        HV.put(this, strip, 0f, H - STRIP_H * s, W, STRIP_H * s)
+        var sx = PAD
+        card.channel?.let { ch ->
+            val v = HV.text(c, ch, 10f * s, skin.ink, true, gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL, lines = 1, floorSp = 8f)
+            val vw = minOf(halfW * 0.7f, HV.widthOf(v, c.dp(halfW * 0.7f)) / dens)
+            HV.put(this, v, sx, H - STRIP_H * s, vw, STRIP_H * s)
+            sx += vw + 10f
         }
-        comm?.let { placeRow(it.first, commTop!!, rowH) }
-        chan?.let { placeRow(it.first, chanTop!!, rowH) }
-        venue?.let { placeRow(it.first, venueTop!!, rowH) }
-
-        // Scorers under the names, one per line. What does not fit becomes a "+n" line.
-        val scorerTop = nameTop + nhDp + 2f
-        val free = (dividerY ?: (H - 6f)) - 4f - scorerTop
-        scorers(card.clubScorers, skin, true, scorerTop, free, nameW)
-        scorers(card.oppScorers, skin, false, scorerTop, free, nameW)
+        card.commentator?.let { cm ->
+            // The label follows the value, so it is the rightmost of the pair: in Arabic a labelled field reads label first.
+            val v = HV.text(c, cm, 10f * s, skin.inkSoft, false, gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL, lines = 1, floorSp = 8f)
+            val vw = minOf(halfW * 0.62f, HV.widthOf(v, c.dp(halfW * 0.62f)) / dens)
+            HV.put(this, v, sx, H - STRIP_H * s, vw, STRIP_H * s)
+            val lv = HV.text(c, HomeText.COMMENTATOR_LABEL + ":", 9f * s, skin.inkDim, false, gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL)
+            val lw = HV.widthOf(lv, c.dp(70f)) / dens
+            HV.put(this, lv, sx + vw + 4f, H - STRIP_H * s, lw, STRIP_H * s)
+        }
     }
 
+    /** A club's name under its own crest, inside its own half. Returns where that side's goals begin. */
+    private fun side(name: String, hasCrest: Boolean, cx: Float, colW: Float, right: Boolean, skin: HomeSkin): Float {
+        val c = context
+        val dens = c.resources.displayMetrics.density
+        val g = if (right) Gravity.RIGHT else Gravity.LEFT
+        val nv = HV.text(c, name, 19f * s, skin.ink, bold = true, gravity = g or Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s)
+        val top = CREST_TOP * s + (if (hasCrest) W * CREST_SHARE else 0f) + INK_GAP
+        val nh = HV.heightAt(nv, c.dp(colW)) / dens
+        HV.put(this, nv, cx - colW / 2f, top, colW, nh)
+        return top + inkBottom(nv, c.dp(colW)) / dens + INK_GAP
+    }
+
+    /**
+     * The card's two halves, each washed in its own club's colour and meeting on a diagonal that leans left going down,
+     * as the approved card has it. Team colour is what makes the row read as football at a glance. No crests, no wash.
+     */
     private fun cover(skin: HomeSkin, club: Drawable?, opp: Drawable?): Drawable {
         val r = context.dp(18f).toFloat()
         val base = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(skin.chip, skin.card)).apply { cornerRadius = r; setStroke(context.dp(1f), HV.withAlpha(skin.cardStroke, 0.4f)) }
         val cc = club?.let { HV.dominant(it) }?.let(::deep)
         val oc = opp?.let { HV.dominant(it) }?.let(::deep)
         if (cc == null && oc == null) return base
-        // Cover A: a wash from each side in that club's own crest colour, meeting in the middle.
-        val left = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(HV.withAlpha(oc ?: Color.TRANSPARENT, 0.4f), Color.TRANSPARENT)).apply { cornerRadius = r }
-        val right = GradientDrawable(GradientDrawable.Orientation.RIGHT_LEFT, intArrayOf(HV.withAlpha(cc ?: Color.TRANSPARENT, 0.4f), Color.TRANSPARENT)).apply { cornerRadius = r }
-        return android.graphics.drawable.LayerDrawable(arrayOf(base, left, right))
+        return SplitWash(base, oc, cc, r)
+    }
+
+    /** Two filled halves meeting on a diagonal, clipped to the card's rounded corners. */
+    private class SplitWash(
+        private val base: Drawable,
+        private val left: Int?,
+        private val right: Int?,
+        private val radius: Float
+    ) : Drawable() {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val path = Path()
+
+        override fun draw(canvas: Canvas) {
+            base.setBounds(bounds)
+            base.draw(canvas)
+            val w = bounds.width().toFloat()
+            val h = bounds.height().toFloat()
+            if (w <= 0f || h <= 0f) return
+            val clip = Path().apply { addRoundRect(0f, 0f, w, h, radius, radius, Path.Direction.CW) }
+            canvas.save()
+            canvas.clipPath(clip)
+            left?.let {
+                paint.color = it
+                path.reset()
+                path.moveTo(0f, 0f); path.lineTo(w * SPLIT_TOP, 0f); path.lineTo(w * SPLIT_BOTTOM, h); path.lineTo(0f, h)
+                path.close()
+                canvas.drawPath(path, paint)
+            }
+            right?.let {
+                paint.color = it
+                path.reset()
+                path.moveTo(w * SPLIT_TOP, 0f); path.lineTo(w, 0f); path.lineTo(w, h); path.lineTo(w * SPLIT_BOTTOM, h)
+                path.close()
+                canvas.drawPath(path, paint)
+            }
+            canvas.restore()
+        }
+
+        override fun setAlpha(alpha: Int) {}
+        override fun setColorFilter(colorFilter: ColorFilter?) {}
+        @Deprecated("the surface is drawn opaque or not at all")
+        override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
     }
 
     /** A wash must never lighten the card under its text: the crest colour is darkened until no channel passes 80. */
     private fun deep(c: Int): Int {
         val m = maxOf(Color.red(c), Color.green(c), Color.blue(c)).coerceAtLeast(1)
-        val k = if (m > 80) 80f / m else 1f
+        val k = if (m > WASH_CAP) WASH_CAP / m else 1f
         return Color.rgb((Color.red(c) * k).toInt(), (Color.green(c) * k).toInt(), (Color.blue(c) * k).toInt())
     }
 
     private fun crest(d: Drawable?, l: Float, t: Float) {
         d ?: return
-        val disc = FrameLayout(context).apply { background = HV.round(Color.TRANSPARENT, 26f, context) }
+        val disc = FrameLayout(context).apply { background = HV.round(Color.TRANSPARENT, W * CREST_SHARE / 2f, context) }
         val img = ImageView(context).apply { setImageDrawable(d); scaleType = ImageView.ScaleType.FIT_CENTER }
         disc.addView(img, LayoutParams(-1, -1))
-        HV.put(this, disc, l, t, 52f, 52f)
+        val size = W * CREST_SHARE
+        HV.put(this, disc, l, t, size, size)
     }
 
-    private fun centre(card: CardModel, skin: HomeSkin, cy: Float) {
+    /** The score or the kickoff time on the centre line, with the state word under it. */
+    private fun centre(card: CardModel, skin: HomeSkin, cx: Float, cy: Float) {
         val c = context
         val d = c.resources.displayMetrics.density
-        val cx = W / 2f
+        val cxp = cx * d
         when {
             card.clubScore != null && card.oppScore != null -> {
-                val o = HV.text(c, card.oppScore.toString(), 32f, skin.ink, display = true)
-                val dash = HV.text(c, "-", 20f, skin.inkSoft, display = true)
-                val k = HV.text(c, card.clubScore.toString(), 32f, skin.ink, display = true)
+                val o = HV.text(c, card.oppScore.toString(), 32f * s, skin.ink, display = true)
+                val dash = HV.text(c, "-", 20f * s, skin.inkSoft, display = true)
+                val k = HV.text(c, card.clubScore.toString(), 32f * s, skin.ink, display = true)
                 val ws = listOf(o, dash, k).map { HV.widthOf(it, c.dp(80f)) }
                 val hs = listOf(o, dash, k).mapIndexed { i, v -> HV.heightAt(v, ws[i]) }
                 val gap = c.dp(6f)
-                var x = (cx * d - (ws.sum() + 2 * gap) / 2f)
+                var x = (cxp - (ws.sum() + 2 * gap) / 2f)
                 listOf(o, dash, k).forEachIndexed { i, v ->
                     addView(v, LayoutParams(ws[i], hs[i]).apply { leftMargin = x.toInt(); topMargin = (cy * d - hs[i] / 2f).toInt(); gravity = Gravity.LEFT or Gravity.TOP })
                     x += ws[i] + gap
                 }
+                // The state word belongs to the pill alone. Drawn here as well, «انتهت» appeared twice on one card -
+                // once at the top left and once under the score - so this line speaks only for a card with no pill.
+                if (card.pill == null) when (card.state) {
+                    CardState.LIVE -> HomeText.LIVE
+                    CardState.FINISHED -> HomeText.ENDED
+                    else -> null
+                }?.let { word ->
+                    val wv = HV.text(c, word, 9.5f * s, if (card.state == CardState.LIVE) skin.liveText else skin.inkSoft, true, gravity = Gravity.CENTER)
+                    val ww = c.dp(CENTRE_W)
+                    val wh = HV.heightAt(wv, ww)
+                    addView(wv, LayoutParams(ww, wh).apply { leftMargin = (cxp - ww / 2f).toInt(); topMargin = (cy * d + hs.max() / 2f + c.dp(2f)).toInt(); gravity = Gravity.LEFT or Gravity.TOP })
+                }
             }
             card.kickoffText != null -> {
                 val parts = card.kickoffText.split(" ")
-                val time = HV.text(c, parts[0], 20f, skin.accentSoft, display = true)
-                val mer = parts.getOrNull(1)?.let { HV.text(c, it, 9f, skin.accentSoft, bold = true) }
+                val time = HV.text(c, parts[0], 20f * s, skin.accentSoft, display = true)
+                val mer = parts.getOrNull(1)?.let { HV.text(c, it, 9f * s, skin.accentSoft, bold = true) }
                 val tw = HV.widthOf(time, c.dp(110f)); val th = HV.heightAt(time, tw)
                 val mw = mer?.let { HV.widthOf(it, c.dp(30f)) } ?: 0
                 val mh = mer?.let { HV.heightAt(it, mw) } ?: 0
                 val total = tw + (if (mer != null) c.dp(3f) + mw else 0)
-                val x0 = (cx * d - total / 2f).toInt()
+                val x0 = (cxp - total / 2f).toInt()
                 // Arabic reads right to left: the time comes first and its meridiem after it, so the meridiem sits to the
                 // time's left. On the right it would read "م 6:00".
                 mer?.let { addView(it, LayoutParams(mw, mh).apply { leftMargin = x0; topMargin = (cy * d + th / 2f - mh).toInt(); gravity = Gravity.LEFT or Gravity.TOP }) }
                 addView(time, LayoutParams(tw, th).apply { leftMargin = x0 + (if (mer != null) mw + c.dp(3f) else 0); topMargin = (cy * d - th / 2f).toInt(); gravity = Gravity.LEFT or Gravity.TOP })
                 card.dateText?.let {
-                    val dt = HV.text(c, it, 10f, skin.inkSoft, floorSp = 8f)
-                    val w = c.dp(130f); val h = HV.heightAt(dt, w)
-                    addView(dt, LayoutParams(w, h).apply { leftMargin = (cx * d - w / 2f).toInt(); topMargin = (cy * d + th / 2f + c.dp(2f)).toInt(); gravity = Gravity.LEFT or Gravity.TOP })
+                    val dt = HV.text(c, it, 9.5f * s, skin.inkSoft, floorSp = 8f)
+                    val w = c.dp(CENTRE_W); val h = HV.heightAt(dt, w)
+                    addView(dt, LayoutParams(w, h).apply { leftMargin = (cxp - w / 2f).toInt(); topMargin = (cy * d + th / 2f + c.dp(2f)).toInt(); gravity = Gravity.LEFT or Gravity.TOP })
                 }
             }
             // No score and no kickoff time: the centre stays empty. A word here would be ours, not the feed's.
         }
     }
 
-    /** The value takes most of the card's width and the label the rest, both taken from the card's own size. */
-    private fun valW(): Float = (W - 2 * PAD) * 0.66f
-    private fun labW(): Float = (W - 2 * PAD) - valW() - 6f
-
-    private fun row(label: String, value: String, size: Float, skin: HomeSkin): Pair<Pair<View, View>, Int> {
+    /**
+     * One side's scorers, under its own crest and inside its own column: the count that fits the room it has, then a
+     * "+n" line for the rest. Bounded to [w] so it can never reach the centre minute or the other club.
+     */
+    private fun scorers(list: List<ScorerModel>, score: Int?, skin: HomeSkin, cx: Float, w: Float, top: Float, bottom: Float, right: Boolean) {
+        if (list.isEmpty()) {
+            // A side that scored and whose goals carry no names says so in words: the feed case, not an edge case. An
+            // empty half beside a score reads as a missing line.
+            val n = score ?: 0
+            if (n <= 0) return
+            val word = when (n) {
+                1 -> "هدف"
+                2 -> "هدفان"
+                in 3..10 -> "$n أهداف"
+                else -> "$n هدفا"
+            }
+            val v = HV.text(context, word, 9.5f * s, skin.inkSoft, false, gravity = (if (right) Gravity.RIGHT else Gravity.LEFT) or Gravity.CENTER_VERTICAL)
+            HV.put(this, v, cx - w / 2f, top, w, HV.heightAt(v, context.dp(w)) / context.resources.displayMetrics.density)
+            return
+        }
         val c = context
-        val v = HV.text(c, value, size, skin.ink, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
-        val l = HV.text(c, label, 9f, skin.inkDim, gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL)
-        val vh = HV.heightAt(v, c.dp(valW())); val lh = HV.heightAt(l, c.dp(labW()))
-        return Pair(Pair(v, l), maxOf(vh, lh))
-    }
-
-    private fun placeRow(vl: Pair<View, View>, top: Float, h: Float) {
-        HV.put(this, vl.first, W - PAD - valW(), top, valW(), h)
-        HV.put(this, vl.second, PAD, top, labW(), h)
-    }
-
-    private fun scorers(list: List<ScorerModel>, skin: HomeSkin, club: Boolean, top: Float, free: Float, w: Float) {
-        if (list.isEmpty()) return
-        val c = context
-        val d = c.resources.displayMetrics.density
-        fun make(s: String, dim: Boolean, cancelled: Boolean = false): View = HV.text(
-            c, s, 10f, if (dim) skin.inkSoft else skin.ink,
-            gravity = (if (club) Gravity.RIGHT else Gravity.LEFT) or Gravity.CENTER_VERTICAL
+        val dens = c.resources.displayMetrics.density
+        fun make(s: String, dim: Boolean, cancelled: Boolean = false, sp: Float): View = HV.text(
+            c, s, sp, if (dim) skin.inkSoft else skin.ink,
+            gravity = (if (right) Gravity.RIGHT else Gravity.LEFT) or Gravity.CENTER_VERTICAL
         ).also { if (cancelled) it.paintFlags = it.paintFlags or android.graphics.Paint.STRIKE_THRU_TEXT_FLAG }
-        val lines = list.map { make(it.name + "  " + it.minute + "'", it.cancelled, it.cancelled) }
-        val lh = (lines.maxOf { HV.heightAt(it, c.dp(w)) }) / d
-        val fit = (free / lh).toInt().coerceAtLeast(0)
+        val avail = bottom - top
+        // The goal line is the least load-bearing text in the card, so its type gives way first: it drops until three
+        // lines fit with air around them. The crest and the name keep their size; they are what the card is read by.
+        var sp = 9.5f * s
+        val want = minOf(list.size, 3)
+        while (sp > 6f && want * (HV.heightAt(make(goalLine(list[0]), false, false, sp), c.dp(w)) / dens) + (want - 1) > avail) sp -= 0.5f
+        val lines = list.map { make(goalLine(it), it.cancelled, it.cancelled, sp) }
+        val lh = (lines.maxOf { HV.heightAt(it, c.dp(w)) }) / dens
+        val fit = (avail / lh).toInt().coerceAtLeast(0)
         val shown: List<View>
         if (list.size <= fit) shown = lines
         else {
+            // The count is honest: what is drawn plus the number in the +n line is the real total, every time.
             val keep = (fit - 1).coerceAtLeast(0)
             hiddenScorers += list.size - keep
-            shown = lines.take(keep) + make("+" + (list.size - keep), true)
+            shown = lines.take(keep) + make("+" + (list.size - keep), true, false, sp)
         }
         shown.forEachIndexed { i, v ->
-            HV.put(this, v, if (club) W - PAD - w else PAD, top + i * lh, w, lh)
+            HV.put(this, v, cx - w / 2f, top + i * lh, w, lh)
         }
+    }
+
+    /**
+     * Where a text's drawn ink ends, in px from the view's own top: the last line's glyph bounds, so the Kufi descenders
+     * count. A gap between two blocks is measured from this, never from a box or a font size.
+     */
+    private fun inkBottom(tv: android.widget.TextView, wPx: Int): Float {
+        tv.measure(View.MeasureSpec.makeMeasureSpec(wPx, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+        val l = tv.layout ?: return 0f
+        val n = (l.lineCount - 1).coerceAtLeast(0)
+        val r = android.graphics.Rect()
+        tv.paint.getTextBounds(tv.text.toString(), l.getLineStart(n), l.getLineEnd(n), r)
+        return (l.getLineBaseline(n) + r.bottom).toFloat()
     }
 
     companion object {
         const val DEFAULT_W = 396f
         const val DEFAULT_H = 246f
         const val PAD = 14f
+        /** Where a crest starts: under the top row. */
+        const val CREST_TOP = 34f
+        /** The bottom strip that carries the channel and the commentator. */
+        const val STRIP_H = 26f
+        /** The width the state word and the kickoff date are drawn in, on the centre line. */
+        const val CENTRE_W = 76f
+        /** Where the two halves meet, at the card's top and bottom: the edge leans left going down. */
+        const val SPLIT_TOP = 0.42f
+        const val SPLIT_BOTTOM = 0.28f
+        /** The crest's share of the card's width, as the approved card has it. */
+        const val CREST_SHARE = 0.18f
+        /** The wash never passes this on any channel: the text is the content and it wins over the diagonal. */
+        const val WASH_CAP = 56f
+        /** The design lane's gap between the Arabic name, the Latin under it and the crest, measured on drawn ink. */
+        const val INK_GAP = 10f
+        /** U+200E: the LTR isolation mark. One pair per run, so no RTL paragraph can reorder the minute. */
+        private const val LRM = "\u200E"
+
+        /**
+         * One goal mark: the scorer, then the minute as the feed prints it. The minute and its apostrophe each travel in
+         * their own LTR run, so "45+2'" reads left to right inside an Arabic paragraph and the apostrophe stays on its
+         * right. A goal the feed gives no minute for draws the name alone: never an apostrophe on its own.
+         */
+        internal fun goalLine(s: ScorerModel): String {
+            val m = s.minute.trim()
+            return if (m.isEmpty()) s.name else s.name + "  " + LRM + m + LRM + LRM + "'" + LRM
+        }
     }
 }

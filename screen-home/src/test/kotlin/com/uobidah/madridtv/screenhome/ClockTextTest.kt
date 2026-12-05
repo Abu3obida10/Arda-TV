@@ -24,6 +24,12 @@ class ClockTextTest {
     @Test fun morningIsAm() = assertEquals("11:47:00 ص", HomeModelBuilder.clockText(at(2026, 12, 4, 11, 47), cairo))
 
     @Test fun earlyMorningIsAm() = assertEquals("5:04:00 ص", HomeModelBuilder.clockText(at(2026, 12, 4, 5, 4), cairo))
+
+    @Test fun theBarClockIsTwentyFourHour() = assertEquals("03:50:00", HomeModelBuilder.clock24(at(2026, 12, 4, 3, 50), cairo))
+
+    @Test fun theBarClockAfterNoonStaysTwentyFourHour() = assertEquals("15:50:00", HomeModelBuilder.clock24(at(2026, 12, 4, 15, 50), cairo))
+
+    @Test fun theBarClockAtMidnightIsZero() = assertEquals("00:05:00", HomeModelBuilder.clock24(at(2026, 12, 5, 0, 5), cairo))
 }
 
 /** The one-formatter contract: the hour and its marker are rendered together, never composed. */

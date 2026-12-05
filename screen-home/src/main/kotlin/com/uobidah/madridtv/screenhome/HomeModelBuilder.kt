@@ -24,6 +24,8 @@ object HomeModelBuilder {
     /** A match that should have started this long ago and has no live row is not "next" any more. */
     private const val STALE_START_MS = 3 * HOUR_MS
     private const val TICKER_MAX_MATCHES = 12
+    /** The dot the picture prints between a state and its number: «اليوم · ٥:٠٠ م». */
+    private const val PILL_SEP = " · "
 
     /** A bound on the headlines in one strip: the three publishers can hand over a hundred rows in a pass. */
     /** The word he asked to be kept out of the band: a video tag is not a headline. */
@@ -36,7 +38,7 @@ private const val TICKER_MAX_HEADLINES = 24
         val oldData = i.matches.isOld()
         val cards = days?.value?.flatMap { it.cards }.orEmpty().distinctBy { it.matchKey }
         return HomeModel(
-            status = StatusModel(dateText(i.nowMs, i.tzOffsetMinutes), hijri(i.prayer.valueOrFallback()?.value?.hijriDate), oldData, clockText(i.nowMs, i.tzOffsetMinutes)),
+            status = StatusModel(dateBlock(i.nowMs, i.tzOffsetMinutes), hijri(i.prayer.valueOrFallback()?.value?.hijriDate), oldData, clockText(i.nowMs, i.tzOffsetMinutes), clock24(i.nowMs, i.tzOffsetMinutes)),
             cards = cards(cards, i),
             prayer = prayer(i),
             weather = weather(i.weather),
@@ -67,7 +69,16 @@ private const val TICKER_MAX_HEADLINES = 24
 
     fun dateText(ms: Long, tz: Int): String {
         val t = local(ms, tz)
+        // The block as his own approved bar draws it: the weekday, then the day, the month and the year, with the
+        // Gregorian م after it, the way the hijri line carries its هـ. The digits are Arabic-Indic and are applied at
+        // draw time on the bar's own digits path (HV.digits); the card's own date line is the short form, no year.
         return HomeText.WEEKDAYS[t.dayOfWeek.value - 1] + " " + t.dayOfMonth + " " + HomeText.MONTHS[t.monthValue - 1]
+    }
+
+    /** The bar's date block: the short date, its year, and the Gregorian م the picture prints after it. */
+    fun dateBlock(ms: Long, tz: Int): String {
+        val t = local(ms, tz)
+        return dateText(ms, tz) + " " + t.year + " " + HomeText.GREGORIAN_SUFFIX
     }
 
     /**
@@ -87,6 +98,12 @@ private const val TICKER_MAX_HEADLINES = 24
      *  trusted for this: it is the one part of the reading that came out wrong while hour, minute and second agreed. */
     private fun period(t: java.time.LocalDateTime): String = if (t.hour < 12) HomeText.AM else HomeText.PM
 
+    /** The bar's reading: 24-hour with a leading zero, seconds kept, no meridiem. The approved bar draws "09:45". */
+    fun clock24(ms: Long, tz: Int): String {
+        val t = local(ms, tz).toLocalDateTime()
+        return two(t.hour) + ":" + two(t.minute) + ":" + two(t.second)
+    }
+
     fun clockText(ms: Long, tz: Int): String {
         // One conversion, one reading: local() gives the instant in his zone, and the clock reads that same value.
         val t = local(ms, tz).toLocalDateTime()
@@ -102,7 +119,10 @@ private const val TICKER_MAX_HEADLINES = 24
     /** The same formatter applied to a wall-clock minute of the day, so a prayer cell and the header clock agree. */
     private fun clockTextOf(minutesOfDay: Int): String {
         val t = LocalTime.of(minutesOfDay / 60 % 24, minutesOfDay % 60)
-        return hhmm(t) + " " + if (t.hour < 12) HomeText.AM else HomeText.PM
+        // A prayer time carries a leading zero on the hour, as the approved card prints it: ٠٥:١٤, ٠٣:٤٢. A kickoff
+        // time does not: the card draws 5:00. Both come from the same 12-hour reading, they are just set differently.
+        val hour = if (h12(t.hour) < 10) "0" + h12(t.hour) else h12(t.hour).toString()
+        return hour + ":" + two(t.minute) + " " + if (t.hour < 12) HomeText.AM else HomeText.PM
     }
 
     private fun localDate(ms: Long, tz: Int): LocalDate = local(ms, tz).toLocalDate()
@@ -117,14 +137,14 @@ private const val TICKER_MAX_HEADLINES = 24
         }
     }
 
-    /** "22-06-1448" to "22 جمادى الآخرة 1448". Null when it does not parse: absent, not guessed. */
+    /** "22-06-1448" to "22 جمادى الآخرة 1448 هـ". Null when it does not parse: absent, not guessed. */
     private fun hijri(s: String?): String? {
         val p = s?.split("-") ?: return null
         if (p.size != 3) return null
         val day = p[0].toIntOrNull() ?: return null
         val month = p[1].toIntOrNull()?.takeIf { it in 1..12 } ?: return null
         val year = p[2].toIntOrNull() ?: return null
-        return toLatinDigits("$day ${HomeText.HIJRI_MONTHS[month - 1]} $year")
+        return toLatinDigits("$day ${HomeText.HIJRI_MONTHS[month - 1]} $year") + " " + HomeText.HIJRI_SUFFIX
     }
 
     fun toLatinDigits(s: String): String = buildString {
@@ -138,6 +158,37 @@ private const val TICKER_MAX_HEADLINES = 24
     }
 
     // ---- cards ----
+
+    /**
+     * The corner pill, built from the state so the number under the dot is always the one that state owns: live carries
+     * the minute, today and tomorrow carry the kickoff time, finished carries no number at all. Never a loose string.
+     */
+    fun pillFor(state: CardState, minute: String?, stale: Boolean, kickoff: String?, day: String?): String? = when (state) {
+        CardState.LIVE -> {
+            val m = minute?.trim().orEmpty()
+            when {
+                stale -> HomeText.LIVE_BEHIND
+                m.isEmpty() -> HomeText.LIVE
+                m.contains("استراحة") || m.contains("انتهاء الشوط") || m.contains("نهاية الشوط") -> HomeText.HALF_TIME
+                // No separator in the live pill: his launcher draws the minute, then مباشر, then the red dot, with
+                // nothing between the word and the number.
+                else -> listOfNotNull(HomeText.LIVE, printedMinute(m)).joinToString(" ")
+            }
+        }
+        CardState.FINISHED -> HomeText.ENDED
+        CardState.UPCOMING -> day?.let { statePill(it, kickoff) }
+        CardState.NONE -> null
+    }
+
+    /** The state word and its number, joined by the dot the picture prints between them. No number, no dot. */
+    fun statePill(word: String, number: String?): String =
+        if (number.isNullOrEmpty()) word else word + PILL_SEP + number
+
+    /** The minute as the pill prints it, in the bar's digits with its apostrophe; null when the feed printed no number. */
+    private fun printedMinute(m: String): String? {
+        val num = m.filter { it in '0'..'9' || it in '\u0660'..'\u0669' || it == '+' }
+        return if (num.isEmpty()) null else toLatinDigits(num) + "'"
+    }
 
     private fun isLive(c: MatchCard) = c.live?.status == LiveStatus.LIVE
     private fun isFinished(c: MatchCard) = c.live?.status == LiveStatus.FINISHED
@@ -206,7 +257,9 @@ private const val TICKER_MAX_HEADLINES = 24
             oppName = if (isHome) row.away else row.home, oppSlug = null, oppFotmobId = null,
             competition = row.competition, round = null,
             state = CardState.UPCOMING,
-            pill = kick?.let { dayWord(it, i.nowMs, i.tzOffsetMinutes) },
+            pill = kick?.let {
+                pillFor(CardState.UPCOMING, null, false, clockMinute(it, i.tzOffsetMinutes), dayWord(it, i.nowMs, i.tzOffsetMinutes))
+            },
             clubScore = null, oppScore = null,
             kickoffText = kick?.let { clockMinute(it, i.tzOffsetMinutes) },
             dateText = kick?.let { dateText(it, i.tzOffsetMinutes) },
@@ -274,6 +327,7 @@ private const val TICKER_MAX_HEADLINES = 24
         val clubName = clean(if (isHome) c.homeNameAr ?: l?.homeAr else c.awayNameAr ?: l?.awayAr) ?: fav.name
         val oppName = clean(if (isHome) c.awayNameAr ?: l?.awayAr else c.homeNameAr ?: l?.homeAr)
         val started = live || fin
+        val state = when { live -> CardState.LIVE; fin -> CardState.FINISHED; else -> CardState.UPCOMING }
         return CardModel(
             matchKey = c.matchKey,
             clubName = clubName,
@@ -284,14 +338,18 @@ private const val TICKER_MAX_HEADLINES = 24
             oppName = oppName,
             oppSlug = if (isHome) c.awaySlug else c.homeSlug,
             oppFotmobId = if (isHome) c.awayFotmobId else c.homeFotmobId,
+            // The Latin line under the Arabic comes from the host's own map, keyed by slug. No entry, no line: the card
+            // never transliterates a name itself.
+            clubLatin = i.teamLatin[fav.slug],
+            oppLatin = (if (isHome) c.awaySlug else c.homeSlug)?.let { i.teamLatin[it] },
             competition = clean(c.competitionAr),
             round = clean(c.roundAr),
-            state = when { live -> CardState.LIVE; fin -> CardState.FINISHED; else -> CardState.UPCOMING },
-            pill = when {
-                fin -> HomeText.FULL_TIME
-                live -> liveWord(l?.minute, l?.minuteStale == true)
-                else -> dayWord(c.kickoffUtcMs, i.nowMs, i.tzOffsetMinutes)
-            },
+            state = state,
+            pill = pillFor(
+                state, l?.minute, l?.minuteStale == true,
+                if (started) null else clockMinute(c.kickoffUtcMs, i.tzOffsetMinutes),
+                dayWord(c.kickoffUtcMs, i.nowMs, i.tzOffsetMinutes)
+            ),
             clubScore = if (hasScore) own else null,
             oppScore = if (hasScore) other else null,
             kickoffText = if (started) null else clockMinute(c.kickoffUtcMs, i.tzOffsetMinutes),

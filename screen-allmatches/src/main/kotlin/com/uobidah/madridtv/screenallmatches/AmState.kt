@@ -15,7 +15,7 @@ data class AmState(
     /** yyyy-MM-dd in the caller's zone; the tabs are relative to it. */
     val today: String = "",
     val tab: AmTab = AmTab.TODAY,
-    val layout: AmLayout = AmLayout.GRID,
+    val layout: AmLayout = AmLayout.LIST,
     val favouritesOnly: Boolean = false
 )
 

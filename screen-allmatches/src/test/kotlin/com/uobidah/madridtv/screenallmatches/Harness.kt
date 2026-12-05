@@ -79,9 +79,12 @@ object Harness {
         var x = 0
         var y = 0
         var p: View? = v
+        var own = true
         while (p != null && p !== root) {
-            x += p.left - p.scrollX + p.translationX.toInt()
-            y += p.top - p.scrollY + p.translationY.toInt()
+            // A view's own scroll moves its children, not itself: only an ancestor's scroll shifts this box.
+            x += p.left - (if (own) 0 else p.scrollX) + p.translationX.toInt()
+            y += p.top - (if (own) 0 else p.scrollY) + p.translationY.toInt()
+            own = false
             p = p.parent as? View
         }
         x -= root.scrollX

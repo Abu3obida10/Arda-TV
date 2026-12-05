@@ -47,5 +47,7 @@ data class HomeInput(
     val radio: RadioModel? = null,
     val favouriteFixtures: List<FavFixture> = emptyList(),
     val dock: List<DockTile> = emptyList(),
+    /** Latin club names by slug, when the host has them: the card draws one under the Arabic name. No entry, no line. */
+    val teamLatin: Map<String, String> = emptyMap(),
     val placeName: String? = null
 )

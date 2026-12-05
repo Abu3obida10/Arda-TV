@@ -24,6 +24,28 @@ object TeamStatsFixtures {
     const val HALF_JSON = """{"match_key":"2026-12-05|13:00|red-arrows-fc|as-maniema-union","home":{"ys_team_id":"102134","position":2,"played":0,"won":0,"drawn":0,"lost":0,"goals_for":0,"goal_diff":0,"points":0,"form_last5":[{"ys_match_id":"41871791","result":"L","home_ar":"كايزر تشيفز","score_home":1,"score_away":0,"away_ar":"ريد أروز"},{"ys_match_id":"32537348","result":"W","home_ar":"ريد أروز","score_home":1,"score_away":0,"away_ar":"كايزر تشيفز"},{"ys_match_id":"4616828","result":"L","home_ar":"مازيمبي","score_home":2,"score_away":1,"away_ar":"ريد أروز"}]},"away":{"ys_team_id":"164856","position":1,"played":1,"won":1,"drawn":0,"lost":0,"goals_for":2,"goals_against":0,"goal_diff":2,"points":3,"stats_competition_ar":"كأس الكونفيدرالية","clean_sheets":1,"yellow_cards":0,"red_cards":0,"penalties":0,"penalties_missed":0,"disallowed_goals":0,"own_goals":0,"woodwork":0,"avg_possession":47.0,"shots_per_match":16.0,"shots_on_target_per_match":7.0,"form_last5":[{"ys_match_id":"29702177","result":"W","home_ar":"مانيما","score_home":2,"score_away":0,"away_ar":"سينجيدا"},{"ys_match_id":"69229324","result":"W","home_ar":"مانيما","score_home":4,"score_away":1,"away_ar":"كابوسكورب"},{"ys_match_id":"53791415","result":"W","home_ar":"كابوسكورب","score_home":1,"score_away":4,"away_ar":"مانيما"}]}}"""
     const val NEITHER_JSON = """{"match_key":"2026-12-05|15:00|york-city|carlisle-united","home":{"ys_team_id":"9916","form_last5":[{"ys_match_id":"6469312","result":"W","home_ar":"يورك سيتي","score_home":4,"score_away":0,"away_ar":"نورثامبتون تاون"},{"ys_match_id":"5820080","result":"L","home_ar":"يورك سيتي","score_home":0,"score_away":2,"away_ar":"كراولي تاون"},{"ys_match_id":"5898845","result":"L","home_ar":"يورك سيتي","score_home":1,"score_away":5,"away_ar":"سندرلاند"}]},"away":{"ys_team_id":"10196","form_last5":[{"ys_match_id":"6469315","result":"W","home_ar":"كارلايل يونايتد","score_home":1,"score_away":0,"away_ar":"سالفورد سيتي"},{"ys_match_id":"4659104","result":"L","home_ar":"كارلايل يونايتد","score_home":0,"score_away":2,"away_ar":"ويغان أثليتيك"},{"ys_match_id":"4523905","result":"L","home_ar":"كارلايل يونايتد","score_home":0,"score_away":2,"away_ar":"ستوك سيتي"}],"coach":{"name_ar":"روبرت إليوت","ys_coach_id":"23979"}}}"""
 
+    /**
+     * The full fixture with a penalties count on its top-scorer rows and the faces from [fullWithFaces]: the shape
+     * team_stats.json takes once the page prints that column beside the goals. The file carries no such column today, so
+     * this is built here rather than claimed as a published row. مبابي has 3, which makes him the away side's leader;
+     * بيرينغر has a published 0, which is a count and not a leader, so the home side of the row stays empty. It carries
+     * the faces too, so one picture shows the row and the face slots together.
+     */
+    val fullWithPenalties: TeamStatsMatch get() {
+        val m = fullWithFaces
+        fun withCount(l: List<PlayerLine>) = l.map {
+            when (it.playerId) {
+                "574629" -> it.copy(penalties = 0)
+                "701154" -> it.copy(penalties = 3)
+                "1077894" -> it.copy(penalties = 1)
+                else -> it
+            }
+        }
+        val h = m.home
+        val a = m.away
+        return m.copy(home = h?.copy(scorers = withCount(h.scorers)), away = a?.copy(scorers = withCount(a.scorers)))
+    }
+
     /** The published root shape: a schema, then a matches object keyed by ys_match_id. */
     fun root(id: String, row: String, schema: Int = 1): JSONObject =
         JSONObject("{\"schema\":" + schema + ",\"matches\":{\"" + id + "\":" + row + "}}")
@@ -40,6 +62,25 @@ object TeamStatsFixtures {
         val a = m.away
         fun zero(l: List<PlayerLine>) = l.map { it.copy(value = 0) }
         return m.copy(home = h?.copy(assists = zero(h.assists)), away = a?.copy(assists = zero(a.assists)))
+    }
+
+    /**
+     * The full fixture with a face on two of its player rows: the shape team_stats.json takes once the publisher prints
+     * one per player row. The file carries no photo on any of its 387 player rows today, so this is built here rather
+     * than claimed as a published row; the two URLs are the ones league_scorers.json publishes for those player ids.
+     */
+    val fullWithFaces: TeamStatsMatch get() {
+        val m = full
+        fun withFace(l: List<PlayerLine>) = l.map {
+            when (it.playerId) {
+                "574629" -> it.copy(photo = "https://images.fotmob.com/image_resources/playerimages/574629.png")
+                "701154" -> it.copy(photo = "https://images.fotmob.com/image_resources/playerimages/701154.png")
+                else -> it
+            }
+        }
+        val h = m.home
+        val a = m.away
+        return m.copy(home = h?.copy(scorers = withFace(h.scorers)), away = a?.copy(scorers = withFace(a.scorers)))
     }
 
     /** The full fixture with one real 0 left among non-zero assists, so the list still carries information. */

@@ -59,6 +59,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+    androidResources { noCompress.add("json") }
 }
 
 dependencies {
@@ -67,6 +68,7 @@ dependencies {
     implementation(project(":data-feed"))
     implementation(project(":screen-home"))
     implementation(project(":screen-hisn"))
+    implementation(project(":screen-quran"))
     implementation(project(":iptv-subscription"))
     implementation(project(":island"))
     implementation(project(":data-prayer-weather"))
@@ -74,6 +76,8 @@ dependencies {
     implementation(project(":screen-allmatches"))
     implementation(project(":screen-details"))
     implementation(project(":screen-prayer"))
+    implementation(project(":screen-radio"))
+    implementation(project(":tv-input"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
 }

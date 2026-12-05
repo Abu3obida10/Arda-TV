@@ -160,18 +160,20 @@ class AmInkAuditTest {
         scrollBy(s, 260)
         val list = Harness.byTag<View>(s, "scroll")!!
         val listTop = Harness.absRect(list, s).top
-        assertTrue("the list starts at $listTop, so nothing can be hidden above it", listTop > 0)
+        // The pinned bar occupies the top 68 units of the frame; a list that starts above that is under the bar.
+        assertTrue("the list starts at $listTop, which is not below the pinned bar's 68", listTop > 68)
         val hidden = mutableListOf<String>()
         Harness.walk(s) { v ->
             if (v is TextView && v.text.isNotEmpty()) {
                 val r = Harness.absRect(v, s)
-                if (r.top >= 0 && r.bottom <= Harness.tv.hPx && r.bottom <= listTop) hidden += "${v.text} at $r"
+                if (r.top >= 0 && r.bottom <= Harness.tv.hPx && r.bottom <= listTop) hidden += "${v.tag}:${v.text} at $r"
             }
         }
         assertTrue("no cell is fully above the list at scroll 260: $listTop", hidden.isNotEmpty())
-        assertTrue("the 18:00 kickoff is not one of the cells scrolled above the list: $hidden",
-            hidden.any { it.startsWith("18:00 ") })
-        // 18:00 is the top row's kickoff: the list starts at ${listTop}px and the cell ends above it, inside the frame.
+        // The top row's kickoff rides in the card's pill, so it is found by its tag: the digit form of the string is
+        // this screen's business, and a test that pins the literal form breaks every time the rule for it changes.
+        assertTrue("the top row's kickoff is not one of the cells scrolled above the list: $hidden",
+            hidden.any { it.startsWith("kickoff:") })
         assertTrue("the list starts at $listTop, which is not below the reported cell", listTop > 68)
     }
 

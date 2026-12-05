@@ -152,6 +152,7 @@ class SettingsView(
     private val panelScrim = View(context)
     private val panelBox = FrameLayout(context)
     private var panel: View? = null
+    private var panelFull = false
     private var openedFrom: View? = null
     private val backdrop = Backdrop(context)
     private val liveSwitch: (SettingKey, Boolean) -> Unit = { _, _ -> post { refreshRows() } }
@@ -468,9 +469,10 @@ class SettingsView(
      * them while the panel is up, so the panel is the only thing a press can land on. The page arrives from the start edge
      * and leaves the same way: one view moving, no relayout, which is what keeps it smooth on the 1 GB box.
      */
-    fun openPanel(page: View, from: View? = null) {
+    fun openPanel(page: View, from: View? = null, fullStage: Boolean = false) {
         closePanel(now = true)
         openedFrom = from ?: openedFrom
+        panelFull = fullStage
         panel = page
         stylePanel()
         panelBox.removeAllViews()
@@ -543,6 +545,18 @@ class SettingsView(
     }
 
     private fun stylePanel() {
+        val dim = (scheme.bg and 0x00FFFFFF) or -0x28000000
+        if (panelFull) {
+            // A page that was laid out and approved at the full stage gets the full stage: no inset, no hairline, no clip.
+            // The settings are behind it rather than around it, and the dim still runs so the transition never shows two
+            // readable screens on top of each other.
+            (panelBox.layoutParams as LayoutParams).apply { setMargins(0, 0, 0, 0) }
+            panelBox.setPadding(0, 0, 0, 0)
+            panelBox.background = null
+            panelBox.clipToOutline = false
+            panelScrim.setBackgroundColor(dim)
+            return
+        }
         val wide = sw >= 900f
         (panelBox.layoutParams as LayoutParams).apply { setMargins(if (wide) dp(84) else dp(26), if (wide) dp(32) else dp(18), if (wide) dp(84) else dp(26), if (wide) dp(32) else dp(18)) }
         val edge = maxOf(1, dp(1))
@@ -556,7 +570,7 @@ class SettingsView(
         }
         // The screen he was on stays readable as a ghost behind the panel, not as a second set of controls: the dim is
         // heavy enough that nothing behind it competes with the page he opened.
-        panelScrim.setBackgroundColor((scheme.bg and 0x00FFFFFF) or -0x28000000)
+        panelScrim.setBackgroundColor(dim)
     }
 
     private fun firstFocusable(v: View): View? = when {

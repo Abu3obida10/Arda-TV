@@ -17,6 +17,19 @@ internal object Ar {
     const val FINISHED = "انتهت"
     const val MINUTE_STALE = "متأخر"
 
+    /** The separator between two facts on one line. */
+    const val SEP = "، "
+
+    /** A count of goals in the four Arabic forms: the dual has its own word, and the numeral stays Latin. */
+    const val GOAL_ONE = "هدف واحد"
+    const val GOAL_DUAL = "هدفان"
+    fun goals(n: Int): String = when {
+        n == 1 -> GOAL_ONE
+        n == 2 -> GOAL_DUAL
+        n in 3..10 -> "$n أهداف"
+        else -> "$n هدفاً"
+    }
+
     const val SEC_GOALS = "الأهداف"
     const val SEC_INFO = "معلومات المباراة"
     const val SEC_STUDIO = "الأستوديو التحليلي"
@@ -39,7 +52,7 @@ internal object Ar {
     const val BLOCK_AVERAGES = "المتوسطات لكل مباراة"
     /** Said in words under the averages block: two averages close to each other are not a broken total. */
     const val AVERAGE_NOTE = "كل رقم هنا متوسط لكل مباراة في الموسم"
-    const val BLOCK_DISCIPLINE = "الانضباط والكروت"
+    const val BLOCK_DISCIPLINE = "إحصائيات أخرى"
     const val BLOCK_SQUAD = "المدرب والقائمة"
     const val BLOCK_RATING = "التقييم"
 
