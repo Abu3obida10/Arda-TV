@@ -189,7 +189,7 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
      * other side's. With [scoreInward] the score sits on the side facing the middle of the row (wide layouts);
      * otherwise it closes the row.
      */
-    fun teamBox(r: AmRow, home: Boolean, nameSp: Float, nameLines: Int, height: Int, scoreInward: Boolean, starSize: Int = STAR_DP, scoreSp: Float = Type.TITLE): LinearLayout {
+    fun teamBox(r: AmRow, home: Boolean, nameSp: Float, nameLines: Int, height: Int, scoreInward: Boolean, starSize: Int = STAR_DP, scoreSp: Float = Type.TITLE, capDp: Int = 0): LinearLayout {
         val name = if (home) r.homeName else r.awayName
         val slug = if (home) r.homeSlug else r.awaySlug
         val fav = if (home) r.homeFavourite else r.awayFavourite
@@ -210,6 +210,8 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
         val crest = if (name != null) crest(slug, 28) else null
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
+            // The row is as tall as the layout asks for; the name line grows past that only when it needs a second line.
+            minimumHeight = dp(ctx, height)
             gravity = Gravity.CENTER_VERTICAL
             // Reading order is right to left. Home first: the score of the home side is the LAST child, next to the centre.
             // Away: the score is the FIRST child, also next to the centre.
@@ -217,7 +219,10 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
                 if (home) listOf(star, crest, nameView, scoreView) else listOf(scoreView, nameView, crest, star)
             } else listOf(star, crest, nameView, scoreView)
             for (p in parts) if (p != null) {
-                if (p === nameView) addView(p, lp(0, dp(ctx, height), 1f))
+                // The name gets the width its side actually has, measured by the renderer, so it can never run past the
+                // card edge; it takes the height it needs, one line for most clubs and two for a long one.
+                if (p === nameView) addView(p, if (capDp > 0) lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                    else lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 else if (p === scoreView) addView(p, lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
                 else addView(p)
             }
@@ -297,13 +302,13 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
      * centre to sit under the other club: that is the whole reason the two sides are separate views.
      */
     fun teamColumn(r: AmRow, home: Boolean, nameSp: Float, nameLines: Int, height: Int, scoreInward: Boolean,
-                   starSize: Int = STAR_DP, scoreSp: Float = Type.TITLE): LinearLayout {
+                   starSize: Int = STAR_DP, scoreSp: Float = Type.TITLE, capDp: Int = 0): LinearLayout {
         val col = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             tag = if (home) "column:home" else "column:away"
         }
-        col.addView(teamBox(r, home, nameSp, nameLines, height, scoreInward, starSize, scoreSp),
-            lp(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, height)))
+        col.addView(teamBox(r, home, nameSp, nameLines, height, scoreInward, starSize, scoreSp, capDp),
+            lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val side = if (home) "home" else "away"
         val gravity = if (home) Gravity.RIGHT else Gravity.LEFT
         val named = sideScorers(if (home) r.homeScorers else r.awayScorers, side, gravity)

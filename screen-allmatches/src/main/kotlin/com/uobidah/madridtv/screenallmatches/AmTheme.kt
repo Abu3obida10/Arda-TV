@@ -228,37 +228,26 @@ internal object AmTheme {
      * a leading "نادي", then fewer whole words. No step adds dots or cuts a word. Short names said aloud are not
      * invented here; they need a data file, and the ladder takes them in [shortNames] when one is supplied.
      */
-    class NameFit(ctx: Context, private val full: String, private val baseSp: Float, private val lines: Int, private val shortNames: List<String>) : TextView(ctx) {
-        private fun ladder(): List<String> {
-            val out = ArrayList<String>()
-            fun add(c: String) { val t = c.trim(); if (t.isNotEmpty() && t !in out) out += t }
-            add(full)
-            val words = full.split(' ').filter { it.isNotEmpty() }
-            val q = words.indexOfFirst { it.length > 2 && it.startsWith("\u0644\u0644") }
-            if (q > 0) add(words.take(q).joinToString(" "))
-            shortNames.forEach { add(it) }
-            val noClub = if (words.size > 2 && words[0] == "\u0646\u0627\u062F\u064A") words.drop(1) else words
-            add(noClub.joinToString(" "))
-            for (n in noClub.size - 1 downTo 1) add(noClub.take(n).joinToString(" "))
-            return out
-        }
-
+    class NameFit(ctx: Context, private val full: String, private val baseSp: Float, private val lines: Int) : TextView(ctx) {
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-            val avail = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+            val room = MeasureSpec.getSize(widthMeasureSpec)
+            val avail = (if (maxWidth in 1 until room) maxWidth else room) - paddingLeft - paddingRight
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, baseSp)
             if (avail > 0 && full.isNotEmpty()) {
                 fun count(s: String) = android.text.StaticLayout.Builder.obtain(s, 0, s.length, paint, avail).setIncludePad(false).build().lineCount
                 var sp = baseSp
                 while (sp > Type.MIN && count(full) > lines) { sp -= 1f; setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp) }
-                val shown = ladder().firstOrNull { count(it) <= lines } ?: ladder().last()
-                if (text.toString() != shown) text = shown
+                // The name is always the whole name. A shorter reading can be a different club - نادي مصر is not نادي مصر
+                // للتأمين الرياضي - and no dots admit the truncation. The size gives way first, down to the kit floor, and
+                // the caller gives the name a second line when one is not enough.
+                if (text.toString() != full) text = full
             }
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         }
     }
 
-    fun fitName(ctx: Context, text: String, sp: Float, color: Int, lines: Int, shortNames: List<String> = emptyList()): TextView =
-        NameFit(ctx, com.uobidah.madridtv.designkit.Digits.toLatin(text), sp, lines, shortNames).apply {
+    fun fitName(ctx: Context, text: String, sp: Float, color: Int, lines: Int): TextView =
+        NameFit(ctx, com.uobidah.madridtv.designkit.Digits.toLatin(text), sp, lines).apply {
             setTextColor(color)
             typeface = com.uobidah.madridtv.designkit.Kufi.bold(ctx)
             maxLines = lines

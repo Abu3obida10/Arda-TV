@@ -21,10 +21,13 @@ import com.uobidah.madridtv.screenallmatches.AmTheme.dp
 internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests: AmCrests?) {
     private val p = AmPieces(ctx, host, crests)
     private var narrow = false
+    private var widthDp = 0
+    private var cols = 1
     private var today = ""
 
     fun render(layout: AmLayout, rows: List<AmRow>, widthDp: Int, today: String, dated: Boolean = false): View {
         narrow = widthDp < 600
+        this.widthDp = widthDp
         this.today = today
         p.datedFinished = dated
         val root = LinearLayout(ctx).apply {
@@ -33,7 +36,10 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
             setPadding(dp(ctx, 10), 0, dp(ctx, 10), dp(ctx, 12))
         }
         when (layout) {
-            AmLayout.GRID -> grid(root, rows, if (widthDp >= 700) 2 else 1)
+            AmLayout.GRID -> {
+                cols = if (widthDp >= 700) 2 else 1
+                grid(root, rows, cols)
+            }
             AmLayout.LIST -> for (r in rows) root.addView(listRow(r), full())
             AmLayout.COMPACT -> for (r in rows) root.addView(compactRow(r), full())
         }
@@ -75,11 +81,12 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
         if (narrow) {
             topLine(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
             p.pill(r, today)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP)) }
-            box.addView(p.teamColumn(r, true, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), grow())
-            box.addView(p.teamColumn(r, false, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), grow())
+            val gridCap = capFor((widthDp - 20 - GAP_DP) / cols, false)
+            box.addView(p.teamColumn(r, true, Type.BODY, 2, NAME2_DP, scoreInward = false, scoreSp = Type.BODY_L, capDp = gridCap), grow())
+            box.addView(p.teamColumn(r, false, Type.BODY, 2, NAME2_DP, scoreInward = false, scoreSp = Type.BODY_L, capDp = gridCap), grow())
         } else {
             topLine(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
-            box.addView(clubs(r, Type.BODY, 2, NAME2_DP, Type.TITLE), grow())
+            box.addView(clubs(r, Type.BODY, 2, NAME2_DP, Type.TITLE, capFor((widthDp - 20 - GAP_DP) / 2, false)), grow())
         }
         // The channel is the least prominent thing on the card and the grid is the narrowest card there is: two club
         // columns, the minute between them and a channel block at the far edge need more than the 573px a half-width
@@ -93,18 +100,30 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
      * The two clubs facing each other with the minute between them, and each club's goals under that club. This is the
      * shape he asked for: two clubs, then under each of them its own scorers, and the live minute in the middle.
      */
-    private fun clubs(r: AmRow, nameSp: Float, nameLines: Int, nameHeight: Int, scoreSp: Float): LinearLayout =
+    /**
+     * The width a name may take on one side: half of what the two sides share after the middle and the channel, less the
+     * star, the crest and the score that sit beside it. The row cannot work this out for itself - a weighted parent
+     * measures a cell once at no width and once at its share - so the renderer, which knows the width it draws into,
+     * hands the number down and the name can never run past the card edge.
+     */
+    private fun capFor(rowDp: Int, besideChannel: Boolean): Int {
+        val clubsDp = if (besideChannel) rowDp - CHANNEL_DP - GAP_DP else rowDp
+        val sideDp = (clubsDp - CENTRE_DP) / 2
+        return (sideDp - SIDE_DP).coerceAtLeast(0)
+    }
+
+    private fun clubs(r: AmRow, nameSp: Float, nameLines: Int, nameHeight: Int, scoreSp: Float, capDp: Int = 0): LinearLayout =
         LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             tag = "clubs"
-            addView(p.teamColumn(r, true, nameSp, nameLines, nameHeight, scoreInward = true, scoreSp = scoreSp), cell(1f))
+            addView(p.teamColumn(r, true, nameSp, nameLines, nameHeight, scoreInward = true, scoreSp = scoreSp, capDp = capDp), cell(1f))
             // The centre takes exactly the width of its pill and no more: a fixed slot there steals the width a long
             // two-line club name needs, and a name that wraps to three lines in a two-line box is clipped.
             p.centre(r, today)?.let {
                 addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, CENTRE_H_DP)))
             }
-            addView(p.teamColumn(r, false, nameSp, nameLines, nameHeight, scoreInward = true, scoreSp = scoreSp), cell(1f))
+            addView(p.teamColumn(r, false, nameSp, nameLines, nameHeight, scoreInward = true, scoreSp = scoreSp, capDp = capDp), cell(1f))
         }
 
     /**
@@ -122,10 +141,11 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
 
     private fun listRow(r: AmRow): View {
         val box = column()
-        if (narrow) {
+        if (narrow || capFor(widthDp - 20, true) < MIN_NAME_DP) {
             p.pill(r, today)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP)) }
-            box.addView(p.teamColumn(r, true, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), grow())
-            box.addView(p.teamColumn(r, false, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), grow())
+            val stackedCap = capFor(widthDp - 20, false)
+            box.addView(p.teamColumn(r, true, Type.BODY, 2, NAME2_DP, scoreInward = false, scoreSp = Type.BODY_L, capDp = stackedCap), grow())
+            box.addView(p.teamColumn(r, false, Type.BODY, 2, NAME2_DP, scoreInward = false, scoreSp = Type.BODY_L, capDp = stackedCap), grow())
             p.competition(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
             p.broadcast(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
         } else {
@@ -136,7 +156,7 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
                 gravity = Gravity.CENTER_VERTICAL
                 // No pill here: it sits in the centre between the two clubs, and a row that draws it at its start as
                 // well states the same state and the same minute twice.
-                addView(clubs(r, Type.BODY, 1, NAME1_DP, Type.BODY_L), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(clubs(r, Type.BODY, 2, NAME2_DP, Type.BODY_L, capFor(widthDp - 20, true)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 p.broadcast(r)?.let { addView(it, fixed(CHANNEL_DP, LINE_DP, GAP_DP)) }
             }
             box.addView(line, grow())
@@ -149,10 +169,11 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
 
     private fun compactRow(r: AmRow): View {
         val box = column()
-        if (narrow) {
+        if (narrow || capFor(widthDp - 20, true) < MIN_NAME_DP) {
             p.pill(r, today)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP)) }
-            box.addView(p.teamColumn(r, true, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L, starSize = 32), grow())
-            box.addView(p.teamColumn(r, false, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L, starSize = 32), grow())
+            val stackedCap = capFor(widthDp - 20, false)
+            box.addView(p.teamColumn(r, true, Type.BODY, 2, NAME2_DP, scoreInward = false, scoreSp = Type.BODY_L, starSize = 32, capDp = stackedCap), grow())
+            box.addView(p.teamColumn(r, false, Type.BODY, 2, NAME2_DP, scoreInward = false, scoreSp = Type.BODY_L, starSize = 32, capDp = stackedCap), grow())
             p.broadcast(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
         } else {
             // The same four elements as the list row, on one line: this form is the densest and it still carries all
@@ -161,7 +182,7 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 // No pill here, for the same reason as the list row: the centre between the clubs carries it.
-                addView(clubs(r, Type.BODY, 1, NAME1_DP, Type.BODY_L), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                addView(clubs(r, Type.BODY, 2, NAME2_DP, Type.BODY_L, capFor(widthDp - 20, true)), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 // Last child, so it lands on the far edge: in this layout's reading order that is the left side.
                 p.broadcast(r)?.let { addView(it, fixed(CHANNEL_DP, LINE_DP, GAP_DP)) }
             }
@@ -185,5 +206,12 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
     private companion object {
         const val GAP_DP = 8
         const val CHANNEL_DP = 220
+        // What a side spends on everything that is not the name: the star with its margins, the crest with its margins,
+        // the score with its padding and the name's own padding. And what the middle spends on its pill.
+        const val SIDE_DP = 150
+        const val CENTRE_DP = 96
+        // Under this a name is not a name any more - it would be three lines at the kit floor - so the row gives the
+        // channel its own line instead and the clubs get the width back.
+        const val MIN_NAME_DP = 88
     }
 }

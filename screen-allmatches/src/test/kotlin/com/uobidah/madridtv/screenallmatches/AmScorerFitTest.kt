@@ -36,10 +36,12 @@ import java.io.FileOutputStream
 class AmScorerFitTest {
     private val d = Harness.tv640
 
+    // Long enough that no club column this screen runs at can hold one: the row now hands the clubs the width it
+    // actually has, so a name has to be genuinely too long for the count branch to be the right answer.
     private val longNames = listOf(
-        "عبد الرحمن محمد عبد المنعم عبد الرحمن كهربا الشحات عبد الله",
-        "محمد عبد الرحمن عبد المنعم الشحات عبد الله محمد عبد الرحمن",
-        "عبد الله محمد عبد الرحمن عبد المنعم كهربا الشحات محمد عبد الله"
+        "عبد الرحمن محمد عبد المنعم عبد الرحمن كهربا الشحات عبد الله محمد عبد الرحمن عبد المنعم",
+        "محمد عبد الرحمن عبد المنعم الشحات عبد الله محمد عبد الرحمن عبد المنعم كهربا الشحات عبد الله",
+        "عبد الله محمد عبد الرحمن عبد المنعم كهربا الشحات محمد عبد الله عبد الرحمن عبد المنعم الشحات"
     )
 
     private fun day(): List<MatchDay> = listOf(MatchDay(Samples.TODAY, listOf(
