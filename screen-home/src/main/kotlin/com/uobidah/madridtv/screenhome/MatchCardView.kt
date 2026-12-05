@@ -275,6 +275,16 @@ class MatchCardView(context: Context) : FrameLayout(context) {
                 path.close()
                 canvas.drawPath(path, paint)
             }
+            if (CoverStyle.style == "pitch") {
+                // Cover C: the pitch, at a whisper. A halfway line and the centre circle are enough for the card to read
+                // as football from across the room, and at 10% they never compete with the names.
+                paint.color = HV.withAlpha(0xFFFFFFFF.toInt(), 0.10f)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 1.5f
+                canvas.drawLine(w / 2f, 0f, w / 2f, h, paint)
+                canvas.drawCircle(w / 2f, h / 2f, h * 0.24f, paint)
+                paint.style = Paint.Style.FILL
+            }
             right?.let {
                 paint.color = HV.withAlpha(it, WASH_ALPHA)
                 path.reset()
@@ -363,6 +373,16 @@ class MatchCardView(context: Context) : FrameLayout(context) {
                 val mw = mer?.let { HV.widthOf(it, c.dp(30f)) } ?: 0
                 val mh = mer?.let { HV.heightAt(it, mw) } ?: 0
                 val total = tw + (if (mer != null) c.dp(3f) + mw else 0)
+                if (CoverStyle.style == "pitch") {
+                    // The centre mark: the kickoff time inside the circle, which is where his الملعب render puts it.
+                    val r = maxOf(tw, th) / 2f + c.dp(7f)
+                    val disc = View(c).apply { background = HV.round(HV.withAlpha(skin.bgBottom, 0.85f), r / d, c) }
+                    addView(disc, LayoutParams((2 * r).toInt(), (2 * r).toInt()).apply {
+                        leftMargin = (cxp - r).toInt()
+                        topMargin = (cy * d - r).toInt()
+                        gravity = Gravity.LEFT or Gravity.TOP
+                    })
+                }
                 val x0 = (cxp - total / 2f).toInt()
                 // Arabic reads right to left: the time comes first and its meridiem after it, so the meridiem sits to the
                 // time's left. On the right it would read "م 6:00".
