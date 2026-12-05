@@ -130,7 +130,11 @@ class StandingsView(
                 nameW = text.measureText(r.nameAr)
             }
             val shown = if (nameW > nameRoom) {
-                android.text.TextUtils.ellipsize(r.nameAr, text, nameRoom, android.text.TextUtils.TruncateAt.END).toString()
+                // Cut from the end until the name and its ellipsis fit the room. Done on the paint itself rather than
+                // through TextUtils, which wants a TextPaint and this view draws with a plain one.
+                var cut = r.nameAr
+                while (cut.isNotEmpty() && text.measureText("$cut…") > nameRoom) cut = cut.dropLast(1)
+                "$cut…"
             } else r.nameAr
             canvas.drawText(shown, nameX, base, text)
             // The crest sits to the left of the name, the same size as a line of the row. No crest, no gap: the name
