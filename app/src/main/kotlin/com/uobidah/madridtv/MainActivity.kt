@@ -680,13 +680,10 @@ class MainActivity : Activity() {
         applyImmersive()
         // If a bar is showing anyway (a swipe brought it back), nothing is drawn under it: the content takes the bar's height
         // as padding while it shows, and none when the bars are hidden, which is the case on the TV.
-        @Suppress("DEPRECATION")
-        wrap.setOnApplyWindowInsetsListener { v, ins ->
-            val top = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
-                ins.getInsets(android.view.WindowInsets.Type.statusBars()).top else ins.systemWindowInsetTop
-            if (v.paddingTop != top) v.setPadding(0, top, 0, 0)
-            ins
-        }
+        // The stage covers the window from its very top edge and is scaled to fit it, so it must never take the status
+        // bar's height as padding: doing that pushed every screen down and cut its bottom off on a phone, which is the
+        // band he filmed eating the top of the home. The bars are hidden anyway, and the fit already handles a cutout.
+        wrap.setOnApplyWindowInsetsListener { _, ins -> ins }
         wrap.requestApplyInsets()
         wrap.addView(menu, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         wrap.addView(tvHost, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
