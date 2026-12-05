@@ -47,6 +47,18 @@ class DetailsView(context: Context) : FrameLayout(context) {
     override fun onMeasure(wSpec: Int, hSpec: Int) {
         val w = if (MeasureSpec.getMode(wSpec) == MeasureSpec.UNSPECIFIED)
             MeasureSpec.makeMeasureSpec((Stage.W_DP * resources.displayMetrics.density).toInt(), MeasureSpec.EXACTLY) else wSpec
+        // The width and height this pass is laying the page out at, and the ones every build reads. The rows used to be
+        // built in onSizeChanged, which runs during layout, so they did not exist when they were measured and the page
+        // arrived a traversal late - an empty card on the first frame. Building here, before super measures the children,
+        // is what makes the first traversal whole. A host that assigns a width still gets its own width back, and a host
+        // that asks still gets the design width: both arrive here as a spec, and both are read the same way.
+        val passW = MeasureSpec.getSize(w)
+        val passH = MeasureSpec.getSize(hSpec)
+        if (passW > 0 && (passW != pageW || passH != pageH)) {
+            pageW = passW
+            pageH = passH
+            if (ui != null) rebuild()
+        }
         super.onMeasure(w, hSpec)
     }
 
@@ -65,6 +77,13 @@ class DetailsView(context: Context) : FrameLayout(context) {
     private var pinned = false
     /** The scrolling page column, for tests and hosts that need to measure it. */
     val content: ViewGroup get() = column
+
+    /**
+     * The width and height the page is being laid out at, known on the measure pass. [width] and [height] stay 0 until
+     * the first layout, so a build that reads them builds from a zero and is measured a pass late.
+     */
+    private var pageW = 0
+    private var pageH = 0
 
     private var ui: DetailsUi? = null
     private var images: DetailsImages = DetailsImages.None
@@ -133,7 +152,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
         ui = model
         images = pictures
         wide = null
-        if (width > 0) rebuild()
+        if (pageW > 0) rebuild()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -146,7 +165,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
      * a 1920-pixel window read as roughly 640dp, so a 1080p screen was sent down the narrow branch: one stacked column
      * hugging an edge with three quarters of the window empty. The window is measured in pixels now.
      */
-    private fun isWide(): Boolean = width >= 960
+    private fun isWide(): Boolean = pageW >= 960
 
     private fun rebuild() {
         val m = ui ?: return
@@ -157,7 +176,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
         // FocusFrame reserves its own outset around each card (that is the gap between cards), so the page padding stays small.
         // Capped against the window's own width, so a hostile density cannot turn the page margin into a third of the
         // screen: the page uses the width it has.
-        val side = minOf(context.dp(if (w) Space.XL else Space.XS), (width * 0.04f).toInt())
+        val side = minOf(context.dp(if (w) Space.XL else Space.XS), (pageW * 0.04f).toInt())
         column.setPadding(side, context.dp(Space.XS), side, context.dp(Space.S))
 
         m.banner?.let { column.addView(text(it, Type.LABEL, Palette.gold300, bold = true), wrapW(bottom = Space.XS)) }
@@ -186,17 +205,17 @@ class DetailsView(context: Context) : FrameLayout(context) {
         overlay.setPaddingRelative(side, 0, side, 0)
         val st = compactStrip(m.header)
         strip = st
-        st.measure(MeasureSpec.makeMeasureSpec((width - 2 * side).coerceAtLeast(1), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+        st.measure(MeasureSpec.makeMeasureSpec((pageW - 2 * side).coerceAtLeast(1), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
         stripH = st.measuredHeight
         st.visibility = View.GONE
         overlay.addView(st, wrapW())
         if (tabs.size > 1) {
             val tr = tabRow()
             overlay.addView(tr, wrapW())
-            tr.measure(MeasureSpec.makeMeasureSpec((width - 2 * side).coerceAtLeast(1), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+            tr.measure(MeasureSpec.makeMeasureSpec((pageW - 2 * side).coerceAtLeast(1), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
             column.addView(View(context), LinearLayout.LayoutParams(1, tr.measuredHeight))   // reserves the chips' resting place
             // Tall enough that the content can always be scrolled up under the pinned strip and chips.
-            tabHolder.minimumHeight = (height - tr.measuredHeight - stripH).coerceAtLeast(0)
+            tabHolder.minimumHeight = (pageH - tr.measuredHeight - stripH).coerceAtLeast(0)
             scroll.edgePx = stripH + tr.measuredHeight
         }
         (tabHolder.parent as? ViewGroup)?.removeView(tabHolder)
@@ -768,7 +787,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
 
     /** How many stat columns this window can hold: two value cells and a label a person can read, the same rule as the stats tab. */
     private fun statColumns(): Int {
-        val dp = width / resources.displayMetrics.density
+        val dp = pageW / resources.displayMetrics.density
         val perColumn = STAT_VALUE_MAX_DP * 2f + STAT_LABEL_MIN_DP
         return (dp / perColumn).toInt().coerceIn(1, 3)
     }
