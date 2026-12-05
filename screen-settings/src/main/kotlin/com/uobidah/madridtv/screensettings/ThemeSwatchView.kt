@@ -20,7 +20,8 @@ class ThemeSwatchView(context: Context) : View(context) {
     var theme: ArdaTheme = Themes.ROYAL
         set(value) { field = value; invalidate() }
 
-    var selected: Boolean = false
+    /** The chosen theme. Not named selected: View already has setSelected, and a property of that name collides. */
+    var chosen: Boolean = false
         set(value) { field = value; invalidate() }
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -73,9 +74,9 @@ class ThemeSwatchView(context: Context) : View(context) {
         canvas.drawRoundRect(inset, h - 7f * d, w - inset, h - inset, 1.5f * d, 1.5f * d, fill)
 
         // Chosen: a gold ring at the frame. Focused but not chosen: the same ring, thinner.
-        if (selected || isFocused) {
+        if (chosen || isFocused) {
             stroke.color = s.focus
-            stroke.strokeWidth = (if (selected) 2.2f else 1.4f) * d
+            stroke.strokeWidth = (if (chosen) 2.2f else 1.4f) * d
             box.set(1.2f * d, 1.2f * d, w - 1.2f * d, h - 1.2f * d)
             canvas.drawRoundRect(box, radius, radius, stroke)
         }
