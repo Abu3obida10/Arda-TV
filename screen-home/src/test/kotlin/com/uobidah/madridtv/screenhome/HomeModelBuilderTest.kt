@@ -234,6 +234,41 @@ class HomeModelBuilderTest {
         assertEquals("05:03 ص", m.cells.first { it.id == "fajr" }.timeText)
     }
 
+    /**
+     * The next prayer at six fixed clock readings, against the same day of times. The chip that is lit and the prayer
+     * named above it must be the first one still to come, and the countdown must be the wait to that one - the two
+     * numbers are read together, so a rail that points at the wrong prayer is caught here rather than by eye.
+     */
+    @Test fun theNextPrayerAtFixedClockTimes() {
+        val tomorrow = prayerTimes.copy(fajr = "05:04")
+        // 03:00 Fajr (05:03), 06:00 Dhuhr, 13:00 Asr, 15:50 Maghrib (17:00), 17:30 Isha (18:21), 19:00 tomorrow's Fajr.
+        val cases = listOf(
+            Triple(3, 0, "الفجر" to "02:03:00"),
+            Triple(6, 0, "الظهر" to "05:47:00"),
+            Triple(13, 0, "العصر" to "01:41:00"),
+            Triple(15, 50, "المغرب" to "01:10:00"),
+            Triple(17, 30, "العشاء" to "00:51:00"),
+            Triple(19, 0, "الفجر" to "10:04:00")
+        )
+        for ((h, min, want) in cases) {
+            val at = ms(2026, 12, 2, h, min)
+            val m = HomeModelBuilder.build(input(emptyList(), emptyList(), prayer = DataResult.Ok(prayerTimes), nextDay = tomorrow, at = at)).prayer as PrayerModel.Ready
+            assertEquals("next at " + h + ":" + two(min), want.first, m.nextName)
+            assertEquals("countdown at " + h + ":" + two(min), want.second, m.countdown)
+            // Before Isha exactly one chip is lit, and it is the one named above the rail. After Isha no chip of today
+            // is still to come, so none is lit and the name points at tomorrow's Fajr - the countdown above says so.
+            if (h < 18) {
+                assertEquals("one lit chip at " + h + ":" + two(min), 1, m.cells.count { it.next })
+                assertEquals("the lit chip is the next prayer at " + h + ":" + two(min), want.first, m.cells.first { it.next }.name)
+            } else {
+                assertEquals("one lit chip after Isha at " + h + ":" + two(min), 1, m.cells.count { it.next })
+                assertEquals("the lit chip after Isha is tomorrow's Fajr at " + h + ":" + two(min), "الفجر", m.cells.single { it.next }.name)
+            }
+        }
+    }
+
+    private fun two(v: Int) = if (v < 10) "0" + v else v.toString()
+
     @Test fun afterIshaTomorrowsFajrOrNoCountdownAtAll() {
         val late = ms(2026, 12, 2, 22, 0)
         val none = HomeModelBuilder.build(input(emptyList(), emptyList(), prayer = DataResult.Ok(prayerTimes), at = late)).prayer as PrayerModel.Ready
@@ -242,7 +277,9 @@ class HomeModelBuilderTest {
         val tomorrow = prayerTimes.copy(fajr = "05:04")
         val rolled = HomeModelBuilder.build(input(emptyList(), emptyList(), prayer = DataResult.Ok(prayerTimes), nextDay = tomorrow, at = late)).prayer as PrayerModel.Ready
         assertEquals("07:04:00", rolled.countdown)
-        assertTrue(rolled.cells.none { it.next })
+        // The rail always has exactly one lit chip: after Isha it is tomorrow's Fajr, named above it with tomorrow's
+        // countdown, so the name and the lit chip never disagree. A dark rail was the old reading and it looked lost.
+        assertEquals("الفجر", rolled.cells.single { it.next }.name)
     }
 
     @Test fun failedPrayerIsAbsentAndACachedCopyIsLabelledOld() {

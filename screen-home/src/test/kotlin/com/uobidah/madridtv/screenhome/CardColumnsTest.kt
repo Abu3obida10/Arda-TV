@@ -26,7 +26,7 @@ class CardColumnsTest : HomeRenderBase() {
     private fun threeColumnWidth(w: Int) = ((w - 62f) - 15f * 2f) / 3f
 
     @Test fun oneFavouriteAndTheCardStretchesToTheWholeRow() {
-        for (w in listOf(1280, 1558)) {
+        for (w in listOf(1280, 1559, 2560)) {
             val v = HomeScreenView(ctx)
             v.bind(model.copy(cards = listOf(model.cards[0])), HomeSkins.of(HomeStyle.ROYAL)) { null }
             val bmp = HomeAudit.render(v, w, 720)
@@ -43,7 +43,7 @@ class CardColumnsTest : HomeRenderBase() {
     @Test fun noCardIsWiderThanTheThreeColumnWidthAtAnyColumnCount() {
         val d = ctx.resources.displayMetrics.density
         val four = model.cards + model.cards[0].copy(matchKey = "e", clubName = "برشلونة", clubSlug = "barcelona", oppName = "أتلتيكو مدريد", oppSlug = "atletico")
-        for (w in listOf(1280, 1558)) {
+        for (w in listOf(1280, 1559, 2560)) {
             val limit = threeColumnWidth(w)
             for (n in listOf(1, 2, 3, 4)) {
                 val v = HomeScreenView(ctx)
@@ -59,12 +59,15 @@ class CardColumnsTest : HomeRenderBase() {
                 // A card is exactly the smaller of its own share of the row and the three-column cap: the cap may narrow
                 // a card, and nothing else may change its width.
                 val share = ((w - 62f) - 15f * (n - 1)) / n
+                // Three columns on the home whatever the count: a missing fixture holds its column, so the width of a
+                // card never depends on how many cards happen to have data.
                 val want = minOf(share, limit)
                 assertTrue("a card is its share or the cap, never another width: w=$w n=$n card=$cw want=$want", cw >= want - 1f && cw <= want + 1f)
                 // The row lays from the right edge: the first card's right edge is the row's own right edge, not centred.
                 val right = HomeAudit.bounds(card).right / d
                 assertTrue("the first card sits at the right edge: w=$w n=$n right=$right", right >= (w - 40) - 2f)
-                assertTrue("every card in the row is drawn: w=$w n=$n views=" + v.cardViews.size, v.cardViews.size == n)
+                // Three columns are drawn even when the model carries fewer cards: the empty slots hold their places.
+                assertTrue("three columns are drawn: w=$w n=$n views=" + v.cardViews.size, v.cardViews.size == maxOf(3, n))
             }
         }
     }

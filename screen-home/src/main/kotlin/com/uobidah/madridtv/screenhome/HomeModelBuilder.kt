@@ -399,8 +399,12 @@ private const val TICKER_MAX_HEADLINES = 24
         val t = local(i.nowMs, i.tzOffsetMinutes)
         val nowSec = t.hour * 3600 + t.minute * 60 + t.second
         val next = rows.firstOrNull { it.third > nowSec }
+        // Exactly one chip is lit at every hour. After Isha nothing of today is still to come, so the lit chip is
+        // tomorrow's Fajr: it carries the prayer's own time and the countdown above it runs to its next occurrence.
+        // A dark rail under the name الفجر read as a screen that had lost track of the day.
+        val lit = next?.first ?: "fajr"
         val cells = rows.map { (id, _, sec) ->
-            PrayerCell(id, HomeText.PRAYER_NAMES.getValue(id), clockTextOf(sec / 60), id == next?.first)
+            PrayerCell(id, HomeText.PRAYER_NAMES.getValue(id), clockTextOf(sec / 60), id == lit)
         }
         val lastPassed = rows.filter { it.third <= nowSec }.maxOfOrNull { it.third }
         if (next == null) {

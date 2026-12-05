@@ -12,14 +12,16 @@ import android.text.Layout
 import android.view.KeyEvent
 import android.view.View
 import com.uobidah.madridtv.designkit.Palette
+import com.uobidah.madridtv.designkit.RowFit
+import kotlin.math.roundToInt
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * حصن المسلم, drawn on the 1280x720 design canvas and scaled to whatever size it is given (1 unit = 1dp at 720p,
- * 1.5px at 1080p). Geometry follows section 14 of the design spec and the approved renders. All state lives in
- * [HisnController]; this view draws it and forwards keys.
+ * حصن المسلم, drawn on a 720-unit-high surface whose width follows the window's aspect, and scaled to whatever size it
+ * is given (1 unit = 1dp at 720p, 1.5px at 1080p). Geometry follows section 14 of the design spec and the approved
+ * renders. All state lives in [HisnController]; this view draws it and forwards keys.
  */
 class HisnScreen(
     context: Context,
@@ -43,6 +45,9 @@ class HisnScreen(
     private var scrollY = 0f
     private var resultTop = 0
     private var attached = false
+
+    /** The drawn surface width in design units: 1280 on a 16:9 window, 1558 on his 2560x1183. */
+    private var boxW = 1280f
 
     /** Every text drawn in the last frame: its size and box, so a test can prove nothing was shrunk below the floor or clipped. */
     class Drawn(val text: String, val sp: Float, val boxW: Float, val boxH: Float, val fit: Fit)
@@ -186,12 +191,16 @@ class HisnScreen(
 
     override fun onDraw(canvas: Canvas) {
         drawn.clear()
-        val u = width / 1280f
+        // The height sets the scale, so nothing is clipped top or bottom, and the surface is as wide as the window's
+        // aspect asks. Scaling by the width drew 1440 units tall inside a 1183-high view on his window and cut the
+        // footer and the last row off the bottom.
+        val u = if (height > 0) height / 720f else width / 1280f
+        boxW = if (u > 0f) width / u else 1280f
         canvas.save(); canvas.scale(u, u)
         val now = clock()
         fill.alpha = 255   // a shader draws with the paint's alpha: never inherit the last frame's translucent fill
         fill.shader = LinearGradient(0f, 0f, 0f, 720f, Palette.bgDeep, Palette.bgRaise, Shader.TileMode.CLAMP)
-        canvas.drawRect(0f, 0f, 1280f, 720f, fill); fill.shader = null
+        canvas.drawRect(0f, 0f, boxW, 720f, fill); fill.shader = null
         val ct = controller
         header(canvas)
         if (!ct.inReader) tabs(canvas)
@@ -207,14 +216,14 @@ class HisnScreen(
 
     private fun header(c: Canvas) {
         val ct = controller
-        rr(c, 28f, 14f, 1252f, 62f, 16f, (Palette.card and 0xFFFFFF) or (0xB0 shl 24))
-        rrLine(c, 28f, 14f, 1252f, 62f, 16f, (Palette.stroke and 0xFFFFFF) or (0x70 shl 24), 1f)
+        rr(c, 28f, 14f, boxW - 28f, 62f, 16f, (Palette.card and 0xFFFFFF) or (0xB0 shl 24))
+        rrLine(c, 28f, 14f, boxW - 28f, 62f, 16f, (Palette.stroke and 0xFFFFFF) or (0x70 shl 24), 1f)
         val ch = ct.readerChapter
         val title = if (ct.inReader && ch != null) ch.title else "حصن المسلم"
         val sub = if (ct.inReader && ch != null) HisnText.dhikrCount(ch.items.size)
         else "${ct.book.chapters.size} باباً · ${ct.book.dhikrCount} ذكراً"
-        val tf = text(c, title, 1236f, 20f, 560f, 22f, kufiB, Palette.textPrimary)
-        text(c, sub, 1236f - tf.widestLine() - 16f, 27f, 260f, 12f, kufi, Palette.textMuted)
+        val tf = text(c, title, boxW - 44f, 20f, 560f, 22f, kufiB, Palette.textPrimary)
+        text(c, sub, boxW - 44f - tf.widestLine() - 16f, 27f, 260f, 12f, kufi, Palette.textMuted)
         // the back hint (the remote's back key does the work)
         rr(c, 40f, 22f, 124f, 54f, 16f, (Palette.cardStrong and 0xFFFFFF) or (0xC0 shl 24))
         textMid(c, "رجوع", 112f, 22f, 54f, 60f, 13f, kufi, Palette.textPrimary)
@@ -224,7 +233,7 @@ class HisnScreen(
         val ct = controller
         val names = listOf("تصفح" to Tab.BROWSE, "بحث" to Tab.SEARCH, "مفضلة" to Tab.FAVS)
         for ((i, p) in names.withIndex()) {
-            val r = 1240f - i * 118f; val l = r - 110f
+            val r = boxW - 40f - i * 118f; val l = r - 110f
             val sel = ct.tab == p.second
             if (sel) goldFill(c, l, 72f, r, 108f, 18f) else rr(c, l, 72f, r, 108f, 18f, Palette.card)
             textMid(c, p.first, r - 8f, 72f, 108f, 94f, 14f, kufiB, if (sel) Palette.textOnGold else Palette.textPrimary, align = Layout.Alignment.ALIGN_CENTER)
@@ -238,11 +247,21 @@ class HisnScreen(
         val ct = controller
         val top = ct.gridTopRow
         val showRows = HisnController.BROWSE_VISIBLE_ROWS
+        // The three columns fill the band between the margins whatever the surface width: 396 each on a 16:9 window,
+        // 488 on his. A fixed 396 with a fixed 414 pitch stopped short of the band on every wider window.
+        val gridRow = RowFit.fit((boxW - 56f).roundToInt(), 3, 18)
+        val gridCell = gridRow.card.toFloat()
+        val gridRight = FloatArray(3)
+        var gridEdge = boxW - 28f
+        for (i in 0 until 3) {
+            gridRight[i] = gridEdge
+            gridEdge -= gridCell + (gridRow.gaps.getOrNull(i) ?: 0).toFloat()
+        }
         for (row in top until min(top + showRows, ct.gridRows)) {
             for (col in 0 until 3) {
                 val idx = row * 3 + col
                 if (idx >= ct.gridCount) break
-                val right = 1252f - col * 414f; val left = right - 396f
+                val right = gridRight[col]; val left = right - gridCell
                 val y = 120f + (row - top) * 96f
                 card(c, idx, left, y, right, y + 84f, ct.zone == Zone.GRID && ct.gridIndex == idx)
             }
@@ -252,12 +271,12 @@ class HisnScreen(
             val y1 = 120f + showRows * 96f - 12f; val y0 = y1 - 52f
             fill.alpha = 255
             fill.shader = LinearGradient(0f, y0, 0f, y1, Palette.bgRaise and 0xFFFFFF, Palette.bgRaise or (0xFF shl 24), Shader.TileMode.CLAMP)
-            c.drawRect(0f, y0, 1280f, y1 + 36f, fill); fill.shader = null
+            c.drawRect(0f, y0, boxW, y1 + 36f, fill); fill.shader = null
         }
         val (a, b) = ct.footerRange()
         val line = "الأبواب $a – $b من ${ct.book.chapters.size}" + if (ct.moreBelow) " · اضغط لأسفل لعرض المزيد" else ""
-        text(c, line, 1252f, 686f, 700f, 11f, kufi, Palette.gold300)
-        if (ct.moreBelow) chevronDown(c, 640f, 694f, Palette.gold300)
+        text(c, line, boxW - 28f, 686f, 700f, 11f, kufi, Palette.gold300)
+        if (ct.moreBelow) chevronDown(c, boxW / 2f, 694f, Palette.gold300)
         // No scrollbar: the fade above and the row counter in the footer carry position, as on every other list.
     }
 
@@ -335,8 +354,8 @@ class HisnScreen(
         text(c, "البحث يعمل بالريموت وحده: الأسهم لاختيار الحرف، OK للكتابة", 490f, if (onPhoneSearch != null) 440f else 392f, 460f, 11f, kufi, Palette.textMuted)
 
         // results panel
-        rr(c, 510f, 120f, 1250f, 664f, 22f, (Palette.card and 0xFFFFFF) or (0x90 shl 24))
-        rrLine(c, 510f, 120f, 1250f, 664f, 22f, (Palette.stroke and 0xFFFFFF) or (0x60 shl 24), 1f)
+        rr(c, 510f, 120f, boxW - 30f, 664f, 22f, (Palette.card and 0xFFFFFF) or (0x90 shl 24))
+        rrLine(c, 510f, 120f, boxW - 30f, 664f, 22f, (Palette.stroke and 0xFFFFFF) or (0x60 shl 24), 1f)
         val hits = ct.hits
         when {
             q.isBlank() -> panelMessage(c, "اكتب كلمة للبحث", "ابحث في ${ct.book.dhikrCount} ذكراً من ${ct.book.chapters.size} باباً")
@@ -346,8 +365,8 @@ class HisnScreen(
     }
 
     private fun panelMessage(c: Canvas, title: String, hint: String) {
-        textMid(c, title, 1230f, 330f, 370f, 700f, 16f, kufiB, Palette.textPrimary, align = Layout.Alignment.ALIGN_CENTER)
-        textMid(c, hint, 1230f, 380f, 410f, 700f, 12f, kufi, Palette.textMuted, align = Layout.Alignment.ALIGN_CENTER)
+        textMid(c, title, boxW - 50f, 330f, 370f, 700f, 16f, kufiB, Palette.textPrimary, align = Layout.Alignment.ALIGN_CENTER)
+        textMid(c, hint, boxW - 50f, 380f, 410f, 700f, 12f, kufi, Palette.textMuted, align = Layout.Alignment.ALIGN_CENTER)
     }
 
     private fun key(c: Canvas, label: String, l: Float, t: Float, r: Float, b: Float, focused: Boolean) {
@@ -359,7 +378,7 @@ class HisnScreen(
 
     private fun results(c: Canvas) {
         val ct = controller
-        text(c, HisnText.resultsLine(ct.hits.size, ct.query), 1230f, 126f, 700f, 13f, kufiB, Palette.gold300)
+        text(c, HisnText.resultsLine(ct.hits.size, ct.query), boxW - 50f, 126f, 700f, 13f, kufiB, Palette.gold300)
         val per = 5
         if (ct.resultIndex < resultTop) resultTop = ct.resultIndex
         if (ct.resultIndex >= resultTop + per) resultTop = ct.resultIndex - per + 1
@@ -368,9 +387,9 @@ class HisnScreen(
             val h = ct.hits.getOrNull(k) ?: break
             val y = 160f + i * 98f
             val focused = ct.zone == Zone.RESULTS && ct.resultIndex == k
-            rr(c, 522f, y, 1238f, y + 88f, 14f, if (focused) Palette.cardStrong else Palette.card)
-            rrLine(c, 522f, y, 1238f, y + 88f, 14f, (Palette.stroke and 0xFFFFFF) or (0x70 shl 24), 1f)
-            val txRight = 1220f; val txW = 640f
+            rr(c, 522f, y, boxW - 42f, y + 88f, 14f, if (focused) Palette.cardStrong else Palette.card)
+            rrLine(c, 522f, y, boxW - 42f, y + 88f, 14f, (Palette.stroke and 0xFFFFFF) or (0x70 shl 24), 1f)
+            val txRight = boxW - 60f; val txW = 640f
             val f = resultFit(h, txW.toInt())
             val ty = y + 10f
             c.save(); c.translate(txRight - txW, ty); f.layout.draw(c)
@@ -381,9 +400,9 @@ class HisnScreen(
             val pinned = ct.isPinned(h.dhikr)
             star(c, 560f, y + 44f, 13f, pinned)
             if (focused && ct.resultStar) ring(c, 538f, y + 24f, 582f, y + 64f, 12f)
-            if (focused && !ct.resultStar) ring(c, 522f, y, 1238f, y + 88f, 14f)
+            if (focused && !ct.resultStar) ring(c, 522f, y, boxW - 42f, y + 88f, 14f)
         }
-        text(c, "اضغط OK للانتقال إلى الذكر داخل بابه", 1230f, 642f, 700f, 11f, kufi, Palette.textMuted)
+        text(c, "اضغط OK للانتقال إلى الذكر داخل بابه", boxW - 50f, 642f, 700f, 11f, kufi, Palette.textMuted)
     }
 
     private val resultCache = HashMap<String, Pair<Int, Fit>>()
@@ -445,23 +464,23 @@ class HisnScreen(
         val top: Float
         if (ct.inReader) {
             val done = ct.doneIn(rows.map { it.d })
-            text(c, "أكملت $done من ${rows.size} · العدّاد يُحفظ حتى تغلق الباب", 1252f, 74f, 900f, 11f, kufiB, Palette.textPrimary)
+            text(c, "أكملت $done من ${rows.size} · العدّاد يُحفظ حتى تغلق الباب", boxW - 28f, 74f, 900f, 11f, kufiB, Palette.textPrimary)
             val n = rows.size.coerceAtLeast(1); val gap = 12f
-            val sw = min(290f, (1224f - gap * (n - 1)) / n)
+            val sw = (boxW - 56f - gap * (n - 1)) / n
             for (i in 0 until rows.size) {
-                val r = 1252f - i * (sw + gap)
+                val r = boxW - 28f - i * (sw + gap)
                 rr(c, r - sw, 98f, r, 103f, 2.5f, (Palette.stroke and 0xFFFFFF) or (0x70 shl 24))
                 if (i < done) rr(c, r - sw, 98f, r, 103f, 2.5f, Palette.gold400)
             }
             top = 114f
         } else {
-            text(c, "مفضلتي · ${HisnText.dhikrCount(ct.pinnedDhikr.size)}", 1252f, 114f, 600f, 13f, kufiB, Palette.gold300)
+            text(c, "مفضلتي · ${HisnText.dhikrCount(ct.pinnedDhikr.size)}", boxW - 28f, 114f, 600f, 13f, kufiB, Palette.gold300)
             top = 148f
         }
         if (rows.isEmpty()) {
-            rr(c, 46f, top, 1234f, 520f, 22f, (Palette.card and 0xFFFFFF) or (0x90 shl 24))
-            textMid(c, "لم تثبّت أي ذكر بعد", 1200f, 260f, 320f, 1100f, 18f, kufiB, Palette.textPrimary, align = Layout.Alignment.ALIGN_CENTER)
-            textMid(c, "اضغط يمين على أي ذكر ثم OK لتثبيته", 1200f, 330f, 370f, 1100f, 12f, kufi, Palette.textMuted, align = Layout.Alignment.ALIGN_CENTER)
+            rr(c, 46f, top, boxW - 46f, 520f, 22f, (Palette.card and 0xFFFFFF) or (0x90 shl 24))
+            textMid(c, "لم تثبّت أي ذكر بعد", boxW - 46f, 260f, 320f, boxW - 92f, 18f, kufiB, Palette.textPrimary, align = Layout.Alignment.ALIGN_CENTER)
+            textMid(c, "اضغط يمين على أي ذكر ثم OK لتثبيته", boxW - 46f, 330f, 370f, boxW - 92f, 12f, kufi, Palette.textMuted, align = Layout.Alignment.ALIGN_CENTER)
             return
         }
         val bottom = 656f
@@ -473,7 +492,7 @@ class HisnScreen(
         if (tops[fi] < scrollY) scrollY = tops[fi]
         if (fb > scrollY + (bottom - top)) scrollY = fb - (bottom - top)
         scrollY = scrollY.coerceIn(0f, maxOf(0f, acc - 12f - (bottom - top)))
-        c.save(); c.clipRect(0f, top - 4f, 1280f, bottom + 4f)
+        c.save(); c.clipRect(0f, top - 4f, boxW, bottom + 4f)
         var lastBottom = top
         for (i in rows.indices) {
             val y = top + tops[i] - scrollY; val h = rowHeight(rows[i], favs)
@@ -485,45 +504,45 @@ class HisnScreen(
         if (scrollY + (bottom - top) < acc - 12f - 1f) {   // more rows below: fade them into the page above the hint bar
             fill.alpha = 255
             fill.shader = LinearGradient(0f, bottom - 40f, 0f, bottom, Palette.bgRaise and 0xFFFFFF, Palette.bgRaise or (0xFF shl 24), Shader.TileMode.CLAMP)
-            c.drawRect(0f, bottom - 40f, 1280f, bottom, fill); fill.shader = null
+            c.drawRect(0f, bottom - 40f, boxW, bottom, fill); fill.shader = null
         }
         hintBar(c, minOf(lastBottom + 24f, 668f), now)
     }
 
     private fun hintBar(c: Canvas, y: Float, now: Long) {
         val ct = controller
-        rr(c, 46f, y, 1234f, y + 34f, 17f, (Palette.card and 0xFFFFFF) or (0xA0 shl 24))
+        rr(c, 46f, y, boxW - 46f, y + 34f, 17f, (Palette.card and 0xFFFFFF) or (0xA0 shl 24))
         val msg = when {
             ct.holdProgress(now) >= 0f -> "استمر بالضغط على OK لتصفير عدّاد هذا الذكر · الإفلات يلغي"
             ct.inReader -> "OK = عدّة · عند الإكمال ينتقل التركيز إلى الذكر التالي · يمين للنجمة"
             else -> "يمين للنجمة ثم OK لإزالة الذكر من المفضلة · OK على الذكر يعدّ مرة واحدة"
         }
-        textMid(c, msg, 1218f, y, y + 34f, 1100f, 12f, kufi, Palette.textPrimary)
+        textMid(c, msg, boxW - 62f, y, y + 34f, 1100f, 12f, kufi, Palette.textPrimary)
     }
 
     private fun row(c: Canvas, item: RowItem, y: Float, h: Float, favs: Boolean, focused: Boolean, now: Long) {
         val ct = controller
         val d = item.d
-        val left = 46f; val right = 1234f
+        val left = 46f; val right = boxW - 46f
         val done = ct.isDone(d)
         rr(c, left, y, right, y + h, 16f, Palette.card)
         rrLine(c, left, y, right, y + h, 16f, (Palette.stroke and 0xFFFFFF) or (0x70 shl 24), 1f)
         if (focused) ring(c, left, y, right, y + h, 16f)
         val pinned = ct.isPinned(d)
-        star(c, 1206f, y + h / 2f, 13f, pinned)
-        if (ct.zone == Zone.ROWS && ct.starFocus && ct.rowIndex >= 0 && item === ct.rows.getOrNull(ct.rowIndex)) ring(c, 1186f, y + h / 2f - 20f, 1226f, y + h / 2f + 20f, 12f)
+        star(c, boxW - 74f, y + h / 2f, 13f, pinned)
+        if (ct.zone == Zone.ROWS && ct.starFocus && ct.rowIndex >= 0 && item === ct.rows.getOrNull(ct.rowIndex)) ring(c, boxW - 94f, y + h / 2f - 20f, boxW - 54f, y + h / 2f + 20f, 12f)
         val f = rowFit(item)
         val extra = if (favs) 26f else 0f
         val ty = y + (h - f.height - extra) / 2f
         // dim a completed row's text to 47%
         val alpha = if (done) (255 * 0.47f).toInt() else 255
-        c.save(); c.translate(1176f - ROW_TEXT_W, ty)
+        c.save(); c.translate(boxW - 104f - ROW_TEXT_W, ty)
         if (done) c.saveLayerAlpha(0f, 0f, ROW_TEXT_W, f.height.toFloat(), alpha)
         f.layout.draw(c)
         if (done) c.restore()
         c.restore()
         drawn.add(Drawn(d.text, f.sp, ROW_TEXT_W, h, f))
-        if (favs) text(c, item.chapterTitle, 1176f, ty + f.height + 2f, ROW_TEXT_W, HisnText.SMALLEST_SP, kufi, Palette.gold300)
+        if (favs) text(c, item.chapterTitle, boxW - 104f, ty + f.height + 2f, ROW_TEXT_W, HisnText.SMALLEST_SP, kufi, Palette.gold300)
         pill(c, d, 62f, y + (h - 56f) / 2f, now, focused)
     }
 
@@ -571,25 +590,26 @@ class HisnScreen(
     private fun overlay(c: Canvas) {
         val ct = controller
         fill.shader = null; fill.color = (Palette.bgDeep and 0xFFFFFF) or (0xC8 shl 24)
-        c.drawRect(0f, 0f, 1280f, 720f, fill)
-        val l = 380f; val t = 220f; val r = 900f; val b = 500f
+        c.drawRect(0f, 0f, boxW, 720f, fill)
+        val cx = boxW / 2f
+        val l = cx - 260f; val t = 220f; val r = cx + 260f; val b = 500f
         fill.alpha = 255
         fill.shader = LinearGradient(l, t, l, b, Palette.accent700, Palette.accent900, Shader.TileMode.CLAMP)
         rect.set(l, t, r, b); c.drawRoundRect(rect, 22f, 22f, fill); fill.shader = null
         rrLine(c, l, t, r, b, 22f, Palette.gold500, 1.6f)
-        goldFill(c, 602f, 232f, 678f, 308f, 38f)
-        check(c, 640f, 270f, 26f, Palette.textOnGold)
+        goldFill(c, cx - 38f, 232f, cx + 38f, 308f, 38f)
+        check(c, cx, 270f, 26f, Palette.textOnGold)
         val ch = ct.readerChapter
         textMid(c, "أتممت ${ch?.title ?: ""}", r - 20f, 316f, 356f, 480f, 20f, kufiB, Palette.textPrimary, align = Layout.Alignment.ALIGN_CENTER)
         val n = ch?.items?.size ?: 0
         textMid(c, "$n من $n مكتملة", r - 20f, 358f, 384f, 480f, 12f, kufi, Palette.textSecondary, align = Layout.Alignment.ALIGN_CENTER)
         // الباب التالي is the right button (initial focus), إعادة العدّ the left
         val bY = 408f
-        if (ct.overlayButton == 0) goldFill(c, 658f, bY, 878f, bY + 48f, 24f) else rr(c, 658f, bY, 878f, bY + 48f, 24f, Palette.cardStrong)
-        textMid(c, "الباب التالي", 878f, bY, bY + 48f, 220f, 14f, kufiB, if (ct.overlayButton == 0) Palette.textOnGold else Palette.textPrimary, align = Layout.Alignment.ALIGN_CENTER)
-        if (ct.overlayButton == 1) goldFill(c, 402f, bY, 622f, bY + 48f, 24f) else rr(c, 402f, bY, 622f, bY + 48f, 24f, Palette.cardStrong)
-        textMid(c, "إعادة العدّ", 622f, bY, bY + 48f, 220f, 14f, kufiB, if (ct.overlayButton == 1) Palette.textOnGold else Palette.textPrimary, align = Layout.Alignment.ALIGN_CENTER)
-        if (ct.overlayButton == 0) ring(c, 658f, bY, 878f, bY + 48f, 24f) else ring(c, 402f, bY, 622f, bY + 48f, 24f)
+        if (ct.overlayButton == 0) goldFill(c, cx + 18f, bY, cx + 238f, bY + 48f, 24f) else rr(c, cx + 18f, bY, cx + 238f, bY + 48f, 24f, Palette.cardStrong)
+        textMid(c, "الباب التالي", cx + 238f, bY, bY + 48f, 220f, 14f, kufiB, if (ct.overlayButton == 0) Palette.textOnGold else Palette.textPrimary, align = Layout.Alignment.ALIGN_CENTER)
+        if (ct.overlayButton == 1) goldFill(c, cx - 238f, bY, cx - 18f, bY + 48f, 24f) else rr(c, cx - 238f, bY, cx - 18f, bY + 48f, 24f, Palette.cardStrong)
+        textMid(c, "إعادة العدّ", cx - 18f, bY, bY + 48f, 220f, 14f, kufiB, if (ct.overlayButton == 1) Palette.textOnGold else Palette.textPrimary, align = Layout.Alignment.ALIGN_CENTER)
+        if (ct.overlayButton == 0) ring(c, cx + 18f, bY, cx + 238f, bY + 48f, 24f) else ring(c, cx - 238f, bY, cx - 18f, bY + 48f, 24f)
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

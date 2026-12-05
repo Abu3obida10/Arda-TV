@@ -9,7 +9,9 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.uobidah.madridtv.designkit.RowFit
 import com.uobidah.madridtv.designkit.dp
+import kotlin.math.roundToInt
 
 /**
  * Candidate home layouts for the user to choose from. They read the same HomeModel and HomeSkin as [HomeScreenView] and
@@ -123,9 +125,12 @@ abstract class AltHomeView(context: Context) : FrameLayout(context) {
 
     /** Apps only: a contiguous run from the right edge, then all-apps. Compact horizontal tiles, 44dp high. */
     protected fun dockRow(m: HomeModel, s: HomeSkin, y: Float, rightEdge: Float, room: Float) {
-        val gap = 10f; val allW = 150f; val tw = 132f
-        val maxN = ((room - allW - gap + gap) / (tw + gap)).toInt().coerceAtLeast(0)
+        val gap = 10f; val allW = 150f
+        val maxN = ((room - allW) / (132f + gap)).toInt().coerceAtLeast(0)
         val apps = m.dock.take(maxN)
+        // The tiles fill the band, up to a 300 ceiling each, and the leftover centres when the ceiling bites. 132 is the
+        // floor, so a tile never shrinks below the width this row has always drawn.
+        val tw = if (apps.isEmpty()) 132f else ((room - allW - apps.size * gap) / apps.size).coerceIn(132f, 300f)
         fun tile(label: String, icon: Drawable?, name: String, w: Float, x: Float, press: (() -> Unit)?) {
             val f = FrameLayout(context); f.contentDescription = label
             f.background = HV.round(HV.withAlpha(s.ink, 0.07f), 14f, context, HV.withAlpha(s.cardStroke, 0.5f))
@@ -146,10 +151,14 @@ abstract class AltHomeView(context: Context) : FrameLayout(context) {
         }
         val openApp = onApp
         val openAll = onAllApps
+        // The run is centred in its band rather than pinned to the right edge: pinned, a five-app dock and the all-apps
+        // tile use 860 of the 1497 band at his window and leave one wide empty strip beside them.
+        val runW = apps.size * (tw + gap) + allW
+        val runLeft = rightEdge - room + (room - runW) / 2f
         apps.forEachIndexed { i, a ->
-            tile(a.label, a.icon, a.iconRes, tw, rightEdge - tw - i * (tw + gap), openApp?.let { go -> { go(a) } })
+            tile(a.label, a.icon, a.iconRes, tw, runLeft + allW + gap + (apps.size - 1 - i) * (tw + gap), openApp?.let { go -> { go(a) } })
         }
-        tile(HomeText.ALL_APPS, null, "dk_ic_apps", allW, rightEdge - apps.size * (tw + gap) - allW, openAll)
+        tile(HomeText.ALL_APPS, null, "dk_ic_apps", allW, runLeft, openAll)
     }
 
     protected fun tickerBand(m: HomeModel, s: HomeSkin, y: Float) {
@@ -171,11 +180,19 @@ class MatchesFirstHomeView(context: Context) : AltHomeView(context) {
     override fun build(m: HomeModel, s: HomeSkin) {
         cardViews.clear()
         bar(m, s)
-        val span = edgeR - 30f; val cw = (span - 30f) / 3f
+        // The row is always three club cards: a club without a fixture keeps its place and draws its own empty state,
+        // so the column count cannot move. RowFit gives the width and the gaps, and the gaps take the remainder, so the
+        // row reaches the edge exactly. What gives on a surface too narrow for three cards is the card's own content,
+        // not a column.
+        val span = edgeR - 30f
+        val row = RowFit.fit(span.roundToInt(), 3, 15)
+        val cw = row.card.toFloat()
+        var cardRight = edgeR
         m.cards.take(3).forEachIndexed { i, card ->
             val v = MatchCardView(context)
             v.bind(card, s, crestOf(CrestKeys(card.clubSlug, card.clubFotmobId, card.clubYsId)), crestOf(CrestKeys(card.oppSlug, card.oppFotmobId, card.oppYsId)), cw, 380f)
-            HV.put(stage, v, edgeR - cw - i * (cw + 15f), 72f, cw, 380f); cardViews.add(v)
+            HV.put(stage, v, cardRight - cw, 72f, cw, 380f); cardViews.add(v)
+            cardRight -= cw + (row.gaps.getOrNull(i) ?: 0)
         }
         rail(m, s, 464f)
         dockRow(m, s, 570f, edgeR, span)
@@ -216,7 +233,9 @@ class MatchesFirstHomeView(context: Context) : AltHomeView(context) {
                 val ink = if (cell.next) s.onAccent else s.ink
                 val tcol = if (cell.next) s.onAccent else s.accentSoft
                 val ls = arrayListOf<View>(txt(cell.name, 12f, ink, true), txt(cell.timeText, 17f, tcol, true))
-                if (cell.next && p.countdown != null) ls.add(txt(HomeText.PRAYER_REMAINING + " " + p.countdown, 10f, ink))
+                // The countdown is a time, so it is printed in the same digits as the prayer times beside it: the chip and the
+                // number under it may not disagree on their numeral system.
+                if (cell.next && p.countdown != null) ls.add(HV.digits(context, HomeText.PRAYER_REMAINING + " " + p.countdown, 10f, ink))
                 val t = col(ls)
                 t.background = HV.round(if (cell.next) s.accent else HV.withAlpha(s.ink, 0.07f), 12f, context)
                 HV.focusable(t, s, 12f)
@@ -375,7 +394,7 @@ class HeroHomeView(context: Context) : AltHomeView(context) {
                 HV.put(r, nm, w - 24f - 110f - 6f, 0f, 110f, rh)
                 val tm = HV.text(context, cell.timeText, 16f, tcol, true, Gravity.LEFT or Gravity.CENTER_VERTICAL)
                 HV.put(r, tm, 10f, 0f, 90f, rh)
-                if (cell.next && p.countdown != null) HV.put(r, HV.text(context, HomeText.PRAYER_REMAINING + " " + p.countdown, 10f, ink, gravity = Gravity.CENTER), 100f, 0f, w - 24f - 110f - 100f - 10f, rh)
+                if (cell.next && p.countdown != null) HV.put(r, HV.digits(context, HomeText.PRAYER_REMAINING + " " + p.countdown, 10f, ink, gravity = Gravity.CENTER), 100f, 0f, w - 24f - 110f - 100f - 10f, rh)
                 HV.put(pb, r, 12f, 28f + i * (rh + 6f), w - 24f, rh)
             }
         } else HV.put(pb, txt(HomeText.PRAYER_UNAVAILABLE, 13f, s.inkSoft), 12f, 40f, w - 24f, 60f)

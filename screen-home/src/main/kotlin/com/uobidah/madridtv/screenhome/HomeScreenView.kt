@@ -179,12 +179,19 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // The row is sized by the cards he actually has, never padded to a fixed column count. His three clubs are a
         // deliberate row of three: they keep their own width and their own row, and are never reflowed into a four-column
         // grid with an empty slot. Four across happens only when a fourth card exists to fill it.
-        val shown = m.cards.take(4)
-        val n = shown.size.coerceAtLeast(1)
+        // The home always lays out three columns. His three clubs keep their places whether or not they have a fixture,
+        // so a club with no match draws its own empty state in its own column rather than collapsing the row to two or
+        // one and widening the survivors. His words: three cards, not one. A fourth card, if one ever exists, keeps the
+        // four-column row it had.
+        val slots = maxOf(3, m.cards.size.coerceAtMost(4))
+        val shown = (m.cards + List((slots - m.cards.size).coerceAtLeast(0)) { emptySlot() }).take(slots)
+        val n = slots
         // A card is never wider than it is in a row of three on this surface: one favourite on a 1558-wide surface used
         // to stretch to 1496 with its score floating in the middle of an empty field, and one card or two is the normal
         // state of his home rather than the rare one. The row lays from the right edge, so a short row reads as a row.
         val threeCol = (span - 15f * 2f) / 3f
+        // The three-column width is the only card width on the home: three columns always, so no card ever widens
+        // because its neighbours are missing.
         val cw = minOf((span - 15f * (n - 1)) / n, threeCol)
         lastCardW = cw; lastCardH = ch
         shown.forEachIndexed { i, card ->
@@ -206,6 +213,15 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         ticker.bind(m.ticker, skin, span, m.newsBand.stale, m.newsBand.lastRefreshAgeMs, if (showVerseSlot) emptyList() else Religious.LINES)
         HV.put(stage, ticker, 30f, tickerTopY, span, tickerH)
     }
+
+    /** A club with no fixture keeps its column: the slot carries no match and draws its own empty state. */
+    private fun emptySlot() = CardModel(
+        matchKey = null, clubName = "", clubSlug = null, clubFotmobId = null,
+        oppName = null, oppSlug = null, oppFotmobId = null, competition = null, round = null,
+        state = CardState.NONE, pill = null, clubScore = null, oppScore = null, kickoffText = null, dateText = null,
+        channel = null, commentator = null, sourceMark = null, venue = null,
+        clubScorers = emptyList(), oppScorers = emptyList()
+    )
 
     /** One focus stop per chip, built by [HomeChips] so both bars agree on what a chip is. */
     private fun chip(h: Float, skin: HomeSkin, inner: View): View = HomeChips.build(context, h, skin, null, inner)
@@ -565,9 +581,14 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         hijriView?.text = m.status.hijriText ?: ""
         val p = m.prayer as? PrayerModel.Ready ?: return
         val cd = p.countdown ?: return
-        countdownView?.text = HomeText.PRAYER_REMAINING + " " + cd
-        if (cd.length == countdownCells.size) cd.forEachIndexed { i, ch -> countdownCells[i].text = ch.toString() }
+        // The model keeps Latin digits; the draw path is where they become Arabic-Indic, so a tick must not write the
+        // Latin form back over a view that was drawn Arabic-Indic.
+        countdownView?.text = HomeText.PRAYER_REMAINING + " " + arabicDigits(cd)
+        if (cd.length == countdownCells.size) cd.forEachIndexed { i, ch -> countdownCells[i].text = arabicDigits(ch.toString()) }
     }
+
+    /** The bar's digit system, applied to a value the model keeps in Latin digits. */
+    private fun arabicDigits(s: String) = s.map { if (it in '0'..'9') '\u0660' + (it - '0') else it }.joinToString("")
 
     private fun iconRes(i: WeatherIcon) = when (i) {
         WeatherIcon.SUN -> "dk_ic_sun"
@@ -656,7 +677,7 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
                 HV.text(c, cell.name, 11f, ink, bold = true),
                 HV.text(c, cell.timeText, 14f, timeInk, bold = true)
             )
-            if (cell.next && pr.countdown != null) ls.add(HV.text(c, HomeText.PRAYER_REMAINING + " " + pr.countdown, 9f, skin.onAccent).also { countdownView = it })
+            if (cell.next && pr.countdown != null) ls.add(HV.digits(c, HomeText.PRAYER_REMAINING + " " + pr.countdown, 9f, skin.onAccent).also { countdownView = it })
             val x = 12f + (4 - i) * (tw + 8f)
             val fill = if (cell.next) skin.accent else HV.withAlpha(skin.ink, 0.07f)
             HV.put(p, tile(ls, fill, if (cell.next) null else HV.withAlpha(skin.cardStroke, 0.45f)), x, 28f, tw, 72f)
@@ -674,24 +695,29 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         val maxN = ((room + gap) / (84f + gap)).toInt().coerceAtLeast(0)
         val apps = m.dock.take(maxN)
         val n = apps.size
-        // Few apps stretch up to 160 wide rather than leaving a run of empty band beside one 120 tile; with a full row
-        // they stay at 120.
-        val tileW = if (n == 0) 120f else minOf(160f, (room - gap * (n - 1)) / n)
+        // The row fills the band it has, up to a 300 ceiling on a tile, and the leftover centres when the ceiling bites.
+        // Filling is the point: a fixed 160 left 477 units bare beside five apps at his window and 1478 at 2560. The 160
+        // floor keeps a tile from shrinking below the width it has always had.
+        val tileW = if (n == 0) 120f else ((room - gap * (n - 1)) / n).coerceIn(160f, 300f)
         // One contiguous run from the right edge: the app tiles, then all-apps right after the last one.
         // The dock is chrome, so a tile is always drawn; it becomes a focus stop only when the host gave it something
         // to do. A tile that takes focus, takes the OK press and answers nothing is the dead button he reports as
         // «الزرار مابيعملش حاجة», and no wiring mistake may leave one on the screen.
         val openApp = onApp
         val openAll = onAllApps
+        // The run is centred in its band rather than pinned to the right edge. Pinned, a five-app dock and the
+        // all-apps tile use 1018 of the 1495 band at his window, 1018 of 1216 at 1280 and 1018 of 2496 at 2560, so
+        // the leftover collected as one empty strip beside the row. Centred, it splits evenly and the row reads as a row.
+        val runW = if (n == 0) allW else n * tileW + n * gap + allW
+        val runLeft = left + ((edgeR - left) - runW) / 2f
         apps.forEachIndexed { i, t ->
             val tile = dockTile(t.label, t.iconRes, t.icon, skin, tileW, openApp?.let { go -> { go(t) } })
-            HV.put(stage, tile, edgeR - tileW - i * (tileW + gap), top, tileW, tileH)
+            HV.put(stage, tile, runLeft + allW + gap + (n - 1 - i) * (tileW + gap), top, tileW, tileH)
             dockAppViews.add(tile)
         }
-        val allX = edgeR - n * (tileW + gap) - allW
         val all = dockTile(HomeText.ALL_APPS, "dk_ic_apps", null, skin, allW, openAll)
         dockAllAppsView = all
-        HV.put(stage, all, allX, top, allW, tileH)
+        HV.put(stage, all, runLeft, top, allW, tileH)
     }
 
     /** Icon centre at tile top + 26, label centre at + 55, label 10.5sp in its own full-line-box row. */

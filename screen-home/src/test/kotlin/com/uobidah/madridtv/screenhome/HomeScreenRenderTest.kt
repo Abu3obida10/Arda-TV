@@ -693,7 +693,10 @@ abstract class HomeRenderBase {
             // The bar draws the twelve-hour digits with the meridiem beside them, so after a tick the digits are
             // "3:50:13", not the 24-hour "03:50:13".
             assertTrue("clock ticked", texts(v).contains(if (tag == "fajr") "3:50:13" else "10:00:01"))
-            assertEquals("countdown ticked", hms.dropLast(1) + "9", v.countdownShown())
+            // The countdown is drawn in the bar's own digits, the same ones the prayer times beside it use: the model
+            // keeps Latin digits and the draw path converts, so a tick must not write the Latin form back.
+            val wantCd = (hms.dropLast(1) + "9").map { if (it in '0'..'9') '\u0660' + (it - '0') else it }.joinToString("")
+            assertEquals("countdown ticked", wantCd, v.countdownShown())
         }
     }
 
