@@ -59,6 +59,9 @@ class MatchCardView(context: Context) : FrameLayout(context) {
      */
     private val s: Float get() = (H / DEFAULT_H).coerceIn(0.9f, 1.45f)
 
+    /** The club-name size in stage units. Cover B is the poster: the names are the design, so they are drawn far larger. */
+    private val nameUnits: Float get() = if (CoverStyle.style == "poster") 30f else 19f
+
     /** [w] and [h] are the card's size in design-surface units. 246 high is the shipped size; other aspects hand it more or less room. */
     fun bind(card: CardModel, skin: HomeSkin, clubCrest: Drawable?, oppCrest: Drawable?, w: Float = DEFAULT_W, h: Float = DEFAULT_H) {
         W = w; H = h
@@ -124,7 +127,7 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         // A: the crest absorbs the slack, so the block fills the band exactly and the only empty area left is the
         // margins beside each crest. Capped by the half it sits in, so at a narrow card the crest gives way rather
         // than the type or the middle column.
-        val nameH0 = HV.heightAt(HV.text(c, card.clubName, 19f * s, skin.ink, bold = true, gravity = Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s), c.dp(halfW)) / dens
+        val nameH0 = HV.heightAt(HV.text(c, card.clubName, nameUnits * s, skin.ink, bold = true, gravity = Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s), c.dp(halfW)) / dens
         // The three goal rows are reserved only when the card has goals to draw. An upcoming card draws none, and a
         // block centred against three rows it never fills leaves a void under its kickoff time - on the card that is
         // on screen most often, since the next match is what the screen is for. A card with goals keeps the same
@@ -158,6 +161,26 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         val oppCrestCx = if (CoverStyle.style == "pitch") PAD + crestSize / 2f else oppCx
         crest(clubCrest, clubCrestCx - crestSize / 2f, blockTop, crestSize)
         crest(oppCrest, oppCrestCx - crestSize / 2f, blockTop, crestSize)
+
+        if (CoverStyle.style == "poster") {
+            // Cover B: the ticket. The competition and the date sit on their own stub at the card's left edge, so the
+            // big names own the middle and the facts that qualify them are on a piece of paper beside them.
+            val tw = W * 0.24f
+            val th = minOf(stripTop - bandTop - 10f, 78f).coerceAtLeast(34f)
+            val box = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(context.dp(6f), context.dp(4f), context.dp(6f), context.dp(4f))
+                background = HV.round(HV.withAlpha(skin.chip, 0.92f), 10f, context)
+            }
+            (card.competition ?: card.round)?.takeIf { it.isNotBlank() }?.let {
+                box.addView(HV.text(context, it, 11f * s, skin.ink, bold = true, gravity = Gravity.CENTER, lines = 2, floorSp = 7f * s))
+            }
+            (card.dateText ?: card.kickoffText)?.takeIf { it.isNotBlank() }?.let {
+                box.addView(HV.text(context, it, 9f * s, skin.inkSoft, gravity = Gravity.CENTER, lines = 1, floorSp = 7f * s))
+            }
+            HV.put(this, box, PAD, bandTop + ((stripTop - bandTop - th) / 2f).coerceAtLeast(0f), tw, th)
+        }
 
         // The scoreline sits on the crests' own centre line, not at the top edge: it is the middle column of the band.
         centre(card, skin, W / 2f, blockTop + crestSize / 2f)
@@ -233,7 +256,7 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         val c = context
         val dens = c.resources.displayMetrics.density
         val g = if (right) Gravity.RIGHT else Gravity.LEFT
-        val nv = HV.text(c, name, 19f * s, ink, bold = true, gravity = g or Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s)
+        val nv = HV.text(c, name, nameUnits * s, ink, bold = true, gravity = g or Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s)
         val top = crestTop + (if (hasCrest) crestSize else 0f) + INK_GAP
         val nh = HV.heightAt(nv, c.dp(colW)) / dens
         HV.put(this, nv, cx - colW / 2f, top, colW, nh)
