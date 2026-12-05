@@ -104,8 +104,8 @@ object PrayerSoundCatalog {
             licenceUrl = CC0_URL,
             sourceUrl = "https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg",
             attribution = "Adam-synagda, Wikimedia Commons, CC0 1.0",
-            editNote = "",
-            bytes = 1_229_032L,
+            editNote = "Re-encoded to mono 44.1 kHz at vorbis q2 by the build, from the stereo 64 kbit/s original: same recording, same length, a megabyte less in every install.",
+            bytes = 790_279L,
             seconds = 154.0,
         ),
         PrayerSound(
@@ -118,8 +118,8 @@ object PrayerSoundCatalog {
             licenceUrl = "https://creativecommons.org/licenses/by-sa/4.0/",
             sourceUrl = "https://commons.wikimedia.org/wiki/File:Azan.ogg",
             attribution = "Andrewler, Wikimedia Commons, CC BY-SA 4.0",
-            editNote = "",
-            bytes = 1_473_809L,
+            editNote = "Re-encoded to mono 44.1 kHz at vorbis q2 by the build, from the stereo original. The recording is unchanged; the change is noted here because CC BY-SA asks for it.",
+            bytes = 941_599L,
             seconds = 183.0,
         ),
     )
