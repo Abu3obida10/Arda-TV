@@ -15,7 +15,7 @@ import com.uobidah.madridtv.designkit.dp
  * at the same size, and the band is tall enough for two. It is a readout, not a control: no focus.
  */
 internal class VerseBandView(context: Context) : FrameLayout(context) {
-    private val pill = HV.text(context, "", 16f, 0, bold = true)
+    private val pill = HV.text(context, "", 11f, 0, bold = true)
     private var words: TextView? = null
     private var lines: List<Shown> = emptyList()
     private var idx = 0
@@ -78,7 +78,7 @@ internal class VerseBandView(context: Context) : FrameLayout(context) {
         pill.text = line.label
         pill.setTextColor(s.onAccent)
         pill.background = HV.round(s.accent, 10f, c)
-        HV.put(this, pill, w - 8f - pillW, 8f, pillW, ONE_LINE - 16f)
+        HV.put(this, pill, w - 8f - pillW, 10f, pillW, ONE_LINE - 20f)
         val textW = w - 8f - pillW - 12f - 16f
         val d = c.resources.displayMetrics.density
         // One view, wrapped at the band's width: whatever the words need, the reserve above already made room for it.
@@ -106,13 +106,13 @@ internal class VerseBandView(context: Context) : FrameLayout(context) {
     }
 
     companion object {
-        const val VERSE_SP = 16f
+        const val VERSE_SP = 14f
         const val ONE_LINE = 46f
         /** The most lines the band will ever draw: past this the words would cover the news, so the count is capped here. */
         const val MAX_LINES = 4
         /** Air above and below the words. */
         const val PAD = 8f
-        const val PILL_W = 96f
+        const val PILL_W = 84f
         const val TURN_MS = 20_000L
     }
 }
