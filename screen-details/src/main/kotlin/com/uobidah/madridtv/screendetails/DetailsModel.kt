@@ -325,7 +325,9 @@ object DetailsModel {
             homeYsId = card.homeYsId, awayYsId = card.awayYsId,
             broadcast = card.pairs.mapNotNull { p ->
                 val ch = p.channel.trim()
-                if (ch.isEmpty()) null else p.commentator?.trim()?.takeIf { it.isNotEmpty() }?.let { "$ch - $it" } ?: ch
+                // A channel with no commentator named says so: the reference shows "لم يُعلن" where the feed is silent,
+                // and a bare channel reads as a feed that lost the field.
+                if (ch.isEmpty()) null else p.commentator?.trim()?.takeIf { it.isNotEmpty() }?.let { "$ch - $it" } ?: "$ch - ${Ar.NOT_ANNOUNCED}"
             }.distinct(),
             homeCoach = d?.home?.coach?.takeIf { it.isNotBlank() },
             awayCoach = d?.away?.coach?.takeIf { it.isNotBlank() }

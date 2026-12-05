@@ -102,6 +102,8 @@ internal object Ar {
     const val LINEUP_UNAVAILABLE = "التشكيل غير متاح لهذه المباراة"
     const val CHANNEL = "القناة"
     const val COMMENTATOR = "المعلق"
+    /** A field the feed has not published yet: the page says so rather than leaving a gap the eye reads as a bug. */
+    const val NOT_ANNOUNCED = "لم يُعلن"
     const val SEC_EXPECTED = "التشكيل المتوقع"
     const val EXPECTED_WAITING = "لم يُنشر التشكيل المتوقع بعد، ويصل عادة قبل انطلاق المباراة بنحو ساعة"
     const val SEC_SUBS = "التبديلات"
