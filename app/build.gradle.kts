@@ -113,4 +113,9 @@ dependencies {
     implementation(project(":tv-input"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
+    // The JVM unit-test classpath has only android.jar stubs for org.json, and the prayer parse reads JSON on the load
+    // path. Without the real implementation a loader test dies inside the parser and reports it as the loader's own
+    // failure: HomeLoaderKeepsAFailedTomorrowOutTest failed exactly that way, with "Method optJSONObject not mocked".
+    // Same fix, same reason, as data-prayer-weather's own test classpath.
+    testImplementation("org.json:json:20240303")
 }

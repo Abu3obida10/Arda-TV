@@ -50,7 +50,7 @@ class MainActivity : Activity() {
     private val favouritesStore by lazy { FavouritesStore(this) }
     private val news by lazy { NewsHost(repo, store = FileNewsStore(java.io.File(filesDir, "news.json"))) }
     private val loader by lazy {
-        HomeLoader(repo, zone = zone, dock = { catalog.dock() }, favStore = favouritesStore, headlines = { news.headlines() }, newsBand = { news.newsBand() }, onPrayerTimes = { days -> PrayerAlarms(this).plan(days, zone) }, ayah = com.uobidah.madridtv.screenhome.BundledAyahSource(this))
+        HomeLoader(repo, zone = zone, dock = { catalog.dock() }, favStore = favouritesStore, headlines = { news.headlines() }, newsBand = { news.newsBand() }, onPrayerTimes = { days -> PrayerAlarms(this).plan(days, zone) }, ayah = com.uobidah.madridtv.screenhome.BundledAyahSource(this), onFault = { name, e, log -> Beat.fault(this, name, e, log) })
     }
     /** The zone every day boundary in the app is drawn in: the home's day tabs and the all-matches screen share it. */
     private val zone: ZoneId = ZoneId.systemDefault()
@@ -623,6 +623,7 @@ class MainActivity : Activity() {
             val loaded = try {
                 loader.loadLive()
             } catch (t: Throwable) {
+                Beat.fault(this, "home-live", t, "the live read threw")
                 StartupGuard.step(this, "live read failed: ${t.javaClass.simpleName}")
                 null
             }
@@ -677,15 +678,22 @@ class MainActivity : Activity() {
             val loaded = try {
                 loader.load()
             } catch (t: Throwable) {
+                // One catch for the whole pass. A throw here is a caller-side failure, not a dead thread - it covers the
+                // strip, the dock, the fixtures and the island as well as the reads - so it is reported to the health
+                // path here, where the caller is. The home then keeps the model it already has.
+                Beat.fault(this, "home-load", t, "the home read threw")
                 StartupGuard.step(this, "home read failed: ${t.javaClass.simpleName}")
                 null
             }
             ui.post {
                 if (isFinishing || isDestroyed) return@post
-                // A read that threw leaves the home on its own absent state, so no card is drawn and none can be pressed:
-                // the last good set stays as it was instead of being replaced by an empty one.
-                loaded?.let { lastCards = it.cards; lastHome = it }
-                host.refreshLive(loaded)
+                // A read that threw leaves the previous model on screen rather than replacing it with an empty one. With
+                // no previous model - the first load of a cold start - the home draws its own absent state, which is
+                // real content with every band saying it is absent; nothing is invented to fill the gap.
+                val show = loaded ?: lastHome ?: loader.empty()
+                lastCards = show.cards
+                lastHome = show
+                host.refreshLive(show)
                 StartupGuard.firstBind = true
                 StartupGuard.step(this, "home bound")
             }

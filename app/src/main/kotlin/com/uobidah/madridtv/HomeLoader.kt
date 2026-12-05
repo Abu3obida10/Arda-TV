@@ -51,7 +51,13 @@ class HomeLoader(
      * The verse of the day. The bundled set, indexed by the day of the year: no endpoint, nothing to fail at 3am. Null
      * until the loader is given one, and then the verse band shows his own line instead of a blank band.
      */
-    private val ayah: com.uobidah.madridtv.contracts.AyahSource? = null
+    private val ayah: com.uobidah.madridtv.contracts.AyahSource? = null,
+    /**
+     * Where a read that threw is reported. The load never fails a screen, but a failure that leaves the alarm side
+     * with nothing is not allowed to be silent either: it goes to the app's own health path, so a prayer that does
+     * not come can be traced to the read that never landed.
+     */
+    private val onFault: ((String, Throwable?, String) -> Unit)? = null
 ) {
     /**
      * [cards] is the same read the model was built from, kept whole so a press on a home card can open the details
@@ -65,6 +71,14 @@ class HomeLoader(
      * moves over a home that is showing its absent bands.
      */
     @Volatile private var lastInput: HomeInput? = null
+
+    /** The last times that were read, kept so a failed read draws them as old instead of drawing nothing. */
+    @Volatile private var lastPrayer: DataResult<com.uobidah.madridtv.contracts.PrayerTimes>? = null
+
+    /** The same for the cards, the favourites file and the club list: a read that fails keeps what was read before it. */
+    @Volatile private var lastCards: DataResult<List<MatchCard>>? = null
+    @Volatile private var lastFeed: DataResult<FavoritesFeed>? = null
+    @Volatile private var lastFavourites: List<Favourite> = emptyList()
 
     /** The model at [nowMs] from the last read, for the clock and the countdown. Null before the first frame. */
     fun tick(nowMs: Long): HomeModel? = lastInput?.let { HomeModelBuilder.build(it.copy(nowMs = nowMs)) }
@@ -136,24 +150,64 @@ class HomeLoader(
         var weather: DataResult<com.uobidah.madridtv.contracts.WeatherForecast>? = null
         var favFeed: DataResult<FavoritesFeed>? = null
         val matchesThread = Thread({
-            cards = repo.matchCards()
-            val feed = repo.favorites()
+            // The same treatment as the prayer reads: a throw is a read that failed, not a thread that dies. This thread
+            // carries two reads and the store seeding, so an unguarded throw here lost the cards and the favourites
+            // together and said nothing about either. Each one keeps what it last had, and each failure is reported.
+            val readCards = runCatching { repo.matchCards() }
+                .onFailure { e -> onFault?.invoke("home-matches", e, "the match read threw") }
+                .getOrNull()
+            val lastC = lastCards
+            cards = when {
+                readCards is DataResult.Ok -> readCards.also { lastCards = it }
+                readCards is DataResult.Failure ->
+                    if (lastC is DataResult.Ok) DataResult.Failure(readCards.reason, readCards.detail, readCards.httpStatus, lastC) else readCards
+                lastC is DataResult.Ok -> DataResult.Failure(FailureReason.OFFLINE, "the match read did not finish", null, lastC)
+                else -> DataResult.Failure(FailureReason.OFFLINE, "the match read did not finish")
+            }
+            val readFeed = runCatching { repo.favorites() }
+                .onFailure { e -> onFault?.invoke("home-favourites", e, "the favourites read threw") }
+                .getOrNull()
+            if (readFeed != null) lastFeed = readFeed
+            val feed = readFeed ?: lastFeed
             favFeed = feed
-            favourites = favourites(feed)
+            val readFavourites = runCatching { favourites(feed ?: DataResult.Failure(FailureReason.OFFLINE, "the favourites read did not finish")) }
+                .onFailure { e -> onFault?.invoke("home-favourites-seed", e, "seeding the favourites store threw") }
+                .getOrNull()
+            favourites = readFavourites ?: lastFavourites
         }, "home-matches")
         val skyThread = Thread({
             val today = Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
-            prayer = sky.prayerTimes(today)
+            // A read that throws is a read that failed, not a thread that dies. This line used to be unguarded while
+            // tomorrow's was wrapped, so one exception here killed the thread before the handover and before the
+            // weather read: the alarm side got nothing, and nothing said so.
+            val readToday = runCatching { sky.prayerTimes(today) }
+                .onFailure { e -> onFault?.invoke("home-prayer-today", e, "today's read threw for " + today) }
+                .getOrNull()
+            // A failed read keeps the last times that were read, attached as their fallback, so the band draws them
+            // marked old instead of an empty strip. Nothing is invented when there is no earlier read to keep.
+            val last = lastPrayer
+            val effective: DataResult<com.uobidah.madridtv.contracts.PrayerTimes> = when {
+                readToday is DataResult.Ok -> readToday.also { lastPrayer = it }
+                readToday is DataResult.Failure ->
+                    if (last is DataResult.Ok) DataResult.Failure(readToday.reason, readToday.detail, readToday.httpStatus, last) else readToday
+                last is DataResult.Ok -> DataResult.Failure(FailureReason.OFFLINE, "today's read did not finish", null, last)
+                else -> DataResult.Failure(FailureReason.OFFLINE, "today's read did not finish")
+            }
+            prayer = effective
             // Tomorrow is read as well: the alarm side plans from both days, so a phone that is not opened again still
             // has Fajr set. A failure here is not a failure of today's times, so it never replaces them.
-            // Both days are unwrapped the same way: a read that failed has no times, and no time is invented for the
-            // alarm side. The next refresh is a minute away, so a failed tomorrow is retried rather than filled in.
-            val readTomorrow = runCatching { sky.prayerTimes(today.plusDays(1)) }.getOrNull()
+            // Both days are unwrapped the same way: a read that failed has no times of its own, and no time is invented
+            // for the alarm side. The next refresh is a minute away, so a failed tomorrow is retried rather than filled.
+            val readTomorrow = runCatching { sky.prayerTimes(today.plusDays(1)) }
+                .onFailure { e -> onFault?.invoke("home-prayer-tomorrow", e, "tomorrow's read threw for " + today.plusDays(1)) }
+                .getOrNull()
             val days = LinkedHashMap<java.time.LocalDate, com.uobidah.madridtv.contracts.PrayerTimes>()
-            val readToday = prayer
-            if (readToday is DataResult.Ok) days[today] = readToday.value
-            if (readTomorrow is DataResult.Ok) days[today.plusDays(1)] = readTomorrow.value
+            effective.known()?.let { days[today] = it }
+            readTomorrow?.known()?.let { days[today.plusDays(1)] = it }
+            // A plan that never landed is the failure he would notice as a prayer that did not come, so it is reported
+            // rather than swallowed here.
             if (days.isNotEmpty()) runCatching { onPrayerTimes?.invoke(days) }
+                .onFailure { e -> onFault?.invoke("home-prayer-handover", e, "the alarm side threw planning " + days.keys) }
             weather = sky.weather()
         }, "home-sky")
         matchesThread.start(); skyThread.start()
@@ -190,6 +244,12 @@ class HomeLoader(
         heldCards = cardsForPress
         heldIsland = island
         return Loaded(HomeModelBuilder.build(input), island, cardsForPress)
+    }
+
+    /** The times this result stands for: its own value, or the last known copy it carries. */
+    private fun <T> DataResult<T>.known(): T? = when (this) {
+        is DataResult.Ok -> value
+        is DataResult.Failure -> fallback?.value
     }
 
     private companion object {
