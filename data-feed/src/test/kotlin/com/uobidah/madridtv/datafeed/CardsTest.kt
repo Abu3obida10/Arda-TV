@@ -113,7 +113,10 @@ class CardsTest {
         var net = true
         val repo = FeedRepository({ u -> if (!net) Fetched.Offline else if (u.contains("workers.dev")) Fetched.HttpStatus(500) else files[u.substringAfterLast('/')]?.let { Fetched.Body(it) } ?: Fetched.HttpStatus(404) }, { 10_000L })
         val ok = repo.matchCards() as DataResult.Ok
-        assertEquals(289, ok.value.size); assertTrue(repo.lastCardGaps().isEmpty())
+        assertEquals(289, ok.value.size)
+        // The gap list names the overlay feeds that were not Ok on a read the cards still built from, so a red here has
+        // to say which one instead of failing bare: match_live, match_scorers or live_ticks.
+        assertTrue(repo.lastCardGaps().isEmpty(), "gaps on a good read: ${repo.lastCardGaps()}")
         net = false
         val f = repo.matchCards() as DataResult.Failure
         assertEquals(FailureReason.OFFLINE, f.reason); assertEquals(289, f.fallback!!.value.size); assertTrue(f.fallback!!.servedFromCache)
