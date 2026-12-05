@@ -4,6 +4,7 @@ import com.uobidah.madridtv.contracts.DataResult
 import com.uobidah.madridtv.contracts.MatchCard
 import com.uobidah.madridtv.contracts.MatchDetails
 import com.uobidah.madridtv.contracts.MatchStatsEntry
+import com.uobidah.madridtv.datafeed.CardJoin
 import com.uobidah.madridtv.datafeed.FeedRepository
 
 /**
@@ -69,6 +70,17 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
             is DataResult.Ok -> read.value
             is DataResult.Failure -> read.fallback?.value ?: return null
         }
-        return fresh.firstOrNull { it.matchKey == card.matchKey }?.let { card.copy(live = it) } ?: card
+        val row = fresh.firstOrNull { it.matchKey == card.matchKey } ?: return card
+        // The same merge the home makes, for the same reason: the repo copy of match_live.json can lag the kickoff by
+        // hours, while the lane knows the match is in play and what the score is. Without this the page fell back to the
+        // file's row and lost the score the card on the home was already showing.
+        val laneRead = repo.liveTicks()
+        val lane = when (laneRead) {
+            is DataResult.Ok -> laneRead.value
+            is DataResult.Failure -> laneRead.fallback?.value
+        }
+        val laneRow = lane?.takeIf { !it.paused }?.matches?.get(card.matchKey)
+        val merged = CardJoin.fresherOf(row, laneRow, liveLaneFresh = repo.liveTicksFromWorker() == true) ?: row
+        return card.copy(live = merged)
     }
 }
