@@ -25,6 +25,22 @@ sealed interface Piece {
 }
 
 /**
+ * The expanded card the audio pill opens into on focus, as data so a test can read it without a view. It carries only
+ * what the snapshot has: no subtitle and no total means those lines are absent, not empty boxes, and the bar is then a
+ * track with nothing filled.
+ */
+data class AudioCard(
+    val sourcePackage: String?,
+    val title: String,
+    val subtitle: String?,
+    /** Elapsed and total in one LTR run, total written first so the elapsed lands on the right in an RTL card. */
+    val times: String?,
+    /** How far through, 0..1. Zero when the source has published no total, never a guessed one. */
+    val progress: Float,
+    val playing: Boolean
+)
+
+/**
  * The faces of the strip as ladders: the richest face first, then leaner ones. The view takes the first rung that fits
  * the room the host gives and never wraps or cuts. A leaner rung drops optional words and uses the first word of a
  * club's own published name; it never invents a short form.
@@ -54,6 +70,23 @@ object Face {
     fun clock(ms: Long): String {
         val total = (ms / 1000).coerceAtLeast(0)
         return "%02d:%02d".format(total / 60, total % 60)
+    }
+
+    /**
+     * The expanded card's content, by the same rule as a face: a field the snapshot did not give stays absent. The
+     * progress is the snapshot's own elapsed over its own total, so the bar can never show more than it was told.
+     */
+    fun card(s: IslandState.Audio): AudioCard {
+        val elapsed = clock(s.elapsedMs)
+        val total = s.totalMs?.takeIf { it > 0 }
+        return AudioCard(
+            sourcePackage = s.sourcePackage,
+            title = s.title,
+            subtitle = s.subtitle?.takeIf { it.isNotBlank() },
+            times = if (total != null) "${clock(total)} / $elapsed" else elapsed,
+            progress = if (total != null) (s.elapsedMs.toFloat() / total).coerceIn(0f, 1f) else 0f,
+            playing = s.playing
+        )
     }
 
     private fun goal(s: IslandState.Goal): List<List<Piece>> {
