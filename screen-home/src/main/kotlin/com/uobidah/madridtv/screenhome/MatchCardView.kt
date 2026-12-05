@@ -152,8 +152,12 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         // the type does not use is split above and below instead of collecting under the goals.
         val blockH = crestSize + INK_GAP + nameH0 + INK_GAP + goalsH0
         val blockTop = bandTop + ((bandH - blockH) / 2f).coerceAtLeast(0f)
-        crest(clubCrest, clubCx - crestSize / 2f, blockTop, crestSize)
-        crest(oppCrest, oppCx - crestSize / 2f, blockTop, crestSize)
+        // Cover C puts each crest on the card's own edge, as his الملعب render shows, where the club's name already ends
+        // because it is aligned to that same edge. Every other cover keeps the crest centred over its club's column.
+        val clubCrestCx = if (CoverStyle.style == "pitch") W - PAD - crestSize / 2f else clubCx
+        val oppCrestCx = if (CoverStyle.style == "pitch") PAD + crestSize / 2f else oppCx
+        crest(clubCrest, clubCrestCx - crestSize / 2f, blockTop, crestSize)
+        crest(oppCrest, oppCrestCx - crestSize / 2f, blockTop, crestSize)
 
         // The scoreline sits on the crests' own centre line, not at the top edge: it is the middle column of the band.
         centre(card, skin, W / 2f, blockTop + crestSize / 2f)
