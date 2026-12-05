@@ -211,11 +211,18 @@ class MainActivity : Activity() {
      */
     @Suppress("DEPRECATION")
     private fun applyImmersive() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(false)
-            window.insetsController?.let { c ->
-                c.hide(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
-                c.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        // The window's insets controller does not exist until the window has a decor view, and immersive() is called
+        // before the content view is set. Asking for it there throws a NullPointerException inside PhoneWindow itself, so
+        // a `?.` does not help: on Android 11 and up that closed the app a second after its splash. The call is skipped
+        // until there is a decor view, and this method runs again once the content view is set, so the bars are still
+        // hidden on the first frame.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && window.peekDecorView() != null) {
+            runCatching {
+                window.setDecorFitsSystemWindows(false)
+                window.insetsController?.let { c ->
+                    c.hide(android.view.WindowInsets.Type.statusBars() or android.view.WindowInsets.Type.navigationBars())
+                    c.systemBarsBehavior = android.view.WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                }
             }
         }
         window.decorView.systemUiVisibility = (
