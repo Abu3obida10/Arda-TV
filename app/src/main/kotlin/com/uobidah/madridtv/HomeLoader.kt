@@ -272,10 +272,8 @@ class HomeLoader(
             is DataResult.Ok -> readCards.value
             is DataResult.Failure -> readCards.fallback?.value ?: emptyList()
         }
-        val island = controller.state()
         lastInput = input
         heldCards = cardsForPress
-        heldIsland = island
         return Loaded(HomeModelBuilder.build(input), island, cardsForPress)
     }
 
