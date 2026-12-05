@@ -69,6 +69,19 @@ class MainActivity : Activity() {
     /** The HDMI ports that resolved on the last refresh: read by the bar, never queried by it. */
     private var livePorts: Set<Int> = emptySet()
     private var home: HomeHost? = null
+
+    /**
+     * The stored colour scheme is the one setting the whole app redraws from. A change is installed at once, so nothing
+     * has to be restarted to see it; a screen that is already built keeps its own colours until it is built again, which
+     * is why the settings screen rebuilds itself and the island is asked to repaint.
+     */
+    private val schemeListener: (com.uobidah.madridtv.screensettings.ChoiceKey, com.uobidah.madridtv.screensettings.ChoiceValue) -> Unit =
+        { k, v ->
+            if (k == com.uobidah.madridtv.screensettings.ChoiceKey.COLOR_SCHEME) {
+                ThemeInstall.install(v.id)
+                home?.repaintIsland()
+            }
+        }
     private var allMatches: com.uobidah.madridtv.screenallmatches.AllMatchesScreen? = null
     /** What the all-matches screen was last given, so a favourite toggle can rebind it without another read. */
     private var allMatchDays: com.uobidah.madridtv.contracts.DataResult<List<com.uobidah.madridtv.contracts.MatchDay>>? = null
@@ -346,6 +359,12 @@ class MainActivity : Activity() {
         home?.setLivePorts(livePorts)
     }
 
+    override fun onDestroy() {
+        // The listener outlives the activity otherwise, and a change would then reach a view that is gone.
+        settingsStore.removeChoiceListener(schemeListener)
+        super.onDestroy()
+    }
+
     override fun onResume() {
         super.onResume()
         if (::inputs.isInitialized) refreshInputs()
@@ -353,7 +372,13 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ThemeInstall.install()
+        // The look he picked is installed before anything is built. Royal is the default a fresh install starts on, and
+        // an id nobody offers falls back to it, so this can never put an unseen palette on screen.
+        ThemeInstall.install(settingsStore.choice(com.uobidah.madridtv.screensettings.ChoiceKey.COLOR_SCHEME).id)
+        // And it stays live: the settings row installs the theme it has just stored, so every screen built after the
+        // change draws in it (the settings screen rebuilds itself, the home is rebuilt on the way back) with no restart.
+        // The island is already on screen and reads its colours when it draws, so it is asked to draw again.
+        settingsStore.addChoiceListener(schemeListener)
         immersive()
         StartupGuard.step(this, "onCreate start")
         // The adhan switch is the one source of truth for the alarm side, applied before the first plan so a switch left

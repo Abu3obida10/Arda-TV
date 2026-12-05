@@ -44,6 +44,9 @@ class IslandView(context: Context, val size: IslandSize = IslandSize.DEFAULT) : 
 
     fun bind(s: IslandState?) { state = s; render() }
 
+    /** Draws what is on screen again, for a host that changed something the view reads at draw time, such as the theme. */
+    fun repaint() { render() }
+
     private fun role(r: Role): Int = when (r) {
         Role.PRIMARY -> Palette.textPrimary
         Role.SECONDARY -> Palette.textSecondary
