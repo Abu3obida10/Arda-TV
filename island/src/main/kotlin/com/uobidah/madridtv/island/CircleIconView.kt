@@ -52,7 +52,8 @@ class CircleIconView(context: Context) : View(context) {
         }
 
         ring.strokeWidth = 1f * d
-        ring.color = (ringColor and 0x00FFFFFF) or 0x99000000
+        // 0x99000000 is past Int.MAX_VALUE, so the literal is a Long until it is narrowed here.
+        ring.color = (ringColor and 0x00FFFFFF) or 0x99000000.toInt()
         canvas.drawCircle(cx, cy, r - ring.strokeWidth / 2f, ring)
     }
 }
