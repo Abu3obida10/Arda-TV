@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A football as the match alert's small icon: the system tints it, so it is a plain white silhouette with the
+     centre panel cut out. A small icon is a monochrome mask, never the app's coloured launcher icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12,2a10,10 0 1,0 0.001,0z M12,6.6l3.23,2.35 -1.23,3.8h-4l-1.23,-3.8z" />
+</vector>
