@@ -187,10 +187,23 @@ class MatchCardView(context: Context) : FrameLayout(context) {
             card.referee?.let { Field(it, HomeText.REFEREE_LABEL, Palette.gold300, false) }
         )
         val inner = W - 2 * PAD
-        val share = if (fields.isEmpty()) 0f else (inner - (fields.size - 1) * FIELD_GAP) / fields.size
+        // Each field takes the room its own text needs, not an equal third: a long commentator name no longer wraps
+        // into the strip's edge while a short channel name leaves its share empty. When the three do not all fit at
+        // natural width they shrink in proportion, so the longest still gets the most.
+        val natural = fields.map { f ->
+            val lt = f.label?.let { HV.text(c, it + ":", FOOTER_TYPE, skin.inkDim, false, lines = 1, floorSp = 11f) }
+            val vt = HV.text(c, f.value, FOOTER_TYPE, f.ink, f.bold, lines = 1, floorSp = FOOTER_TYPE)
+            val lw = lt?.let { HV.widthOf(it, c.dp(1500f)) / dens + 4f } ?: 0f
+            lw + HV.widthOf(vt, c.dp(1500f)) / dens + 2f
+        }
+        val avail = inner - (fields.size - 1) * FIELD_GAP
+        val need = natural.sum()
+        val shares = if (fields.isEmpty()) emptyList() else if (need <= avail) natural.map { it + (avail - need) / fields.size }
+            else natural.map { it * avail / need }
         footerRoom = inner; footerDrawn = ArrayList(fields.size * 2)
         var sx = PAD
-        for (f in fields) {
+        for ((fi, f) in fields.withIndex()) {
+            val share = shares[fi]
             // The label follows the value, so it is the rightmost of the pair: in Arabic a labelled field reads label first.
             val lv = f.label?.let { HV.text(c, it + ":", FOOTER_TYPE, skin.inkDim, false, gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL, lines = 1, floorSp = 11f) }
             val lw = lv?.let { minOf(share * 0.46f, HV.widthOf(it, c.dp(share * 0.46f)) / dens) } ?: 0f
