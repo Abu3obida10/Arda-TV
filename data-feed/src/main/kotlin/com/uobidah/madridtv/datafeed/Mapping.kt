@@ -54,14 +54,20 @@ object Mapping {
         return Mapped(LiveTicks(paused, m), issues)
     }
 
-    /** Events per match key. A goal event with an unknown state is dropped, never shown as confirmed. */
+    /**
+     * Events per match key. A goal event with an unknown state is dropped, never shown as confirmed.
+     *
+     * The name comes from player_name first and player second: the worker now resolves the scorer against the 365 game's
+     * own members list, which names a goal the telegram posts never named. player_name is that resolved name; player is
+     * the older telegram text, kept as the fallback for every event the worker has not resolved yet.
+     */
     fun tickEvents(feed: LiveTickFeed): Mapped<Map<String, List<LiveTickEvent>>> {
         val issues = ArrayList<ParseIssue>()
         val out = LinkedHashMap<String, List<LiveTickEvent>>()
         for (t in feed.matches) {
             val evs = t.events.mapNotNull { e ->
                 val gs = goalState(e.state) ?: run { issues.add(ParseIssue("live_ticks[${t.matchKey}].events", "event dropped: unknown state '${e.state ?: "absent"}'")); return@mapNotNull null }
-                LiveTickEvent(t.matchKey, e.type, e.minute, side(e.side), e.player?.takeIf { it.isNotBlank() } ?: e.playerName?.takeIf { it.isNotBlank() }, gs, e.stateAr, e.cancelledAtUtcMs, e.assistName?.takeIf { it.isNotBlank() })
+                LiveTickEvent(t.matchKey, e.type, e.minute, side(e.side), e.playerName?.takeIf { it.isNotBlank() } ?: e.player?.takeIf { it.isNotBlank() }, gs, e.stateAr, e.cancelledAtUtcMs, e.assistName?.takeIf { it.isNotBlank() })
             }
             if (evs.isNotEmpty()) out[t.matchKey] = evs
         }
