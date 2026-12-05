@@ -59,7 +59,10 @@ data class HeaderUi(
      * "channel - commentator" as the feed published it, one line each, repeats merged. Empty when the feed published
      * nothing: the block is then absent, not blank, and no word of ours stands in for a channel.
      */
-    val broadcast: List<String> = emptyList()
+    val broadcast: List<String> = emptyList(),
+    /** The two coaches, as the feed names them: they read under their own club's name in the header. */
+    val homeCoach: String? = null,
+    val awayCoach: String? = null
 )
 
 /** [playerId] is the FilGoal player id when the feed has one: the key for the scorer's photo. */
@@ -323,7 +326,9 @@ object DetailsModel {
             broadcast = card.pairs.mapNotNull { p ->
                 val ch = p.channel.trim()
                 if (ch.isEmpty()) null else p.commentator?.trim()?.takeIf { it.isNotEmpty() }?.let { "$ch - $it" } ?: ch
-            }.distinct()
+            }.distinct(),
+            homeCoach = d?.home?.coach?.takeIf { it.isNotBlank() },
+            awayCoach = d?.away?.coach?.takeIf { it.isNotBlank() }
         )
     }
 

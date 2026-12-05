@@ -376,9 +376,22 @@ class DetailsView(context: Context) : FrameLayout(context) {
             it.gravity = Gravity.CENTER
             it.setPaddingRelative(context.dp(Space.XS), 0, context.dp(Space.XS), 0)
         }
+        // The coach reads under his own club's name, in the muted ink: he is context for the name, not a headline, and
+        // putting him here is what frees the squad block from being the only place a coach appears.
+        fun clubColumn(name: String, coach: String?): LinearLayout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            addView(clubName(name), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            coach?.let {
+                addView(
+                    text(it, Type.CAPTION, Palette.textMuted, center = true).apply { maxLines = 1; Txt.fit(this, floorSp = 6f) },
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                )
+            }
+        }
         val hs = h.homeScore
         val asw = h.awayScore
-        row.addView(clubName(h.homeName), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(clubColumn(h.homeName, h.homeCoach), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         if (hs != null && asw != null) row.addView(scoreText(hs), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         images.crest(Side.HOME, h)?.let { row.addView(crest(it, crestDp)) }
         if (hs == null || asw == null) {
@@ -388,7 +401,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
         }
         images.crest(Side.AWAY, h)?.let { row.addView(crest(it, crestDp)) }
         if (hs != null && asw != null) row.addView(scoreText(asw), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        row.addView(clubName(h.awayName), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(clubColumn(h.awayName, h.awayCoach), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         c.addView(row, wrapW())
         val sub = listOfNotNull(h.status, h.kickoff)
         if (sub.isNotEmpty()) {
