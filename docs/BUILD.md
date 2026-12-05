@@ -68,3 +68,21 @@ Switching between branches and worktrees leaves stale daemons and locks:
 git worktree add -f /home/sandbox/<name> <commit>
 cp local.properties /home/sandbox/<name>/
 ```
+
+## Java 17 is not the default `java`
+
+The box's `java` on PATH is OpenJDK 11, and the Android Gradle plugin refuses it:
+
+```
+Android Gradle plugin requires Java 17 to run. You are currently using Java 11.
+```
+
+The JDK 17 that builds are made with lives outside the system path, so every build sets it explicitly:
+
+```
+export JAVA_HOME=/home/sandbox/toolchain/jdk17
+./gradlew :app:testDebugUnitTest ...
+```
+
+A build that dies in about five seconds with that message has not run at all: nothing was compiled, nothing was tested,
+and no test result can be read from it.
