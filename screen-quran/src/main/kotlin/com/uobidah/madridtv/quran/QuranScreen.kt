@@ -319,16 +319,52 @@ class QuranScreen(
         strip(c)
         val list = ct.availableSurahs
         val top = ct.surahTop
+        val rows = ct.surahVisibleRows
+        val cardH = surahCardHeight(rows)
+        val pitch = cardH + Grid.ROW_GAP
+        val footerY = surahFooterY()
         val cardW = gridW(QuranController.SURAH_COLS)
-        for (row in top until min(top + QuranController.SURAH_ROWS, ct.surahRows)) for (col in 0 until QuranController.SURAH_COLS) {
+        for (row in top until min(top + rows, ct.surahRows)) for (col in 0 until QuranController.SURAH_COLS) {
             val idx = row * QuranController.SURAH_COLS + col
             if (idx >= list.size) break
-            val cr = right - col * (cardW + gridGap); val y = 182f + (row - top) * 92f
-            itemCard(c, Item.S(list[idx]), cr - cardW, y, cr, y + 84f, ct.zone == QZone.GRID && ct.surahIndex == idx, now, true)
+            val cr = right - col * (cardW + gridGap); val y = Grid.TOP + (row - top) * pitch
+            itemCard(c, Item.S(list[idx]), cr - cardW, y, cr, y + cardH, ct.zone == QZone.GRID && ct.surahIndex == idx, now, true)
         }
-        footer(c, "السور", ct.moreBelowSurahs, list.size, 566f)
-        pinHint(c, 566f, "اضغط مطولاً على OK للتثبيت في المفضلة")
+        footer(c, "السور", ct.moreBelowSurahs, list.size, footerY)
+        pinHint(c, footerY, "اضغط مطولاً على OK للتثبيت في المفضلة")
     }
+
+    /** The surah grid's own geometry. The bar's band is 600..684 and belongs to the grid whenever the bar is absent. */
+    private object Grid {
+        const val TOP = 182f
+        /** The favourites grid starts under the tabs, above where the surah strip sits. */
+        const val FAV_TOP = 132f
+        const val ROW_GAP = 8f
+        /** Between the last row and the footer's line. */
+        const val FOOTER_GAP = 24f
+        /** One caption line, at Type.CAPTION and the kit's 1.3 line height. */
+        const val FOOTER_LINE = 21f
+        /** The player bar's bottom edge, which is also where the footer ends when the bar is not there. */
+        const val BAR_BOTTOM = 684f
+        const val FOOTER_ABOVE_BAR = 566f
+    }
+
+    /**
+     * Where the footer sits: above the player bar while the bar is on screen, and on the bar's own bottom edge when it is
+     * not, so the frame ends at the same margin in both states instead of the footer floating over an empty 84-unit band.
+     */
+    private fun surahFooterY() = if (controller.barPresent) Grid.FOOTER_ABOVE_BAR else Grid.BAR_BOTTOM - Grid.FOOTER_LINE
+
+    /**
+     * The card height that makes the drawn rows land exactly on the grid's bottom edge. Computed from the rows that are
+     * actually drawn, never a constant: four rows with the bar gives the 84 the screen always had, five without it gives
+     * 85 and the band the bar would have used.
+     */
+    private fun gridCardHeight(top: Float, rows: Int): Float {
+        val gridBottom = surahFooterY() - Grid.FOOTER_GAP
+        return (gridBottom - top - (rows - 1) * Grid.ROW_GAP) / rows
+    }
+    private fun surahCardHeight(rows: Int) = gridCardHeight(Grid.TOP, rows)
 
     private fun strip(c: Canvas) {
         val ct = controller
@@ -426,15 +462,19 @@ class QuranScreen(
             return
         }
         val top = ct.favTop
+        val rows = ct.favVisibleRows
+        val cardH = gridCardHeight(Grid.FAV_TOP, rows)
+        val pitch = cardH + Grid.ROW_GAP
+        val footerY = surahFooterY()
         val cardW = gridW(QuranController.SURAH_COLS)
-        for (row in top until min(top + QuranController.SURAH_ROWS, ct.favRows)) for (col in 0 until QuranController.SURAH_COLS) {
+        for (row in top until min(top + rows, ct.favRows)) for (col in 0 until QuranController.SURAH_COLS) {
             val idx = row * QuranController.SURAH_COLS + col
             if (idx >= items.size) break
-            val cr = right - col * (cardW + gridGap); val y = 132f + (row - top) * 92f
-            itemCard(c, items[idx], cr - cardW, y, cr, y + 84f, ct.zone == QZone.GRID && ct.favIndex == idx, now, false)
+            val cr = right - col * (cardW + gridGap); val y = Grid.FAV_TOP + (row - top) * pitch
+            itemCard(c, items[idx], cr - cardW, y, cr, y + cardH, ct.zone == QZone.GRID && ct.favIndex == idx, now, false)
         }
-        footer(c, "المفضلة", ct.moreBelowFavs, items.size, 566f)
-        pinHint(c, 566f, "اضغط مطولاً على OK لإزالة العنصر من المفضلة")
+        footer(c, "المفضلة", ct.moreBelowFavs, items.size, footerY)
+        pinHint(c, footerY, "اضغط مطولاً على OK لإزالة العنصر من المفضلة")
     }
 
     // ---------------------------------------------------------------- search

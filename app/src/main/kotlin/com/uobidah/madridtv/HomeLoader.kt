@@ -46,7 +46,12 @@ class HomeLoader(
      */
     private val onPrayerTimes: ((Map<java.time.LocalDate, com.uobidah.madridtv.contracts.PrayerTimes>) -> Unit)? = null,
     /** The same rows with the strip's own staleness, so the band can say how old it is. */
-    private val newsBand: () -> com.uobidah.madridtv.screenhome.NewsBand = { com.uobidah.madridtv.screenhome.NewsBand() }
+    private val newsBand: () -> com.uobidah.madridtv.screenhome.NewsBand = { com.uobidah.madridtv.screenhome.NewsBand() },
+    /**
+     * The verse of the day. The bundled set, indexed by the day of the year: no endpoint, nothing to fail at 3am. Null
+     * until the loader is given one, and then the verse band shows his own line instead of a blank band.
+     */
+    private val ayah: com.uobidah.madridtv.contracts.AyahSource? = null
 ) {
     /**
      * [cards] is the same read the model was built from, kept whole so a press on a home card can open the details
@@ -162,7 +167,7 @@ class HomeLoader(
             matches = MatchDays.of(readCards, zone),
             prayer = prayer ?: DataResult.Failure(FailureReason.OFFLINE, "read did not finish"),
             weather = weather ?: DataResult.Failure(FailureReason.OFFLINE, "read did not finish"),
-            ayah = null,
+            ayah = ayah?.ayahFor(nowMs),
             headlines = headlines(),
             newsBand = newsBand(),
             radio = null,

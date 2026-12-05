@@ -66,7 +66,7 @@ class QuranController(val data: QuranData, private val store: QuranStore, val pl
         reciterTop = (reciterIndex / REC_COLS).coerceAtMost(maxOf(0, reciterRows - REC_ROWS))
         val s = availableSurahs.indexOfFirst { it.id == store.surah }
         surahIndex = if (s >= 0) s else 0
-        surahTop = (surahIndex / SURAH_COLS).coerceAtMost(maxOf(0, surahRows - SURAH_ROWS))
+        surahTop = (surahIndex / SURAH_COLS).coerceAtMost(maxOf(0, surahRows - surahVisibleRows))
     }
 
     val availableSurahs: List<Surah> get() = data.surahs.filter { it.id in moshaf.surahs }
@@ -77,9 +77,22 @@ class QuranController(val data: QuranData, private val store: QuranStore, val pl
     val playerActive get() = player.state.request != null && player.state.status != PlayStatus.STOPPED
     val state get() = player.state
 
-    val moreBelowSurahs get() = surahTop + SURAH_ROWS < surahRows
+    /** True while the player bar is on screen. Its band is reserved only when the bar exists; the grid takes it when it does not. */
+    val barPresent get() = state.request != null
+
+    /**
+     * Rows of surah cards the screen shows: four while the bar is on screen, five when it is not and its band is free.
+     * The grid, the footer's range and the paging all read this one number, so what is drawn and what can be reached
+     * never disagree.
+     */
+    val surahVisibleRows get() = if (barPresent) SURAH_ROWS else SURAH_ROWS + 1
+
+    /** The same rule for the favourites grid: the band under it belongs to it when the bar is not on screen. */
+    val favVisibleRows get() = if (barPresent) SURAH_ROWS else SURAH_ROWS + 1
+
+    val moreBelowSurahs get() = surahTop + surahVisibleRows < surahRows
     val moreBelowReciters get() = reciterTop + REC_ROWS < reciterRows
-    val moreBelowFavs get() = favTop + SURAH_ROWS < favRows
+    val moreBelowFavs get() = favTop + favVisibleRows < favRows
     val moreBelowResults get() = resultTop + RESULT_SLOTS < rows.size
 
     fun isAvailable(s: Surah) = s.id in moshaf.surahs
@@ -91,9 +104,9 @@ class QuranController(val data: QuranData, private val store: QuranStore, val pl
 
     /** First and last card numbers (1-based) on screen, for the footer. */
     fun footerRange(): Pair<Int, Int> = when (tab) {
-        QTab.SURAHS -> (surahTop * SURAH_COLS + 1) to minOf(availableSurahs.size, (surahTop + SURAH_ROWS) * SURAH_COLS)
+        QTab.SURAHS -> (surahTop * SURAH_COLS + 1) to minOf(availableSurahs.size, (surahTop + surahVisibleRows) * SURAH_COLS)
         QTab.RECITERS -> (reciterTop * REC_COLS + 1) to minOf(data.reciters.size, (reciterTop + REC_ROWS) * REC_COLS)
-        QTab.FAVS -> (favTop * SURAH_COLS + 1) to minOf(favItems.size, (favTop + SURAH_ROWS) * SURAH_COLS)
+        QTab.FAVS -> (favTop * SURAH_COLS + 1) to minOf(favItems.size, (favTop + favVisibleRows) * SURAH_COLS)
         QTab.SEARCH -> (resultTop + 1) to minOf(rows.size, resultTop + RESULT_SLOTS)
     }
 
@@ -225,7 +238,7 @@ class QuranController(val data: QuranData, private val store: QuranStore, val pl
     }
 
     private fun gridCols() = if (tab == QTab.RECITERS) REC_COLS else SURAH_COLS
-    private fun gridVisible() = if (tab == QTab.RECITERS) REC_ROWS else SURAH_ROWS
+    private fun gridVisible() = if (tab == QTab.RECITERS) REC_ROWS else if (tab == QTab.SURAHS) surahVisibleRows else favVisibleRows
     private fun gridCount() = when (tab) { QTab.SURAHS -> availableSurahs.size; QTab.RECITERS -> data.reciters.size; else -> favItems.size }
 
     private fun moveGrid(dRow: Int, dCol: Int): Boolean {
@@ -260,6 +273,13 @@ class QuranController(val data: QuranData, private val store: QuranStore, val pl
             QTab.SEARCH -> QZone.KEYS
         }
     }
+
+    /**
+     * Selects a tab through the same door the keys use: the tab is set, then [enterBelowTabs] decides the zone exactly
+     * as it does when OK is pressed on the tab row. A harness renders a screen directly instead of walking the keys to
+     * it, and this way there is no second rule for where the focus lands.
+     */
+    internal fun showTab(t: QTab) { tab = t; enterBelowTabs() }
 
     private fun moveTab(d: Int) {
         val all = QTab.values(); tab = all[(tab.ordinal + d).coerceIn(0, all.size - 1)]

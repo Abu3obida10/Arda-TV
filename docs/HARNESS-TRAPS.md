@@ -25,3 +25,10 @@ Consequences:
 - Left and right gravity on text is direction blind. `Gravity.LEFT` stays left when the direction flips. It is a
   defect as a class, not as a case: see `tools/rtl_audit.py`, which separates a placement (a coordinate on the
   design surface, fine) from an alignment (must be START/END, or marked `// rtl:position`).
+
+## A whole module in one test JVM is killed on a small box
+
+`screen-quran` renders a frame up to 2560x1183 for every state it draws. On a 2 GB box the module run in a single
+test JVM dies with exit 137 - an out-of-memory kill - and Gradle reports it as a task failure, which reads like a
+broken test. One class per JVM (`--tests "*QuranRenderTest*"`, one invocation each) fits every class; kill any
+resident Kotlin compile daemon first. If a run reports 137, check the heap before the assertions.

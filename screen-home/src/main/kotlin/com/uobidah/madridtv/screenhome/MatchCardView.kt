@@ -17,6 +17,13 @@ import android.widget.LinearLayout
 import com.uobidah.madridtv.designkit.dp
 
 /**
+ * How much of the card's own fill the crest wash may tint. Capped, so the gradient and the top hairline stay the card's
+ * surface whatever colour the crest is: at full strength it was a colour block, not a lit card.
+ */
+private const val WASH_ALPHA = 0.12f
+
+
+/**
  * One favourite club's card, as he specified it himself: the channel and the commentator as one block at the far left,
  * the two clubs facing each other with each side's scorers under its own crest, and the live minute centred between
  * them. Each club is bounded to its own column, so a long scorer list can never reach the centre minute or the other
@@ -37,6 +44,9 @@ class MatchCardView(context: Context) : FrameLayout(context) {
 
     private var W = DEFAULT_W
     private var H = DEFAULT_H
+    /** The crest size this card actually drew, so a check can prove the token reached the card it is measuring. */
+    internal var crestSizeDrawn = 0f
+        private set
 
     /**
      * The card's parts scale with the height the layout hands it, so a tall card fills itself instead of ending in a dead
@@ -99,17 +109,39 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         val halfW = (W - 2 * PAD - CENTRE_W - 12f) / 2f
         val clubCx = W - PAD - halfW / 2f
         val oppCx = PAD + halfW / 2f
-        val crestSize = W * CREST_SHARE
-        crest(clubCrest, clubCx - crestSize / 2f, CREST_TOP * s)
-        crest(oppCrest, oppCx - crestSize / 2f, CREST_TOP * s)
+        // The band between the top row and the bottom strip is what the card's middle carries, so its height decides the
+        // crest - not the card's width. Sized off the width, a wider card kept its 88-unit crest and turned the extra
+        // width into an empty field: 38% dead space at his 489 against 0 at 1280. Capped by the half it sits in, so a
+        // wide card can never push the crest into the middle column and eat the score.
+        val stripTop = H - STRIP_H * s
+        val bandTop = CREST_TOP * s
+        val bandH = stripTop - bandTop
+        // A: the crest absorbs the slack, so the block fills the band exactly and the only empty area left is the
+        // margins beside each crest. Capped by the half it sits in, so at a narrow card the crest gives way rather
+        // than the type or the middle column.
+        val nameH0 = HV.heightAt(HV.text(c, card.clubName, 19f * s, skin.ink, bold = true, gravity = Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s), c.dp(halfW)) / dens
+        // The three goal rows are reserved only when the card has goals to draw. An upcoming card draws none, and a
+        // block centred against three rows it never fills leaves a void under its kickoff time - on the card that is
+        // on screen most often, since the next match is what the screen is for. A card with goals keeps the same
+        // three-row reserve as before, so the finished card's geometry does not move.
+        val hasGoals = card.clubScorers.any { !it.cancelled } || card.oppScorers.any { !it.cancelled }
+        val goalsH0 = if (hasGoals) 3f * 12f * s else 0f
+        val crestSize = minOf(halfW * 0.92f, bandH - (INK_GAP * 2f + nameH0 + goalsH0)).coerceAtLeast(bandH * 0.45f)
+        crestSizeDrawn = crestSize
+        // The block - crest, name, then the goals - is centred in the band rather than pinned to its top, so the space
+        // the type does not use is split above and below instead of collecting under the goals.
+        val blockH = crestSize + INK_GAP + nameH0 + INK_GAP + goalsH0
+        val blockTop = bandTop + ((bandH - blockH) / 2f).coerceAtLeast(0f)
+        crest(clubCrest, clubCx - crestSize / 2f, blockTop, crestSize)
+        crest(oppCrest, oppCx - crestSize / 2f, blockTop, crestSize)
 
-        // The score on the centre line, with the state word under it: his live minute sits between the two clubs.
-        centre(card, skin, W / 2f, CREST_TOP * s + 26f * s)
+        // The scoreline sits on the crests' own centre line, not at the top edge: it is the middle column of the band.
+        centre(card, skin, W / 2f, blockTop + crestSize / 2f)
 
         // Under each crest, that club's name and then its own goals on its own side, inside its own half.
-        val clubTop = side(card.clubName, clubCrest != null, clubCx, halfW, true, skin)
-        val oppTop = card.oppName?.let { side(it, oppCrest != null, oppCx, halfW, false, skin) } ?: (CREST_TOP * s + 52f * s + INK_GAP)
-        val room = (H - STRIP_H * s - 6f)
+        val clubTop = side(card.clubName, clubCrest != null, blockTop, crestSize, clubCx, halfW, true, skin)
+        val oppTop = card.oppName?.let { side(it, oppCrest != null, blockTop, crestSize, oppCx, halfW, false, skin) } ?: (blockTop + crestSize + INK_GAP)
+        val room = (stripTop - 6f)
         scorers(card.clubScorers, card.clubScore, skin, clubCx, halfW, clubTop, room, true)
         scorers(card.oppScorers, card.oppScore, skin, oppCx, halfW, oppTop, room, false)
 
@@ -135,12 +167,12 @@ class MatchCardView(context: Context) : FrameLayout(context) {
     }
 
     /** A club's name under its own crest, inside its own half. Returns where that side's goals begin. */
-    private fun side(name: String, hasCrest: Boolean, cx: Float, colW: Float, right: Boolean, skin: HomeSkin): Float {
+    private fun side(name: String, hasCrest: Boolean, crestTop: Float, crestSize: Float, cx: Float, colW: Float, right: Boolean, skin: HomeSkin): Float {
         val c = context
         val dens = c.resources.displayMetrics.density
         val g = if (right) Gravity.RIGHT else Gravity.LEFT
         val nv = HV.text(c, name, 19f * s, skin.ink, bold = true, gravity = g or Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s)
-        val top = CREST_TOP * s + (if (hasCrest) W * CREST_SHARE else 0f) + INK_GAP
+        val top = crestTop + (if (hasCrest) crestSize else 0f) + INK_GAP
         val nh = HV.heightAt(nv, c.dp(colW)) / dens
         HV.put(this, nv, cx - colW / 2f, top, colW, nh)
         return top + inkBottom(nv, c.dp(colW)) / dens + INK_GAP
@@ -179,14 +211,14 @@ class MatchCardView(context: Context) : FrameLayout(context) {
             canvas.save()
             canvas.clipPath(clip)
             left?.let {
-                paint.color = it
+                paint.color = HV.withAlpha(it, WASH_ALPHA)
                 path.reset()
                 path.moveTo(0f, 0f); path.lineTo(w * SPLIT_TOP, 0f); path.lineTo(w * SPLIT_BOTTOM, h); path.lineTo(0f, h)
                 path.close()
                 canvas.drawPath(path, paint)
             }
             right?.let {
-                paint.color = it
+                paint.color = HV.withAlpha(it, WASH_ALPHA)
                 path.reset()
                 path.moveTo(w * SPLIT_TOP, 0f); path.lineTo(w, 0f); path.lineTo(w, h); path.lineTo(w * SPLIT_BOTTOM, h)
                 path.close()
@@ -208,13 +240,12 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         return Color.rgb((Color.red(c) * k).toInt(), (Color.green(c) * k).toInt(), (Color.blue(c) * k).toInt())
     }
 
-    private fun crest(d: Drawable?, l: Float, t: Float) {
+    private fun crest(d: Drawable?, l: Float, t: Float, sizeDp: Float = W * CREST_SHARE) {
         d ?: return
-        val disc = FrameLayout(context).apply { background = HV.round(Color.TRANSPARENT, W * CREST_SHARE / 2f, context) }
+        val disc = FrameLayout(context).apply { background = HV.round(Color.TRANSPARENT, sizeDp / 2f, context) }
         val img = ImageView(context).apply { setImageDrawable(d); scaleType = ImageView.ScaleType.FIT_CENTER }
         disc.addView(img, LayoutParams(-1, -1))
-        val size = W * CREST_SHARE
-        HV.put(this, disc, l, t, size, size)
+        HV.put(this, disc, l, t, sizeDp, sizeDp)
     }
 
     /** The score or the kickoff time on the centre line, with the state word under it. */
@@ -351,6 +382,8 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         const val SPLIT_BOTTOM = 0.28f
         /** The crest's share of the card's width, as the approved card has it. */
         const val CREST_SHARE = 0.18f
+        /** How much of the card's middle band the crest may take: the rest is the name and the goals under it. */
+        const val CREST_BAND_SHARE = 0.72f
         /** The wash never passes this on any channel: the text is the content and it wins over the diagonal. */
         const val WASH_CAP = 56f
         /** The design lane's gap between the Arabic name, the Latin under it and the crest, measured on drawn ink. */

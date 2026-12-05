@@ -36,7 +36,7 @@ abstract class HomeRenderBase {
         clubName = "مانشستر يونايتد", clubSlug = "man-utd", oppName = "كوفنتري سيتي", oppSlug = "coventry-city", competition = "الدوري الإنجليزي الممتاز",
         clubScorers = sc("برونو فرنانديز" to "12", "ماركوس راشفورد" to "45+2", "راسموس هويلوند" to "60", "ألخاندرو جارناتشو" to "80"), oppScorers = sc("هاجي رايت" to "30"))
     private val upcoming = base.copy(matchKey = "c", clubName = "الأهلي", clubSlug = "al-ahly", oppName = "أسكو كارا", oppSlug = "asko-kara", competition = "كأس الكونفيدرالية الأفريقية", state = CardState.UPCOMING,
-        pill = HomeText.TOMORROW + " · 6:30 م", dateText = "السبت 5 ديسمبر", clubScore = null, oppScore = null, kickoffText = "6:00 م", channel = "بي إن سبورت 2", commentator = "حفيظ دراجي", clubScorers = emptyList(), oppScorers = emptyList())
+        pill = HomeText.TOMORROW + " · 6:30 م", dateText = "السبت 5 ديسمبر", clubScore = null, oppScore = null, kickoffText = "6:30 م", channel = "بي إن سبورت 2", commentator = "حفيظ دراجي", clubScorers = emptyList(), oppScorers = emptyList())
 
     protected val model = HomeModel(
         StatusModel("الجمعة 4 ديسمبر 2026 م", "24 جمادى الآخرة 1448 هـ", false, "3:50:12 ص", "03:50:12"),
@@ -288,7 +288,7 @@ abstract class HomeRenderBase {
         val v = build(HomeStyle.ROYAL, true)
         HomeAudit.render(v, pxW, pxH)
         val card = v.cardViews.first { it.contentDescription?.toString()?.contains("أسكو كارا") == true }
-        val time = allText(card).first { it.text.toString() == "6:00" }
+        val time = allText(card).first { it.text.toString() == "6:30" }
         val mer = allText(card).first { it.text.toString() == "م" }
         assertTrue("the meridiem sits left of the time", HomeAudit.bounds(mer).left < HomeAudit.bounds(time).left)
     }

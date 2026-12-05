@@ -60,7 +60,8 @@ data class HomeSkin(
     val hairline: Int = cardStroke,
     /** The key number on a card (a score): gold, so the eye lands on it before anything else. */
     val numberGold: Int = accent,
-    /** Secondary values (a kickoff time): cyan against the navy, never the same ink as the score. */
+    /** Secondary values (a kickoff time), per skin: royal draws it cyan against navy, emerald in its own gold, never
+     *  the same ink as the score. */
     val secondary: Int = accentSoft
 )
 
@@ -82,7 +83,14 @@ object HomeSkins {
         0xFFFFFFFF.toInt(), 0xFFC6DCCB.toInt(), 0xFFD4AF37.toInt(), 0xFF0A2A1C.toInt(), 0xFF1B5C3F.toInt(),
         0xFFD4AF37.toInt(), 0xFF0A2A1C.toInt(), 0xFFD4AF37.toInt(),
         0xFFE9CF6B.toInt(), 0xFFB8D4C0.toInt(), 0xFF1B5C3F.toInt(), 0xFFFFFFFF.toInt(), 18f,
-        0xFFD0202E.toInt(), 0xFFFFFFFF.toInt()
+        0xFFD0202E.toInt(), 0xFFFFFFFF.toInt(),
+        // The same token as ROYAL, in the emerald's own colours: a flat fill is what let the dead-space scan find one
+        // 30%-of-the-card field in this style while the royal card measured 0.048.
+        cardTop = 0xFF12452F.toInt(), cardBottom = 0xFF0A2C1E.toInt(), hairline = 0xFFCDE7D5.toInt(),
+        // Its own emphasis gold, not royal's cyan. The cyan was written against navy and on green it read as a colour
+        // from another screen; the emerald's emphasis is the gold its scores, its ayah button and its active prayer chip
+        // already use, so an upcoming card's kickoff time is emphasised in the same hue as everything else here.
+        numberGold = 0xFFFBBF24.toInt(), secondary = 0xFFD4AF37.toInt()
     )
 
     fun of(style: HomeStyle): HomeSkin = when (style) {

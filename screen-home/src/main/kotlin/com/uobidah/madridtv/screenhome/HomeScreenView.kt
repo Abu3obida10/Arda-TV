@@ -59,7 +59,7 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
     internal var radioChip: View? = null
     internal var settingsChip: View? = null
     internal var menuChip: View? = null
-    private var clockNum: android.widget.TextView? = null
+    internal var clockNum: android.widget.TextView? = null
     /** The bar's meridiem, date and hijri date: they change with the clock, not only with a bind. */
     private var clockMer: android.widget.TextView? = null
     private var dateView: android.widget.TextView? = null
@@ -179,7 +179,11 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // grid with an empty slot. Four across happens only when a fourth card exists to fill it.
         val shown = m.cards.take(4)
         val n = shown.size.coerceAtLeast(1)
-        val cw = (span - 15f * (n - 1)) / n
+        // A card is never wider than it is in a row of three on this surface: one favourite on a 1558-wide surface used
+        // to stretch to 1496 with its score floating in the middle of an empty field, and one card or two is the normal
+        // state of his home rather than the rare one. The row lays from the right edge, so a short row reads as a row.
+        val threeCol = (span - 15f * 2f) / 3f
+        val cw = minOf((span - 15f * (n - 1)) / n, threeCol)
         lastCardW = cw; lastCardH = ch
         shown.forEachIndexed { i, card ->
             val v = MatchCardView(context)
@@ -438,8 +442,30 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
     }
 
     /** The bar's clock: 24-hour with seconds, no meridiem. */
-    private fun barClock(m: HomeModel): String =
-        m.status.clock24Text.ifEmpty { m.status.clockText.substringBefore(' ') }
+    /**
+     * The bar's clock: 24-hour, seconds kept, never a meridiem.
+     *
+     * The model's own 24-hour reading is used when the app supplies one. When it does not, the 12-hour reading is
+     * converted here rather than drawn as it is: "3:50:12" with no marker leaves the reader guessing which half of the
+     * day it is, and the bar is the part of the screen he looks at most. ص/م or 24-hour, never neither.
+     */
+    private fun barClock(m: HomeModel): String {
+        if (m.status.clock24Text.isNotEmpty()) return m.status.clock24Text
+        val parts = m.status.clockText.trim().split(" ")
+        val hm = parts.firstOrNull().orEmpty()
+        val mer = parts.getOrNull(1).orEmpty()
+        val bits = hm.split(":")
+        val h = bits.getOrNull(0)?.toIntOrNull() ?: return hm
+        val rest = bits.drop(1).joinToString(":")
+        // No marker at all means the reading is already what it is; with one, the hour moves to the 24-hour scale.
+        val h24 = when {
+            mer.isEmpty() -> h
+            mer.contains("م") -> if (h == 12) 12 else h + 12
+            else -> if (h == 12) 0 else h
+        }
+        val hh = h24.toString().padStart(2, '0')
+        return if (rest.isEmpty()) hh else "$hh:$rest"
+    }
 
     private fun bar(m: HomeModel, skin: HomeSkin) {
         val c = context

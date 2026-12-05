@@ -67,7 +67,7 @@ class QuranLogicTest {
         val c = ctl(); repeat(60) { c.key(QKey.DOWN) }
         val last = c.availableSurahs.size - 1
         assertEquals(last / 3, c.surahIndex / 3)
-        assertTrue(c.surahIndex / 3 in c.surahTop until c.surahTop + QuranController.SURAH_ROWS)
+        assertTrue(c.surahIndex / 3 in c.surahTop until c.surahTop + c.surahVisibleRows)
     }
     @Test fun stripOpensRecitersAndPickingOneReturnsWithThatReciter() {
         val c = ctl(); c.key(QKey.UP); assertEquals(QZone.STRIP, c.zone)

@@ -31,6 +31,11 @@ dependencies {
 
 tasks.withType<Test>().configureEach {
     maxHeapSize = "700m"   // the harness box has 2 GB: leave room for the Gradle daemon
+    // Run ONE test class per JVM here: --tests "*QuranRenderTest*" and so on, one invocation each. This module draws
+    // frames up to 2560x1183 for every state, and the whole module in a single test JVM is killed on a 2 GB box with
+    // "Process 'Gradle Test Executor 1' finished with non-zero exit value 137" - an out-of-memory kill, not a test
+    // failure. Per class, every class fits. Kill a resident Kotlin compile daemon before the run for the same reason:
+    // pkill -f KotlinCompileDaemon. Measured on the harness box on 2026-12-05, screen-quran at 2d61c87 + 0025.
     System.getenv("AM_ARABIC_FONT")?.let { systemProperty("am.arabicFont", it) }
     System.getenv("AM_RENDER_DIR")?.let { systemProperty("am.renderDir", it) }
 }

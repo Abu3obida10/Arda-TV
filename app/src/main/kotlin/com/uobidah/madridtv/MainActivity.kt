@@ -49,7 +49,7 @@ class MainActivity : Activity() {
     private val favouritesStore by lazy { FavouritesStore(this) }
     private val news by lazy { NewsHost(repo, store = FileNewsStore(java.io.File(filesDir, "news.json"))) }
     private val loader by lazy {
-        HomeLoader(repo, zone = zone, dock = { catalog.dock() }, favStore = favouritesStore, headlines = { news.headlines() }, newsBand = { news.newsBand() }, onPrayerTimes = { days -> PrayerAlarms(this).plan(days, zone) })
+        HomeLoader(repo, zone = zone, dock = { catalog.dock() }, favStore = favouritesStore, headlines = { news.headlines() }, newsBand = { news.newsBand() }, onPrayerTimes = { days -> PrayerAlarms(this).plan(days, zone) }, ayah = com.uobidah.madridtv.screenhome.BundledAyahSource(this))
     }
     /** The zone every day boundary in the app is drawn in: the home's day tabs and the all-matches screen share it. */
     private val zone: ZoneId = ZoneId.systemDefault()
