@@ -179,12 +179,14 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         // the defect he reports more than any other.
         val strip = View(c).apply { background = HV.round(HV.withAlpha(skin.bgBottom, 0.55f), 12f, c) }
         HV.put(this, strip, 0f, H - STRIP_H * s, W, STRIP_H * s)
-        // The value is the information and the label is furniture: the names draw in the gold the card already uses for
-        // what matters, and الحكم / المعلق / القناة recede to the muted ink, so the eye lands on who, not on the word.
+        // The value is the information and the label is furniture: the names draw in the card's own accent, and
+        // الحكم / المعلق / القناة recede to the muted ink, so the eye lands on who, not on the word. The accent comes from
+        // the skin, not from the fixed gold: once a theme reaches the home, a hard-coded gold is ink on a colour it was
+        // never measured against.
         val fields = listOfNotNull(
-            card.channel?.let { Field(it, HomeText.CHANNEL_LABEL, Palette.gold300, false) },
-            card.commentator?.let { Field(it, HomeText.COMMENTATOR_LABEL, Palette.gold300, false) },
-            card.referee?.let { Field(it, HomeText.REFEREE_LABEL, Palette.gold300, false) }
+            card.channel?.let { Field(it, HomeText.CHANNEL_LABEL, skin.accent, false) },
+            card.commentator?.let { Field(it, HomeText.COMMENTATOR_LABEL, skin.accent, false) },
+            card.referee?.let { Field(it, HomeText.REFEREE_LABEL, skin.accent, false) }
         )
         val inner = W - 2 * PAD
         // Each field takes the room its own text needs, not an equal third: a long commentator name no longer wraps
