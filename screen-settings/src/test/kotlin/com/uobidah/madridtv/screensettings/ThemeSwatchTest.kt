@@ -51,9 +51,9 @@ class ThemeSwatchTest {
 
     @Test fun exactlyOneThumbnailCarriesTheStoredChoice() {
         val settings = Settings(MemoryStore())
-        assertEquals("the default choice is not marked", 1, swatches(build(settings)).count { it.selected })
+        assertEquals("the default choice is not marked", 1, swatches(build(settings)).count { it.chosen })
         settings.setChoice(ChoiceKey.COLOR_SCHEME, ChoiceKey.COLOR_SCHEME.values.first { it.id == "teal_mint" })
-        val chosen = swatches(build(settings)).single { it.selected }
+        val chosen = swatches(build(settings)).single { it.chosen }
         assertEquals(Themes.TEAL_MINT.id, chosen.theme.id)
     }
 
@@ -67,7 +67,7 @@ class ThemeSwatchTest {
         val after = build(settings)
         assertEquals("the row does not show the chosen name", 1, all(after).filterIsInstance<TextView>().count { it.text.toString() == "فيروزي ونعناعي" })
         assertNotEquals("the screen did not repaint in the new theme", before, (all(after).first { it is Backdrop } as Backdrop).scheme.accent)
-        assertEquals(Themes.TEAL_MINT.id, swatches(after).single { it.selected }.theme.id)
+        assertEquals(Themes.TEAL_MINT.id, swatches(after).single { it.chosen }.theme.id)
     }
 
     @Test fun theRowPressStillCyclesTheChoice() {

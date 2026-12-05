@@ -426,7 +426,7 @@ class SettingsView(
         k.values.forEach { v ->
             val swatch = ThemeSwatchView(context).apply {
                 theme = Schemes.themeOf(v.id)
-                selected = v.id == current
+                chosen = v.id == current
                 tag = SWATCH_TAG + v.id
                 contentDescription = v.labelAr
                 setOnClickListener { settings.setChoice(k, v) }
