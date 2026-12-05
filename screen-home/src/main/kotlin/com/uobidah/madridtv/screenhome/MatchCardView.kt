@@ -63,7 +63,35 @@ class MatchCardView(context: Context) : FrameLayout(context) {
     private val nameUnits: Float get() = if (CoverStyle.style == "poster") 30f else 19f
 
     /** [w] and [h] are the card's size in design-surface units. 246 high is the shipped size; other aspects hand it more or less room. */
+    // What the last bind drew, so a live tick that changed nothing on this card can be skipped instead of tearing every
+    // view down and measuring the type again. A live read lands every three seconds while a match is on.
+    private var boundCard: CardModel? = null
+    private var boundSkin: HomeSkin? = null
+    private var boundClubCrest: Drawable? = null
+    private var boundOppCrest: Drawable? = null
+    private var boundW = 0f
+    private var boundH = 0f
+
+    /**
+     * Binds only when something this card draws actually changed: the same model, the same skin, the same two crests and
+     * the same box draw the same card. A tick that only moved the clock then costs nothing, which is the whole point of
+     * the fast lane - the numbers move, the page does not stutter.
+     */
+    fun bindIfChanged(card: CardModel, skin: HomeSkin, clubCrest: Drawable?, oppCrest: Drawable?, w: Float, h: Float): Boolean {
+        if (boundCard == card && boundSkin == skin && boundClubCrest === clubCrest && boundOppCrest === oppCrest &&
+            boundW == w && boundH == h
+        ) return false
+        bind(card, skin, clubCrest, oppCrest, w, h)
+        return true
+    }
+
     fun bind(card: CardModel, skin: HomeSkin, clubCrest: Drawable?, oppCrest: Drawable?, w: Float = DEFAULT_W, h: Float = DEFAULT_H) {
+        boundCard = card
+        boundSkin = skin
+        boundClubCrest = clubCrest
+        boundOppCrest = oppCrest
+        boundW = w
+        boundH = h
         W = w; H = h
         removeAllViews()
         hiddenScorers = 0

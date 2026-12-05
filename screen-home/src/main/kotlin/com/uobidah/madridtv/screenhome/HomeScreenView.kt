@@ -159,7 +159,8 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         model = m
         cardViews.forEachIndexed { i, v ->
             val card = m.cards.getOrNull(i) ?: return@forEachIndexed
-            v.bind(
+            // Only a card whose own content changed is rebuilt: a tick that moved no number leaves the page's views alone.
+            v.bindIfChanged(
                 card, skin,
                 crestOf(CrestKeys(card.clubSlug, card.clubFotmobId, card.clubYsId)),
                 crestOf(CrestKeys(card.oppSlug, card.oppFotmobId, card.oppYsId)),
