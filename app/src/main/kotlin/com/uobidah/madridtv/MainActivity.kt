@@ -488,6 +488,7 @@ class MainActivity : Activity() {
             override fun openHisn() { closeMenuThen { go(Dest.HISN) } }
             override fun openAllMatches() { closeMenuThen { go(Dest.ALL_MATCHES) } }
             override fun openQuran() { closeMenuThen { go(Dest.QURAN) } }
+            override fun openMushaf() { closeMenuThen { go(Dest.MUSHAF) } }
             override fun openRadio() { closeMenuThen { go(Dest.RADIO) } }
             override fun openSettings() { closeMenuThen { go(Dest.SETTINGS) } }
         })
@@ -500,6 +501,10 @@ class MainActivity : Activity() {
                 is com.uobidah.madridtv.hisn.HisnFailureView -> { v.onExit = leave; hisnView = null }
             }
             v
+        }
+        router.register(Dest.MUSHAF) { r ->
+            // Reading, not listening: the bundled Uthmani text, one scroll, no network and no player.
+            com.uobidah.madridtv.quran.MushafView(this).also { v -> v.onExit = { if (!r.back()) go(Dest.HOME) } }
         }
         router.register(Dest.QURAN) { r ->
             // create() never throws: when the data cannot be read it returns the failure view instead of the screen, so a

@@ -38,6 +38,7 @@ class SideMenu(context: Context, private val host: Host) : FrameLayout(context) 
         fun openQuran()
         fun openRadio() {}
         fun openSettings() {}
+        fun openMushaf() {}
     }
 
     /** The panel, exposed so a harness can measure it. */
@@ -92,6 +93,7 @@ class SideMenu(context: Context, private val host: Host) : FrameLayout(context) 
         // The Quran screen is wired and reachable, so its row is drawn. The icon name is one the designer has yet to
         // add: the row draws without an icon rather than with the wrong one, and picks it up when the drawable lands.
         item("dk_ic_quran", Dest.QURAN.titleAr) { host.openQuran() }
+        item("dk_ic_quran", Dest.MUSHAF.titleAr) { host.openMushaf() }
         // Every match, the whole schedule. The row exists because the screen behind it does: a row is drawn only when
         // it reaches a registered destination.
         item("dk_ic_football", Dest.ALL_MATCHES.titleAr) { host.openAllMatches() }
