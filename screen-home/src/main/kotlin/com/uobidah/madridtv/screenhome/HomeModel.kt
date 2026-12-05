@@ -88,7 +88,9 @@ data class CardModel(
     val oppYsId: String? = null,
     /** The side's Latin name as the feed publishes it, drawn under the Arabic. Null when it has none: then no line. */
     val clubLatin: String? = null,
-    val oppLatin: String? = null
+    val oppLatin: String? = null,
+    /** The referee as the feed publishes him. Null when it has none: then the strip draws the two fields it always had. */
+    val referee: String? = null
 )
 
 data class PrayerCell(val id: String, val name: String, val timeText: String, val next: Boolean)
