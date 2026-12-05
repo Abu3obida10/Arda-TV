@@ -91,7 +91,14 @@ data class LiveScore(
     val sourceUrl: String?,
     val readAtMs: Long,
     /** The source still prints a period the match has already left. The printed minute is withheld. */
-    val minuteStale: Boolean = false
+    val minuteStale: Boolean = false,
+    /**
+     * The ysscores team ids match_live.json publishes for this fixture. match_center.json is the first source of a crest
+     * key, but it does not carry every fixture; when it has no row for this match these ids are the fallback, so a club
+     * the crest file knows by id still gets its crest.
+     */
+    val ysHomeTeamId: String? = null,
+    val ysAwayTeamId: String? = null
 )
 
 /** ys_cards.json rows[].channels[]. */

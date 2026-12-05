@@ -683,12 +683,27 @@ class MainActivity : Activity() {
         }
         setContentView(wrap)
         applyImmersive()
-        // If a bar is showing anyway (a swipe brought it back), nothing is drawn under it: the content takes the bar's height
-        // as padding while it shows, and none when the bars are hidden, which is the case on the TV.
-        // The stage covers the window from its very top edge and is scaled to fit it, so it must never take the status
-        // bar's height as padding: doing that pushed every screen down and cut its bottom off on a phone, which is the
-        // band he filmed eating the top of the home. The bars are hidden anyway, and the fit already handles a cutout.
-        wrap.setOnApplyWindowInsetsListener { _, ins -> ins }
+        // The bars are hidden, but a swipe brings them back and a phone draws them over the app: on his phone the clock,
+        // the wordmark and the radio capsule were sitting under the status bar. So the stage takes the safe area as
+        // padding while a bar is actually showing, and none while it is hidden, which is the TV's case. Padding the
+        // parent is safe now that the stage takes its height from the space it is measured in: the surface is fitted to
+        // that box, so nothing is pushed off the bottom, which is what the old fixed 720 box did when it was padded.
+        wrap.setOnApplyWindowInsetsListener { v, ins ->
+            val (top, bottom) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val bars = android.view.WindowInsets.Type.statusBars()
+                val nav = android.view.WindowInsets.Type.navigationBars()
+                (if (ins.isVisible(bars)) ins.getInsets(bars).top else 0) to
+                    (if (ins.isVisible(nav)) ins.getInsets(nav).bottom else 0)
+            } else {
+                @Suppress("DEPRECATION")
+                val legacyTop = ins.systemWindowInsetTop
+                @Suppress("DEPRECATION")
+                val legacyBottom = ins.systemWindowInsetBottom
+                legacyTop to legacyBottom
+            }
+            if (v.paddingTop != top || v.paddingBottom != bottom) v.setPadding(0, top, 0, bottom)
+            ins
+        }
         wrap.requestApplyInsets()
         wrap.addView(menu, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         wrap.addView(tvHost, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))

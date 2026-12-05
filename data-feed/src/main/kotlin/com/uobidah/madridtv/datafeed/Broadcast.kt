@@ -116,7 +116,10 @@ object CardJoin {
                 matchKey = r.matchKey, kickoffUtcMs = r.kickoffUtcMs, competitionAr = r.competitionAr, roundAr = r.roundAr,
                 homeNameAr = r.homeNameAr, awayNameAr = r.awayNameAr, homeSlug = r.homeSlug, awaySlug = r.awaySlug,
                 homeFotmobId = r.fotmobHomeId, awayFotmobId = r.fotmobAwayId,
-                homeYsId = center.teamIds[r.matchKey]?.home, awayYsId = center.teamIds[r.matchKey]?.away,
+                // The crest key comes from match_center.json, which does not carry every fixture; a match it has no row for
+                // keeps the ids match_live.json publishes, so a club the crest file knows still gets its crest.
+                homeYsId = center.teamIds[r.matchKey]?.home ?: liveBy[r.matchKey]?.ysHomeTeamId,
+                awayYsId = center.teamIds[r.matchKey]?.away ?: liveBy[r.matchKey]?.ysAwayTeamId,
                 live = fresherOf(liveBy[r.matchKey], tickBy[r.matchKey], liveLaneFresh), goals = withFaces(goals, center.goals[r.matchKey]), pairs = r.pairs,
                 commentatorState = r.commentatorState.shownAt(r.kickoffUtcMs, nowMs), commentatorNote = r.commentatorNote, sourceStatus = r.status,
             )
