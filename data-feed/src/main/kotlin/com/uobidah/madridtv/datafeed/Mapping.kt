@@ -57,9 +57,9 @@ object Mapping {
     /**
      * Events per match key. A goal event with an unknown state is dropped, never shown as confirmed.
      *
-     * The name comes from player_name first and player second: the worker now resolves the scorer against the 365 game's
-     * own members list, which names a goal the telegram posts never named. player_name is that resolved name; player is
-     * the older telegram text, kept as the fallback for every event the worker has not resolved yet.
+     * The name is chosen Arabic first: the telegram text in player is Arabic, and player_name is the worker's 365
+     * resolution, which comes in English. A card that mixed the two scripts read badly, so an Arabic name wins wherever
+     * one exists and the 365 name is the fallback that fills a goal the telegram posts never named.
      */
     fun tickEvents(feed: LiveTickFeed): Mapped<Map<String, List<LiveTickEvent>>> {
         val issues = ArrayList<ParseIssue>()
@@ -67,11 +67,20 @@ object Mapping {
         for (t in feed.matches) {
             val evs = t.events.mapNotNull { e ->
                 val gs = goalState(e.state) ?: run { issues.add(ParseIssue("live_ticks[${t.matchKey}].events", "event dropped: unknown state '${e.state ?: "absent"}'")); return@mapNotNull null }
-                LiveTickEvent(t.matchKey, e.type, e.minute, side(e.side), e.playerName?.takeIf { it.isNotBlank() } ?: e.player?.takeIf { it.isNotBlank() }, gs, e.stateAr, e.cancelledAtUtcMs, e.assistName?.takeIf { it.isNotBlank() })
+                LiveTickEvent(t.matchKey, e.type, e.minute, side(e.side), arabicFirst(e.player, e.playerName), gs, e.stateAr, e.cancelledAtUtcMs, e.assistName?.takeIf { it.isNotBlank() })
             }
             if (evs.isNotEmpty()) out[t.matchKey] = evs
         }
         return Mapped(out, issues)
+    }
+
+    /**
+     * The first of these names that is written in Arabic script, else the first that is not blank. The card is Arabic and
+     * the two sources spell the same scorer in two scripts; this picks one name per goal and keeps the script consistent.
+     */
+    private fun arabicFirst(vararg names: String?): String? {
+        val clean = names.mapNotNull { it?.trim()?.takeIf { n -> n.isNotEmpty() } }
+        return clean.firstOrNull { s -> s.any { it in '\u0600'..'\u06FF' } } ?: clean.firstOrNull()
     }
 
     /** The contract keeps numbers only. Text such as "34%" or an xG string becomes a number only when the whole text is one. */
