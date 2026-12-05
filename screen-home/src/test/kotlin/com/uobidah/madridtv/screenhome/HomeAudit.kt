@@ -53,6 +53,16 @@ object HomeAudit {
         rootView = root
         root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
         root.layout(0, 0, w, h)
+        // Refuse to sample rather than sample the wrong rectangle. The home lays out on a design surface and the window
+        // scales that surface, so a rect in the tree's units is only a rect in the bitmap's pixels when the scale is
+        // known. When it cannot be computed this throws instead of producing confident numbers from the wrong place.
+        val density = root.resources.displayMetrics.density
+        val designH = (root as? HomeScreenView)?.designH ?: (h / density)
+        val drawScale = if (designH > 0f && density > 0f) h / (designH * density) else Float.NaN
+        check(drawScale.isFinite() && drawScale > 0f) {
+            "the audit cannot map this tree's units to pixels at ${w}x$h (designH=$designH density=$density): " +
+                "every pixel check would sample the wrong rectangle, so it refuses to run"
+        }
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         root.draw(Canvas(bmp))
         return bmp
