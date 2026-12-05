@@ -82,6 +82,9 @@ class HomeHost(
         addView(island, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
     }
 
+    /** The theme changed: the island reads its colours when it draws, so it is asked to draw again. */
+    fun repaintIsland() = island.repaint()
+
     /** [loaded] is null when the read itself failed: the home then draws its own absent state. */
     fun bind(loaded: HomeLoader.Loaded?) {
         bound = loaded

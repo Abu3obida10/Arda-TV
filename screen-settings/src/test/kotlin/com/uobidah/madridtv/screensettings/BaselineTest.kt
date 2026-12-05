@@ -1,5 +1,6 @@
 package com.uobidah.madridtv.screensettings
 
+import com.uobidah.madridtv.designkit.Themes
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -79,23 +80,30 @@ class BaselineTest {
      */
 
     /**
-     * The four approved colour schemes, in the approved order, each on its own kit theme, under the names he approved.
-     * He approved four and banned the bright turquoise that came with the full kit; this is the guard, so a merge cannot
-     * put a sixth theme, or a different palette behind one of the four, on the screen without turning this red.
+     * The six approved colour schemes, in the order his render shows them, each on its own kit theme, under the names
+     * on screen.
+     *
+     * The recorded decision: he approved four schemes first, and this guard pinned those four. On 5 Dec 2026 his own
+     * settings render showed six looks - royal blue (default), emerald, turquoise, golden night, daylight and silver
+     * grey - each with a mini home preview in that look, and he said to follow the render exactly. That is what this
+     * test now pins: six values, six distinct themes, no seventh palette behind any of the names, royal still the one
+     * the screen starts on, and a stored id nobody offers still landing on royal instead of on something unseen.
      */
-    @Test fun theColourSchemesAreExactlyTheFourApprovedOnes() {
+    @Test fun theColourSchemesAreExactlyTheSixApprovedOnes() {
         val ids = ChoiceKey.COLOR_SCHEME.values.map { it.id }
-        assertEquals("the colour-scheme values, in order", listOf("royal", "emerald_gold", "navy_gold", "teal_mint"), ids)
+        assertEquals("the colour-scheme values, in the render's order", listOf("royal", "emerald_gold", "teal_mint", "navy_gold", "day", "silver_grey"), ids)
         assertEquals(
             "the names on screen",
-            listOf("كحلي ملكي", "زمردي وذهبي", "كحلي وذهبي", "فيروزي ونعناعي"),
+            listOf("كحلي ملكي", "زمردي وذهبي", "فيروزي ونعناعي", "كحلي وذهبي", "النهاري", "الرمادي الفضي"),
             ChoiceKey.COLOR_SCHEME.values.map { it.labelAr }
         )
+        assertEquals("royal blue is still the look the screen starts on", "royal", ChoiceKey.COLOR_SCHEME.default.id)
         val themes = ids.map { Schemes.of(it).themeId }
-        assertEquals("the kit theme each value reaches", listOf("ROYAL", "EMERALD_GOLD", "NAVY_GOLD_PATTERN", "TEAL_MINT"), themes)
+        assertEquals("the kit theme each value reaches", listOf("ROYAL", "EMERALD_GOLD", "TEAL_MINT", "NAVY_GOLD_PATTERN", "DAY", "SILVER_GREY"), themes)
         assertEquals("no two values may share a theme", ids.size, themes.toSet().size)
-        assertEquals("a stored id nobody offers falls back to royal, never to a sixth theme", "ROYAL", Schemes.of("day").themeId)
-        assertEquals("and so does a stale one", "ROYAL", Schemes.of("turquoise").themeId)
+        assertEquals("every theme the kit draws is offered, so no approved look is missing", Themes.ALL.map { it.id }.toSet(), themes.toSet())
+        assertEquals("a stored id nobody offers falls back to royal", "ROYAL", Schemes.of("turquoise").themeId)
+        assertEquals("and so does an id from a build that is gone", "ROYAL", Schemes.of("purple").themeId)
     }
 
     @Test fun everyKeyIsReadOutsideThisModuleWhenAllModulesArePresent() {

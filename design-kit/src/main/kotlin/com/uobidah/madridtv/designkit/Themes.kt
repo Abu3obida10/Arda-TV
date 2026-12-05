@@ -1,6 +1,6 @@
 package com.uobidah.madridtv.designkit
 /**
- * The kit ships four themes. Every theme fills the same named slots and carries its own nine
+ * The kit ships six themes. Every theme fills the same named slots and carries its own nine
  * gradient stops, so a screen never knows which theme is on. Each theme also carries its own
  * layout variant: the user's rule is that a style is a different structure, not the same layout
  * recoloured.

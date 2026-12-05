@@ -16,7 +16,7 @@ import java.io.File
  * Plain-JVM checks on the theme sets, the icon files and the bundled fonts. No Robolectric here:
  * these are data and file assertions, so they run anywhere.
  *
- * The kit ships four themes, so the palette rules are per theme: purple is banned everywhere, teal,
+ * The kit ships six themes, so the palette rules are per theme: purple is banned everywhere, teal,
  * mint, emerald and green are legitimate inside the themes that use them, and every theme has to
  * clear the same contrast floors.
  */
