@@ -1,0 +1,99 @@
+# Builds an installable APK on GitHub's runners and leaves it as a build artifact.
+#
+# Why this file exists: his box is not the only place that can build, and he asked for the built app rather
+# than a source tree. This runs on a push to a branch that carries it, and by hand from the Actions tab.
+#
+# What it does NOT do: no release, no tag, no upload anywhere public, no change to main. The APK lives as a
+# build artifact on the run, which only someone signed in to the repo can download.
+#
+# Signing: the app's own build script reads ARDA_KEYSTORE / ARDA_STORE_PASSWORD / ARDA_KEY_PASSWORD /
+# ARDA_KEY_ALIAS. If those repository secrets exist, the APK is signed with his alpha key and installs over the
+# copy already on his TV. If they do not, Gradle falls back to the runner's throwaway debug key, which is fine
+# for a look but cannot update an existing install: Android refuses a different signature, so the old copy has
+# to be uninstalled first.
+name: build apk
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+# The runner only reads this repository; the token it gets can do nothing else.
+permissions:
+  contents: read
+
+concurrency:
+  # One build per branch at a time: a second push cancels the first instead of racing it.
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: jdk 17, which agp 8.5.2 needs
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      # Only when the alpha keystore secret is set: decode it to a file outside the tree and point the build at
+      # it, the same way local.properties does on his box. Without the secret this step is skipped and the build
+      # still produces a debug-signed APK.
+      - name: use the alpha keystore when the secret is set
+        env:
+          KEYSTORE_B64: ${{ secrets.ARDA_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "no alpha keystore secret: the apk will carry the runner's throwaway debug key"
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/arda.jks"
+          echo "ARDA_KEYSTORE=$RUNNER_TEMP/arda.jks" >> "$GITHUB_ENV"
+
+      - name: read the version this build will carry
+        id: version
+        run: |
+          code=$(sed -n 's/^versionCode=//p' version.properties)
+          name=$(sed -n 's/^versionName=//p' version.properties)
+          echo "name=${name:-unknown}" >> "$GITHUB_OUTPUT"
+          echo "code=${code:-0}" >> "$GITHUB_OUTPUT"
+          echo "sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: assemble the debug apk
+        env:
+          ARDA_STORE_PASSWORD: ${{ secrets.ARDA_STORE_PASSWORD }}
+          ARDA_KEY_PASSWORD: ${{ secrets.ARDA_KEY_PASSWORD }}
+          ARDA_KEY_ALIAS: ${{ secrets.ARDA_KEY_ALIAS }}
+        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
+
+      - name: say which signature the apk carries
+        run: |
+          apk=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          echo "apk: $apk"
+          if [ -n "$ARDA_KEYSTORE" ]; then
+            echo "signed with the alpha key: this installs over the copy already on the TV."
+          else
+            echo "signed with the runner's throwaway debug key: the old copy must be uninstalled before installing this."
+          fi
+          signer=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | tail -1)
+          [ -n "$signer" ] && "$signer" verify --print-certs "$apk" || true
+
+      - name: hand over the apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: arda-tv-${{ steps.version.outputs.name }}-${{ steps.version.outputs.sha }}
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      # Last, and after the APK is already handed over: this compiles every module's unit tests without running
+      # them, so a test that does not compile turns the run red without costing him the build.
+      - name: compile the unit tests, do not run them
+        run: ./gradlew --no-daemon compileDebugUnitTestKotlin
