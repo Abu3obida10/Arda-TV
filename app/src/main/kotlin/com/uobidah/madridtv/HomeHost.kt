@@ -129,9 +129,9 @@ class HomeHost(
         val model: HomeModel = loaded?.model ?: return
         // The cover the settings screen stored. Read here, before the bind, so the cards are drawn in it from the first
         // frame rather than after a rebuild.
-        com.uobidah.madridtv.screenhome.CoverStyle.typeCover =
+        com.uobidah.madridtv.screenhome.CoverStyle.style =
             com.uobidah.madridtv.screensettings.Settings(com.uobidah.madridtv.screensettings.PrefsStore(context))
-                .choice(com.uobidah.madridtv.screensettings.ChoiceKey.COVER).id == "type"
+                .choice(com.uobidah.madridtv.screensettings.ChoiceKey.COVER).id
         home.bind(model, HomeSkins.of(DEFAULT_HOME_STYLE)) { keys -> crests.crestForCard(keys) }
         boundKeys = model.cards.map { it.matchKey }
         home.cardViews.forEachIndexed { i, v ->

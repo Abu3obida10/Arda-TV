@@ -124,7 +124,7 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         // A: the crest absorbs the slack, so the block fills the band exactly and the only empty area left is the
         // margins beside each crest. Capped by the half it sits in, so at a narrow card the crest gives way rather
         // than the type or the middle column.
-        val nameH0 = HV.heightAt(HV.text(c, card.clubName, (if (CoverStyle.typeCover) 27f else 19f) * s, skin.ink, bold = true, gravity = Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s), c.dp(halfW)) / dens
+        val nameH0 = HV.heightAt(HV.text(c, card.clubName, 19f * s, skin.ink, bold = true, gravity = Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s), c.dp(halfW)) / dens
         // The three goal rows are reserved only when the card has goals to draw. An upcoming card draws none, and a
         // block centred against three rows it never fills leaves a void under its kickoff time - on the card that is
         // on screen most often, since the next match is what the screen is for. A card with goals keeps the same
@@ -145,7 +145,7 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         )
         val atShare = minOf(W * CREST_SHARE, bandH - (INK_GAP * 2f + nameH0 + goalsH0)).coerceAtLeast(bandH * 0.28f)
         val metaShown = meta.isNotEmpty() && bandH - (atShare + INK_GAP * 2f + nameH0 + goalsH0) >= META_LINE_H * s
-        val crestSize = if (CoverStyle.typeCover) 0f else if (metaShown) atShare
+        val crestSize = if (metaShown) atShare
             else minOf(W * CREST_FALLBACK_SHARE, bandH - (INK_GAP * 2f + nameH0 + goalsH0)).coerceAtLeast(bandH * 0.28f)
         crestSizeDrawn = crestSize
         // The block - crest, name, then the goals - is centred in the band rather than pinned to its top, so the space
@@ -168,8 +168,10 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         }
 
         // Under each crest, that club's name and then its own goals on its own side, inside its own half.
-        val clubTop = side(card.clubName, clubCrest != null, blockTop, crestSize, clubCx, halfW, true, skin)
-        val oppTop = card.oppName?.let { side(it, oppCrest != null, blockTop, crestSize, oppCx, halfW, false, skin) } ?: (blockTop + crestSize + INK_GAP)
+        val clubInk = if (CoverStyle.split) teamInk(clubCrest, skin.ink) else skin.ink
+        val oppInk = if (CoverStyle.split) teamInk(oppCrest, skin.ink) else skin.ink
+        val clubTop = side(card.clubName, clubCrest != null, blockTop, crestSize, clubCx, halfW, true, skin, clubInk)
+        val oppTop = card.oppName?.let { side(it, oppCrest != null, blockTop, crestSize, oppCx, halfW, false, skin, oppInk) } ?: (blockTop + crestSize + INK_GAP)
         val room = (stripTop - 6f)
         scorers(card.clubScorers, card.clubScore, skin, clubCx, halfW, clubTop, room, true)
         scorers(card.oppScorers, card.oppScore, skin, oppCx, halfW, oppTop, room, false)
@@ -223,11 +225,11 @@ class MatchCardView(context: Context) : FrameLayout(context) {
     private class Field(val value: String, val label: String?, val ink: Int, val bold: Boolean)
 
     /** A club's name under its own crest, inside its own half. Returns where that side's goals begin. */
-    private fun side(name: String, hasCrest: Boolean, crestTop: Float, crestSize: Float, cx: Float, colW: Float, right: Boolean, skin: HomeSkin): Float {
+    private fun side(name: String, hasCrest: Boolean, crestTop: Float, crestSize: Float, cx: Float, colW: Float, right: Boolean, skin: HomeSkin, ink: Int = skin.ink): Float {
         val c = context
         val dens = c.resources.displayMetrics.density
         val g = if (right) Gravity.RIGHT else Gravity.LEFT
-        val nv = HV.text(c, name, (if (CoverStyle.typeCover) 27f else 19f) * s, skin.ink, bold = true, gravity = g or Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s)
+        val nv = HV.text(c, name, 19f * s, ink, bold = true, gravity = g or Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s)
         val top = crestTop + (if (hasCrest) crestSize else 0f) + INK_GAP
         val nh = HV.heightAt(nv, c.dp(colW)) / dens
         HV.put(this, nv, cx - colW / 2f, top, colW, nh)
@@ -294,6 +296,24 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         val m = maxOf(Color.red(c), Color.green(c), Color.blue(c)).coerceAtLeast(1)
         val k = if (m > WASH_CAP) WASH_CAP / m else 1f
         return Color.rgb((Color.red(c) * k).toInt(), (Color.green(c) * k).toInt(), (Color.blue(c) * k).toInt())
+    }
+
+    /**
+     * Cover A: a club's own colour as ink. A crest's dominant colour is often a navy or a black stripe that would
+     * vanish on the card, so it is lifted towards white until it clears a readable luminance; a club with no crest
+     * keeps the neutral ink, which is the fixed colour his note asks for.
+     */
+    private fun teamInk(d: Drawable?, fallback: Int): Int {
+        val c = d?.let { HV.dominant(it) } ?: return fallback
+        var r = Color.red(c); var g = Color.green(c); var b = Color.blue(c)
+        var i = 0
+        while (i < 10 && (0.299 * r + 0.587 * g + 0.114 * b) < 130) {
+            r = (r + (255 - r) * 0.32f).toInt()
+            g = (g + (255 - g) * 0.32f).toInt()
+            b = (b + (255 - b) * 0.32f).toInt()
+            i++
+        }
+        return Color.rgb(r, g, b)
     }
 
     private fun crest(d: Drawable?, l: Float, t: Float, sizeDp: Float = W * CREST_SHARE) {
@@ -483,5 +503,7 @@ class MatchCardView(context: Context) : FrameLayout(context) {
  * distance and the card carries no picture it does not need. The setting stores it; the host sets it before a bind.
  */
 object CoverStyle {
-    @Volatile var typeCover: Boolean = false
+    /** "split" is cover A, his الانقسام: each club's text in its own crest's colour. "plain" is the neutral card. */
+    @Volatile var style: String = "split"
+    val split: Boolean get() = style == "split"
 }
