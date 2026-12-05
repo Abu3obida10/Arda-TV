@@ -1,0 +1,283 @@
+{
+ "note": "Three real rows trimmed from the published match_stats.json (updated_at 2026-12-04T17:21:53Z): live, finished, not_started. sources[] dropped.",
+ "matches": [
+  {
+   "match_key": "2026-12-04|17:00|galatasaray|caykur-rizespor",
+   "state": "live",
+   "kickoff_utc": "2026-12-04T17:00:00Z",
+   "state_as_of": "2026-12-04T17:21:53Z",
+   "home_name_ar": "غلطة سراي",
+   "away_name_ar": "ريزه سبور",
+   "stats": [
+    {
+     "key": "possession",
+     "label_ar": "الاستحواذ",
+     "home": 61,
+     "away": 39,
+     "disagreement": true,
+     "value_from": "FotMob"
+    },
+    {
+     "key": "shots",
+     "label_ar": "التسديدات",
+     "home": 3,
+     "away": 2,
+     "disagreement": true,
+     "value_from": "FotMob"
+    },
+    {
+     "key": "shots_on_target",
+     "label_ar": "التسديد على المرمى",
+     "home": 2,
+     "away": 0
+    },
+    {
+     "key": "corners",
+     "label_ar": "الركنيات",
+     "home": 3,
+     "away": 0
+    },
+    {
+     "key": "fouls",
+     "label_ar": "الأخطاء",
+     "home": 3,
+     "away": 3
+    },
+    {
+     "key": "offsides",
+     "label_ar": "التسللات",
+     "home": 0,
+     "away": 1
+    },
+    {
+     "key": "yellow_cards",
+     "label_ar": "البطاقات الصفراء",
+     "home": 0,
+     "away": 0
+    },
+    {
+     "key": "passes",
+     "label_ar": "التمريرات",
+     "home": 121,
+     "away": 77
+    },
+    {
+     "key": "pass_accuracy",
+     "label_ar": "دقة التمرير",
+     "home": "84%",
+     "away": "78%",
+     "pass_accuracy_int": {
+      "home": 84,
+      "away": 78
+     }
+    },
+    {
+     "key": "tackles",
+     "label_ar": "التدخلات",
+     "home": 2,
+     "away": 5
+    },
+    {
+     "key": "interceptions",
+     "label_ar": "قطع الكرات",
+     "home": 0,
+     "away": 1
+    },
+    {
+     "key": "clearances",
+     "label_ar": "الإبعادات",
+     "home": 0,
+     "away": 8
+    },
+    {
+     "key": "xg",
+     "label_ar": "الأهداف المتوقعة (xG)",
+     "home": "0.29",
+     "away": "0.31",
+     "xg_num": {
+      "home": 0.29,
+      "away": 0.31
+     }
+    },
+    {
+     "key": "red_cards",
+     "label_ar": "البطاقات الحمراء",
+     "home": 0,
+     "away": 0
+    },
+    {
+     "key": "shots_off_target",
+     "label_ar": "التسديد بعيداً عن المرمى",
+     "home": 1,
+     "away": 1
+    },
+    {
+     "key": "blocked_shots",
+     "label_ar": "التسديدات المعترضة",
+     "home": 0,
+     "away": 1
+    },
+    {
+     "key": "keeper_saves",
+     "label_ar": "تصديات الحارس",
+     "home": 0,
+     "away": 1
+    },
+    {
+     "key": "accurate_passes",
+     "label_ar": "التمريرات الدقيقة",
+     "home": 102,
+     "away": 60
+    }
+   ]
+  },
+  {
+   "match_key": "2026-11-29|01:30|x236e18|x185c00",
+   "state": "finished",
+   "kickoff_utc": "2026-11-29T01:30:00Z",
+   "state_as_of": "2026-12-04T17:21:53Z",
+   "home_name_ar": "لوس أنجلوس",
+   "away_name_ar": "سانت لويس",
+   "stats": [
+    {
+     "key": "possession",
+     "label_ar": "الاستحواذ",
+     "home": 34,
+     "away": 66
+    },
+    {
+     "key": "shots",
+     "label_ar": "التسديدات",
+     "home": 13,
+     "away": 11
+    },
+    {
+     "key": "shots_on_target",
+     "label_ar": "التسديد على المرمى",
+     "home": 9,
+     "away": 2
+    },
+    {
+     "key": "corners",
+     "label_ar": "الركنيات",
+     "home": 3,
+     "away": 9
+    },
+    {
+     "key": "fouls",
+     "label_ar": "الأخطاء",
+     "home": 12,
+     "away": 16
+    },
+    {
+     "key": "offsides",
+     "label_ar": "التسللات",
+     "home": 1,
+     "away": 0
+    },
+    {
+     "key": "yellow_cards",
+     "label_ar": "البطاقات الصفراء",
+     "home": 1,
+     "away": 4
+    },
+    {
+     "key": "passes",
+     "label_ar": "التمريرات",
+     "home": 303,
+     "away": 579
+    },
+    {
+     "key": "pass_accuracy",
+     "label_ar": "دقة التمرير",
+     "home": "81%",
+     "away": "89%",
+     "pass_accuracy_int": {
+      "home": 81,
+      "away": 89
+     }
+    },
+    {
+     "key": "tackles",
+     "label_ar": "التدخلات",
+     "home": 17,
+     "away": 15
+    },
+    {
+     "key": "interceptions",
+     "label_ar": "قطع الكرات",
+     "home": 12,
+     "away": 7
+    },
+    {
+     "key": "clearances",
+     "label_ar": "الإبعادات",
+     "home": 39,
+     "away": 12
+    },
+    {
+     "key": "xg",
+     "label_ar": "الأهداف المتوقعة (xG)",
+     "home": "2.55",
+     "away": "1.33",
+     "xg_num": {
+      "home": 2.55,
+      "away": 1.33
+     }
+    },
+    {
+     "key": "red_cards",
+     "label_ar": "البطاقات الحمراء",
+     "home": 0,
+     "away": 0
+    },
+    {
+     "key": "shots_off_target",
+     "label_ar": "التسديد بعيداً عن المرمى",
+     "home": 3,
+     "away": 4
+    },
+    {
+     "key": "blocked_shots",
+     "label_ar": "التسديدات المعترضة",
+     "home": 1,
+     "away": 5
+    },
+    {
+     "key": "keeper_saves",
+     "label_ar": "تصديات الحارس",
+     "home": 2,
+     "away": 5
+    },
+    {
+     "key": "accurate_passes",
+     "label_ar": "التمريرات الدقيقة",
+     "home": 244,
+     "away": 517
+    }
+   ]
+  },
+  {
+   "match_key": "2026-12-03|12:30|kahraba-ismailia|harras-el-hodoud",
+   "state": "not_started",
+   "kickoff_utc": "2026-12-03T12:30:00Z",
+   "state_as_of": "2026-12-04T17:21:53Z",
+   "home_name_ar": "الكهرباء",
+   "away_name_ar": "حرس الحدود",
+   "stats": [
+    {
+     "key": "possession",
+     "label_ar": "الاستحواذ",
+     "home": 45,
+     "away": 55
+    },
+    {
+     "key": "shots",
+     "label_ar": "التسديدات",
+     "home": 7,
+     "away": 7
+    }
+   ]
+  }
+ ]
+}

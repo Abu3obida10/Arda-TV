@@ -1,0 +1,187 @@
+package com.uobidah.madridtv.screenallmatches
+
+import android.content.Context
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import com.uobidah.madridtv.designkit.CardArt
+import com.uobidah.madridtv.designkit.Gradients
+import com.uobidah.madridtv.designkit.IconArt
+import com.uobidah.madridtv.designkit.IconSize
+import com.uobidah.madridtv.designkit.Icons
+import com.uobidah.madridtv.designkit.Palette
+import com.uobidah.madridtv.designkit.Radius
+import com.uobidah.madridtv.designkit.Txt
+import com.uobidah.madridtv.designkit.Type
+
+/**
+ * This module's only door to the design kit. Every colour is a [Palette] slot read at the moment it is used,
+ * so a theme change moves this screen with the rest of the app. No hex lives in this module's Kotlin.
+ */
+internal object AmTheme {
+    val bg: Int get() = Palette.bgDeep
+    val header: Int get() = Palette.bgRaise
+    val text: Int get() = Palette.textPrimary
+    val secondary: Int get() = Palette.textSecondary
+    val muted: Int get() = Palette.textMuted
+    val gold: Int get() = Palette.gold400
+    /** The kit live token, read by name. It is not defined here. */
+    val live: Int get() = Palette.live
+    val onGold: Int get() = Palette.textOnGold
+    val failBar: Int get() = Palette.liveSoft
+
+    fun dp(ctx: Context, v: Float): Int = (v * ctx.resources.displayMetrics.density + 0.5f).toInt()
+    fun dp(ctx: Context, v: Int): Int = dp(ctx, v.toFloat())
+
+    /** Type steps for the stage: TV sizes, one step down on a phone. Nothing is below the kit floor. */
+    fun big(narrow: Boolean): Float = if (narrow) Type.BODY else Type.BODY_L
+    fun mid(narrow: Boolean): Float = if (narrow) Type.LABEL else Type.BODY
+    fun small(): Float = Type.CAPTION
+
+    /** Card body for a row or a card. */
+    fun cardBackground(ctx: Context): GradientDrawable = CardArt.fill(ctx, Gradients.card, Radius.CARD_S)
+
+    /** A kit Kufi text view. [maxLines] is generous: the kit shrinks to its floor and then wraps, nothing is cut. */
+    fun label(ctx: Context, text: CharSequence, sp: Float, color: Int = this.text, bold: Boolean = false): TextView =
+        Txt.make(ctx, text.toString(), sp, color, bold, maxLines = MAX_LINES, gravity = Gravity.START or Gravity.TOP).apply {
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }
+
+    /**
+     * A plain kit-Kufi text view for short fixed strings (day tabs). It does not use the kit's shrink-to-fit measure,
+     * which can undersize a two-line tab; these strings never need shrinking.
+     */
+    fun plain(ctx: Context, text: CharSequence, sp: Float, color: Int = this.text, bold: Boolean = false): TextView =
+        TextView(ctx).apply {
+            this.text = com.uobidah.madridtv.designkit.Digits.toLatin(text.toString())
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp)
+            setTextColor(color)
+            typeface = if (bold) com.uobidah.madridtv.designkit.Kufi.bold(ctx) else com.uobidah.madridtv.designkit.Kufi.medium(ctx)
+            ellipsize = null
+            maxLines = MAX_LINES
+            includeFontPadding = false
+            textDirection = View.TEXT_DIRECTION_RTL
+            textAlignment = View.TEXT_ALIGNMENT_CENTER
+            gravity = Gravity.CENTER
+        }
+
+    /**
+     * One fixed-height line. The text steps down 1sp at a time to the kit floor to fit the width; if it still does not
+     * fit it is cut at a whole word and closed with an ellipsis, so the row never grows.
+     */
+    class OneLine(ctx: Context, private val full: String, private val baseSp: Float, private val alt: String? = null) : TextView(ctx) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val avail = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+            var sp = baseSp
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp)
+            if (avail > 0 && full.isNotEmpty()) {
+                while (sp > Type.MIN && paint.measureText(full) > avail) { sp -= 1f; setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp) }
+                var shown = full
+                // A scorer that does not fit with the minute loses the minute and keeps the whole name.
+                if (paint.measureText(shown) > avail && alt != null && paint.measureText(alt) <= avail) shown = alt
+                if (paint.measureText(shown) > avail) {
+                    val words = (alt ?: full).split(' ')
+                    var n = words.size - 1
+                    while (n > 1 && paint.measureText(words.take(n).joinToString(" ") + "\u2026") > avail) n--
+                    shown = words.take(n.coerceAtLeast(1)).joinToString(" ") + "\u2026"
+                    if (paint.measureText(shown) > avail) {
+                        var k = words[0].length
+                        while (k > 1 && paint.measureText(words[0].take(k) + "\u2026") > avail) k--
+                        shown = words[0].take(k) + "\u2026"
+                    }
+                }
+                if (text.toString() != shown) text = shown
+            }
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
+    }
+
+    fun oneLine(ctx: Context, text: CharSequence, sp: Float, color: Int = this.text, bold: Boolean = false, alt: CharSequence? = null): TextView =
+        OneLine(ctx, com.uobidah.madridtv.designkit.Digits.toLatin(text.toString()), sp, alt?.let { com.uobidah.madridtv.designkit.Digits.toLatin(it.toString()) }).apply {
+            setTextColor(color)
+            typeface = if (bold) com.uobidah.madridtv.designkit.Kufi.bold(ctx) else com.uobidah.madridtv.designkit.Kufi.medium(ctx)
+            maxLines = 1
+            includeFontPadding = false
+            textDirection = View.TEXT_DIRECTION_RTL
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        }
+
+    /** Display-face text for scores and times. */
+    fun display(ctx: Context, text: CharSequence, sp: Float, color: Int = this.text): TextView =
+        Txt.display(ctx, text.toString(), sp, color, heavy = false, maxLines = MAX_LINES, gravity = Gravity.START or Gravity.TOP).apply {
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }
+
+    /** A kit icon in an ImageView. Falls back to nothing drawn (never a glyph) if the icon cannot load. */
+    fun icon(ctx: Context, icon: Icons.Icon, tint: Int = text, sizeDp: Float = IconSize.MD, mirror: Boolean = false): ImageView =
+        ImageView(ctx).apply {
+            setImageDrawable(IconArt.drawable(ctx, icon, tint, sizeDp))
+            if (mirror) scaleX = -1f
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+        }
+
+    /** A fixed-height box whose text steps down to the kit floor, then wraps to [lines], then is cut at a whole word. */
+    class FitText(ctx: Context, private val full: String, private val baseSp: Float, private val lines: Int) : TextView(ctx) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val avail = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+            var sp = baseSp
+            setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp)
+            if (avail > 0 && full.isNotEmpty()) {
+                fun count(s: String) = android.text.StaticLayout.Builder.obtain(s, 0, s.length, paint, avail).setIncludePad(false).build().lineCount
+                while (sp > Type.MIN && count(full) > lines) { sp -= 1f; setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp) }
+                var shown = full
+                if (count(shown) > lines) {
+                    val words = full.split(' ')
+                    var n = words.size - 1
+                    while (n > 1 && count(words.take(n).joinToString(" ") + "\u2026") > lines) n--
+                    shown = words.take(n.coerceAtLeast(1)).joinToString(" ") + "\u2026"
+                    if (count(shown) > lines) {
+                        var k = words[0].length
+                        while (k > 1 && count(words[0].take(k) + "\u2026") > lines) k--
+                        shown = words[0].take(k) + "\u2026"
+                    }
+                }
+                if (text.toString() != shown) text = shown
+            }
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
+    }
+
+    fun fit(ctx: Context, text: CharSequence, sp: Float, color: Int = this.text, bold: Boolean = false, lines: Int = 1): TextView =
+        FitText(ctx, com.uobidah.madridtv.designkit.Digits.toLatin(text.toString()), sp, lines).apply {
+            setTextColor(color)
+            typeface = if (bold) com.uobidah.madridtv.designkit.Kufi.bold(ctx) else com.uobidah.madridtv.designkit.Kufi.medium(ctx)
+            maxLines = lines
+            includeFontPadding = false
+            textDirection = View.TEXT_DIRECTION_RTL
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+        }
+
+    /**
+     * A fill with a focus look inside its own bounds: a thin ring in the kit focus colour over a wider, fainter one.
+     * It never draws outside the view, so no neighbour or edge can clip it.
+     */
+    fun focusable(ctx: Context, fill: () -> GradientDrawable): android.graphics.drawable.StateListDrawable =
+        android.graphics.drawable.StateListDrawable().apply {
+            val focused = android.graphics.drawable.LayerDrawable(arrayOf(
+                fill().apply { setStroke(dp(ctx, 6), (Palette.focus and 0x00FFFFFF) or 0x55000000) },
+                fill().apply { setStroke(dp(ctx, 3), Palette.focus) }
+            ))
+            addState(intArrayOf(android.R.attr.state_focused), focused)
+            addState(intArrayOf(), fill())
+        }
+
+    fun solid(ctx: Context, color: Int, cornerDp: Float = Radius.CHIP): Drawable = CardArt.solid(ctx, color, cornerDp)
+
+    /** The same fill as a shape this module can restroke for the focus state. */
+    fun solidFill(ctx: Context, color: Int, cornerDp: Float = Radius.CHIP): GradientDrawable =
+        GradientDrawable().apply { shape = GradientDrawable.RECTANGLE; cornerRadius = dp(ctx, cornerDp).toFloat(); setColor(color) }
+
+    const val MAX_LINES = 8
+}

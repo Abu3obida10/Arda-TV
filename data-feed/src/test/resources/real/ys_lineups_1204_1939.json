@@ -1,0 +1,4048 @@
+{
+ "source": "YSscores+FotMob",
+ "generated_at": "2026-12-04T19:39:52Z",
+ "window_from": "2026-12-04T17:37:14Z",
+ "window_to": "2026-12-06T07:37:14Z",
+ "rows": [
+  {
+   "id": "5846035",
+   "lineup_status": "confirmed",
+   "lineup_status_ar": "التشكيل مؤكد",
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-04T18:30:00Z",
+   "home_name": "ألتاخ",
+   "away_name": "سالزبورج",
+   "lineup_type": "confirmed",
+   "fotmob_lineup_type": "standard",
+   "fetched_at": "2026-12-04T19:37:14Z",
+   "checks": [
+    {
+     "at": "2026-12-03T21:05:55Z",
+     "filled": false,
+     "min_to_kickoff": 1284
+    },
+    {
+     "at": "2026-12-03T21:07:56Z",
+     "filled": false,
+     "min_to_kickoff": 1282
+    },
+    {
+     "at": "2026-12-03T21:36:26Z",
+     "filled": false,
+     "min_to_kickoff": 1253
+    },
+    {
+     "at": "2026-12-03T22:38:06Z",
+     "filled": false,
+     "min_to_kickoff": 1191
+    },
+    {
+     "at": "2026-12-03T23:38:52Z",
+     "filled": false,
+     "min_to_kickoff": 1131
+    },
+    {
+     "at": "2026-12-03T23:54:45Z",
+     "filled": false,
+     "min_to_kickoff": 1115
+    },
+    {
+     "at": "2026-12-04T00:10:08Z",
+     "filled": false,
+     "min_to_kickoff": 1099
+    },
+    {
+     "at": "2026-12-04T01:11:21Z",
+     "filled": false,
+     "min_to_kickoff": 1038
+    },
+    {
+     "at": "2026-12-04T01:41:54Z",
+     "filled": false,
+     "min_to_kickoff": 1008
+    },
+    {
+     "at": "2026-12-04T02:13:01Z",
+     "filled": false,
+     "min_to_kickoff": 976
+    },
+    {
+     "at": "2026-12-04T03:13:57Z",
+     "filled": false,
+     "min_to_kickoff": 916
+    },
+    {
+     "at": "2026-12-04T03:44:28Z",
+     "filled": false,
+     "min_to_kickoff": 885
+    },
+    {
+     "at": "2026-12-04T04:15:03Z",
+     "filled": false,
+     "min_to_kickoff": 854
+    },
+    {
+     "at": "2026-12-04T04:45:36Z",
+     "filled": false,
+     "min_to_kickoff": 824
+    },
+    {
+     "at": "2026-12-04T05:16:26Z",
+     "filled": false,
+     "min_to_kickoff": 793
+    },
+    {
+     "at": "2026-12-04T06:48:06Z",
+     "filled": false,
+     "min_to_kickoff": 701
+    },
+    {
+     "at": "2026-12-04T07:18:55Z",
+     "filled": false,
+     "min_to_kickoff": 671
+    },
+    {
+     "at": "2026-12-04T07:49:30Z",
+     "filled": false,
+     "min_to_kickoff": 640
+    },
+    {
+     "at": "2026-12-04T08:20:43Z",
+     "filled": false,
+     "min_to_kickoff": 609
+    },
+    {
+     "at": "2026-12-04T08:50:40Z",
+     "filled": false,
+     "min_to_kickoff": 579
+    },
+    {
+     "at": "2026-12-04T10:22:33Z",
+     "filled": false,
+     "min_to_kickoff": 487
+    },
+    {
+     "at": "2026-12-04T10:53:07Z",
+     "filled": false,
+     "min_to_kickoff": 456
+    },
+    {
+     "at": "2026-12-04T11:23:45Z",
+     "filled": false,
+     "min_to_kickoff": 426
+    },
+    {
+     "at": "2026-12-04T11:55:22Z",
+     "filled": false,
+     "min_to_kickoff": 394
+    },
+    {
+     "at": "2026-12-04T12:13:12Z",
+     "filled": false,
+     "min_to_kickoff": 376
+    },
+    {
+     "at": "2026-12-04T12:25:16Z",
+     "filled": false,
+     "min_to_kickoff": 364
+    },
+    {
+     "at": "2026-12-04T12:56:42Z",
+     "filled": false,
+     "min_to_kickoff": 333
+    },
+    {
+     "at": "2026-12-04T13:26:51Z",
+     "filled": false,
+     "min_to_kickoff": 303
+    },
+    {
+     "at": "2026-12-04T13:57:02Z",
+     "filled": false,
+     "min_to_kickoff": 272
+    },
+    {
+     "at": "2026-12-04T14:58:58Z",
+     "filled": false,
+     "min_to_kickoff": 211
+    },
+    {
+     "at": "2026-12-04T15:01:02Z",
+     "filled": false,
+     "min_to_kickoff": 208
+    },
+    {
+     "at": "2026-12-04T15:28:59Z",
+     "filled": false,
+     "min_to_kickoff": 181
+    },
+    {
+     "at": "2026-12-04T16:01:06Z",
+     "filled": false,
+     "min_to_kickoff": 148
+    },
+    {
+     "at": "2026-12-04T16:31:08Z",
+     "filled": false,
+     "min_to_kickoff": 118
+    },
+    {
+     "at": "2026-12-04T17:01:53Z",
+     "filled": false,
+     "min_to_kickoff": 88
+    },
+    {
+     "at": "2026-12-04T17:34:22Z",
+     "filled": true,
+     "min_to_kickoff": 55
+    },
+    {
+     "at": "2026-12-04T18:06:19Z",
+     "filled": true,
+     "min_to_kickoff": 23
+    },
+    {
+     "at": "2026-12-04T18:32:26Z",
+     "filled": true,
+     "min_to_kickoff": -3
+    },
+    {
+     "at": "2026-12-04T19:03:32Z",
+     "filled": true,
+     "min_to_kickoff": -34
+    },
+    {
+     "at": "2026-12-04T19:37:14Z",
+     "filled": true,
+     "min_to_kickoff": -68
+    }
+   ],
+   "home": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "3-4-3",
+    "coach": "Ognjen Zaric",
+    "team_logo": "https://imgs.ysscores.com/teams/128/3021690370551.png",
+    "starters": [
+     {
+      "name": "ستويانوفيتش",
+      "name_latin": "Dejan Stojanovic",
+      "slug": "Dejan-Stojanovic",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17883640416657.png"
+     },
+     {
+      "name": "زك",
+      "name_latin": "Benedikt Zech",
+      "slug": "Benedikt-Zech",
+      "number": "23",
+      "image": "https://imgs.ysscores.com/player/64/17883641438842.png"
+     },
+     {
+      "name": "ييغر",
+      "name_latin": "Lukas Jäger",
+      "slug": "Lukas-Jäger",
+      "number": "17",
+      "image": "https://imgs.ysscores.com/player/64/17883641118807.png"
+     },
+     {
+      "name": "ميلويفيتش",
+      "name_latin": "Filip Milojevic",
+      "slug": "Filip-Milojevic",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17883636228262.png"
+     },
+     {
+      "name": "بوكل",
+      "name_latin": "Benjamin Böckle",
+      "slug": "Benjamin-Böckle",
+      "number": "37",
+      "image": "https://imgs.ysscores.com/player/64/6171695654375.png"
+     },
+     {
+      "name": "بايره",
+      "name_latin": "Mike-Steven Bähre",
+      "slug": "Mike-Steven-Bähre",
+      "number": "8",
+      "image": "https://imgs.ysscores.com/player/64/17883640239097.png"
+     },
+     {
+      "name": "يومبو",
+      "name_latin": "Rodney Elongo-Yombo",
+      "slug": "Rodney-Elongo-Yombo",
+      "number": "39",
+      "image": "https://imgs.ysscores.com/player/64/8571730566697.png"
+     },
+     {
+      "name": "نيهوف",
+      "name_latin": "Niklas Niehoff",
+      "slug": "Niklas-Niehoff",
+      "number": "29",
+      "image": "https://imgs.ysscores.com/player/64/3301719402615.png"
+     },
+     {
+      "name": "جريل",
+      "name_latin": "Patrick Greil",
+      "slug": "Patrick-Greil",
+      "number": "18",
+      "image": "https://imgs.ysscores.com/player/64/4771720814929.png"
+     },
+     {
+      "name": "ماسومبو",
+      "name_latin": "Yann Massombo",
+      "slug": "Yann-Massombo",
+      "number": "28",
+      "image": "https://imgs.ysscores.com/player/64/17883629696808.png"
+     },
+     {
+      "name": "هرستيتش",
+      "name_latin": "Srdjan Hrstic",
+      "slug": "Srdjan-Hrstic",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/6811695292871.png"
+     }
+    ]
+   },
+   "away": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "4-2-3-1",
+    "coach": "Danny Röhl",
+    "team_logo": "https://imgs.ysscores.com/teams/128/3591690370551.png",
+    "starters": [
+     {
+      "name": "زاويشيتسكي",
+      "name_latin": "Christian Zawieschitzky",
+      "slug": "Christian-Zawieschitzky",
+      "number": "52",
+      "image": "https://imgs.ysscores.com/player/64/5191749847387.png"
+     },
+     {
+      "name": "كراتزيغ",
+      "name_latin": "Frans Krätzig",
+      "slug": "Frans-Krätzig",
+      "number": "13",
+      "image": "https://imgs.ysscores.com/player/64/8691692650722.png"
+     },
+     {
+      "name": "دريكسلر",
+      "name_latin": "Tim Drexler",
+      "slug": "Tim-Drexler",
+      "number": "21",
+      "image": "https://imgs.ysscores.com/player/64/3001711814654.png"
+     },
+     {
+      "name": "زابرانسكي",
+      "name_latin": "Valentin Zabransky",
+      "slug": "Valentin-Zabransky",
+      "number": "47",
+      "image": "https://imgs.ysscores.com/player/64/17861032994640.png"
+     },
+     {
+      "name": "مورغالا",
+      "name_latin": "Leandro Morgalla",
+      "slug": "Leandro-Morgalla",
+      "number": "39",
+      "image": "https://imgs.ysscores.com/player/64/7451695096789.png"
+     },
+     {
+      "name": "باري",
+      "name_latin": "Abubakr Barry",
+      "slug": "Abubakr-Barry",
+      "number": "32",
+      "image": "https://imgs.ysscores.com/player/64/4781721575817.png"
+     },
+     {
+      "name": "مازوريك",
+      "name_latin": "Bartosz Mazurek",
+      "slug": "Bartosz-Mazurek",
+      "number": "15",
+      "image": "https://imgs.ysscores.com/player/64/1661740078285.png"
+     },
+     {
+      "name": "ريدزيتش",
+      "name_latin": "Damir Redzic",
+      "slug": "Damir-Redzic",
+      "number": "23",
+      "image": "https://imgs.ysscores.com/player/64/4551721506745.png"
+     },
+     {
+      "name": "دياكيتي",
+      "name_latin": "Gaoussou Diakité",
+      "slug": "Gaoussou-Diakité",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/1911722674036.png"
+     },
+     {
+      "name": "فيرتيسين",
+      "name_latin": "Yorbe Vertessen",
+      "slug": "Yorbe-Vertessen",
+      "number": "11",
+      "image": "https://imgs.ysscores.com/player/64/5571691422178.png"
+     },
+     {
+      "name": "كوناتي",
+      "name_latin": "Karim Konaté",
+      "slug": "Karim-Konaté",
+      "number": "19",
+      "image": "https://imgs.ysscores.com/player/64/3031695096193.png"
+     }
+    ]
+   }
+  },
+  {
+   "id": "20498196",
+   "lineup_status": "confirmed",
+   "lineup_status_ar": "التشكيل مؤكد",
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-04T19:00:00Z",
+   "home_name": "مولودية الجزائر",
+   "away_name": "الزمالك",
+   "lineup_type": "confirmed",
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-04T19:37:14Z",
+   "checks": [
+    {
+     "at": "2026-12-03T21:05:55Z",
+     "filled": false,
+     "min_to_kickoff": 1314
+    },
+    {
+     "at": "2026-12-03T21:07:56Z",
+     "filled": false,
+     "min_to_kickoff": 1312
+    },
+    {
+     "at": "2026-12-03T21:36:26Z",
+     "filled": false,
+     "min_to_kickoff": 1283
+    },
+    {
+     "at": "2026-12-03T22:38:06Z",
+     "filled": false,
+     "min_to_kickoff": 1221
+    },
+    {
+     "at": "2026-12-03T23:38:52Z",
+     "filled": false,
+     "min_to_kickoff": 1161
+    },
+    {
+     "at": "2026-12-03T23:54:45Z",
+     "filled": false,
+     "min_to_kickoff": 1145
+    },
+    {
+     "at": "2026-12-04T00:10:08Z",
+     "filled": false,
+     "min_to_kickoff": 1129
+    },
+    {
+     "at": "2026-12-04T01:11:21Z",
+     "filled": false,
+     "min_to_kickoff": 1068
+    },
+    {
+     "at": "2026-12-04T01:41:54Z",
+     "filled": false,
+     "min_to_kickoff": 1038
+    },
+    {
+     "at": "2026-12-04T02:13:01Z",
+     "filled": false,
+     "min_to_kickoff": 1006
+    },
+    {
+     "at": "2026-12-04T03:13:57Z",
+     "filled": false,
+     "min_to_kickoff": 946
+    },
+    {
+     "at": "2026-12-04T03:44:28Z",
+     "filled": false,
+     "min_to_kickoff": 915
+    },
+    {
+     "at": "2026-12-04T04:15:03Z",
+     "filled": false,
+     "min_to_kickoff": 884
+    },
+    {
+     "at": "2026-12-04T04:45:36Z",
+     "filled": false,
+     "min_to_kickoff": 854
+    },
+    {
+     "at": "2026-12-04T05:16:26Z",
+     "filled": false,
+     "min_to_kickoff": 823
+    },
+    {
+     "at": "2026-12-04T06:48:06Z",
+     "filled": false,
+     "min_to_kickoff": 731
+    },
+    {
+     "at": "2026-12-04T07:18:55Z",
+     "filled": false,
+     "min_to_kickoff": 701
+    },
+    {
+     "at": "2026-12-04T07:49:30Z",
+     "filled": false,
+     "min_to_kickoff": 670
+    },
+    {
+     "at": "2026-12-04T08:20:43Z",
+     "filled": false,
+     "min_to_kickoff": 639
+    },
+    {
+     "at": "2026-12-04T08:50:40Z",
+     "filled": false,
+     "min_to_kickoff": 609
+    },
+    {
+     "at": "2026-12-04T10:22:33Z",
+     "filled": false,
+     "min_to_kickoff": 517
+    },
+    {
+     "at": "2026-12-04T10:53:07Z",
+     "filled": false,
+     "min_to_kickoff": 486
+    },
+    {
+     "at": "2026-12-04T11:23:45Z",
+     "filled": false,
+     "min_to_kickoff": 456
+    },
+    {
+     "at": "2026-12-04T11:55:22Z",
+     "filled": false,
+     "min_to_kickoff": 424
+    },
+    {
+     "at": "2026-12-04T12:13:12Z",
+     "filled": false,
+     "min_to_kickoff": 406
+    },
+    {
+     "at": "2026-12-04T12:25:16Z",
+     "filled": false,
+     "min_to_kickoff": 394
+    },
+    {
+     "at": "2026-12-04T12:56:42Z",
+     "filled": false,
+     "min_to_kickoff": 363
+    },
+    {
+     "at": "2026-12-04T13:26:51Z",
+     "filled": false,
+     "min_to_kickoff": 333
+    },
+    {
+     "at": "2026-12-04T13:57:02Z",
+     "filled": false,
+     "min_to_kickoff": 302
+    },
+    {
+     "at": "2026-12-04T14:58:58Z",
+     "filled": false,
+     "min_to_kickoff": 241
+    },
+    {
+     "at": "2026-12-04T15:01:02Z",
+     "filled": false,
+     "min_to_kickoff": 238
+    },
+    {
+     "at": "2026-12-04T15:28:59Z",
+     "filled": false,
+     "min_to_kickoff": 211
+    },
+    {
+     "at": "2026-12-04T16:01:06Z",
+     "filled": false,
+     "min_to_kickoff": 178
+    },
+    {
+     "at": "2026-12-04T16:31:08Z",
+     "filled": false,
+     "min_to_kickoff": 148
+    },
+    {
+     "at": "2026-12-04T17:01:53Z",
+     "filled": false,
+     "min_to_kickoff": 118
+    },
+    {
+     "at": "2026-12-04T17:34:22Z",
+     "filled": false,
+     "min_to_kickoff": 85
+    },
+    {
+     "at": "2026-12-04T18:06:19Z",
+     "filled": true,
+     "min_to_kickoff": 53
+    },
+    {
+     "at": "2026-12-04T18:32:26Z",
+     "filled": true,
+     "min_to_kickoff": 27
+    },
+    {
+     "at": "2026-12-04T19:03:32Z",
+     "filled": true,
+     "min_to_kickoff": -4
+    },
+    {
+     "at": "2026-12-04T19:37:14Z",
+     "filled": true,
+     "min_to_kickoff": -38
+    }
+   ],
+   "home": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "4-2-3-1",
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/7391693665631.png",
+    "starters": [
+     {
+      "name": "رمضان",
+      "name_latin": "Abdellatif Ramdane",
+      "slug": "Abdellatif-Ramdane",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/391728678861.png"
+     },
+     {
+      "name": "خليف",
+      "name_latin": "Marwane Khelif",
+      "slug": "Marwane-Khelif",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17879194548213.png"
+     },
+     {
+      "name": "عبد اللاوي",
+      "name_latin": "Ayoub Abdellaoui",
+      "slug": "Ayoub-Abdellaoui",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/4921695356003.png"
+     },
+     {
+      "name": "غزالة",
+      "name_latin": "Ayoub Ghezala",
+      "slug": "Ayoub-Ghezala",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/1341695356715.png"
+     },
+     {
+      "name": "حلايمية",
+      "name_latin": "Mohamed Réda Halaïmia",
+      "slug": "Mohamed-Réda-Halaïmia",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/6651695393106.png"
+     },
+     {
+      "name": "بن خماسة",
+      "name_latin": "Mohamed Benkhemassa",
+      "slug": "Mohamed-Benkhemassa",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/8641695356829.png"
+     },
+     {
+      "name": "زوجرانا",
+      "name_latin": "Mohamed Zougrana",
+      "slug": "Mohamed-Zougrana",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17879194459057.png"
+     },
+     {
+      "name": "العزايزة",
+      "name_latin": "Ali Azaizeh",
+      "slug": "Ali-Azaizeh",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17781819246726.png"
+     },
+     {
+      "name": "بن حوى",
+      "name_latin": "Oussama Benhaoua",
+      "slug": "Oussama-Benhaoua",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17704008726065.png"
+     },
+     {
+      "name": "نعيجي",
+      "name_latin": "Zakaria Naidji",
+      "slug": "Zakaria-Naidji",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/8281700244879.png"
+     },
+     {
+      "name": "بانجورا",
+      "name_latin": "Mohamed Saliou Bangoura",
+      "slug": "Mohamed-Saliou-Bangoura",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17815332952546.png"
+     }
+    ]
+   },
+   "away": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "4-3-1-2",
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/7971694082496.png",
+    "starters": [
+     {
+      "name": "عواد",
+      "name_latin": "Mohamed Awad",
+      "slug": "Mohamed-Awad",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/1461727305855.png"
+     },
+     {
+      "name": "بنتايك",
+      "name_latin": "Mahmoud Bentayg",
+      "slug": "Mahmoud-Bentayg",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17947120229831.png"
+     },
+     {
+      "name": "الونش",
+      "name_latin": "Mahmoud El Wensh",
+      "slug": "Mahmoud-El-Wensh",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17941850454638.png"
+     },
+     {
+      "name": "إسماعيل",
+      "name_latin": "Mohamed Ismail",
+      "slug": "Mohamed-Ismail",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17945267822823.png"
+     },
+     {
+      "name": "جابر",
+      "name_latin": "Omar Gaber",
+      "slug": "Omar-Gaber",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/2181711907940.png"
+     },
+     {
+      "name": "فتوح",
+      "name_latin": "Ahmed Fatouh",
+      "slug": "Ahmed-Fatouh",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17941869298512.png"
+     },
+     {
+      "name": "ربيع",
+      "name_latin": "Ahmed Rabie",
+      "slug": "Ahmed-Rabie",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17945270962583.png"
+     },
+     {
+      "name": "شحاتة",
+      "name_latin": "Mohamed Shehata",
+      "slug": "Mohamed-Shehata",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17941849337852.png"
+     },
+     {
+      "name": "السعيد",
+      "name_latin": "Abdallah El Said",
+      "slug": "Abdallah-El-Said",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17953057579435.png"
+     },
+     {
+      "name": "بانزا",
+      "name_latin": "Chico Banza",
+      "slug": "Chico-Banza",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17945269784050.png"
+     },
+     {
+      "name": "شريف",
+      "name_latin": "Ahmed Sherif",
+      "slug": "Ahmed-Sherif",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17945263303648.png"
+     }
+    ]
+   }
+  },
+  {
+   "id": "5781826",
+   "lineup_status": "confirmed",
+   "lineup_status_ar": "التشكيل مؤكد",
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-04T19:00:00Z",
+   "home_name": "تلستار",
+   "away_name": "غرونينغن",
+   "lineup_type": "confirmed",
+   "fotmob_lineup_type": "standard",
+   "fetched_at": "2026-12-04T19:37:14Z",
+   "checks": [
+    {
+     "at": "2026-12-03T21:05:55Z",
+     "filled": false,
+     "min_to_kickoff": 1314
+    },
+    {
+     "at": "2026-12-03T21:07:56Z",
+     "filled": false,
+     "min_to_kickoff": 1312
+    },
+    {
+     "at": "2026-12-03T21:36:26Z",
+     "filled": false,
+     "min_to_kickoff": 1283
+    },
+    {
+     "at": "2026-12-03T22:38:06Z",
+     "filled": false,
+     "min_to_kickoff": 1221
+    },
+    {
+     "at": "2026-12-03T23:38:52Z",
+     "filled": false,
+     "min_to_kickoff": 1161
+    },
+    {
+     "at": "2026-12-03T23:54:45Z",
+     "filled": false,
+     "min_to_kickoff": 1145
+    },
+    {
+     "at": "2026-12-04T00:10:08Z",
+     "filled": false,
+     "min_to_kickoff": 1129
+    },
+    {
+     "at": "2026-12-04T01:11:21Z",
+     "filled": false,
+     "min_to_kickoff": 1068
+    },
+    {
+     "at": "2026-12-04T01:41:54Z",
+     "filled": false,
+     "min_to_kickoff": 1038
+    },
+    {
+     "at": "2026-12-04T02:13:01Z",
+     "filled": false,
+     "min_to_kickoff": 1006
+    },
+    {
+     "at": "2026-12-04T03:13:57Z",
+     "filled": false,
+     "min_to_kickoff": 946
+    },
+    {
+     "at": "2026-12-04T03:44:28Z",
+     "filled": false,
+     "min_to_kickoff": 915
+    },
+    {
+     "at": "2026-12-04T04:15:03Z",
+     "filled": false,
+     "min_to_kickoff": 884
+    },
+    {
+     "at": "2026-12-04T04:45:36Z",
+     "filled": false,
+     "min_to_kickoff": 854
+    },
+    {
+     "at": "2026-12-04T05:16:26Z",
+     "filled": false,
+     "min_to_kickoff": 823
+    },
+    {
+     "at": "2026-12-04T06:48:06Z",
+     "filled": false,
+     "min_to_kickoff": 731
+    },
+    {
+     "at": "2026-12-04T07:18:55Z",
+     "filled": false,
+     "min_to_kickoff": 701
+    },
+    {
+     "at": "2026-12-04T07:49:30Z",
+     "filled": false,
+     "min_to_kickoff": 670
+    },
+    {
+     "at": "2026-12-04T08:20:43Z",
+     "filled": false,
+     "min_to_kickoff": 639
+    },
+    {
+     "at": "2026-12-04T08:50:40Z",
+     "filled": false,
+     "min_to_kickoff": 609
+    },
+    {
+     "at": "2026-12-04T10:22:33Z",
+     "filled": false,
+     "min_to_kickoff": 517
+    },
+    {
+     "at": "2026-12-04T10:53:07Z",
+     "filled": false,
+     "min_to_kickoff": 486
+    },
+    {
+     "at": "2026-12-04T11:23:45Z",
+     "filled": false,
+     "min_to_kickoff": 456
+    },
+    {
+     "at": "2026-12-04T11:55:22Z",
+     "filled": false,
+     "min_to_kickoff": 424
+    },
+    {
+     "at": "2026-12-04T12:13:12Z",
+     "filled": false,
+     "min_to_kickoff": 406
+    },
+    {
+     "at": "2026-12-04T12:25:16Z",
+     "filled": false,
+     "min_to_kickoff": 394
+    },
+    {
+     "at": "2026-12-04T12:56:42Z",
+     "filled": false,
+     "min_to_kickoff": 363
+    },
+    {
+     "at": "2026-12-04T13:26:51Z",
+     "filled": false,
+     "min_to_kickoff": 333
+    },
+    {
+     "at": "2026-12-04T13:57:02Z",
+     "filled": false,
+     "min_to_kickoff": 302
+    },
+    {
+     "at": "2026-12-04T14:58:58Z",
+     "filled": false,
+     "min_to_kickoff": 241
+    },
+    {
+     "at": "2026-12-04T15:01:02Z",
+     "filled": false,
+     "min_to_kickoff": 238
+    },
+    {
+     "at": "2026-12-04T15:28:59Z",
+     "filled": false,
+     "min_to_kickoff": 211
+    },
+    {
+     "at": "2026-12-04T16:01:06Z",
+     "filled": false,
+     "min_to_kickoff": 178
+    },
+    {
+     "at": "2026-12-04T16:31:08Z",
+     "filled": false,
+     "min_to_kickoff": 148
+    },
+    {
+     "at": "2026-12-04T17:01:53Z",
+     "filled": false,
+     "min_to_kickoff": 118
+    },
+    {
+     "at": "2026-12-04T17:34:22Z",
+     "filled": false,
+     "min_to_kickoff": 85
+    },
+    {
+     "at": "2026-12-04T18:06:19Z",
+     "filled": false,
+     "min_to_kickoff": 53
+    },
+    {
+     "at": "2026-12-04T18:32:26Z",
+     "filled": true,
+     "min_to_kickoff": 27
+    },
+    {
+     "at": "2026-12-04T19:03:32Z",
+     "filled": true,
+     "min_to_kickoff": -4
+    },
+    {
+     "at": "2026-12-04T19:37:14Z",
+     "filled": true,
+     "min_to_kickoff": -38
+    }
+   ],
+   "home": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "3-4-2-1",
+    "coach": "Henk Brugge",
+    "team_logo": "https://imgs.ysscores.com/teams/128/4281739337303.png",
+    "starters": [
+     {
+      "name": "كومان",
+      "name_latin": "Ronald Koeman Jr.",
+      "slug": "Ronald-Koeman-Jr.",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17865080265459.png"
+     },
+     {
+      "name": "بيرسمان",
+      "name_latin": "Marvin Peersman",
+      "slug": "Marvin-Peersman",
+      "number": "43",
+      "image": "https://imgs.ysscores.com/player/64/17865079057027.png"
+     },
+     {
+      "name": "سوالحية",
+      "name_latin": "Abdelnour Soualhia",
+      "slug": "Abdelnour-Soualhia",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17865081449479.png"
+     },
+     {
+      "name": "فالك",
+      "name_latin": "Sem Valk",
+      "slug": "Sem-Valk",
+      "number": "16",
+      "image": "https://imgs.ysscores.com/player/64/2121747759679.png"
+     },
+     {
+      "name": "ألدرز",
+      "name_latin": "Gerald Alders",
+      "slug": "Gerald-Alders",
+      "number": "3",
+      "image": "https://imgs.ysscores.com/player/64/17865079377852.png"
+     },
+     {
+      "name": "روسن",
+      "name_latin": "Nils Rossen",
+      "slug": "Nils-Rossen",
+      "number": "17",
+      "image": "https://imgs.ysscores.com/player/64/17865077833744.png"
+     },
+     {
+      "name": "هاردفيلد",
+      "name_latin": "Jeff Hardeveld",
+      "slug": "Jeff-Hardeveld",
+      "number": "2",
+      "image": "https://imgs.ysscores.com/player/64/17865079787463.png"
+     },
+     {
+      "name": "أحمد",
+      "name_latin": "Isaiah Ahmed",
+      "slug": "Isaiah-Ahmed",
+      "number": "6",
+      "image": "https://imgs.ysscores.com/player/64/17865078633526.png"
+     },
+     {
+      "name": "بروير",
+      "name_latin": "Patrick Brouwer",
+      "slug": "Patrick-Brouwer",
+      "number": "27",
+      "image": "https://imgs.ysscores.com/player/64/17865077936528.png"
+     },
+     {
+      "name": "مارثا",
+      "name_latin": "Arjany Martha",
+      "slug": "Arjany-Martha",
+      "number": "42",
+      "image": "https://imgs.ysscores.com/player/64/9131702581738.png"
+     },
+     {
+      "name": "ثوريسون",
+      "name_latin": "Nökkvi Thórisson",
+      "slug": "Nökkvi-Thórisson",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/7741695938509.png"
+     }
+    ]
+   },
+   "away": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "4-2-3-1",
+    "coach": "Dick Lukkien",
+    "team_logo": "https://imgs.ysscores.com/teams/128/10001690370535.png",
+    "starters": [
+     {
+      "name": "فاسين",
+      "name_latin": "Etienne Vaessen",
+      "slug": "Etienne-Vaessen",
+      "number": "1",
+      "image": "https://imgs.ysscores.com/player/64/17865072369994.png"
+     },
+     {
+      "name": "برينس",
+      "name_latin": "Wouter Prins",
+      "slug": "Wouter-Prins",
+      "number": "2",
+      "image": "https://imgs.ysscores.com/player/64/17865074523272.png"
+     },
+     {
+      "name": "بلوكزيل",
+      "name_latin": "Thijmen Blokzijl",
+      "slug": "Thijmen-Blokzijl",
+      "number": "3",
+      "image": "https://imgs.ysscores.com/player/64/17865073829253.png"
+     },
+     {
+      "name": "هاتيبور",
+      "name_latin": "Hans Hateboer",
+      "slug": "Hans-Hateboer",
+      "number": "33",
+      "image": "https://imgs.ysscores.com/player/64/4321690283104.png"
+     },
+     {
+      "name": "شراودرز",
+      "name_latin": "Jorg Schreuders",
+      "slug": "Jorg-Schreuders",
+      "number": "14",
+      "image": "https://imgs.ysscores.com/player/64/17865074423749.png"
+     },
+     {
+      "name": "دي يونج",
+      "name_latin": "Tika de Jonge",
+      "slug": "Tika-de-Jonge",
+      "number": "8",
+      "image": "https://imgs.ysscores.com/player/64/17865074742028.png"
+     },
+     {
+      "name": "لاند",
+      "name_latin": "Tygo Land",
+      "slug": "Tygo-Land",
+      "number": "18",
+      "image": "https://imgs.ysscores.com/player/64/17865072246189.png"
+     },
+     {
+      "name": "كليمنت",
+      "name_latin": "Pelle Clement",
+      "slug": "Pelle-Clement",
+      "number": "24",
+      "image": "https://imgs.ysscores.com/player/64/17865072038057.png"
+     },
+     {
+      "name": "فان دير ويرف",
+      "name_latin": "David van der Werff",
+      "slug": "David-van-der-Werff",
+      "number": "17",
+      "image": "https://imgs.ysscores.com/player/64/17865075313856.png"
+     },
+     {
+      "name": "فان بيرجن",
+      "name_latin": "Thom van Bergen",
+      "slug": "Thom-van-Bergen",
+      "number": "26",
+      "image": "https://imgs.ysscores.com/player/64/17865073005973.png"
+     },
+     {
+      "name": "ويليومسون",
+      "name_latin": "Brynjólfur Willumsson",
+      "slug": "Brynjólfur-Willumsson",
+      "number": "9",
+      "image": "https://imgs.ysscores.com/player/64/17865072747228.png"
+     }
+    ]
+   }
+  },
+  {
+   "id": "5881244",
+   "lineup_status": "confirmed",
+   "lineup_status_ar": "التشكيل مؤكد",
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-04T19:30:00Z",
+   "home_name": "بايرن ميونخ",
+   "away_name": "بادربورن",
+   "lineup_type": "confirmed",
+   "fotmob_lineup_type": "standard",
+   "fetched_at": "2026-12-04T19:37:14Z",
+   "checks": [
+    {
+     "at": "2026-12-03T21:05:55Z",
+     "filled": false,
+     "min_to_kickoff": 1344
+    },
+    {
+     "at": "2026-12-03T21:07:56Z",
+     "filled": false,
+     "min_to_kickoff": 1342
+    },
+    {
+     "at": "2026-12-03T21:36:26Z",
+     "filled": false,
+     "min_to_kickoff": 1313
+    },
+    {
+     "at": "2026-12-03T22:38:06Z",
+     "filled": false,
+     "min_to_kickoff": 1251
+    },
+    {
+     "at": "2026-12-03T23:38:52Z",
+     "filled": false,
+     "min_to_kickoff": 1191
+    },
+    {
+     "at": "2026-12-03T23:54:45Z",
+     "filled": false,
+     "min_to_kickoff": 1175
+    },
+    {
+     "at": "2026-12-04T00:10:08Z",
+     "filled": false,
+     "min_to_kickoff": 1159
+    },
+    {
+     "at": "2026-12-04T01:11:21Z",
+     "filled": false,
+     "min_to_kickoff": 1098
+    },
+    {
+     "at": "2026-12-04T01:41:54Z",
+     "filled": false,
+     "min_to_kickoff": 1068
+    },
+    {
+     "at": "2026-12-04T02:13:01Z",
+     "filled": false,
+     "min_to_kickoff": 1036
+    },
+    {
+     "at": "2026-12-04T03:13:57Z",
+     "filled": false,
+     "min_to_kickoff": 976
+    },
+    {
+     "at": "2026-12-04T03:44:28Z",
+     "filled": false,
+     "min_to_kickoff": 945
+    },
+    {
+     "at": "2026-12-04T04:15:03Z",
+     "filled": false,
+     "min_to_kickoff": 914
+    },
+    {
+     "at": "2026-12-04T04:45:36Z",
+     "filled": false,
+     "min_to_kickoff": 884
+    },
+    {
+     "at": "2026-12-04T05:16:26Z",
+     "filled": false,
+     "min_to_kickoff": 853
+    },
+    {
+     "at": "2026-12-04T06:48:06Z",
+     "filled": false,
+     "min_to_kickoff": 761
+    },
+    {
+     "at": "2026-12-04T07:18:55Z",
+     "filled": false,
+     "min_to_kickoff": 731
+    },
+    {
+     "at": "2026-12-04T07:49:30Z",
+     "filled": false,
+     "min_to_kickoff": 700
+    },
+    {
+     "at": "2026-12-04T08:20:43Z",
+     "filled": false,
+     "min_to_kickoff": 669
+    },
+    {
+     "at": "2026-12-04T08:50:40Z",
+     "filled": false,
+     "min_to_kickoff": 639
+    },
+    {
+     "at": "2026-12-04T10:22:33Z",
+     "filled": false,
+     "min_to_kickoff": 547
+    },
+    {
+     "at": "2026-12-04T10:53:07Z",
+     "filled": false,
+     "min_to_kickoff": 516
+    },
+    {
+     "at": "2026-12-04T11:23:45Z",
+     "filled": false,
+     "min_to_kickoff": 486
+    },
+    {
+     "at": "2026-12-04T11:55:22Z",
+     "filled": false,
+     "min_to_kickoff": 454
+    },
+    {
+     "at": "2026-12-04T12:13:12Z",
+     "filled": false,
+     "min_to_kickoff": 436
+    },
+    {
+     "at": "2026-12-04T12:25:16Z",
+     "filled": false,
+     "min_to_kickoff": 424
+    },
+    {
+     "at": "2026-12-04T12:56:42Z",
+     "filled": false,
+     "min_to_kickoff": 393
+    },
+    {
+     "at": "2026-12-04T13:26:51Z",
+     "filled": false,
+     "min_to_kickoff": 363
+    },
+    {
+     "at": "2026-12-04T13:57:02Z",
+     "filled": false,
+     "min_to_kickoff": 332
+    },
+    {
+     "at": "2026-12-04T14:58:58Z",
+     "filled": false,
+     "min_to_kickoff": 271
+    },
+    {
+     "at": "2026-12-04T15:01:02Z",
+     "filled": false,
+     "min_to_kickoff": 268
+    },
+    {
+     "at": "2026-12-04T15:28:59Z",
+     "filled": false,
+     "min_to_kickoff": 241
+    },
+    {
+     "at": "2026-12-04T16:01:06Z",
+     "filled": false,
+     "min_to_kickoff": 208
+    },
+    {
+     "at": "2026-12-04T16:31:08Z",
+     "filled": false,
+     "min_to_kickoff": 178
+    },
+    {
+     "at": "2026-12-04T17:01:53Z",
+     "filled": false,
+     "min_to_kickoff": 148
+    },
+    {
+     "at": "2026-12-04T17:34:22Z",
+     "filled": false,
+     "min_to_kickoff": 115
+    },
+    {
+     "at": "2026-12-04T18:06:19Z",
+     "filled": false,
+     "min_to_kickoff": 83
+    },
+    {
+     "at": "2026-12-04T18:32:26Z",
+     "filled": false,
+     "min_to_kickoff": 57
+    },
+    {
+     "at": "2026-12-04T19:03:32Z",
+     "filled": true,
+     "min_to_kickoff": 26
+    },
+    {
+     "at": "2026-12-04T19:37:14Z",
+     "filled": true,
+     "min_to_kickoff": -8
+    }
+   ],
+   "home": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "4-2-3-1",
+    "coach": "Vincent Kompany",
+    "team_logo": "https://imgs.ysscores.com/teams/128/2351690288818.png",
+    "starters": [
+     {
+      "name": "أولرايش",
+      "name_latin": "Sven Ulreich",
+      "slug": "Sven-Ulreich",
+      "number": "26",
+      "image": "https://imgs.ysscores.com/player/64/2831690289071.png"
+     },
+     {
+      "name": "بوي",
+      "name_latin": "Sacha Boey",
+      "slug": "Sacha-Boey",
+      "number": "23",
+      "image": "https://imgs.ysscores.com/player/64/7961726573793.png"
+     },
+     {
+      "name": "كيم",
+      "name_latin": "Min jae Kim",
+      "slug": "Min-jae-Kim",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17810401771330.png"
+     },
+     {
+      "name": "تاه",
+      "name_latin": "Jonathan Tah",
+      "slug": "Jonathan-Tah",
+      "number": "4",
+      "image": "https://imgs.ysscores.com/player/64/1221690288844.png"
+     },
+     {
+      "name": "ستانيشيتش",
+      "name_latin": "Josip Stanisic",
+      "slug": "Josip-Stanisic",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17885539254986.png"
+     },
+     {
+      "name": "بافلوفيتش",
+      "name_latin": "Aleksandar Pavlovic",
+      "slug": "Aleksandar-Pavlovic",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17885540172706.png"
+     },
+     {
+      "name": "بيشوف",
+      "name_latin": "Tom Bischof",
+      "slug": "Tom-Bischof",
+      "number": "8",
+      "image": "https://imgs.ysscores.com/player/64/17885537256060.png"
+     },
+     {
+      "name": "كارل",
+      "name_latin": "Lennart Karl",
+      "slug": "Lennart-Karl",
+      "number": "42",
+      "image": "https://imgs.ysscores.com/player/64/17885541931881.png"
+     },
+     {
+      "name": "أوليسي",
+      "name_latin": "Michael Olise",
+      "slug": "Michael-Olise",
+      "number": "17",
+      "image": "https://imgs.ysscores.com/player/64/17809488497421.png"
+     },
+     {
+      "name": "براون",
+      "name_latin": "Nathaniel Brown",
+      "slug": "Nathaniel-Brown",
+      "number": "11",
+      "image": "https://imgs.ysscores.com/player/64/7191724413185.png"
+     },
+     {
+      "name": "كودجو إيفورا",
+      "name_latin": "Noah Codjo-Evora",
+      "slug": "Noah-Codjo-Evora",
+      "number": "36",
+      "image": "https://imgs.ysscores.com/player/64/17951999384650.png"
+     }
+    ]
+   },
+   "away": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "3-4-2-1",
+    "coach": "Ralf Kettemann",
+    "team_logo": "https://imgs.ysscores.com/teams/128/3911690370525.png",
+    "starters": [
+     {
+      "name": "نول",
+      "name_latin": "Nahuel Noll",
+      "slug": "Nahuel-Noll",
+      "number": "15",
+      "image": "https://imgs.ysscores.com/player/64/17885580329543.png"
+     },
+     {
+      "name": "شيلر",
+      "name_latin": "Tjark Scheller",
+      "slug": "Tjark-Scheller",
+      "number": "25",
+      "image": "https://imgs.ysscores.com/player/64/17885581709447.png"
+     },
+     {
+      "name": "جوتزه",
+      "name_latin": "Felix Götze",
+      "slug": "Felix-Götze",
+      "number": "20",
+      "image": "https://imgs.ysscores.com/player/64/17885582135273.png"
+     },
+     {
+      "name": "هانسن",
+      "name_latin": "Mattes Hansen",
+      "slug": "Mattes-Hansen",
+      "number": "22",
+      "image": "https://imgs.ysscores.com/player/64/9351721139325.png"
+     },
+     {
+      "name": "كوردا",
+      "name_latin": "Laurin Curda",
+      "slug": "Laurin-Curda",
+      "number": "17",
+      "image": "https://imgs.ysscores.com/player/64/17885582247554.png"
+     },
+     {
+      "name": "كاستانيدا",
+      "name_latin": "Santiago Castañeda",
+      "slug": "Santiago-Castañeda",
+      "number": "5",
+      "image": "https://imgs.ysscores.com/player/64/17885582018284.png"
+     },
+     {
+      "name": "باك",
+      "name_latin": "Tom Baack",
+      "slug": "Tom-Baack",
+      "number": "6",
+      "image": "https://imgs.ysscores.com/player/64/17880075762668.png"
+     },
+     {
+      "name": "ليبمان",
+      "name_latin": "Clemens Lippmann",
+      "slug": "Clemens-Lippmann",
+      "number": "29",
+      "image": "https://imgs.ysscores.com/player/64/17880075943223.png"
+     },
+     {
+      "name": "مولر",
+      "name_latin": "Ruben Müller",
+      "slug": "Ruben-Müller",
+      "number": "2",
+      "image": "https://imgs.ysscores.com/player/64/5391761754456.png"
+     },
+     {
+      "name": "مارينو",
+      "name_latin": "Stefano Marino",
+      "slug": "Stefano-Marino",
+      "number": "30",
+      "image": "https://imgs.ysscores.com/player/64/6001721716768.png"
+     },
+     {
+      "name": "زايتلر",
+      "name_latin": "Deniz Zeitler",
+      "slug": "Deniz-Zeitler",
+      "number": "38",
+      "image": "https://imgs.ysscores.com/player/64/17843886954164.png"
+     }
+    ]
+   }
+  },
+  {
+   "id": "6615132",
+   "lineup_status": "confirmed",
+   "lineup_status_ar": "التشكيل مؤكد",
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-04T19:30:00Z",
+   "home_name": "ويمبورن",
+   "away_name": "برادفورد سيتي",
+   "lineup_type": "confirmed",
+   "fotmob_lineup_type": "standard",
+   "fetched_at": "2026-12-04T19:37:14Z",
+   "checks": [
+    {
+     "at": "2026-12-03T21:05:55Z",
+     "filled": false,
+     "min_to_kickoff": 1344
+    },
+    {
+     "at": "2026-12-03T21:07:56Z",
+     "filled": false,
+     "min_to_kickoff": 1342
+    },
+    {
+     "at": "2026-12-03T21:36:26Z",
+     "filled": false,
+     "min_to_kickoff": 1313
+    },
+    {
+     "at": "2026-12-03T22:38:06Z",
+     "filled": false,
+     "min_to_kickoff": 1251
+    },
+    {
+     "at": "2026-12-03T23:38:52Z",
+     "filled": false,
+     "min_to_kickoff": 1191
+    },
+    {
+     "at": "2026-12-03T23:54:45Z",
+     "filled": false,
+     "min_to_kickoff": 1175
+    },
+    {
+     "at": "2026-12-04T00:10:08Z",
+     "filled": false,
+     "min_to_kickoff": 1159
+    },
+    {
+     "at": "2026-12-04T01:11:21Z",
+     "filled": false,
+     "min_to_kickoff": 1098
+    },
+    {
+     "at": "2026-12-04T01:41:54Z",
+     "filled": false,
+     "min_to_kickoff": 1068
+    },
+    {
+     "at": "2026-12-04T02:13:01Z",
+     "filled": false,
+     "min_to_kickoff": 1036
+    },
+    {
+     "at": "2026-12-04T03:13:57Z",
+     "filled": false,
+     "min_to_kickoff": 976
+    },
+    {
+     "at": "2026-12-04T03:44:28Z",
+     "filled": false,
+     "min_to_kickoff": 945
+    },
+    {
+     "at": "2026-12-04T04:15:03Z",
+     "filled": false,
+     "min_to_kickoff": 914
+    },
+    {
+     "at": "2026-12-04T04:45:36Z",
+     "filled": false,
+     "min_to_kickoff": 884
+    },
+    {
+     "at": "2026-12-04T05:16:26Z",
+     "filled": false,
+     "min_to_kickoff": 853
+    },
+    {
+     "at": "2026-12-04T06:48:06Z",
+     "filled": false,
+     "min_to_kickoff": 761
+    },
+    {
+     "at": "2026-12-04T07:18:55Z",
+     "filled": false,
+     "min_to_kickoff": 731
+    },
+    {
+     "at": "2026-12-04T07:49:30Z",
+     "filled": false,
+     "min_to_kickoff": 700
+    },
+    {
+     "at": "2026-12-04T08:20:43Z",
+     "filled": false,
+     "min_to_kickoff": 669
+    },
+    {
+     "at": "2026-12-04T08:50:40Z",
+     "filled": false,
+     "min_to_kickoff": 639
+    },
+    {
+     "at": "2026-12-04T10:22:33Z",
+     "filled": false,
+     "min_to_kickoff": 547
+    },
+    {
+     "at": "2026-12-04T10:53:07Z",
+     "filled": false,
+     "min_to_kickoff": 516
+    },
+    {
+     "at": "2026-12-04T11:23:45Z",
+     "filled": false,
+     "min_to_kickoff": 486
+    },
+    {
+     "at": "2026-12-04T11:55:22Z",
+     "filled": false,
+     "min_to_kickoff": 454
+    },
+    {
+     "at": "2026-12-04T12:13:12Z",
+     "filled": false,
+     "min_to_kickoff": 436
+    },
+    {
+     "at": "2026-12-04T12:25:16Z",
+     "filled": false,
+     "min_to_kickoff": 424
+    },
+    {
+     "at": "2026-12-04T12:56:42Z",
+     "filled": false,
+     "min_to_kickoff": 393
+    },
+    {
+     "at": "2026-12-04T13:26:51Z",
+     "filled": false,
+     "min_to_kickoff": 363
+    },
+    {
+     "at": "2026-12-04T13:57:02Z",
+     "filled": false,
+     "min_to_kickoff": 332
+    },
+    {
+     "at": "2026-12-04T14:58:58Z",
+     "filled": false,
+     "min_to_kickoff": 271
+    },
+    {
+     "at": "2026-12-04T15:01:02Z",
+     "filled": false,
+     "min_to_kickoff": 268
+    },
+    {
+     "at": "2026-12-04T15:28:59Z",
+     "filled": false,
+     "min_to_kickoff": 241
+    },
+    {
+     "at": "2026-12-04T16:01:06Z",
+     "filled": false,
+     "min_to_kickoff": 208
+    },
+    {
+     "at": "2026-12-04T16:31:08Z",
+     "filled": false,
+     "min_to_kickoff": 178
+    },
+    {
+     "at": "2026-12-04T17:01:53Z",
+     "filled": false,
+     "min_to_kickoff": 148
+    },
+    {
+     "at": "2026-12-04T17:34:22Z",
+     "filled": false,
+     "min_to_kickoff": 115
+    },
+    {
+     "at": "2026-12-04T18:06:19Z",
+     "filled": false,
+     "min_to_kickoff": 83
+    },
+    {
+     "at": "2026-12-04T18:32:26Z",
+     "filled": false,
+     "min_to_kickoff": 57
+    },
+    {
+     "at": "2026-12-04T19:03:32Z",
+     "filled": true,
+     "min_to_kickoff": 26
+    },
+    {
+     "at": "2026-12-04T19:37:14Z",
+     "filled": true,
+     "min_to_kickoff": -8
+    }
+   ],
+   "home": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "3-4-1-2",
+    "coach": "Tim Sills",
+    "team_logo": "https://imgs.ysscores.com/teams/128/4591744075510.png",
+    "starters": [
+     {
+      "name": "بلين",
+      "name_latin": "Cameron Plain",
+      "slug": "Cameron-Plain",
+      "number": "1",
+      "image": "https://imgs.ysscores.com/player/64/17940771077601.png"
+     },
+     {
+      "name": "ووكر",
+      "name_latin": "Billy Walker",
+      "slug": "Billy-Walker",
+      "number": "4",
+      "image": "https://imgs.ysscores.com/player/64/17941490284943.png"
+     },
+     {
+      "name": "رايت",
+      "name_latin": "Harvey Wright",
+      "slug": "Harvey-Wright",
+      "number": "19",
+      "image": "https://imgs.ysscores.com/player/64/17941490362950.png"
+     },
+     {
+      "name": "إدموندسون",
+      "name_latin": "Tyler Edmondson",
+      "slug": "Tyler-Edmondson",
+      "number": "6",
+      "image": "https://imgs.ysscores.com/player/64/17940771191608.png"
+     },
+     {
+      "name": "وودينغ",
+      "name_latin": "Charlie Wooding",
+      "slug": "Charlie-Wooding",
+      "number": "17",
+      "image": "https://imgs.ysscores.com/player/64/17941490403043.png"
+     },
+     {
+      "name": "يانغ",
+      "name_latin": "Seung-Woo Yang",
+      "slug": "Seung-Woo-Yang",
+      "number": "14",
+      "image": "https://imgs.ysscores.com/player/64/17941490284634.png"
+     },
+     {
+      "name": "سوليفان",
+      "name_latin": "Cameron Sullivan",
+      "slug": "Cameron-Sullivan",
+      "number": "3",
+      "image": "https://imgs.ysscores.com/player/64/17941491387753.png"
+     },
+     {
+      "name": "كارمايكل",
+      "name_latin": "Josh Carmichael",
+      "slug": "Josh-Carmichael",
+      "number": "20",
+      "image": "https://imgs.ysscores.com/player/64/17940771154052.png"
+     },
+     {
+      "name": "مان",
+      "name_latin": "Cameron Munn",
+      "slug": "Cameron-Munn",
+      "number": "10",
+      "image": "https://imgs.ysscores.com/player/64/17941491383204.png"
+     },
+     {
+      "name": "دياز",
+      "name_latin": "Ángel Díaz",
+      "slug": "Ángel-Díaz",
+      "number": "22",
+      "image": "https://imgs.ysscores.com/player/64/17940771187467.png"
+     },
+     {
+      "name": "سميث",
+      "name_latin": "Joe Smith",
+      "slug": "Joe-Smith",
+      "number": "18",
+      "image": "https://imgs.ysscores.com/player/64/17941491138253.png"
+     }
+    ]
+   },
+   "away": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "3-4-2-1",
+    "coach": "Michael Duff",
+    "team_logo": "https://imgs.ysscores.com/teams/128/2951690370527.png",
+    "starters": [
+     {
+      "name": "ماكراكين",
+      "name_latin": "Jon McCracken",
+      "slug": "Jon-McCracken",
+      "number": "21",
+      "image": "https://imgs.ysscores.com/player/64/4651695429762.png"
+     },
+     {
+      "name": "برات",
+      "name_latin": "George Pratt",
+      "slug": "George-Pratt",
+      "number": "16",
+      "image": "https://imgs.ysscores.com/player/64/17871710351655.png"
+     },
+     {
+      "name": "بنينجتون",
+      "name_latin": "Matthew Pennington",
+      "slug": "Matthew-Pennington",
+      "number": "28",
+      "image": "https://imgs.ysscores.com/player/64/4861719585836.png"
+     },
+     {
+      "name": "جيليسبي",
+      "name_latin": "Macaulay Gillesphey",
+      "slug": "Macaulay-Gillesphey",
+      "number": "5",
+      "image": "https://imgs.ysscores.com/player/64/4531716643356.png"
+     },
+     {
+      "name": "توراي",
+      "name_latin": "Ibou Touray",
+      "slug": "Ibou-Touray",
+      "number": "3",
+      "image": "https://imgs.ysscores.com/player/64/6271705270608.png"
+     },
+     {
+      "name": "همفريز",
+      "name_latin": "Stephen Humphrys",
+      "slug": "Stephen-Humphrys",
+      "number": "11",
+      "image": "https://imgs.ysscores.com/player/64/4001720901960.png"
+     },
+     {
+      "name": "نيوفيل",
+      "name_latin": "Josh Neufville",
+      "slug": "Josh-Neufville",
+      "number": "7",
+      "image": "https://imgs.ysscores.com/player/64/7181719565169.png"
+     },
+     {
+      "name": "كونولي",
+      "name_latin": "Callum Connolly",
+      "slug": "Callum-Connolly",
+      "number": "6",
+      "image": "https://imgs.ysscores.com/player/64/9141719585809.png"
+     },
+     {
+      "name": "فيليبس",
+      "name_latin": "Adam Phillips",
+      "slug": "Adam-Phillips",
+      "number": "8",
+      "image": "https://imgs.ysscores.com/player/64/2271721761140.png"
+     },
+     {
+      "name": "سوان",
+      "name_latin": "Will Swan",
+      "slug": "Will-Swan",
+      "number": "24",
+      "image": "https://imgs.ysscores.com/player/64/3491695686137.png"
+     },
+     {
+      "name": "بيسلي",
+      "name_latin": "Jake Beesley",
+      "slug": "Jake-Beesley",
+      "number": "9",
+      "image": "https://imgs.ysscores.com/player/64/3381695845396.png"
+     }
+    ]
+   }
+  },
+  {
+   "id": "5749771",
+   "lineup_status": "confirmed",
+   "lineup_status_ar": "التشكيل مؤكد",
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-04T19:45:00Z",
+   "home_name": "بولونيا",
+   "away_name": "روما",
+   "lineup_type": "confirmed",
+   "fotmob_lineup_type": "standard",
+   "fetched_at": "2026-12-04T19:37:14Z",
+   "checks": [
+    {
+     "at": "2026-12-03T21:05:55Z",
+     "filled": false,
+     "min_to_kickoff": 1359
+    },
+    {
+     "at": "2026-12-03T21:07:56Z",
+     "filled": false,
+     "min_to_kickoff": 1357
+    },
+    {
+     "at": "2026-12-03T21:36:26Z",
+     "filled": false,
+     "min_to_kickoff": 1328
+    },
+    {
+     "at": "2026-12-03T22:38:06Z",
+     "filled": false,
+     "min_to_kickoff": 1266
+    },
+    {
+     "at": "2026-12-03T23:38:52Z",
+     "filled": false,
+     "min_to_kickoff": 1206
+    },
+    {
+     "at": "2026-12-03T23:54:45Z",
+     "filled": false,
+     "min_to_kickoff": 1190
+    },
+    {
+     "at": "2026-12-04T00:10:08Z",
+     "filled": false,
+     "min_to_kickoff": 1174
+    },
+    {
+     "at": "2026-12-04T01:11:21Z",
+     "filled": false,
+     "min_to_kickoff": 1113
+    },
+    {
+     "at": "2026-12-04T01:41:54Z",
+     "filled": false,
+     "min_to_kickoff": 1083
+    },
+    {
+     "at": "2026-12-04T02:13:01Z",
+     "filled": false,
+     "min_to_kickoff": 1051
+    },
+    {
+     "at": "2026-12-04T03:13:57Z",
+     "filled": false,
+     "min_to_kickoff": 991
+    },
+    {
+     "at": "2026-12-04T03:44:28Z",
+     "filled": false,
+     "min_to_kickoff": 960
+    },
+    {
+     "at": "2026-12-04T04:15:03Z",
+     "filled": false,
+     "min_to_kickoff": 929
+    },
+    {
+     "at": "2026-12-04T04:45:36Z",
+     "filled": false,
+     "min_to_kickoff": 899
+    },
+    {
+     "at": "2026-12-04T05:16:26Z",
+     "filled": false,
+     "min_to_kickoff": 868
+    },
+    {
+     "at": "2026-12-04T06:48:06Z",
+     "filled": false,
+     "min_to_kickoff": 776
+    },
+    {
+     "at": "2026-12-04T07:18:55Z",
+     "filled": false,
+     "min_to_kickoff": 746
+    },
+    {
+     "at": "2026-12-04T07:49:30Z",
+     "filled": false,
+     "min_to_kickoff": 715
+    },
+    {
+     "at": "2026-12-04T08:20:43Z",
+     "filled": false,
+     "min_to_kickoff": 684
+    },
+    {
+     "at": "2026-12-04T08:50:40Z",
+     "filled": false,
+     "min_to_kickoff": 654
+    },
+    {
+     "at": "2026-12-04T10:22:33Z",
+     "filled": false,
+     "min_to_kickoff": 562
+    },
+    {
+     "at": "2026-12-04T10:53:07Z",
+     "filled": false,
+     "min_to_kickoff": 531
+    },
+    {
+     "at": "2026-12-04T11:23:45Z",
+     "filled": false,
+     "min_to_kickoff": 501
+    },
+    {
+     "at": "2026-12-04T11:55:22Z",
+     "filled": false,
+     "min_to_kickoff": 469
+    },
+    {
+     "at": "2026-12-04T12:13:12Z",
+     "filled": false,
+     "min_to_kickoff": 451
+    },
+    {
+     "at": "2026-12-04T12:25:16Z",
+     "filled": false,
+     "min_to_kickoff": 439
+    },
+    {
+     "at": "2026-12-04T12:56:42Z",
+     "filled": false,
+     "min_to_kickoff": 408
+    },
+    {
+     "at": "2026-12-04T13:26:51Z",
+     "filled": false,
+     "min_to_kickoff": 378
+    },
+    {
+     "at": "2026-12-04T13:57:02Z",
+     "filled": false,
+     "min_to_kickoff": 347
+    },
+    {
+     "at": "2026-12-04T14:58:58Z",
+     "filled": false,
+     "min_to_kickoff": 286
+    },
+    {
+     "at": "2026-12-04T15:01:02Z",
+     "filled": false,
+     "min_to_kickoff": 283
+    },
+    {
+     "at": "2026-12-04T15:28:59Z",
+     "filled": false,
+     "min_to_kickoff": 256
+    },
+    {
+     "at": "2026-12-04T16:01:06Z",
+     "filled": false,
+     "min_to_kickoff": 223
+    },
+    {
+     "at": "2026-12-04T16:31:08Z",
+     "filled": false,
+     "min_to_kickoff": 193
+    },
+    {
+     "at": "2026-12-04T17:01:53Z",
+     "filled": false,
+     "min_to_kickoff": 163
+    },
+    {
+     "at": "2026-12-04T17:34:22Z",
+     "filled": false,
+     "min_to_kickoff": 130
+    },
+    {
+     "at": "2026-12-04T18:06:19Z",
+     "filled": false,
+     "min_to_kickoff": 98
+    },
+    {
+     "at": "2026-12-04T18:32:26Z",
+     "filled": false,
+     "min_to_kickoff": 72
+    },
+    {
+     "at": "2026-12-04T19:03:32Z",
+     "filled": true,
+     "min_to_kickoff": 41
+    },
+    {
+     "at": "2026-12-04T19:37:14Z",
+     "filled": true,
+     "min_to_kickoff": 7
+    }
+   ],
+   "home": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "3-4-3",
+    "coach": "Raffaele Palladino",
+    "team_logo": "https://imgs.ysscores.com/teams/128/4281690283003.png",
+    "starters": [
+     {
+      "name": "سكوروبسكي",
+      "name_latin": "Lukasz Skorupski",
+      "slug": "Lukasz-Skorupski",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/2221690761454.png"
+     },
+     {
+      "name": "دارميان",
+      "name_latin": "Matteo Darmian",
+      "slug": "Matteo-Darmian",
+      "number": "36",
+      "image": "https://imgs.ysscores.com/player/64/9101690283197.png"
+     },
+     {
+      "name": "كاسال",
+      "name_latin": "Nicolò Casale",
+      "slug": "Nicolò-Casale",
+      "number": "16",
+      "image": "https://imgs.ysscores.com/player/64/5291690283163.png"
+     },
+     {
+      "name": "ثيت",
+      "name_latin": "Arthur Theate",
+      "slug": "Arthur-Theate",
+      "number": "3",
+      "image": "https://imgs.ysscores.com/player/64/17836956195631.png"
+     },
+     {
+      "name": "زورتيا",
+      "name_latin": "Nadir Zortea",
+      "slug": "Nadir-Zortea",
+      "number": "20",
+      "image": "https://imgs.ysscores.com/player/64/4631690283111.png"
+     },
+     {
+      "name": "الحسن",
+      "name_latin": "Rahim Alhassane",
+      "slug": "Rahim-Alhassane",
+      "number": "23",
+      "image": "https://imgs.ysscores.com/player/64/3211720025166.png"
+     },
+     {
+      "name": "بوبيجا",
+      "name_latin": "Tommaso Pobega",
+      "slug": "Tommaso-Pobega",
+      "number": "4",
+      "image": "https://imgs.ysscores.com/player/64/9281690643008.png"
+     },
+     {
+      "name": "فيرغسون",
+      "name_latin": "Lewis Ferguson",
+      "slug": "Lewis-Ferguson",
+      "number": "19",
+      "image": "https://imgs.ysscores.com/player/64/17888684737053.png"
+     },
+     {
+      "name": "أورسوليني",
+      "name_latin": "Riccardo Orsolini",
+      "slug": "Riccardo-Orsolini",
+      "number": "7",
+      "image": "https://imgs.ysscores.com/player/64/9311690283235.png"
+     },
+     {
+      "name": "أودجارد",
+      "name_latin": "Jens Odgaard",
+      "slug": "Jens-Odgaard",
+      "number": "21",
+      "image": "https://imgs.ysscores.com/player/64/17888685302896.png"
+     },
+     {
+      "name": "كامبياغي",
+      "name_latin": "Nicolò Cambiaghi",
+      "slug": "Nicolò-Cambiaghi",
+      "number": "28",
+      "image": "https://imgs.ysscores.com/player/64/17888684513900.png"
+     }
+    ]
+   },
+   "away": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "3-4-2-1",
+    "coach": "Gian Piero Gasperini",
+    "team_logo": "https://imgs.ysscores.com/teams/128/17722024059541.png",
+    "starters": [
+     {
+      "name": "سفيلار",
+      "name_latin": "Mile Svilar",
+      "slug": "Mile-Svilar",
+      "number": "99",
+      "image": "https://imgs.ysscores.com/player/64/17888656277012.png"
+     },
+     {
+      "name": "مانشيني",
+      "name_latin": "Gianluca Mancini",
+      "slug": "Gianluca-Mancini",
+      "number": "23",
+      "image": "https://imgs.ysscores.com/player/64/17888656163463.png"
+     },
+     {
+      "name": "باليردي",
+      "name_latin": "Leonardo Balerdi",
+      "slug": "Leonardo-Balerdi",
+      "number": "26",
+      "image": "https://imgs.ysscores.com/player/64/17888656813229.png"
+     },
+     {
+      "name": "كوليراكيس",
+      "name_latin": "Konstantinos Koulierakis",
+      "slug": "Konstantinos-Koulierakis",
+      "number": "3",
+      "image": "https://imgs.ysscores.com/player/64/17888658407140.png"
+     },
+     {
+      "name": "كريستانتي",
+      "name_latin": "Bryan Cristante",
+      "slug": "Bryan-Cristante",
+      "number": "4",
+      "image": "https://imgs.ysscores.com/player/64/7041690283212.png"
+     },
+     {
+      "name": "مولينا",
+      "name_latin": "Nahuel Molina",
+      "slug": "Nahuel-Molina",
+      "number": "20",
+      "image": "https://imgs.ysscores.com/player/64/17888655718418.png"
+     },
+     {
+      "name": "دي رون",
+      "name_latin": "Marten de Roon",
+      "slug": "Marten-de-Roon",
+      "number": "15",
+      "image": "https://imgs.ysscores.com/player/64/17818736234338.png"
+     },
+     {
+      "name": "ويسلي",
+      "name_latin": "Wesley",
+      "slug": "Wesley",
+      "number": "43",
+      "image": "https://imgs.ysscores.com/player/64/17807786569813.png"
+     },
+     {
+      "name": "ديبالا",
+      "name_latin": "Paulo Dybala",
+      "slug": "Paulo-Dybala",
+      "number": "21",
+      "image": "https://imgs.ysscores.com/player/64/371690710247.png"
+     },
+     {
+      "name": "مورا",
+      "name_latin": "Rodrigo Mora",
+      "slug": "Rodrigo-Mora",
+      "number": "86",
+      "image": "https://imgs.ysscores.com/player/64/7681722685383.png"
+     },
+     {
+      "name": "كاسترو",
+      "name_latin": "Santiago Castro",
+      "slug": "Santiago-Castro",
+      "number": "9",
+      "image": "https://imgs.ysscores.com/player/64/17888658265996.png"
+     }
+    ]
+   }
+  },
+  {
+   "id": "5803016",
+   "lineup_status": "confirmed",
+   "lineup_status_ar": "التشكيل مؤكد",
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-04T19:45:00Z",
+   "home_name": "تولوز",
+   "away_name": "باريس",
+   "lineup_type": "confirmed",
+   "fotmob_lineup_type": "standard",
+   "fetched_at": "2026-12-04T19:37:14Z",
+   "checks": [
+    {
+     "at": "2026-12-03T21:05:55Z",
+     "filled": false,
+     "min_to_kickoff": 1359
+    },
+    {
+     "at": "2026-12-03T21:07:56Z",
+     "filled": false,
+     "min_to_kickoff": 1357
+    },
+    {
+     "at": "2026-12-03T21:36:26Z",
+     "filled": false,
+     "min_to_kickoff": 1328
+    },
+    {
+     "at": "2026-12-03T22:38:06Z",
+     "filled": false,
+     "min_to_kickoff": 1266
+    },
+    {
+     "at": "2026-12-03T23:38:52Z",
+     "filled": false,
+     "min_to_kickoff": 1206
+    },
+    {
+     "at": "2026-12-03T23:54:45Z",
+     "filled": false,
+     "min_to_kickoff": 1190
+    },
+    {
+     "at": "2026-12-04T00:10:08Z",
+     "filled": false,
+     "min_to_kickoff": 1174
+    },
+    {
+     "at": "2026-12-04T01:11:21Z",
+     "filled": false,
+     "min_to_kickoff": 1113
+    },
+    {
+     "at": "2026-12-04T01:41:54Z",
+     "filled": false,
+     "min_to_kickoff": 1083
+    },
+    {
+     "at": "2026-12-04T02:13:01Z",
+     "filled": false,
+     "min_to_kickoff": 1051
+    },
+    {
+     "at": "2026-12-04T03:13:57Z",
+     "filled": false,
+     "min_to_kickoff": 991
+    },
+    {
+     "at": "2026-12-04T03:44:28Z",
+     "filled": false,
+     "min_to_kickoff": 960
+    },
+    {
+     "at": "2026-12-04T04:15:03Z",
+     "filled": false,
+     "min_to_kickoff": 929
+    },
+    {
+     "at": "2026-12-04T04:45:36Z",
+     "filled": false,
+     "min_to_kickoff": 899
+    },
+    {
+     "at": "2026-12-04T05:16:26Z",
+     "filled": false,
+     "min_to_kickoff": 868
+    },
+    {
+     "at": "2026-12-04T06:48:06Z",
+     "filled": false,
+     "min_to_kickoff": 776
+    },
+    {
+     "at": "2026-12-04T07:18:55Z",
+     "filled": false,
+     "min_to_kickoff": 746
+    },
+    {
+     "at": "2026-12-04T07:49:30Z",
+     "filled": false,
+     "min_to_kickoff": 715
+    },
+    {
+     "at": "2026-12-04T08:20:43Z",
+     "filled": false,
+     "min_to_kickoff": 684
+    },
+    {
+     "at": "2026-12-04T08:50:40Z",
+     "filled": false,
+     "min_to_kickoff": 654
+    },
+    {
+     "at": "2026-12-04T10:22:33Z",
+     "filled": false,
+     "min_to_kickoff": 562
+    },
+    {
+     "at": "2026-12-04T10:53:07Z",
+     "filled": false,
+     "min_to_kickoff": 531
+    },
+    {
+     "at": "2026-12-04T11:23:45Z",
+     "filled": false,
+     "min_to_kickoff": 501
+    },
+    {
+     "at": "2026-12-04T11:55:22Z",
+     "filled": false,
+     "min_to_kickoff": 469
+    },
+    {
+     "at": "2026-12-04T12:13:12Z",
+     "filled": false,
+     "min_to_kickoff": 451
+    },
+    {
+     "at": "2026-12-04T12:25:16Z",
+     "filled": false,
+     "min_to_kickoff": 439
+    },
+    {
+     "at": "2026-12-04T12:56:42Z",
+     "filled": false,
+     "min_to_kickoff": 408
+    },
+    {
+     "at": "2026-12-04T13:26:51Z",
+     "filled": false,
+     "min_to_kickoff": 378
+    },
+    {
+     "at": "2026-12-04T13:57:02Z",
+     "filled": false,
+     "min_to_kickoff": 347
+    },
+    {
+     "at": "2026-12-04T14:58:58Z",
+     "filled": false,
+     "min_to_kickoff": 286
+    },
+    {
+     "at": "2026-12-04T15:01:02Z",
+     "filled": false,
+     "min_to_kickoff": 283
+    },
+    {
+     "at": "2026-12-04T15:28:59Z",
+     "filled": false,
+     "min_to_kickoff": 256
+    },
+    {
+     "at": "2026-12-04T16:01:06Z",
+     "filled": false,
+     "min_to_kickoff": 223
+    },
+    {
+     "at": "2026-12-04T16:31:08Z",
+     "filled": false,
+     "min_to_kickoff": 193
+    },
+    {
+     "at": "2026-12-04T17:01:53Z",
+     "filled": false,
+     "min_to_kickoff": 163
+    },
+    {
+     "at": "2026-12-04T17:34:22Z",
+     "filled": false,
+     "min_to_kickoff": 130
+    },
+    {
+     "at": "2026-12-04T18:06:19Z",
+     "filled": false,
+     "min_to_kickoff": 98
+    },
+    {
+     "at": "2026-12-04T18:32:26Z",
+     "filled": false,
+     "min_to_kickoff": 72
+    },
+    {
+     "at": "2026-12-04T19:03:32Z",
+     "filled": true,
+     "min_to_kickoff": 41
+    },
+    {
+     "at": "2026-12-04T19:37:14Z",
+     "filled": true,
+     "min_to_kickoff": 7
+    }
+   ],
+   "home": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "4-4-2",
+    "coach": "Jens Berthel Askou",
+    "team_logo": "https://imgs.ysscores.com/teams/128/5161690287967.png",
+    "starters": [
+     {
+      "name": "ريستس",
+      "name_latin": "Guillaume Restes",
+      "slug": "Guillaume-Restes",
+      "number": "16",
+      "image": "https://imgs.ysscores.com/player/64/17885264293631.png"
+     },
+     {
+      "name": "تابيه",
+      "name_latin": "Christ Tapé",
+      "slug": "Christ-Tapé",
+      "number": "12",
+      "image": "https://imgs.ysscores.com/player/64/17885267541819.png"
+     },
+     {
+      "name": "كومباسا",
+      "name_latin": "Seny Koumbassa",
+      "slug": "Seny-Koumbassa",
+      "number": "5",
+      "image": "https://imgs.ysscores.com/player/64/17885266023927.png"
+     },
+     {
+      "name": "مكينزي",
+      "name_latin": "Mark McKenzie",
+      "slug": "Mark-McKenzie",
+      "number": "3",
+      "image": "https://imgs.ysscores.com/player/64/8661690820139.png"
+     },
+     {
+      "name": "ديالو",
+      "name_latin": "Ismaïl Diallo",
+      "slug": "Ismaïl-Diallo",
+      "number": "94",
+      "image": "https://imgs.ysscores.com/player/64/17871739273063.png"
+     },
+     {
+      "name": "أوبونغ",
+      "name_latin": "Sion Oppong",
+      "slug": "Sion-Oppong",
+      "number": "11",
+      "image": "https://imgs.ysscores.com/player/64/17885267008524.png"
+     },
+     {
+      "name": "كاسيرس",
+      "name_latin": "Cristian Cásseres Jr.",
+      "slug": "Cristian-Cásseres-Jr.",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17885263664684.png"
+     },
+     {
+      "name": "سيجور",
+      "name_latin": "Niko Sigur",
+      "slug": "Niko-Sigur",
+      "number": "14",
+      "image": "https://imgs.ysscores.com/player/64/17885265589364.png"
+     },
+     {
+      "name": "يورجنسن",
+      "name_latin": "Thomas Jørgensen",
+      "slug": "Thomas-Jørgensen",
+      "number": "8",
+      "image": "https://imgs.ysscores.com/player/64/17885264872603.png"
+     },
+     {
+      "name": "تينجستيد",
+      "name_latin": "Casper Tengstedt",
+      "slug": "Casper-Tengstedt",
+      "number": "20",
+      "image": "https://imgs.ysscores.com/player/64/4251690384537.png"
+     },
+     {
+      "name": "راسل-رو",
+      "name_latin": "Jacen Russell-Rowe",
+      "slug": "Jacen-Russell-Rowe",
+      "number": "13",
+      "image": "https://imgs.ysscores.com/player/64/17885264186989.png"
+     }
+    ]
+   },
+   "away": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "4-2-3-1",
+    "coach": "Luis Enrique",
+    "team_logo": "https://imgs.ysscores.com/teams/128/4461690287785.png",
+    "starters": [
+     {
+      "name": "سافونوف",
+      "name_latin": "Matvey Safonov",
+      "slug": "Matvey-Safonov",
+      "number": "39",
+      "image": "https://imgs.ysscores.com/player/64/17885233884987.png"
+     },
+     {
+      "name": "مينديز",
+      "name_latin": "Nuno Mendes",
+      "slug": "Nuno-Mendes",
+      "number": "25",
+      "image": "https://imgs.ysscores.com/player/64/17885232674140.png"
+     },
+     {
+      "name": "زبارني",
+      "name_latin": "Ilya Zabarnyi",
+      "slug": "Ilya-Zabarnyi",
+      "number": "6",
+      "image": "https://imgs.ysscores.com/player/64/461690224814.png"
+     },
+     {
+      "name": "ماركينيوس",
+      "name_latin": "Marquinhos",
+      "slug": "Marquinhos",
+      "number": "5",
+      "image": "https://imgs.ysscores.com/player/64/17899281871324.png"
+     },
+     {
+      "name": "زاير إيمري",
+      "name_latin": "Warren Zaïre-Emery",
+      "slug": "Warren-Zaïre-Emery",
+      "number": "33",
+      "image": "https://imgs.ysscores.com/player/64/17885233087720.png"
+     },
+     {
+      "name": "فيتينيا",
+      "name_latin": "Vitinha",
+      "slug": "Vitinha",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17810427246653.png"
+     },
+     {
+      "name": "نيفيز",
+      "name_latin": "João Neves",
+      "slug": "João-Neves",
+      "number": "87",
+      "image": "https://imgs.ysscores.com/player/64/17885233507386.png"
+     },
+     {
+      "name": "غوتس",
+      "name_latin": "Mika Godts",
+      "slug": "Mika-Godts",
+      "number": "22",
+      "image": "https://imgs.ysscores.com/player/64/17885233745096.png"
+     },
+     {
+      "name": "مايولو",
+      "name_latin": "Senny Mayulu",
+      "slug": "Senny-Mayulu",
+      "number": "24",
+      "image": "https://imgs.ysscores.com/player/64/17885234078081.png"
+     },
+     {
+      "name": "ديمبيلي",
+      "name_latin": "Ousmane Dembélé",
+      "slug": "Ousmane-Dembélé",
+      "number": "10",
+      "image": "https://imgs.ysscores.com/player/64/17810463319666.png"
+     },
+     {
+      "name": "توريس",
+      "name_latin": "Ferran Torres",
+      "slug": "Ferran-Torres",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/17875161743982.png"
+     }
+    ]
+   }
+  },
+  {
+   "id": "6615135",
+   "lineup_status": "confirmed",
+   "lineup_status_ar": "التشكيل مؤكد",
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-04T19:45:00Z",
+   "home_name": "ويكومب",
+   "away_name": "إم كي دونز",
+   "lineup_type": "confirmed",
+   "fotmob_lineup_type": "standard",
+   "fetched_at": "2026-12-04T19:37:14Z",
+   "checks": [
+    {
+     "at": "2026-12-03T21:05:55Z",
+     "filled": false,
+     "min_to_kickoff": 1359
+    },
+    {
+     "at": "2026-12-03T21:07:56Z",
+     "filled": false,
+     "min_to_kickoff": 1357
+    },
+    {
+     "at": "2026-12-03T21:36:26Z",
+     "filled": false,
+     "min_to_kickoff": 1328
+    },
+    {
+     "at": "2026-12-03T22:38:06Z",
+     "filled": false,
+     "min_to_kickoff": 1266
+    },
+    {
+     "at": "2026-12-03T23:38:52Z",
+     "filled": false,
+     "min_to_kickoff": 1206
+    },
+    {
+     "at": "2026-12-03T23:54:45Z",
+     "filled": false,
+     "min_to_kickoff": 1190
+    },
+    {
+     "at": "2026-12-04T00:10:08Z",
+     "filled": false,
+     "min_to_kickoff": 1174
+    },
+    {
+     "at": "2026-12-04T01:11:21Z",
+     "filled": false,
+     "min_to_kickoff": 1113
+    },
+    {
+     "at": "2026-12-04T01:41:54Z",
+     "filled": false,
+     "min_to_kickoff": 1083
+    },
+    {
+     "at": "2026-12-04T02:13:01Z",
+     "filled": false,
+     "min_to_kickoff": 1051
+    },
+    {
+     "at": "2026-12-04T03:13:57Z",
+     "filled": false,
+     "min_to_kickoff": 991
+    },
+    {
+     "at": "2026-12-04T03:44:28Z",
+     "filled": false,
+     "min_to_kickoff": 960
+    },
+    {
+     "at": "2026-12-04T04:15:03Z",
+     "filled": false,
+     "min_to_kickoff": 929
+    },
+    {
+     "at": "2026-12-04T04:45:36Z",
+     "filled": false,
+     "min_to_kickoff": 899
+    },
+    {
+     "at": "2026-12-04T05:16:26Z",
+     "filled": false,
+     "min_to_kickoff": 868
+    },
+    {
+     "at": "2026-12-04T06:48:06Z",
+     "filled": false,
+     "min_to_kickoff": 776
+    },
+    {
+     "at": "2026-12-04T07:18:55Z",
+     "filled": false,
+     "min_to_kickoff": 746
+    },
+    {
+     "at": "2026-12-04T07:49:30Z",
+     "filled": false,
+     "min_to_kickoff": 715
+    },
+    {
+     "at": "2026-12-04T08:20:43Z",
+     "filled": false,
+     "min_to_kickoff": 684
+    },
+    {
+     "at": "2026-12-04T08:50:40Z",
+     "filled": false,
+     "min_to_kickoff": 654
+    },
+    {
+     "at": "2026-12-04T10:22:33Z",
+     "filled": false,
+     "min_to_kickoff": 562
+    },
+    {
+     "at": "2026-12-04T10:53:07Z",
+     "filled": false,
+     "min_to_kickoff": 531
+    },
+    {
+     "at": "2026-12-04T11:23:45Z",
+     "filled": false,
+     "min_to_kickoff": 501
+    },
+    {
+     "at": "2026-12-04T11:55:22Z",
+     "filled": false,
+     "min_to_kickoff": 469
+    },
+    {
+     "at": "2026-12-04T12:13:12Z",
+     "filled": false,
+     "min_to_kickoff": 451
+    },
+    {
+     "at": "2026-12-04T12:25:16Z",
+     "filled": false,
+     "min_to_kickoff": 439
+    },
+    {
+     "at": "2026-12-04T12:56:42Z",
+     "filled": false,
+     "min_to_kickoff": 408
+    },
+    {
+     "at": "2026-12-04T13:26:51Z",
+     "filled": false,
+     "min_to_kickoff": 378
+    },
+    {
+     "at": "2026-12-04T13:57:02Z",
+     "filled": false,
+     "min_to_kickoff": 347
+    },
+    {
+     "at": "2026-12-04T14:58:58Z",
+     "filled": false,
+     "min_to_kickoff": 286
+    },
+    {
+     "at": "2026-12-04T15:01:02Z",
+     "filled": false,
+     "min_to_kickoff": 283
+    },
+    {
+     "at": "2026-12-04T15:28:59Z",
+     "filled": false,
+     "min_to_kickoff": 256
+    },
+    {
+     "at": "2026-12-04T16:01:06Z",
+     "filled": false,
+     "min_to_kickoff": 223
+    },
+    {
+     "at": "2026-12-04T16:31:08Z",
+     "filled": false,
+     "min_to_kickoff": 193
+    },
+    {
+     "at": "2026-12-04T17:01:53Z",
+     "filled": false,
+     "min_to_kickoff": 163
+    },
+    {
+     "at": "2026-12-04T17:34:22Z",
+     "filled": false,
+     "min_to_kickoff": 130
+    },
+    {
+     "at": "2026-12-04T18:06:19Z",
+     "filled": false,
+     "min_to_kickoff": 98
+    },
+    {
+     "at": "2026-12-04T18:32:26Z",
+     "filled": false,
+     "min_to_kickoff": 72
+    },
+    {
+     "at": "2026-12-04T19:03:32Z",
+     "filled": true,
+     "min_to_kickoff": 41
+    },
+    {
+     "at": "2026-12-04T19:37:14Z",
+     "filled": true,
+     "min_to_kickoff": 7
+    }
+   ],
+   "home": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "4-2-3-1",
+    "coach": "Tom Hounsell",
+    "team_logo": "https://imgs.ysscores.com/teams/128/17963344277088.png",
+    "starters": [
+     {
+      "name": "كونور",
+      "name_latin": "Conor Hazard",
+      "slug": "Conor-Hazard",
+      "number": "23",
+      "image": "https://imgs.ysscores.com/player/64/8881697241392.png"
+     },
+     {
+      "name": "هارفي",
+      "name_latin": "Daniel Harvie",
+      "slug": "Daniel-Harvie",
+      "number": "3",
+      "image": "https://imgs.ysscores.com/player/64/5961723573393.png"
+     },
+     {
+      "name": "هاجلسكاير",
+      "name_latin": "Anders Hagelskjær",
+      "slug": "Anders-Hagelskjær",
+      "number": "45",
+      "image": "https://imgs.ysscores.com/player/64/5311695298528.png"
+     },
+     {
+      "name": "كيسي",
+      "name_latin": "Dan Casey",
+      "slug": "Dan-Casey",
+      "number": "17",
+      "image": "https://imgs.ysscores.com/player/64/9991722985938.png"
+     },
+     {
+      "name": "باركر",
+      "name_latin": "Sam Parker",
+      "slug": "Sam-Parker",
+      "number": "22",
+      "image": "https://imgs.ysscores.com/player/64/411716628078.png"
+     },
+     {
+      "name": "ليهي",
+      "name_latin": "Luke Leahy",
+      "slug": "Luke-Leahy",
+      "number": "10",
+      "image": "https://imgs.ysscores.com/player/64/5001719566415.png"
+     },
+     {
+      "name": "هندرسون",
+      "name_latin": "Ewan Henderson",
+      "slug": "Ewan-Henderson",
+      "number": "20",
+      "image": "https://imgs.ysscores.com/player/64/7811721680377.png"
+     },
+     {
+      "name": "مولينز",
+      "name_latin": "Jamie Mullins",
+      "slug": "Jamie-Mullins",
+      "number": "21",
+      "image": "https://imgs.ysscores.com/player/64/361753524395.png"
+     },
+     {
+      "name": "مذرسيل",
+      "name_latin": "Malik Mothersille",
+      "slug": "Malik-Mothersille",
+      "number": "29",
+      "image": "https://imgs.ysscores.com/player/64/6771721462206.png"
+     },
+     {
+      "name": "توماس",
+      "name_latin": "Silko Thomas",
+      "slug": "Silko-Thomas",
+      "number": "11",
+      "image": "https://imgs.ysscores.com/player/64/6791716616317.png"
+     },
+     {
+      "name": "تيزجيل",
+      "name_latin": "Emre Tezgel",
+      "slug": "Emre-Tezgel",
+      "number": "19",
+      "image": "https://imgs.ysscores.com/player/64/1031720725793.png"
+     }
+    ]
+   },
+   "away": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "3-1-4-2",
+    "coach": "Paul Warne",
+    "team_logo": "https://imgs.ysscores.com/teams/128/17963324386400.png",
+    "starters": [
+     {
+      "name": "ستايسي",
+      "name_latin": "Sebastian Stacey",
+      "slug": "Sebastian-Stacey",
+      "number": "51",
+      "image": "https://imgs.ysscores.com/player/64/17862093493350.png"
+     },
+     {
+      "name": "كامبل",
+      "name_latin": "Elijah Campbell",
+      "slug": "Elijah-Campbell",
+      "number": "20",
+      "image": "https://imgs.ysscores.com/player/64/6371721374945.png"
+     },
+     {
+      "name": "ساندرز",
+      "name_latin": "Jack Sanders",
+      "slug": "Jack-Sanders",
+      "number": "32",
+      "image": "https://imgs.ysscores.com/player/64/5701722982867.png"
+     },
+     {
+      "name": "نيلسون",
+      "name_latin": "Curtis Nelson",
+      "slug": "Curtis-Nelson",
+      "number": "35",
+      "image": "https://imgs.ysscores.com/player/64/2671721669269.png"
+     },
+     {
+      "name": "وينتل",
+      "name_latin": "Ryan Wintle",
+      "slug": "Ryan-Wintle",
+      "number": "24",
+      "image": "https://imgs.ysscores.com/player/64/7361695598416.png"
+     },
+     {
+      "name": "برامول",
+      "name_latin": "Cohen Bramall",
+      "slug": "Cohen-Bramall",
+      "number": "15",
+      "image": "https://imgs.ysscores.com/player/64/3021695432324.png"
+     },
+     {
+      "name": "جونز",
+      "name_latin": "Gethin Jones",
+      "slug": "Gethin-Jones",
+      "number": "2",
+      "image": "https://imgs.ysscores.com/player/64/2711705149958.png"
+     },
+     {
+      "name": "فوله",
+      "name_latin": "Ibrahim Fullah",
+      "slug": "Ibrahim-Fullah",
+      "number": "22",
+      "image": "https://imgs.ysscores.com/player/64/17871575814916.png"
+     },
+     {
+      "name": "بارلازر",
+      "name_latin": "Dan Barlaser",
+      "slug": "Dan-Barlaser",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/8311695411816.png"
+     },
+     {
+      "name": "وايلز",
+      "name_latin": "Ben Wiles",
+      "slug": "Ben-Wiles",
+      "number": "26",
+      "image": "https://imgs.ysscores.com/player/64/2421695609849.png"
+     },
+     {
+      "name": "كولينز",
+      "name_latin": "Aaron Collins",
+      "slug": "Aaron-Collins",
+      "number": "10",
+      "image": "https://imgs.ysscores.com/player/64/9771720821589.png"
+     }
+    ]
+   }
+  },
+  {
+   "id": "5868151",
+   "lineup_status": "confirmed",
+   "lineup_status_ar": "التشكيل مؤكد",
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-04T20:00:00Z",
+   "home_name": "ألافيس",
+   "away_name": "إسبانيول",
+   "lineup_type": "confirmed",
+   "fotmob_lineup_type": "standard",
+   "fetched_at": "2026-12-04T19:37:14Z",
+   "checks": [
+    {
+     "at": "2026-12-03T21:05:55Z",
+     "filled": false,
+     "min_to_kickoff": 1374
+    },
+    {
+     "at": "2026-12-03T21:07:56Z",
+     "filled": false,
+     "min_to_kickoff": 1372
+    },
+    {
+     "at": "2026-12-03T21:36:26Z",
+     "filled": false,
+     "min_to_kickoff": 1343
+    },
+    {
+     "at": "2026-12-03T22:38:06Z",
+     "filled": false,
+     "min_to_kickoff": 1281
+    },
+    {
+     "at": "2026-12-03T23:38:52Z",
+     "filled": false,
+     "min_to_kickoff": 1221
+    },
+    {
+     "at": "2026-12-03T23:54:45Z",
+     "filled": false,
+     "min_to_kickoff": 1205
+    },
+    {
+     "at": "2026-12-04T00:10:08Z",
+     "filled": false,
+     "min_to_kickoff": 1189
+    },
+    {
+     "at": "2026-12-04T01:11:21Z",
+     "filled": false,
+     "min_to_kickoff": 1128
+    },
+    {
+     "at": "2026-12-04T01:41:54Z",
+     "filled": false,
+     "min_to_kickoff": 1098
+    },
+    {
+     "at": "2026-12-04T02:13:01Z",
+     "filled": false,
+     "min_to_kickoff": 1066
+    },
+    {
+     "at": "2026-12-04T03:13:57Z",
+     "filled": false,
+     "min_to_kickoff": 1006
+    },
+    {
+     "at": "2026-12-04T03:44:28Z",
+     "filled": false,
+     "min_to_kickoff": 975
+    },
+    {
+     "at": "2026-12-04T04:15:03Z",
+     "filled": false,
+     "min_to_kickoff": 944
+    },
+    {
+     "at": "2026-12-04T04:45:36Z",
+     "filled": false,
+     "min_to_kickoff": 914
+    },
+    {
+     "at": "2026-12-04T05:16:26Z",
+     "filled": false,
+     "min_to_kickoff": 883
+    },
+    {
+     "at": "2026-12-04T06:48:06Z",
+     "filled": false,
+     "min_to_kickoff": 791
+    },
+    {
+     "at": "2026-12-04T07:18:55Z",
+     "filled": false,
+     "min_to_kickoff": 761
+    },
+    {
+     "at": "2026-12-04T07:49:30Z",
+     "filled": false,
+     "min_to_kickoff": 730
+    },
+    {
+     "at": "2026-12-04T08:20:43Z",
+     "filled": false,
+     "min_to_kickoff": 699
+    },
+    {
+     "at": "2026-12-04T08:50:40Z",
+     "filled": false,
+     "min_to_kickoff": 669
+    },
+    {
+     "at": "2026-12-04T10:22:33Z",
+     "filled": false,
+     "min_to_kickoff": 577
+    },
+    {
+     "at": "2026-12-04T10:53:07Z",
+     "filled": false,
+     "min_to_kickoff": 546
+    },
+    {
+     "at": "2026-12-04T11:23:45Z",
+     "filled": false,
+     "min_to_kickoff": 516
+    },
+    {
+     "at": "2026-12-04T11:55:22Z",
+     "filled": false,
+     "min_to_kickoff": 484
+    },
+    {
+     "at": "2026-12-04T12:13:12Z",
+     "filled": false,
+     "min_to_kickoff": 466
+    },
+    {
+     "at": "2026-12-04T12:25:16Z",
+     "filled": false,
+     "min_to_kickoff": 454
+    },
+    {
+     "at": "2026-12-04T12:56:42Z",
+     "filled": false,
+     "min_to_kickoff": 423
+    },
+    {
+     "at": "2026-12-04T13:26:51Z",
+     "filled": false,
+     "min_to_kickoff": 393
+    },
+    {
+     "at": "2026-12-04T13:57:02Z",
+     "filled": false,
+     "min_to_kickoff": 362
+    },
+    {
+     "at": "2026-12-04T14:58:58Z",
+     "filled": false,
+     "min_to_kickoff": 301
+    },
+    {
+     "at": "2026-12-04T15:01:02Z",
+     "filled": false,
+     "min_to_kickoff": 298
+    },
+    {
+     "at": "2026-12-04T15:28:59Z",
+     "filled": false,
+     "min_to_kickoff": 271
+    },
+    {
+     "at": "2026-12-04T16:01:06Z",
+     "filled": false,
+     "min_to_kickoff": 238
+    },
+    {
+     "at": "2026-12-04T16:31:08Z",
+     "filled": false,
+     "min_to_kickoff": 208
+    },
+    {
+     "at": "2026-12-04T17:01:53Z",
+     "filled": false,
+     "min_to_kickoff": 178
+    },
+    {
+     "at": "2026-12-04T17:34:22Z",
+     "filled": false,
+     "min_to_kickoff": 145
+    },
+    {
+     "at": "2026-12-04T18:06:19Z",
+     "filled": false,
+     "min_to_kickoff": 113
+    },
+    {
+     "at": "2026-12-04T18:32:26Z",
+     "filled": false,
+     "min_to_kickoff": 87
+    },
+    {
+     "at": "2026-12-04T19:03:32Z",
+     "filled": false,
+     "min_to_kickoff": 56
+    },
+    {
+     "at": "2026-12-04T19:37:14Z",
+     "filled": false,
+     "min_to_kickoff": 22
+    }
+   ],
+   "home": {
+    "lineup_type": "confirmed",
+    "source": "fotmob",
+    "formation": "4-4-2",
+    "coach": "Quique Sánchez Flores",
+    "team_logo": null,
+    "starters": [
+     {
+      "name": null,
+      "name_latin": "Antonio Sivera",
+      "slug": null,
+      "number": "1",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Nahuel Tenaglia",
+      "slug": null,
+      "number": "14",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Ville Koski",
+      "slug": null,
+      "number": "16",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Jonny Otto",
+      "slug": null,
+      "number": "17",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Abderrahman Rebbach",
+      "slug": null,
+      "number": "21",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Ángel Pérez",
+      "slug": null,
+      "number": "7",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Antonio Blanco",
+      "slug": null,
+      "number": "8",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Pablo Ibáñez",
+      "slug": null,
+      "number": "19",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Denis Suárez",
+      "slug": null,
+      "number": "4",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Toni Martínez",
+      "slug": null,
+      "number": "11",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Lucas Boyé",
+      "slug": null,
+      "number": "15",
+      "image": null
+     }
+    ]
+   },
+   "away": {
+    "lineup_type": "confirmed",
+    "source": "fotmob",
+    "formation": "3-5-2",
+    "coach": "Eder Sarabia",
+    "team_logo": null,
+    "starters": [
+     {
+      "name": null,
+      "name_latin": "Ángel Fortuño",
+      "slug": null,
+      "number": "1",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Omar El Hilali",
+      "slug": null,
+      "number": "23",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Clemens Riedel",
+      "slug": null,
+      "number": "5",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Vanja Drkušić",
+      "slug": null,
+      "number": "16",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Alejandro Santiago",
+      "slug": null,
+      "number": "36",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Javi Hernández",
+      "slug": null,
+      "number": "28",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Gabriel Moscardo",
+      "slug": null,
+      "number": "20",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Edu Expósito",
+      "slug": null,
+      "number": "8",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Tyrhys Dolan",
+      "slug": null,
+      "number": "24",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Pere Milla",
+      "slug": null,
+      "number": "11",
+      "image": null
+     },
+     {
+      "name": null,
+      "name_latin": "Roberto Fernández",
+      "slug": null,
+      "number": "9",
+      "image": null
+     }
+    ]
+   }
+  },
+  {
+   "id": "5836978",
+   "lineup_status": "confirmed",
+   "lineup_status_ar": "التشكيل مؤكد",
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-04T20:00:00Z",
+   "home_name": "شيفيلد",
+   "away_name": "وست هام",
+   "lineup_type": "confirmed",
+   "fotmob_lineup_type": "standard",
+   "fetched_at": "2026-12-04T19:37:14Z",
+   "checks": [
+    {
+     "at": "2026-12-03T21:05:55Z",
+     "filled": false,
+     "min_to_kickoff": 1374
+    },
+    {
+     "at": "2026-12-03T21:07:56Z",
+     "filled": false,
+     "min_to_kickoff": 1372
+    },
+    {
+     "at": "2026-12-03T21:36:26Z",
+     "filled": false,
+     "min_to_kickoff": 1343
+    },
+    {
+     "at": "2026-12-03T22:38:06Z",
+     "filled": false,
+     "min_to_kickoff": 1281
+    },
+    {
+     "at": "2026-12-03T23:38:52Z",
+     "filled": false,
+     "min_to_kickoff": 1221
+    },
+    {
+     "at": "2026-12-03T23:54:45Z",
+     "filled": false,
+     "min_to_kickoff": 1205
+    },
+    {
+     "at": "2026-12-04T00:10:08Z",
+     "filled": false,
+     "min_to_kickoff": 1189
+    },
+    {
+     "at": "2026-12-04T01:11:21Z",
+     "filled": false,
+     "min_to_kickoff": 1128
+    },
+    {
+     "at": "2026-12-04T01:41:54Z",
+     "filled": false,
+     "min_to_kickoff": 1098
+    },
+    {
+     "at": "2026-12-04T02:13:01Z",
+     "filled": false,
+     "min_to_kickoff": 1066
+    },
+    {
+     "at": "2026-12-04T03:13:57Z",
+     "filled": false,
+     "min_to_kickoff": 1006
+    },
+    {
+     "at": "2026-12-04T03:44:28Z",
+     "filled": false,
+     "min_to_kickoff": 975
+    },
+    {
+     "at": "2026-12-04T04:15:03Z",
+     "filled": false,
+     "min_to_kickoff": 944
+    },
+    {
+     "at": "2026-12-04T04:45:36Z",
+     "filled": false,
+     "min_to_kickoff": 914
+    },
+    {
+     "at": "2026-12-04T05:16:26Z",
+     "filled": false,
+     "min_to_kickoff": 883
+    },
+    {
+     "at": "2026-12-04T06:48:06Z",
+     "filled": false,
+     "min_to_kickoff": 791
+    },
+    {
+     "at": "2026-12-04T07:18:55Z",
+     "filled": false,
+     "min_to_kickoff": 761
+    },
+    {
+     "at": "2026-12-04T07:49:30Z",
+     "filled": false,
+     "min_to_kickoff": 730
+    },
+    {
+     "at": "2026-12-04T08:20:43Z",
+     "filled": false,
+     "min_to_kickoff": 699
+    },
+    {
+     "at": "2026-12-04T08:50:40Z",
+     "filled": false,
+     "min_to_kickoff": 669
+    },
+    {
+     "at": "2026-12-04T10:22:33Z",
+     "filled": false,
+     "min_to_kickoff": 577
+    },
+    {
+     "at": "2026-12-04T10:53:07Z",
+     "filled": false,
+     "min_to_kickoff": 546
+    },
+    {
+     "at": "2026-12-04T11:23:45Z",
+     "filled": false,
+     "min_to_kickoff": 516
+    },
+    {
+     "at": "2026-12-04T11:55:22Z",
+     "filled": false,
+     "min_to_kickoff": 484
+    },
+    {
+     "at": "2026-12-04T12:13:12Z",
+     "filled": false,
+     "min_to_kickoff": 466
+    },
+    {
+     "at": "2026-12-04T12:25:16Z",
+     "filled": false,
+     "min_to_kickoff": 454
+    },
+    {
+     "at": "2026-12-04T12:56:42Z",
+     "filled": false,
+     "min_to_kickoff": 423
+    },
+    {
+     "at": "2026-12-04T13:26:51Z",
+     "filled": false,
+     "min_to_kickoff": 393
+    },
+    {
+     "at": "2026-12-04T13:57:02Z",
+     "filled": false,
+     "min_to_kickoff": 362
+    },
+    {
+     "at": "2026-12-04T14:58:58Z",
+     "filled": false,
+     "min_to_kickoff": 301
+    },
+    {
+     "at": "2026-12-04T15:01:02Z",
+     "filled": false,
+     "min_to_kickoff": 298
+    },
+    {
+     "at": "2026-12-04T15:28:59Z",
+     "filled": false,
+     "min_to_kickoff": 271
+    },
+    {
+     "at": "2026-12-04T16:01:06Z",
+     "filled": false,
+     "min_to_kickoff": 238
+    },
+    {
+     "at": "2026-12-04T16:31:08Z",
+     "filled": false,
+     "min_to_kickoff": 208
+    },
+    {
+     "at": "2026-12-04T17:01:53Z",
+     "filled": false,
+     "min_to_kickoff": 178
+    },
+    {
+     "at": "2026-12-04T17:34:22Z",
+     "filled": false,
+     "min_to_kickoff": 145
+    },
+    {
+     "at": "2026-12-04T18:06:19Z",
+     "filled": false,
+     "min_to_kickoff": 113
+    },
+    {
+     "at": "2026-12-04T18:32:26Z",
+     "filled": false,
+     "min_to_kickoff": 87
+    },
+    {
+     "at": "2026-12-04T19:03:32Z",
+     "filled": true,
+     "min_to_kickoff": 56
+    },
+    {
+     "at": "2026-12-04T19:37:14Z",
+     "filled": true,
+     "min_to_kickoff": 22
+    }
+   ],
+   "home": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "4-4-2",
+    "coach": "Chris Wilder",
+    "team_logo": "https://imgs.ysscores.com/teams/128/5951690118629.png",
+    "starters": [
+     {
+      "name": "كوبر",
+      "name_latin": "Michael Cooper",
+      "slug": "Michael-Cooper",
+      "number": "1",
+      "image": "https://imgs.ysscores.com/player/64/5401695426753.png"
+     },
+     {
+      "name": "كيتشينج",
+      "name_latin": "Liam Kitching",
+      "slug": "Liam-Kitching",
+      "number": "15",
+      "image": "https://imgs.ysscores.com/player/64/471695608520.png"
+     },
+     {
+      "name": "تانجانجا",
+      "name_latin": "Japhet Tanganga",
+      "slug": "Japhet-Tanganga",
+      "number": "5",
+      "image": "https://imgs.ysscores.com/player/64/3051690117368.png"
+     },
+     {
+      "name": "تشودري",
+      "name_latin": "Hamza Choudhury",
+      "slug": "Hamza-Choudhury",
+      "number": "8",
+      "image": "https://imgs.ysscores.com/player/64/7221695166888.png"
+     },
+     {
+      "name": "بروس",
+      "name_latin": "Harrison Burrows",
+      "slug": "Harrison-Burrows",
+      "number": "14",
+      "image": "https://imgs.ysscores.com/player/64/8091695688224.png"
+     },
+     {
+      "name": "ماكالوم",
+      "name_latin": "Sam McCallum",
+      "slug": "Sam-McCallum",
+      "number": "3",
+      "image": "https://imgs.ysscores.com/player/64/7501695429305.png"
+     },
+     {
+      "name": "فيليبس",
+      "name_latin": "Kalvin Phillips",
+      "slug": "Kalvin-Phillips",
+      "number": "27",
+      "image": "https://imgs.ysscores.com/player/64/6211690117355.png"
+     },
+     {
+      "name": "آربلاستر",
+      "name_latin": "Oliver Arblaster",
+      "slug": "Oliver-Arblaster",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/331695666481.png"
+     },
+     {
+      "name": "بريريتون",
+      "name_latin": "Ben Brereton Díaz",
+      "slug": "Ben-Brereton-Díaz",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/9881724698713.png"
+     },
+     {
+      "name": "بامفورد",
+      "name_latin": "Patrick Bamford",
+      "slug": "Patrick-Bamford",
+      "number": "45",
+      "image": "https://imgs.ysscores.com/player/64/6881695349479.png"
+     },
+     {
+      "name": "أيو",
+      "name_latin": "Jordan Ayew",
+      "slug": "Jordan-Ayew",
+      "number": "10",
+      "image": "https://imgs.ysscores.com/player/64/5291690117463.png"
+     }
+    ]
+   },
+   "away": {
+    "lineup_type": "confirmed",
+    "source": "ysscores",
+    "formation": "4-2-3-1",
+    "coach": "Scott Parker",
+    "team_logo": "https://imgs.ysscores.com/teams/128/7191690118603.png",
+    "starters": [
+     {
+      "name": "هيرمانسن",
+      "name_latin": "Mads Hermansen",
+      "slug": "Mads-Hermansen",
+      "number": "1",
+      "image": "https://imgs.ysscores.com/player/64/6781695168293.png"
+     },
+     {
+      "name": "سكارلس",
+      "name_latin": "Oliver Scarles",
+      "slug": "Oliver-Scarles",
+      "number": "30",
+      "image": "https://imgs.ysscores.com/player/64/17871703386975.png"
+     },
+     {
+      "name": "موراتو",
+      "name_latin": "Morato",
+      "slug": "Morato",
+      "number": "5",
+      "image": "https://imgs.ysscores.com/player/64/2811690384537.png"
+     },
+     {
+      "name": "مافروبانوس",
+      "name_latin": "Konstantinos Mavropanos",
+      "slug": "Konstantinos-Mavropanos",
+      "number": "15",
+      "image": "https://imgs.ysscores.com/player/64/5351690289109.png"
+     },
+     {
+      "name": "إنجلز",
+      "name_latin": "Arne Engels",
+      "slug": "Arne-Engels",
+      "number": "7",
+      "image": "https://imgs.ysscores.com/player/64/17871702632265.png"
+     },
+     {
+      "name": "ماغاسا",
+      "name_latin": "Soungoutou Magassa",
+      "slug": "Soungoutou-Magassa",
+      "number": "27",
+      "image": "https://imgs.ysscores.com/player/64/17871701839066.png"
+     },
+     {
+      "name": "سوتشيك",
+      "name_latin": "Tomáš Souček",
+      "slug": "Tomáš-Souček",
+      "number": null,
+      "image": "https://imgs.ysscores.com/player/64/1421690117405.png"
+     },
+     {
+      "name": "أوستبو",
+      "name_latin": "Edvin Austbø",
+      "slug": "Edvin-Austbø",
+      "number": "35",
+      "image": "https://imgs.ysscores.com/player/64/8531753981484.png"
+     },
+     {
+      "name": "بابلو",
+      "name_latin": "Pablo",
+      "slug": "Pablo",
+      "number": "19",
+      "image": "https://imgs.ysscores.com/player/64/3651691579926.png"
+     },
+     {
+      "name": "كانتي",
+      "name_latin": "Mohamadou Kanté",
+      "slug": "Mohamadou-Kanté",
+      "number": "17",
+      "image": "https://imgs.ysscores.com/player/64/17871703968843.png"
+     },
+     {
+      "name": "بيرو",
+      "name_latin": "Joël Piroe",
+      "slug": "Joël-Piroe",
+      "number": "9",
+      "image": "https://imgs.ysscores.com/player/64/17871702998573.png"
+     }
+    ]
+   }
+  },
+  {
+   "id": "5795551",
+   "lineup_status": "not_yet",
+   "lineup_status_ar": null,
+   "source": "YSscores+FotMob",
+   "kickoff_utc": "2026-12-05T15:00:00Z",
+   "home_name": "مانشستر يونايتد",
+   "away_name": "كوفنتري",
+   "lineup_type": null,
+   "fotmob_lineup_type": null,
+   "fetched_at": "2026-12-04T19:37:14Z",
+   "checks": [
+    {
+     "at": "2026-12-04T03:13:57Z",
+     "filled": false,
+     "min_to_kickoff": 2146
+    },
+    {
+     "at": "2026-12-04T03:44:28Z",
+     "filled": false,
+     "min_to_kickoff": 2115
+    },
+    {
+     "at": "2026-12-04T04:15:03Z",
+     "filled": false,
+     "min_to_kickoff": 2084
+    },
+    {
+     "at": "2026-12-04T04:45:36Z",
+     "filled": false,
+     "min_to_kickoff": 2054
+    },
+    {
+     "at": "2026-12-04T05:16:26Z",
+     "filled": false,
+     "min_to_kickoff": 2023
+    },
+    {
+     "at": "2026-12-04T06:48:06Z",
+     "filled": false,
+     "min_to_kickoff": 1931
+    },
+    {
+     "at": "2026-12-04T07:18:55Z",
+     "filled": false,
+     "min_to_kickoff": 1901
+    },
+    {
+     "at": "2026-12-04T07:49:30Z",
+     "filled": false,
+     "min_to_kickoff": 1870
+    },
+    {
+     "at": "2026-12-04T08:20:43Z",
+     "filled": false,
+     "min_to_kickoff": 1839
+    },
+    {
+     "at": "2026-12-04T08:50:40Z",
+     "filled": false,
+     "min_to_kickoff": 1809
+    },
+    {
+     "at": "2026-12-04T10:22:33Z",
+     "filled": false,
+     "min_to_kickoff": 1717
+    },
+    {
+     "at": "2026-12-04T10:53:07Z",
+     "filled": false,
+     "min_to_kickoff": 1686
+    },
+    {
+     "at": "2026-12-04T11:23:45Z",
+     "filled": false,
+     "min_to_kickoff": 1656
+    },
+    {
+     "at": "2026-12-04T11:55:22Z",
+     "filled": false,
+     "min_to_kickoff": 1624
+    },
+    {
+     "at": "2026-12-04T12:13:12Z",
+     "filled": false,
+     "min_to_kickoff": 1606
+    },
+    {
+     "at": "2026-12-04T12:25:16Z",
+     "filled": false,
+     "min_to_kickoff": 1594
+    },
+    {
+     "at": "2026-12-04T12:56:42Z",
+     "filled": false,
+     "min_to_kickoff": 1563
+    },
+    {
+     "at": "2026-12-04T13:26:51Z",
+     "filled": false,
+     "min_to_kickoff": 1533
+    },
+    {
+     "at": "2026-12-04T13:57:02Z",
+     "filled": false,
+     "min_to_kickoff": 1502
+    },
+    {
+     "at": "2026-12-04T14:58:58Z",
+     "filled": false,
+     "min_to_kickoff": 1441
+    },
+    {
+     "at": "2026-12-04T15:01:02Z",
+     "filled": false,
+     "min_to_kickoff": 1438
+    },
+    {
+     "at": "2026-12-04T15:28:59Z",
+     "filled": false,
+     "min_to_kickoff": 1411
+    },
+    {
+     "at": "2026-12-04T16:01:06Z",
+     "filled": false,
+     "min_to_kickoff": 1378
+    },
+    {
+     "at": "2026-12-04T16:31:08Z",
+     "filled": false,
+     "min_to_kickoff": 1348
+    },
+    {
+     "at": "2026-12-04T17:01:53Z",
+     "filled": false,
+     "min_to_kickoff": 1318
+    },
+    {
+     "at": "2026-12-04T17:34:22Z",
+     "filled": false,
+     "min_to_kickoff": 1285
+    },
+    {
+     "at": "2026-12-04T18:06:19Z",
+     "filled": false,
+     "min_to_kickoff": 1253
+    },
+    {
+     "at": "2026-12-04T18:32:26Z",
+     "filled": false,
+     "min_to_kickoff": 1227
+    },
+    {
+     "at": "2026-12-04T19:03:32Z",
+     "filled": false,
+     "min_to_kickoff": 1196
+    },
+    {
+     "at": "2026-12-04T19:37:14Z",
+     "filled": false,
+     "min_to_kickoff": 1162
+    }
+   ],
+   "home": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/4871690119302.png",
+    "starters": []
+   },
+   "away": {
+    "lineup_type": null,
+    "source": null,
+    "formation": null,
+    "coach": null,
+    "team_logo": "https://imgs.ysscores.com/teams/128/3861690370535.png",
+    "starters": []
+   }
+  }
+ ]
+}

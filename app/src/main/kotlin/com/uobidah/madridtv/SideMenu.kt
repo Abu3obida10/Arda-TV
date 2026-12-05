@@ -1,0 +1,232 @@
+package com.uobidah.madridtv
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.RenderEffect
+import android.graphics.Shader
+import android.os.Build
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import com.uobidah.madridtv.designkit.CardView
+import com.uobidah.madridtv.designkit.Palette
+import com.uobidah.madridtv.designkit.Space
+import com.uobidah.madridtv.designkit.TvStage
+import com.uobidah.madridtv.designkit.Txt
+import com.uobidah.madridtv.designkit.Type
+import com.uobidah.madridtv.designkit.dp
+
+/**
+ * The side menu. It opens over the home and never pushes it aside: the panel is an overlay, so the home keeps its full
+ * size underneath. The same three-lines button, or BACK, closes it; nothing else opens or closes it.
+ *
+ * Only rows that reach a real destination are shown. A row that closes the menu and does nothing is the complaint this
+ * screen already earned once, so a destination that has no screen yet has no row.
+ *
+ * The blur: API 31+ blurs the home with a RenderEffect. His TV is Android 11, where RenderEffect does not exist, so
+ * there the home is captured, downscaled hard and drawn back upscaled under the panel, with the scrim on top. That is a
+ * cheap approximation of a blur, chosen for a 1GB box, and [lastCaptureMs] records what the capture cost.
+ */
+class SideMenu(context: Context, private val host: Host) : FrameLayout(context) {
+
+    interface Host {
+        fun openHisn()
+        fun openAllMatches()
+    }
+
+    /** The panel, exposed so a harness can measure it. */
+    val panel = LinearLayout(context)
+    /**
+     * The panel is drawn on the home's own 1280x720 design surface and scaled with it. In raw dp it was a narrow strip
+     * on his 1080p TV - 360dp of a 3990dp-wide window - which reads as no panel at all behind the blur.
+     */
+    private val stage = TvStage(context)
+    private val design = FrameLayout(context)
+    private val scrim = View(context)
+    private val blurLayer = ImageView(context)
+    private val rows = ArrayList<CardView>()
+
+    /** The view the blur is applied to while the menu is open: the home, never the menu itself. */
+    private var behind: View? = null
+
+    var isOpen: Boolean = false
+        private set
+
+    /** The row open() asks for focus, exposed so a harness can check the target by identity (the harness grants no window focus). */
+    internal var focusTarget: View? = null
+        private set
+
+    init {
+        layoutDirection = LAYOUT_DIRECTION_RTL
+        visibility = GONE
+        blurLayer.visibility = GONE
+        blurLayer.scaleType = ImageView.ScaleType.FIT_XY
+        blurLayer.isFocusable = false
+        addView(blurLayer, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        scrim.setBackgroundColor(0x33000000)
+        scrim.isFocusable = false
+        addView(scrim, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+
+        panel.orientation = LinearLayout.VERTICAL
+        panel.layoutDirection = LAYOUT_DIRECTION_RTL
+        panel.setBackgroundColor(Palette.bgRaise)
+        panel.setPadding(context.dp(Space.L), context.dp(Space.XL), context.dp(Space.L), context.dp(Space.L))
+        design.layoutDirection = LAYOUT_DIRECTION_RTL
+        design.addView(panel, LayoutParams(context.dp(PANEL_DP), LayoutParams.MATCH_PARENT, Gravity.START))
+        stage.setContent(design)
+        addView(stage, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+
+        panel.addView(Txt.make(context, TITLE, Type.TITLE, Palette.textPrimary, bold = true))
+        panel.addView(space(Space.L))
+
+        item("dk_ic_adhkar", ADHKAR) { host.openHisn() }
+        // Every match, the whole schedule. The row exists because the screen behind it does: a row is drawn only when
+        // it reaches a registered destination.
+        item("dk_ic_football", Dest.ALL_MATCHES.titleAr) { host.openAllMatches() }
+        // No IPTV row until the subscription screen is wired to its module: a row that opens a placeholder is the same
+        // "drawn but dead" failure as a control that does nothing.
+
+        // Settings sits at the very bottom of the menu, away from the content items. It has no screen on this head yet,
+        // so the row is not drawn: a row that opens a placeholder is the failure he keeps reporting.
+        panel.addView(View(context), LinearLayout.LayoutParams(1, 0, 1f))
+    }
+
+    private fun space(dp: Float): View = View(context).apply { layoutParams = LinearLayout.LayoutParams(1, context.dp(dp)) }
+
+    private fun item(icon: String, label: String, onClick: () -> Unit) {
+        val card = CardView(context, focusableCard = true)
+        card.artRest()
+        // The pill takes the height its own content needs, with 56dp as the floor: a fixed height is what cut the letters.
+        card.minimumHeight = context.dp(56f)
+        card.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            bottomMargin = context.dp(Space.S)
+        }
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = LAYOUT_DIRECTION_RTL
+        }
+        val id = context.resources.getIdentifier(icon, "drawable", context.packageName)
+        if (id != 0) {
+            val iv = ImageView(context)
+            iv.setImageDrawable(context.getDrawable(id)?.mutate()?.also { it.setTint(Palette.accent200) })
+            iv.scaleType = ImageView.ScaleType.FIT_CENTER
+            iv.isFocusable = false
+            row.addView(iv, LinearLayout.LayoutParams(context.dp(26f), context.dp(26f)).apply { marginEnd = context.dp(Space.M) })
+        }
+        val text = Txt.make(context, label, Type.BODY_L, Palette.textPrimary, bold = true)
+        // The menu draws on the 1280x720 design surface, so its type is set in surface pixels and not in sp: sp grows with
+        // the device's font scale, the pill does not, and the letters end up cut at the baseline. The home has been
+        // pixel-sized since 61f8ec83 for the same reason.
+        (text as com.uobidah.madridtv.designkit.ArdaText).sizePx(context.dp(Type.BODY_L).toFloat())
+        text.isFocusable = false
+        row.addView(text)
+        row.isFocusable = false
+        card.addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        card.setOnClickListener { onClick() }
+        card.setOnFocusChangeListener { _, focused -> if (focused) card.artFocused() else card.artRest() }
+        panel.addView(card)
+        rows.add(card)
+    }
+
+    fun toggle(behind: View) {
+        if (isOpen) close() else open(behind)
+    }
+
+    fun open(behind: View) {
+        this.behind = behind
+        applyBlur(behind, true)
+        visibility = VISIBLE
+        bringToFront()
+        isOpen = true
+        // The first real row, by identity. The panel's first children are the title and a spacer, and neither can take
+        // focus, so asking for child 1 left the D-pad on the home underneath.
+        focusTarget = rows.firstOrNull()
+        focusTarget?.requestFocus()
+        // The press arrives (the scrim and the blur draw) but the panel does not, twice on his TV. One line in the fault
+        // log at the moment of opening says which it is: no panel laid out, a panel at zero size, a panel off the surface,
+        // or a panel drawn underneath something opaque (the parent's child order, z and alpha are in the line).
+        post {
+            val dm = resources.displayMetrics
+            val par = parent as? android.view.ViewGroup
+            val order = StringBuilder()
+            if (par != null) {
+                for (i in 0 until par.childCount) {
+                    val c = par.getChildAt(i)
+                    order.append(i).append(':').append(c.javaClass.simpleName).append(if (c === this) "(menu)" else "")
+                        .append(" vis=").append(c.visibility).append(" a=").append(c.alpha).append(" z=").append(c.z)
+                        .append(" | ")
+                }
+            }
+            val kids = StringBuilder()
+            for (i in 0 until childCount) kids.append(i).append(':').append(getChildAt(i).javaClass.simpleName).append(' ')
+            val line = "menu open: self " + width + "x" + height + " vis=" + visibility + " alpha=" + alpha + " z=" + z +
+                " elev=" + elevation + ", stage " + stage.width + "x" + stage.height + ", design " + design.width + "x" +
+                design.height + " scale " + design.scaleX + " shift " + design.translationX + "," + design.translationY +
+                ", panel " + panel.width + "x" + panel.height + " at " + panel.left + "," + panel.top + " vis=" +
+                panel.visibility + " alpha=" + panel.alpha + " z=" + panel.z + " elev=" + panel.elevation +
+                ", density " + dm.density + ", panelDp " + PANEL_DP + ", menu children [" + kids + "], parent children [" +
+                order + "]"
+            android.util.Log.i("ArdaMenu", line)
+            com.uobidah.madridtv.diag.StartupGuard.step(context as? android.app.Activity, line)
+        }
+    }
+
+    fun close() {
+        behind?.let { applyBlur(it, false) }
+        visibility = GONE
+        isOpen = false
+        behind?.requestFocus()
+    }
+
+    /** The home stays exactly where it is; it is blurred, not moved, and the menu draws on top of it. */
+    private fun applyBlur(v: View, on: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            v.setRenderEffect(if (on) RenderEffect.createBlurEffect(18f, 18f, Shader.TileMode.CLAMP) else null)
+            return
+        }
+        if (!on) {
+            blurLayer.setImageDrawable(null)
+            blurLayer.visibility = GONE
+            return
+        }
+        val t0 = System.nanoTime()
+        val shot = captureDownscaled(v)
+        lastCaptureMs = (System.nanoTime() - t0) / 1_000_000
+        if (shot != null) {
+            blurLayer.setImageBitmap(shot)
+            blurLayer.visibility = VISIBLE
+        }
+    }
+
+    /** 565 at full size, then a hard downscale: the cheapest honest approximation of a blur on a 1GB box. */
+    private fun captureDownscaled(v: View): Bitmap? {
+        val w = v.width
+        val h = v.height
+        if (w <= 0 || h <= 0) return null
+        return try {
+            val full = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565)
+            v.draw(Canvas(full))
+            val small = Bitmap.createScaledBitmap(full, maxOf(1, w / DOWNSCALE), maxOf(1, h / DOWNSCALE), true)
+            full.recycle()
+            small
+        } catch (e: OutOfMemoryError) {
+            null
+        }
+    }
+
+    companion object {
+        /** Milliseconds the API 30 capture path took the last time the menu opened. */
+        var lastCaptureMs: Long = -1L
+            private set
+
+        private const val PANEL_DP = 360f
+        private const val DOWNSCALE = 8
+        private const val TITLE = "\u0627\u0644\u0642\u0627\u0626\u0645\u0629"
+        private const val ADHKAR = "\u0627\u0644\u0623\u0630\u0643\u0627\u0631"
+        private const val SETTINGS = "\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a"
+    }
+}

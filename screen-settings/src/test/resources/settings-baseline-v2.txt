@@ -1,0 +1,48 @@
+section look
+  part المظهر والتخطيط
+section home
+  part الشاشة الرئيسية
+    toggle بطاقة مواقيت الصلاة
+    toggle بطاقة الطقس
+    toggle شريط الإذاعة
+    toggle زر المدخلات يفتح تطبيق المدخلات
+    toggle نافذة التحديث عند الفتح
+    toggle شاشة ما الجديد
+section matches
+  part الفرق المفضلة
+  part مصادر النتائج
+section prayer
+  part مواقيت الصلاة
+    toggle رفع الأذان
+section stream
+  part قوائم IPTV
+    toggle الجودة التلقائية
+    toggle نافذتان مصغرتان معا
+    toggle حفظ قوائم القنوات على الجهاز
+  part الإذاعة
+    toggle إذاعة القرآن الكريم من القاهرة أولا
+    toggle استئناف آخر محطة
+section island
+  part الجزيرة فوق التطبيقات
+    toggle تشغيل الجزيرة الديناميكية
+    toggle عند الهدف
+    toggle عند بداية المباراة
+    toggle عند نهاية المباراة
+    toggle عند دخول وقت الصلاة
+    toggle الحجم الكبير
+  part تنبيهات المباراة
+    toggle إشعار الأهداف
+    toggle إشعار نهاية المباراة
+    toggle المباريات المفضلة فقط
+    toggle إشعارات أثناء المشاهدة
+section system
+  part التشغيل والرجوع
+    toggle فتح اللانشر عند تشغيل التلفزيون
+    toggle الرجوع من الإعدادات إلى التبويب السابق
+  part تنظيف الذاكرة والتسريع
+    toggle تنظيف تلقائي في الخلفية
+    toggle نظّف لما أفتح اللانشر
+section about
+  part التحديثات
+    toggle القناة التجريبية
+  part حول الجهاز والتشخيص

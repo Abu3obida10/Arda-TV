@@ -1,0 +1,39 @@
+package com.uobidah.madridtv.screensettings
+
+import com.uobidah.madridtv.designkit.ArdaTheme
+import com.uobidah.madridtv.designkit.Themes
+
+/**
+ * The screen's palette, read straight out of the design kit's theme tokens. No colour value lives in this module:
+ * a theme fills the same named slots, so this screen never knows which one is on.
+ */
+class Scheme(val theme: ArdaTheme) {
+    private val s = theme.slots
+    val bg: Int get() = s.bgDeep
+    val bgRaise: Int get() = s.bgRaise
+    val card: Int get() = s.card
+    val cardStrong: Int get() = s.cardStrong
+    val accent: Int get() = s.gold400
+    val onAccent: Int get() = s.textOnGold
+    val text: Int get() = s.textPrimary
+    val muted: Int get() = s.textMuted
+    val stroke: Int get() = s.stroke
+    val line: Int get() = s.accent700
+}
+
+object Schemes {
+    /** Stored ids stay as the settings keys have always written them; each maps to a kit theme. */
+    private fun themeFor(id: String): ArdaTheme = when (id) {
+        "emerald_gold" -> Themes.EMERALD_GOLD
+        "navy_gold" -> Themes.NAVY_GOLD_PATTERN
+        "teal_mint" -> Themes.TEAL_MINT
+        else -> Themes.ROYAL
+    }
+
+    fun of(id: String): Scheme = Scheme(themeFor(id))
+}
+
+/** Font scale for labels and descriptions. Nothing goes below the kit floor. */
+object FontScale {
+    fun of(id: String): Float = when (id) { "small" -> 0.9f; "large" -> 1.2f; else -> 1f }
+}

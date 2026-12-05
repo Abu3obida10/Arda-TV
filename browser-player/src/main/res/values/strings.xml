@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bp_pick">اضغط OK لاختيار بث</string>
+    <string name="bp_no_stream">لا يوجد بث في هذه الشاشة</string>
+    <string name="bp_retrying">إعادة المحاولة…</string>
+    <string name="bp_failed">تعذر تشغيل البث</string>
+    <string name="bp_unsupported">صيغة البث غير مدعومة</string>
+    <string name="bp_play_pause">تشغيل/إيقاف</string>
+    <string name="bp_save">حفظ</string>
+    <string name="bp_close">إغلاق</string>
+    <string name="bp_swap">تبديل الأماكن</string>
+    <string name="bp_back_full">شاشة كاملة</string>
+    <string name="bp_split_full">شاشة: كاملة</string>
+    <string name="bp_split_halves">شاشة: نصين</string>
+    <string name="bp_aspect_fit">مقاس: ضمن الشاشة</string>
+    <string name="bp_aspect_fill">مقاس: ملء</string>
+    <string name="bp_aspect_zoom">مقاس: تكبير</string>
+    <string name="bp_aspect_stretch">مقاس: تمديد</string>
+    <string name="bp_aspect_original">مقاس: الأصلي</string>
+    <string name="bp_pane">الشاشة %1$d</string>
+</resources>

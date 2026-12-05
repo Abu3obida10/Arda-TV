@@ -1,0 +1,110 @@
+package com.uobidah.madridtv.island
+
+/** A colour by role. The view maps a role to a theme slot, so no hex lives here and a theme change reaches the island. */
+enum class Role { PRIMARY, SECONDARY, MUTED, GOLD, LIVE }
+
+/** What a strip face is made of, right to left in reading order. */
+sealed interface Piece {
+    /** [icon] is a design-kit icon id (Icons.Icon.id). */
+    data class Icon(val icon: String, val role: Role) : Piece
+    data class Dot(val role: Role) : Piece
+    /**
+     * The score as two numbers laid out in the row's own order, so each number sits next to its club in an RTL row and
+     * no bidi rule decides it. [home] is the club on the right.
+     */
+    data class Score(val home: Int, val away: Int, val role: Role) : Piece
+
+    /** [ltr] is for numbers and times, which keep their left-to-right order inside the Arabic line. */
+    data class Text(val text: String, val role: Role, val bold: Boolean = false, val ltr: Boolean = false) : Piece
+}
+
+/**
+ * The faces of the strip as ladders: the richest face first, then leaner ones. The view takes the first rung that fits
+ * the room the host gives and never wraps or cuts. A leaner rung drops optional words and uses the first word of a
+ * club's own published name; it never invents a short form.
+ */
+object Face {
+    private fun first(name: String): String = name.trim().split(Regex("\\s+")).first()
+    private fun score(h: Int?, a: Int?, role: Role = Role.GOLD): Piece.Score? = if (h != null && a != null) Piece.Score(h, a, role) else null
+
+    fun ladder(s: IslandState, focused: Boolean): List<List<Piece>> = when (s) {
+        is IslandState.Goal -> goal(s)
+        is IslandState.Moment -> moment(s)
+        is IslandState.LiveScore -> live(s, focused)
+        is IslandState.Audio -> audio(s, focused)
+        is IslandState.PrayerNow -> listOf(
+            listOf(Piece.Icon("prayer", Role.GOLD), Piece.Text("حان الآن موعد صلاة ${s.prayerName}", Role.PRIMARY, true), Piece.Text(s.timeText, Role.GOLD, true, ltr = true)),
+            listOf(Piece.Icon("prayer", Role.GOLD), Piece.Text("صلاة ${s.prayerName}", Role.PRIMARY, true), Piece.Text(s.timeText, Role.GOLD, true, ltr = true))
+        )
+        is IslandState.PrayerSoon -> {
+            val clock = clock(s.remainingMs)
+            listOf(
+                listOf(Piece.Icon("prayer", Role.GOLD), Piece.Text("باقي على صلاة ${s.prayerName}", Role.PRIMARY, true), Piece.Text(clock, Role.GOLD, true, ltr = true)),
+                listOf(Piece.Icon("prayer", Role.GOLD), Piece.Text("صلاة ${s.prayerName}", Role.PRIMARY, true), Piece.Text(clock, Role.GOLD, true, ltr = true))
+            )
+        }
+    }
+
+    fun clock(ms: Long): String {
+        val total = (ms / 1000).coerceAtLeast(0)
+        return "%02d:%02d".format(total / 60, total % 60)
+    }
+
+    private fun goal(s: IslandState.Goal): List<List<Piece>> {
+        val sc = score(s.scoreHome, s.scoreAway)!!
+        fun row(team: String, scorer: Boolean, minute: Boolean): List<Piece> = buildList {
+            add(Piece.Icon("football", Role.GOLD))
+            add(Piece.Text(team, Role.PRIMARY, true))
+            add(sc)
+            if (minute) s.minute?.let { add(Piece.Text(it, Role.GOLD, false, ltr = true)) }
+            if (scorer) s.scorer?.let { add(Piece.Text(it, Role.SECONDARY)) }
+        }
+        return listOf(row(s.scoringTeamName, true, true), row(s.scoringTeamName, false, true), row(first(s.scoringTeamName), false, false))
+    }
+
+    private fun moment(s: IslandState.Moment): List<List<Piece>> {
+        val title = if (s.kind == IslandState.Moment.Kind.KICKOFF) "انطلقت المباراة" else "نهاية المباراة"
+        val sc = score(s.scoreHome, s.scoreAway)
+        fun row(h: String, a: String, withTitle: Boolean): List<Piece> = buildList {
+            add(Piece.Icon("football", Role.GOLD))
+            if (withTitle) add(Piece.Text(title, Role.GOLD, true))
+            add(Piece.Text(h, Role.PRIMARY, true)); sc?.let { add(it) }; add(Piece.Text(a, Role.PRIMARY, true))
+        }
+        return listOf(row(s.homeName, s.awayName, true), row(s.homeName, s.awayName, false), row(first(s.homeName), first(s.awayName), false))
+    }
+
+    private fun live(s: IslandState.LiveScore, focused: Boolean): List<List<Piece>> {
+        val mark: Piece = if (s.offline) Piece.Icon("wifi-off", Role.GOLD) else Piece.Dot(Role.LIVE)
+        val sc = score(s.scoreHome, s.scoreAway)!!
+        fun row(h: String, a: String, minute: Boolean, extra: Boolean): List<Piece> = buildList {
+            add(mark)
+            add(Piece.Text(h, Role.PRIMARY, true)); add(sc); add(Piece.Text(a, Role.PRIMARY, true))
+            if (minute) s.minute?.let { add(Piece.Text(it, Role.GOLD, false, ltr = true)) }
+            if (extra && focused) {
+                if (s.offline) s.lastReadText?.let { add(Piece.Text("آخر تحديث $it", Role.MUTED)) }
+                else s.competition?.let { add(Piece.Text(it, Role.MUTED)) }
+            }
+        }
+        return listOf(
+            row(s.homeName, s.awayName, true, true),
+            row(s.homeName, s.awayName, true, false),
+            row(first(s.homeName), first(s.awayName), true, false),
+            row(first(s.homeName), first(s.awayName), false, false)
+        )
+    }
+
+    private fun audio(s: IslandState.Audio, focused: Boolean): List<List<Piece>> {
+        fun mmss(ms: Long) = clock(ms)
+        val icon = Piece.Icon(if (s.playing) "volume" else "pause", Role.GOLD)
+        val times = if (focused) listOfNotNull(
+            // one LTR text, total written first so the elapsed lands on the right and leads in RTL reading,
+            // the same order as the player bars
+            Piece.Text(if (s.totalMs != null) "${mmss(s.totalMs)} / ${mmss(s.elapsedMs)}" else mmss(s.elapsedMs), Role.GOLD, false, ltr = true)
+        ) else emptyList()
+        return listOf(
+            listOf(icon, Piece.Text(s.title, Role.PRIMARY, true)) + (s.subtitle?.let { listOf(Piece.Text(it, Role.SECONDARY)) } ?: emptyList()) + times,
+            listOf(icon, Piece.Text(s.title, Role.PRIMARY, true)) + times,
+            listOf(icon, Piece.Text(s.title, Role.PRIMARY, true))
+        )
+    }
+}

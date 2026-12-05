@@ -1,0 +1,278 @@
+package com.uobidah.madridtv.screenhome
+
+import com.uobidah.madridtv.contracts.*
+import org.junit.Assert.*
+import org.junit.Test
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+
+class HomeModelBuilderTest {
+    private val tz = 120
+    private fun ms(y: Int, mo: Int, d: Int, h: Int, mi: Int, s: Int = 0) =
+        LocalDateTime.of(y, mo, d, h, mi, s).toInstant(ZoneOffset.ofHours(2)).toEpochMilli()
+
+    /** Wednesday 2 December 2026, 15:50 Cairo. */
+    private val now = ms(2026, 12, 2, 15, 50)
+
+    private fun live(key: String, status: LiveStatus, h: Int?, a: Int?, minute: String? = null, stale: Boolean = false, channel: String? = null, kick: Long = now - HOUR) =
+        LiveScore(key, null, "2026-12-02", kick, "x", "y", null, status, minute, h, a, null, null, channel, null, "two_source_agree", null, now, stale)
+
+    private val HOUR = 3_600_000L
+
+    private fun card(
+        key: String, home: String, away: String, kick: Long, lv: LiveScore? = null, goals: List<Goal> = emptyList(),
+        pairs: List<ChannelPair> = emptyList(), source: String = "confirmed"
+    ) = MatchCard(
+        key, kick, "الدوري", "الجولة 1", home, away, home.lowercase(), away.lowercase(), "1", "2", lv, goals, pairs,
+        CommentatorState.ANNOUNCED, null, source
+    )
+
+    private fun pair(channel: String, commentator: String?) = ChannelPair(channel, commentator, null, Origin.YS, setOf(Origin.YS), null, 1)
+
+    private fun goal(name: String, side: Side, minute: Int, added: Int? = null, state: GoalState = GoalState.CONFIRMED) =
+        Goal(name, side, minute, added, "goal", null, null, state)
+
+    private fun input(cards: List<MatchCard>, favs: List<Favourite>, prayer: DataResult<PrayerTimes> = DataResult.Failure(FailureReason.OFFLINE, "x"), nextDay: PrayerTimes? = null, at: Long = now,
+                      weather: DataResult<WeatherForecast> = DataResult.Failure(FailureReason.OFFLINE, "x")) =
+        HomeInput(at, tz, favs, DataResult.Ok(listOf(MatchDay("2026-12-02", cards))), prayer, nextDay, weather)
+
+    private val prayerTimes = PrayerTimes("05:03", "06:33", "11:47", "14:41", "17:00", "18:21", "Africa/Cairo", "02 Dec 2026", "22-06-1448")
+
+    @Test fun scoresStaySeparateAndFollowTheClub() {
+        // Madrid is the HOME side: club score is the home score. Sociedad is home on the second card.
+        val a = card("a", "ريال مدريد", "ريال سوسيداد", now - HOUR, live("a", LiveStatus.LIVE, 1, 0, "51"))
+        val m1 = HomeModelBuilder.build(input(listOf(a), listOf(Favourite("ريال مدريد".lowercase(), "ريال مدريد"))))
+        assertEquals(1, m1.cards.single().clubScore)
+        assertEquals(0, m1.cards.single().oppScore)
+        // the same fixture seen from the away club: club score is the away score
+        val m2 = HomeModelBuilder.build(input(listOf(a), listOf(Favourite("ريال سوسيداد".lowercase(), "ريال سوسيداد"))))
+        assertEquals(0, m2.cards.single().clubScore)
+        assertEquals(1, m2.cards.single().oppScore)
+    }
+
+    @Test fun timesAreWrittenWithAColonNeverTheLocalesSeparator() {
+        val fav = listOf(Favourite("ريال مدريد".lowercase(), "ريال مدريد"))
+        val m = HomeModelBuilder.build(input(listOf(card("a", "ريال مدريد", "الأهلي", now + 6 * HOUR)), fav))
+        assertEquals("3:50:00 م", m.status.clockText)
+        assertEquals("9:50 م", m.cards.single().kickoffText)
+        // A minute under ten keeps its zero, and the separator is a colon on the card and on the bar alike.
+        val five = HomeModelBuilder.build(input(listOf(card("b", "ريال مدريد", "الأهلي", now + 6 * HOUR - 45 * 60_000L)), fav))
+        assertEquals("9:05 م", five.cards.single().kickoffText)
+        assertTrue("the bar's clock carries a full stop: " + m.status.clockText, m.status.clockText.none { it == '.' })
+        assertTrue("the card's kickoff carries a full stop: " + five.cards.single().kickoffText, five.cards.single().kickoffText!!.none { it == '.' })
+    }
+
+    @Test fun theCardTakesTheTeamIdOfTheEndItsClubIsOn() {
+        // The crest is joined on the ysscores team id, so the id has to travel with the side the club is on: the same
+        // fixture seen from either club must hand each card its own id and never the opponent's.
+        val c = MatchCard(
+            "a", now - HOUR, "الدوري", "الجولة 1", "الأهلي", "الفيصلي", "al-ahly-egypt", "al-faisaly", null, "205687",
+            live("a", LiveStatus.FINISHED, 2, 1), emptyList(), emptyList(), CommentatorState.ANNOUNCED, null, "confirmed",
+            homeYsId = "101745", awayYsId = "205687"
+        )
+        val home = HomeModelBuilder.build(input(listOf(c), listOf(Favourite("al-ahly-egypt", "الأهلي")))).cards.single()
+        assertEquals("101745", home.clubYsId)
+        assertEquals("205687", home.oppYsId)
+        val away = HomeModelBuilder.build(input(listOf(c), listOf(Favourite("al-faisaly", "الفيصلي")))).cards.single()
+        assertEquals("205687", away.clubYsId)
+        assertEquals("101745", away.oppYsId)
+    }
+
+    @Test fun anAbsentScoreIsNullNotZero() {
+        val c = card("a", "ريال مدريد", "الأهلي", now + 6 * HOUR)
+        val m = HomeModelBuilder.build(input(listOf(c), listOf(Favourite("ريال مدريد".lowercase(), "x"))))
+        val k = m.cards.single()
+        assertNull(k.clubScore); assertNull(k.oppScore)
+        assertEquals(CardState.UPCOMING, k.state)
+        assertEquals("9:50 م", k.kickoffText)
+        assertEquals(HomeText.TODAY, k.pill)
+        assertEquals("الأربعاء 2 ديسمبر", k.dateText)
+    }
+
+    @Test fun liveWordIsTheMinuteHalfTimeOrLiveNeverAPeriodName() {
+        // The word travels with the minute: a bare "51" reads as a count or a shirt number from across a room.
+        assertEquals(HomeText.LIVE + " 51'", HomeModelBuilder.liveWord("51", false))
+        assertEquals(HomeText.LIVE + " 45+2'", HomeModelBuilder.liveWord("٤٥+٢", false))
+        assertEquals(HomeText.HALF_TIME, HomeModelBuilder.liveWord("استراحة", false))
+        assertEquals(HomeText.LIVE, HomeModelBuilder.liveWord("الشوط التاني", false))
+        // Stale means the clock is not current: the word says so instead of dropping the minute and saying nothing.
+        assertEquals(HomeText.LIVE_BEHIND, HomeModelBuilder.liveWord("51", true))
+        // The fresh case above still reads مباشر 51, so the suffix is the staleness and not the minute.
+        assertEquals(HomeText.LIVE, HomeModelBuilder.liveWord(null, false))
+    }
+
+    @Test fun tickerPutsTheClubFirstWhenTheClubIsAway() {
+        // Sevilla at home, Real Madrid away: the card draws Real on the right, so the ticker must put Real first too.
+        val away = card("a", "إشبيلية", "ريال مدريد", now + 3 * HOUR)
+        val m = HomeModelBuilder.build(input(listOf(away), listOf(Favourite("ريال مدريد".lowercase(), "x"))))
+        val t = m.ticker.filterIsInstance<TickerEntry.Match>().single()
+        assertEquals("ريال مدريد", t.home)
+        assertEquals("إشبيلية", t.away)
+        assertEquals("ريال مدريد", m.cards.single().clubName)
+    }
+
+    @Test fun theTickerScoreTravelsWithItsTeamInBothDirections() {
+        // Club away: Sevilla at home 0, Real Madrid away 1. The card puts the club first and so must the ticker, and the
+        // digit has to travel with the name - a reorder of the names alone is the defect this test exists for.
+        val awayCard = card("a", "\u0625\u0634\u0628\u064a\u0644\u064a\u0629", "\u0631\u064a\u0627\u0644 \u0645\u062f\u0631\u064a\u062f", now - HOUR, live("a", LiveStatus.LIVE, 0, 1, "51"))
+        val awayModel = HomeModelBuilder.build(input(listOf(awayCard), listOf(Favourite("\u0631\u064a\u0627\u0644 \u0645\u062f\u0631\u064a\u062f".lowercase(), "x"))))
+        val awayTicker = awayModel.ticker.filterIsInstance<TickerEntry.Match>().single()
+        assertEquals("\u0631\u064a\u0627\u0644 \u0645\u062f\u0631\u064a\u062f", awayTicker.home)
+        assertEquals(1, awayTicker.homeScore)
+        assertEquals(0, awayTicker.awayScore)
+        assertEquals(awayModel.cards.single().clubScore, awayTicker.homeScore)
+        assertEquals(awayModel.cards.single().oppScore, awayTicker.awayScore)
+
+        // Club home: Real Madrid at home 2, Sevilla away 0. Same property from the other side.
+        val homeCard = card("b", "\u0631\u064a\u0627\u0644 \u0645\u062f\u0631\u064a\u062f", "\u0625\u0634\u0628\u064a\u0644\u064a\u0629", now - HOUR, live("b", LiveStatus.LIVE, 2, 0, "62"))
+        val homeModel = HomeModelBuilder.build(input(listOf(homeCard), listOf(Favourite("\u0631\u064a\u0627\u0644 \u0645\u062f\u0631\u064a\u062f".lowercase(), "x"))))
+        val homeTicker = homeModel.ticker.filterIsInstance<TickerEntry.Match>().single()
+        assertEquals("\u0631\u064a\u0627\u0644 \u0645\u062f\u0631\u064a\u062f", homeTicker.home)
+        assertEquals(2, homeTicker.homeScore)
+        assertEquals(0, homeTicker.awayScore)
+        assertEquals(homeModel.cards.single().clubScore, homeTicker.homeScore)
+        assertEquals(homeModel.cards.single().oppScore, homeTicker.awayScore)
+    }
+
+    @Test fun finishedIsFullTimeAndHoldsTwelveHours() {
+        val fin = card("a", "ريال مدريد", "الأهلي", now - 3 * HOUR, live("a", LiveStatus.FINISHED, 2, 1))
+        val next = card("b", "ريال مدريد", "برشلونة", now + 2 * DAY)
+        val m = HomeModelBuilder.build(input(listOf(fin, next), listOf(Favourite("ريال مدريد".lowercase(), "x"))))
+        assertEquals("a", m.cards.single().matchKey)
+        assertEquals(HomeText.FULL_TIME, m.cards.single().pill)
+        // fourteen hours after full time the card flips to the next match
+        val later = HomeModelBuilder.build(input(listOf(fin, next), listOf(Favourite("ريال مدريد".lowercase(), "x")), at = now + 12 * HOUR))
+        assertEquals("b", later.cards.single().matchKey)
+    }
+
+    private val DAY = 24 * HOUR
+
+    @Test fun aFavouriteWithNoMatchIsStillACardAndNothingIsInvented() {
+        val m = HomeModelBuilder.build(input(emptyList(), listOf(Favourite("al-ahly", "الأهلي"))))
+        val k = m.cards.single()
+        assertEquals(CardState.NONE, k.state)
+        assertEquals("الأهلي", k.clubName)
+        assertNull(k.oppName); assertNull(k.pill); assertNull(k.channel); assertNull(k.commentator)
+        assertNull(k.clubScore)
+    }
+
+    @Test fun cardsFollowTheHostsOrder() {
+        val m = HomeModelBuilder.build(input(emptyList(), listOf(Favourite("b", "ب"), Favourite("a", "أ"), Favourite("c", "ج"))))
+        assertEquals(listOf("ب", "أ", "ج"), m.cards.map { it.clubName })
+    }
+
+    @Test fun channelAndCommentatorAreAsPublishedOrNull() {
+        val withPair = card("a", "ريال مدريد", "برشلونة", now + HOUR, pairs = listOf(pair("بي إن سبورت 1", "خليل البلوشي")))
+        val without = card("b", "الأهلي", "الزمالك", now + HOUR)
+        val m = HomeModelBuilder.build(input(listOf(withPair, without), listOf(Favourite("ريال مدريد".lowercase(), "x"), Favourite("الأهلي".lowercase(), "y"))))
+        assertEquals("بي إن سبورت 1", m.cards[0].channel)
+        assertEquals("خليل البلوشي", m.cards[0].commentator)
+        // the second card's match (b) has no pair and no live row, so both are absent
+        assertNull(m.cards[1].channel); assertNull(m.cards[1].commentator)
+    }
+
+    @Test fun singleSourceAndConflictBecomeMarks() {
+        fun mark(s: String) = HomeModelBuilder.build(input(listOf(card("a", "ريال مدريد", "الأهلي", now + HOUR, source = s)), listOf(Favourite("ريال مدريد".lowercase(), "x")))).cards.single().sourceMark
+        assertEquals(SourceMark.SINGLE, mark("single-source"))
+        assertEquals(SourceMark.CONFLICT, mark("conflict"))
+        assertNull(mark("confirmed"))
+        assertNull(mark("no-source"))
+    }
+
+    @Test fun fourScorersAreAllKeptSortedEachOnItsOwnSideAndUnknownSideIsDropped() {
+        val goals = listOf(
+            goal("ج", Side.HOME, 60), goal("أ", Side.HOME, 12), goal("ب", Side.HOME, 45, 2), goal("د", Side.HOME, 80),
+            goal("ه", Side.AWAY, 30), goal("و", Side.UNKNOWN, 31), goal("أ", Side.HOME, 12),
+            goal("ز", Side.AWAY, 70, state = GoalState.CANCELLED)
+        )
+        val c = card("a", "ريال مدريد", "الأهلي", now - HOUR, live("a", LiveStatus.LIVE, 4, 1, "81"), goals)
+        val k = HomeModelBuilder.build(input(listOf(c), listOf(Favourite("ريال مدريد".lowercase(), "x")))).cards.single()
+        assertEquals(listOf("أ" to "12", "ب" to "45+2", "ج" to "60", "د" to "80"), k.clubScorers.map { it.name to it.minute })
+        assertEquals(listOf("ه", "ز"), k.oppScorers.map { it.name })
+        assertTrue(k.oppScorers[1].cancelled)
+        assertFalse(k.oppScorers.any { it.name == "و" })
+    }
+
+    @Test fun theVerseIsTheHostsAyahAsPrintedOrAbsent() {
+        val ayah = Ayah(112, 1, "الإخلاص", "قُلْ هُوَ ٱللَّهُ أَحَدٌ", null)
+        val withVerse = HomeModelBuilder.build(input(emptyList(), emptyList()).copy(ayah = ayah)).verse
+        assertEquals("قُلْ هُوَ ٱللَّهُ أَحَدٌ", withVerse?.text)
+        assertEquals("سورة الإخلاص - الآية 1", withVerse?.reference)
+        assertNull(HomeModelBuilder.build(input(emptyList(), emptyList())).verse)
+    }
+
+    @Test fun digitsAreLatin() {
+        assertEquals("1448 45+2", HomeModelBuilder.toLatinDigits("١٤٤٨ ٤٥+٢"))
+        val m = HomeModelBuilder.build(input(emptyList(), emptyList(), prayer = DataResult.Ok(prayerTimes)))
+        assertEquals("22 جمادى الآخرة 1448", m.status.hijriText)
+        val cells = (m.prayer as PrayerModel.Ready).cells
+        assertTrue(cells.all { c -> c.timeText.none { it in '\u0660'..'\u0669' } })
+    }
+
+    @Test fun nextPrayerAndCountdownAtThreeFifty() {
+        val m = HomeModelBuilder.build(input(emptyList(), emptyList(), prayer = DataResult.Ok(prayerTimes))).prayer as PrayerModel.Ready
+        assertEquals("المغرب", m.nextName)
+        assertEquals("01:10:00", m.countdown)
+        assertEquals(listOf("asr" to false, "maghrib" to true), m.cells.filter { it.id == "asr" || it.id == "maghrib" }.map { it.id to it.next })
+        assertEquals(1, m.cells.count { it.next })
+        assertEquals("2:41 م", m.cells.first { it.id == "asr" }.timeText)
+        assertEquals("11:47 ص", m.cells.first { it.id == "dhuhr" }.timeText)
+    }
+
+    @Test fun afterIshaTomorrowsFajrOrNoCountdownAtAll() {
+        val late = ms(2026, 12, 2, 22, 0)
+        val none = HomeModelBuilder.build(input(emptyList(), emptyList(), prayer = DataResult.Ok(prayerTimes), at = late)).prayer as PrayerModel.Ready
+        assertEquals("الفجر", none.nextName)
+        assertNull(none.countdown); assertNull(none.remaining)
+        val tomorrow = prayerTimes.copy(fajr = "05:04")
+        val rolled = HomeModelBuilder.build(input(emptyList(), emptyList(), prayer = DataResult.Ok(prayerTimes), nextDay = tomorrow, at = late)).prayer as PrayerModel.Ready
+        assertEquals("07:04:00", rolled.countdown)
+        assertTrue(rolled.cells.none { it.next })
+    }
+
+    @Test fun failedPrayerIsAbsentAndACachedCopyIsLabelledOld() {
+        assertEquals(PrayerModel.Absent, HomeModelBuilder.build(input(emptyList(), emptyList())).prayer)
+        val cached = DataResult.Failure(FailureReason.STALE_CACHE, "old", fallback = DataResult.Ok(prayerTimes, true, null, 9 * HOUR))
+        val m = HomeModelBuilder.build(input(emptyList(), emptyList(), prayer = cached)).prayer as PrayerModel.Ready
+        assertTrue(m.stale)
+    }
+
+    @Test fun weatherAndForecast() {
+        val w = WeatherForecast("Africa/Cairo", WeatherNow(15.6, 3, 10.0, 50, null), listOf(
+            WeatherDay("2026-12-01", 0, 20.0, 10.0, 0),
+            WeatherDay("2026-12-02", 61, 19.2, 14.6, 93),
+            WeatherDay("2026-12-03", 61, 19.0, 15.0, 0),
+            WeatherDay("2026-12-04", 999, 17.0, 15.0, 78),
+            WeatherDay("2026-12-05", 0, 17.0, 15.0, null)
+        ), emptyList())
+        val m = HomeModelBuilder.build(input(emptyList(), emptyList(), weather = DataResult.Ok(w)))
+        val now = m.weather as WeatherModel.Ready
+        assertEquals("16°", now.tempText); assertEquals("غائم", now.word); assertEquals(WeatherIcon.CLOUD, now.icon)
+        assertEquals(listOf("اليوم", "غدا", "الجمعة"), m.forecast.map { it.label })
+        assertEquals("19° / 15°".split(" / "), listOf(m.forecast[0].maxText, m.forecast[0].minText))
+        assertEquals("مطر 93%", m.forecast[0].rainText)
+        assertNull(m.forecast[1].rainText)
+        assertNull(m.forecast[2].icon)
+        assertEquals(PrayerModel.Absent, m.prayer)
+        assertEquals(WeatherModel.Absent, HomeModelBuilder.build(input(emptyList(), emptyList())).weather)
+    }
+
+    @Test fun tickerLeadsWithMatchesAndAlwaysCarriesTheNews() {
+        val liveCard = card("a", "ريال مدريد", "الأهلي", now - HOUR, live("a", LiveStatus.LIVE, 1, 0, "51"))
+        val doneCard = card("b", "برشلونة", "إشبيلية", now - 4 * HOUR, live("b", LiveStatus.FINISHED, 2, 2))
+        val upCard = card("c", "فالنسيا", "ليفانتي", now + 3 * HOUR)
+        val heads = listOf(TickerItem("خبر", "مصدر", null))
+        fun t(cards: List<MatchCard>) = HomeModelBuilder.build(input(cards, emptyList()).copy(headlines = heads)).ticker
+        val withLive = t(listOf(liveCard, doneCard, upCard))
+        // The news leads and a live match is a minority in the band: a strip of nothing but results is not a news strip.
+        assertTrue("the band does not open with a headline: " + withLive, withLive.first() is TickerEntry.Headline)
+        assertTrue("the news was dropped because a match was live: " + withLive, withLive.any { it is TickerEntry.Headline })
+        assertEquals(listOf(HomeText.LIVE + " 51'", HomeText.FULL_TIME, "6:50 م"), withLive.filterIsInstance<TickerEntry.Match>().map { it.status })
+        val calm = t(listOf(doneCard, upCard))
+        assertTrue(calm.first() is TickerEntry.Headline)
+        assertTrue(calm.any { it is TickerEntry.Match })
+        // an upcoming match carries no score
+        val up = calm.filterIsInstance<TickerEntry.Match>().first { !it.finished }
+        assertNull(up.homeScore); assertNull(up.awayScore)
+    }
+}
