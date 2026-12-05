@@ -116,7 +116,23 @@ class StandingsView(
             canvas.drawText(r.rank.toString(), w - margin - Space.L, base, text)
             text.textAlign = Paint.Align.LEFT
             val nameX = w - margin - Space.XXXL - Space.XL
-            canvas.drawText(r.nameAr, nameX, base, text)
+            // A club name is drawn at the row's size only if it fits the room between the crest and the rank column. A
+            // long Arabic name used to run straight over the played/won/drawn/lost numbers, which is unreadable in both
+            // directions: the name shrinks to the caption size first, and only a name still too long is cut with an
+            // ellipsis rather than drawn over the table.
+            val nameRoom = (w - margin - Space.L) - nameX
+            var nameSize = Type.BODY
+            text.textSize = u(nameSize)
+            var nameW = text.measureText(r.nameAr)
+            while (nameW > nameRoom && nameSize > Type.CAPTION) {
+                nameSize -= 1f
+                text.textSize = u(nameSize)
+                nameW = text.measureText(r.nameAr)
+            }
+            val shown = if (nameW > nameRoom) {
+                android.text.TextUtils.ellipsize(r.nameAr, text, nameRoom, android.text.TextUtils.TruncateAt.END).toString()
+            } else r.nameAr
+            canvas.drawText(shown, nameX, base, text)
             // The crest sits to the left of the name, the same size as a line of the row. No crest, no gap: the name
             // keeps its place and the row is not drawn short.
             val bmp = crest(r.teamId)
