@@ -34,23 +34,23 @@ class IptvScreen internal constructor(context: Context) : FrameLayout(context) {
     private var stage: Stage = Stage.Idle
 
     private val title = text(24f, Chrome.amber, bold = true).apply { text = Text.TITLE }
-    private val subtitle = text(14f, Chrome.muted).apply { text = Text.SUBTITLE }
+    private val subtitle = text(16f, Chrome.muted).apply { text = Text.SUBTITLE }
     private val pasteBox = FieldBox(context, Text.FIELD_LINK, secret = false)
     private val hostBox = FieldBox(context, Text.FIELD_HOST, secret = false)
     private val userBox = FieldBox(context, Text.FIELD_USER, secret = false)
     private val passBox = FieldBox(context, Text.FIELD_PASS, secret = true)
     private val checkButton = Button(context, Text.BTN_CHECK, primary = false)
     private val saveButton = Button(context, Text.BTN_SAVE)
-    private val status = text(15f, Chrome.text)
+    private val status = text(16f, Chrome.text)
     private val sampleRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         layoutDirection = LAYOUT_DIRECTION_LOCALE
         gravity = Gravity.CENTER_VERTICAL or Gravity.START
     }
-    private val cleartextNote = text(12f, Chrome.warn).apply { visibility = View.GONE }
-    private val savedTitle = text(14f, Chrome.muted)
+    private val cleartextNote = text(16f, Chrome.warn).apply { visibility = View.GONE }
+    private val savedTitle = text(16f, Chrome.muted)
     private val savedRows = LinearLayout(context)
-    private val hint = text(12f, Chrome.muted).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.END }
+    private val hint = text(16f, Chrome.muted).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.END }
     private val keyboard = TvKeyboard(context)
     private val savedCard = LinearLayout(context)
     private var active: FieldBox? = null
@@ -58,8 +58,8 @@ class IptvScreen internal constructor(context: Context) : FrameLayout(context) {
     init {
         layoutDirection = LAYOUT_DIRECTION_LOCALE
         setBackgroundColor(Chrome.bg)
-        val pad = dp(40f)
-        setPadding(pad, dp(24f), pad, dp(16f))
+        val pad = u(40f)
+        setPadding(pad, u(24f), pad, u(16f))
 
         val head = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -71,16 +71,16 @@ class IptvScreen internal constructor(context: Context) : FrameLayout(context) {
             orientation = LinearLayout.VERTICAL
             layoutDirection = LAYOUT_DIRECTION_LOCALE
             background = card(Chrome.panel, 18f)
-            setPadding(dp(20f), dp(14f), dp(20f), dp(14f))
-            addView(pasteBox, LayoutParams(-1, dp(76f)))
+            setPadding(u(20f), u(14f), u(20f), u(14f))
+            addView(pasteBox, LayoutParams(-1, u(76f)))
             // The credential row says its own direction instead of inheriting one: the app is pinned LTR at the root,
             // and this form is Arabic and read from the right, so the server address is the field at the right edge.
             // The add order above is the order he fills them in, right to left.
             addView(
                 rowOf(hostBox, userBox, passBox).apply { layoutDirection = LAYOUT_DIRECTION_RTL },
-                LayoutParams(-1, dp(68f)).apply { topMargin = dp(12f) }
+                LayoutParams(-1, u(68f)).apply { topMargin = u(12f) }
             )
-            addView(rowOf(checkButton, saveButton), LayoutParams(-1, dp(52f)).apply { topMargin = dp(14f) })
+            addView(rowOf(checkButton, saveButton), LayoutParams(-1, u(52f)).apply { topMargin = u(14f) })
         }
         val statusBlock = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -95,18 +95,18 @@ class IptvScreen internal constructor(context: Context) : FrameLayout(context) {
             orientation = LinearLayout.VERTICAL
             layoutDirection = LAYOUT_DIRECTION_LOCALE
             background = card(Chrome.panel, 18f)
-            setPadding(dp(20f), dp(12f), dp(20f), dp(12f))
+            setPadding(u(20f), u(12f), u(20f), u(12f))
             addView(savedTitle, LinearLayout.LayoutParams(-1, -2))
-            addView(savedRows, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6f) })
+            addView(savedRows, LinearLayout.LayoutParams(-1, -2).apply { topMargin = u(6f) })
         }
         val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = LAYOUT_DIRECTION_LOCALE
             addView(head, LayoutParams(-1, -2))
-            addView(form, LayoutParams(-1, -2).apply { topMargin = dp(14f) })
-            addView(statusBlock, LayoutParams(-1, -2).apply { topMargin = dp(10f) })
-            addView(savedCard, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(14f) })
-            addView(keyboard, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(10f) })
+            addView(form, LayoutParams(-1, -2).apply { topMargin = u(14f) })
+            addView(statusBlock, LayoutParams(-1, -2).apply { topMargin = u(10f) })
+            addView(savedCard, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = u(14f) })
+            addView(keyboard, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = u(10f) })
             addView(hint, LayoutParams(-1, -2))
         }
         addView(column, LayoutParams(-1, -1))
@@ -248,18 +248,18 @@ class IptvScreen internal constructor(context: Context) : FrameLayout(context) {
         for (n in names.take(5)) {
             val chip = TextView(context).apply {
                 text = n
-                textSize = 12f
+                textSize = IptvUnits.sp(resources, 16f)
                 setTextColor(Chrome.text)
                 gravity = Gravity.CENTER
                 layoutDirection = LAYOUT_DIRECTION_LOCALE
-                setPadding(dp(12f), dp(4f), dp(12f), dp(4f))
+                setPadding(u(12f), u(4f), u(12f), u(4f))
                 background = GradientDrawable().apply {
                     setColor(Chrome.key)
-                    cornerRadius = dp(999f).toFloat()
-                    setStroke(dp(1f), Chrome.stroke)
+                    cornerRadius = u(999f).toFloat()
+                    setStroke(u(1f), Chrome.stroke)
                 }
             }
-            sampleRow.addView(chip, LinearLayout.LayoutParams(-2, dp(26f)).apply { marginStart = dp(6f) })
+            sampleRow.addView(chip, LinearLayout.LayoutParams(-2, u(26f)).apply { marginStart = u(6f) })
         }
     }
 
@@ -270,7 +270,7 @@ class IptvScreen internal constructor(context: Context) : FrameLayout(context) {
         val lp = savedCard.layoutParams as LinearLayout.LayoutParams
         if (list.isEmpty()) {
             savedTitle.text = Text.EMPTY
-            val body = text(12f, Chrome.muted).apply { text = Text.EMPTY_BODY }
+            val body = text(16f, Chrome.muted).apply { text = Text.EMPTY_BODY }
             savedRows.addView(body, LinearLayout.LayoutParams(-1, -2))
             lp.height = LinearLayout.LayoutParams.WRAP_CONTENT
             lp.weight = 0f
@@ -279,7 +279,7 @@ class IptvScreen internal constructor(context: Context) : FrameLayout(context) {
             for (record in list) {
                 val row = SavedRow(context, record.id, record.label, Text.sourceRow(record))
                 row.setOnClickListener { onOpenSource?.invoke(record.id) }
-                savedRows.addView(row, LinearLayout.LayoutParams(-1, dp(52f)).apply { topMargin = dp(6f) })
+                savedRows.addView(row, LinearLayout.LayoutParams(-1, u(52f)).apply { topMargin = u(6f) })
             }
             lp.height = 0
             lp.weight = 1f
@@ -290,7 +290,7 @@ class IptvScreen internal constructor(context: Context) : FrameLayout(context) {
     // ---- the chrome, in one place, so swapping in the design-kit touches nothing else ----
 
     private fun text(sizeSp: Float, color: Int, bold: Boolean = false) = TextView(context).apply {
-        textSize = sizeSp
+        textSize = IptvUnits.sp(resources, sizeSp)
         setTextColor(color)
         if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD)
         gravity = Gravity.CENTER_VERTICAL or Gravity.START
@@ -301,16 +301,16 @@ class IptvScreen internal constructor(context: Context) : FrameLayout(context) {
         orientation = LinearLayout.HORIZONTAL
         layoutDirection = LAYOUT_DIRECTION_LOCALE
         gravity = Gravity.CENTER_VERTICAL
-        for (v in views) addView(v, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = dp(8f) })
+        for (v in views) addView(v, LinearLayout.LayoutParams(0, -1, 1f).apply { marginStart = u(8f) })
     }
 
     private fun card(color: Int, radiusDp: Float) = GradientDrawable().apply {
         setColor(color)
-        cornerRadius = dp(radiusDp).toFloat()
-        setStroke(dp(1f), Chrome.stroke)
+        cornerRadius = u(radiusDp).toFloat()
+        setStroke(u(1f), Chrome.stroke)
     }
 
-    private fun dp(v: Float): Int = (v * resources.displayMetrics.density).toInt()
+    private fun u(v: Float): Int = IptvUnits.px(resources, v)
 }
 
 /** A field the remote can focus: a short caption above, and the value under it. A password shows dots, never text. */
@@ -321,13 +321,13 @@ internal class FieldBox(context: Context, private val label: String, private val
         private set
     private val caption = TextView(context).apply {
         text = label
-        textSize = 12f
+        textSize = IptvUnits.sp(resources, 16f)
         setTextColor(Chrome.muted)
         gravity = Gravity.CENTER_VERTICAL or Gravity.START
         layoutDirection = LAYOUT_DIRECTION_LOCALE
     }
     private val text = TextView(context).apply {
-        textSize = 16f
+        textSize = IptvUnits.sp(resources, 16f)
         setTextColor(Chrome.text)
         gravity = Gravity.CENTER_VERTICAL or Gravity.START
         layoutDirection = LAYOUT_DIRECTION_LOCALE
@@ -341,7 +341,7 @@ internal class FieldBox(context: Context, private val label: String, private val
             cornerRadius = 12f * resources.displayMetrics.density
             setStroke((1.5f * resources.displayMetrics.density).toInt(), Chrome.stroke)
         }
-        setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
+        setPadding(u(14f), u(8f), u(14f), u(8f))
         val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = LAYOUT_DIRECTION_LOCALE
@@ -380,7 +380,7 @@ internal class FieldBox(context: Context, private val label: String, private val
         text.setTextColor(if (value.isEmpty()) Chrome.faint else Chrome.text)
     }
 
-    private fun dp(v: Float) = (v * resources.displayMetrics.density).toInt()
+    private fun u(v: Float) = IptvUnits.px(resources, v)
 
     companion object { const val EMPTY_VALUE = "لم يُدخل بعد" }
 }
@@ -388,7 +388,7 @@ internal class FieldBox(context: Context, private val label: String, private val
 internal class Button(context: Context, label: String, primary: Boolean = true) : FrameLayout(context) {
     private val text = TextView(context).apply {
         this.text = label
-        textSize = 15f
+        textSize = IptvUnits.sp(resources, 16f)
         setTextColor(if (primary) Chrome.amberText else Chrome.amber)
         gravity = Gravity.CENTER
         layoutDirection = LAYOUT_DIRECTION_LOCALE
@@ -411,14 +411,14 @@ internal class Button(context: Context, label: String, primary: Boolean = true) 
 internal class SavedRow(context: Context, val id: String, label: String, body: String) : FrameLayout(context) {
     private val name = TextView(context).apply {
         text = label
-        textSize = 15f
+        textSize = IptvUnits.sp(resources, 16f)
         setTextColor(Chrome.text)
         gravity = Gravity.CENTER_VERTICAL or Gravity.START
         layoutDirection = LAYOUT_DIRECTION_LOCALE
     }
     private val detail = TextView(context).apply {
         text = body
-        textSize = 12f
+        textSize = IptvUnits.sp(resources, 16f)
         setTextColor(Chrome.muted)
         gravity = Gravity.CENTER_VERTICAL or Gravity.START
         layoutDirection = LAYOUT_DIRECTION_LOCALE
@@ -436,7 +436,7 @@ internal class SavedRow(context: Context, val id: String, label: String, body: S
             orientation = LinearLayout.HORIZONTAL
             layoutDirection = LAYOUT_DIRECTION_LOCALE
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16f), 0, dp(16f), 0)
+            setPadding(u(16f), 0, u(16f), 0)
             addView(name, LinearLayout.LayoutParams(0, -1, 1f))
             addView(detail, LinearLayout.LayoutParams(-2, -1))
         }
@@ -449,7 +449,7 @@ internal class SavedRow(context: Context, val id: String, label: String, body: S
         }
     }
 
-    private fun dp(v: Float) = (v * resources.displayMetrics.density).toInt()
+    private fun u(v: Float) = IptvUnits.px(resources, v)
 }
 
 /** The brand's colours, held here so the design-kit swap is one file. */

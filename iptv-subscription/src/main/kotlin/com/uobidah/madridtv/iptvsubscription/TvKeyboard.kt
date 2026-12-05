@@ -8,7 +8,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 
 /** One key. Focus is the only state that matters: the remote moves it, OK presses it. */
-internal class Key(context: Context, val action: Action, label: String, val wide: Float = 1f) : FrameLayout(context) {
+internal class Key(context: Context, val action: Action, label: String) : FrameLayout(context) {
     sealed interface Action {
         data class Char(val text: String) : Action
         data object Shift : Action
@@ -22,7 +22,8 @@ internal class Key(context: Context, val action: Action, label: String, val wide
     val label = label
     private val text = TextView(context).apply {
         this.text = label
-        textSize = if (label.length > 1) 13f else 17f
+        // The kit's floor for a caption at the stage is 16 units; a one-letter key may be a step above it.
+        textSize = IptvUnits.sp(resources, if (label.length > 1) 16f else 17f)
         setTextColor(Chrome.text)
         gravity = Gravity.CENTER
         layoutDirection = LAYOUT_DIRECTION_RTL
@@ -72,7 +73,7 @@ internal class TvKeyboard(context: Context) : LinearLayout(context) {
             cornerRadius = 16f * resources.displayMetrics.density
             setStroke((1f * resources.displayMetrics.density).toInt(), Chrome.stroke)
         }
-        setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
+        setPadding(u(12f), u(8f), u(12f), u(8f))
         rows.orientation = VERTICAL
         rows.layoutDirection = LAYOUT_DIRECTION_RTL
         addView(rows, LayoutParams(-1, 0, 1f))
@@ -97,17 +98,17 @@ internal class TvKeyboard(context: Context) : LinearLayout(context) {
             rows.addView(row(keys), lineParams())
         }
         val last = listOf(
-            Key(context, Key.Action.ToggleScript, "ع/EN", wide = 1.2f),
+            Key(context, Key.Action.ToggleScript, "ع/EN"),
             Key(context, Key.Action.Shift, "⇧"),
-            Key(context, Key.Action.Space, "مسافة", wide = 1.8f),
+            Key(context, Key.Action.Space, "مسافة"),
             Key(context, Key.Action.Backspace, "⌫"),
             Key(context, Key.Action.Clear, "مسح"),
-            Key(context, Key.Action.Done, "تم", wide = 1.2f)
+            Key(context, Key.Action.Done, "تم")
         )
         rows.addView(row(last), lineParams())
     }
 
-    private fun lineParams() = LayoutParams(-1, 0, 1f).apply { topMargin = dp(6f) }
+    private fun lineParams() = LayoutParams(-1, 0, 1f).apply { topMargin = u(6f) }
 
     private fun row(keys: List<Key>): LinearLayout {
         val line = LinearLayout(context).apply {
@@ -117,7 +118,9 @@ internal class TvKeyboard(context: Context) : LinearLayout(context) {
         }
         for (k in keys) {
             k.setOnClickListener { press(k.action) }
-            line.addView(k, LayoutParams(0, -1, k.wide).apply { marginStart = dp(4f) })
+            // One key width for the whole keyboard: a wider shift or space makes the grid read as ragged and the letters
+            // stop lining up between rows, which is the one thing a remote-typed keyboard must not do.
+            line.addView(k, LayoutParams(0, -1, 1f).apply { marginStart = u(4f) })
         }
         return line
     }
@@ -147,7 +150,7 @@ internal class TvKeyboard(context: Context) : LinearLayout(context) {
 
     fun focusFirst() { (rows.getChildAt(0) as? LinearLayout)?.getChildAt(0)?.requestFocus() }
 
-    private fun dp(v: Float) = (v * resources.displayMetrics.density).toInt()
+    private fun u(v: Float) = IptvUnits.px(resources, v)
 
     companion object {
         /** Everything a playlist or panel address needs, always on the top row. */
