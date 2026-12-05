@@ -18,10 +18,11 @@ import android.widget.FrameLayout
  * A page taller than the surface it was given is still shrunk, because a page drawn past the bottom of the window is
  * worse than a smaller one; but that is now the exception and it is centred rather than stretched back to the width.
  *
- * A page that scrolls is the one exception to the shrink: its height is the scroll's business, so it is drawn at the
- * width ratio and allowed to run past the bottom of the window. Shrinking a scrolling page for its height is what left
- * the details page in a column with the screen empty either side - 1090 of 1920 at 1080p, 338 of 1080 on the phone -
- * because a page four thousand pixels tall fits any window only by becoming unreadable.
+ * A page that scrolls is the one exception to the shrink: it is drawn at the width ratio and given a viewport exactly as
+ * tall as the window, so its own ScrollView clips and scrolls and content taller than the window scrolls inside it.
+ * Shrinking a scrolling page for its height is what left the details page in a column with the screen empty either side -
+ * 1090 of 1920 at 1080p, 338 of 1080 on the phone - because a page four thousand pixels tall fits any window only by
+ * becoming unreadable.
  */
 class PageFit(context: Context) : FrameLayout(context) {
     private var content: View? = null
@@ -75,8 +76,24 @@ class PageFit(context: Context) : FrameLayout(context) {
         // The scale that fills the window is the width ratio, so the type is drawn at the size it was designed at. A page
         // that scrolls keeps that scale whatever its height; one that does not is shrunk until it fits.
         var s = w.toFloat() / pageW
-        val natural = c.measuredHeight
-        if (!scrolls && natural > 0 && natural * s > h) s = h.toFloat() / natural
+        if (scrolls) {
+            // A scrolling page is measured to a viewport of the window, in its own units, and no taller. Measured with an
+            // unspecified height it grew to its content: on the details page 5918 units tall inside a 1170-pixel window,
+            // so its own ScrollView was as tall as the thing it scrolls, the scroll range was zero, and a D-pad press
+            // that moved focus below the fold asked a ScrollView with nothing to scroll. The card took focus and was
+            // never shown, which is the screen sitting still. The window in page units is the height divided by the
+            // scale the page is drawn at, so the viewport scaled back up is the window exactly.
+            if (h > 0 && s > 0f) {
+                val viewport = Math.round(h / s).coerceAtLeast(1)
+                c.measure(
+                    MeasureSpec.makeMeasureSpec(pageW, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(viewport, MeasureSpec.EXACTLY)
+                )
+            }
+        } else {
+            val natural = c.measuredHeight
+            if (natural > 0 && natural * s > h) s = h.toFloat() / natural
+        }
         scale = s
     }
 
