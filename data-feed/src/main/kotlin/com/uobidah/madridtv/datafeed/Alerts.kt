@@ -8,8 +8,8 @@ data class AlertFeed(val updatedAtUtcMs: Long?, val windowHours: Int?, val alert
 /**
  * match_alerts.json. Rules, from the published file of 2026-12-05 14:03Z:
  * - The top level must be an object with an `alerts` array. `updated_at` and `window_hours` are carried as published.
- * - An alert without an id, a kind, a match_key or a ts_utc is dropped and reported: it cannot be de-duplicated or placed
- *   in time, so showing it would either repeat it forever or place it at the wrong minute.
+ * - An alert without an id, a kind, a match_key or a timestamp is dropped and reported: it cannot be de-duplicated or
+ *   placed in time, so showing it would either repeat it forever or place it at the wrong minute.
  * - The same id twice keeps the first and reports the second, so a collector that merges two sources cannot make the
  *   app post the same goal twice.
  * - `minute` is read from a JSON integer or a numeric string; anything else is absent and reported.
@@ -32,9 +32,11 @@ object AlertParser {
             val id = o.str("id")
             val kind = o.str("kind")
             val matchKey = o.str("match_key")
-            val ts = o.time("ts_utc")
+            // The collector stamps an alert with first_seen_utc; older files carry ts_utc. Either places it in time, and
+            // requiring the wrong one would have dropped every alert the day the file changed.
+            val ts = o.time("first_seen_utc") ?: o.time("ts_utc")
             if (id == null || kind == null || matchKey == null || ts == null) {
-                o.drop("missing id, kind, match_key or ts_utc")
+                o.drop("missing id, kind, match_key or a timestamp")
                 return@mapNotNull null
             }
             if (!seen.add(id)) {
