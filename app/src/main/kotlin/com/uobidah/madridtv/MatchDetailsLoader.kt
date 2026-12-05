@@ -4,6 +4,7 @@ import com.uobidah.madridtv.contracts.DataResult
 import com.uobidah.madridtv.contracts.MatchCard
 import com.uobidah.madridtv.contracts.MatchDetails
 import com.uobidah.madridtv.contracts.MatchStatsEntry
+import com.uobidah.madridtv.contracts.StatsState
 import com.uobidah.madridtv.datafeed.FeedRepository
 
 /**
@@ -43,7 +44,10 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
             homeNameEn = null,
             awayNameEn = null,
             h2h = entry?.h2h ?: emptyList(),
-            teamInfo = entry?.teamInfo
+            teamInfo = entry?.teamInfo,
+            // The source's own state travels with the numbers: it is what tells a finished match's page that the rows it
+            // has were taken before kickoff.
+            statsState = entry?.state ?: StatsState.UNKNOWN
         )
         // The card's own half of the page is never old: it is the copy the user just pressed. So the old-copy banner is
         // shown only when the stats part really came from the repository's last good read.

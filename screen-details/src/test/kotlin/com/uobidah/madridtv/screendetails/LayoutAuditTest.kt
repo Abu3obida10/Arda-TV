@@ -11,6 +11,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.uobidah.madridtv.contracts.DataResult
 import com.uobidah.madridtv.contracts.FailureReason
 import com.uobidah.madridtv.contracts.LiveStatus
+import com.uobidah.madridtv.contracts.StatsState
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -35,6 +36,9 @@ class LayoutAuditTest {
         // His TV's own window: 2560x1183 pixels, a 2.16:1 screen that lays the page out 1558.5 wide. No density bucket
         // is 1.6425, so 260dpi (1.625) is the closest and the layout comes out 1575dp rather than 1558.5 - close enough
         // to reproduce the shape that matters here, which is a wide, short window.
+        // His TV's other window, the one the stats block was rendered at when its heading went missing: 1559x720, the
+        // same layout wider than 1280x720. Both are audited, because a block can look right at one and not the other.
+        Screen("tv1559x720", 1559, 720, "w1169dp-h540dp-tvdpi"),
         Screen("tv2560x1183", 2560, 1183, "w1575dp-h728dp-land-260dpi"),
         Screen("phone1080x2336", 1080, 2336, "w411dp-h890dp-420dpi")
     )
@@ -45,6 +49,11 @@ class LayoutAuditTest {
         "statsLive" to DetailsModel.build(Fixtures.card(Fixtures.live(LiveStatus.LIVE, 0, 0, "35'")), DataResult.Ok(Fixtures.fullDetails().copy(goals = emptyList(), stats = Fixtures.stats(Fixtures.sample("live")))),
             statsAsOfMs = LIVE_NOW - 20 * 60_000L, nowMs = LIVE_NOW),
         "statsFinished" to DetailsModel.build(Fixtures.card(Fixtures.live(LiveStatus.FINISHED, 1, 2)), DataResult.Ok(Fixtures.fullDetails().copy(stats = Fixtures.stats(Fixtures.sample("finished")))),
+            statsAsOfMs = NOW, nowMs = NOW),
+        // A finished match still carrying the snapshot the stats file took before kickoff: the block has to read as
+        // unavailable, not as a page of numbers that are not this match's.
+        "statsPreKickoffSnapshot" to DetailsModel.build(Fixtures.card(Fixtures.live(LiveStatus.FINISHED, 1, 2)),
+            DataResult.Ok(Fixtures.fullDetails().copy(stats = Fixtures.stats(Fixtures.sample("not_started")), statsState = StatsState.NOT_STARTED)),
             statsAsOfMs = NOW, nowMs = NOW),
         "statsBeforeKickoff" to DetailsModel.build(Fixtures.card(Fixtures.live(LiveStatus.NOT_STARTED, null, null)), DataResult.Ok(Fixtures.bareDetails().copy(stats = Fixtures.stats(Fixtures.sample("not_started")))), nowMs = NOW),
         "loading" to DetailsModel.loading(Fixtures.card(Fixtures.live(LiveStatus.LIVE, 1, 2, "70'"))),

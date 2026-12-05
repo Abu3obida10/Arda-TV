@@ -36,6 +36,9 @@ internal object Ar {
     const val SEC_LINEUPS = "التشكيلات"
     const val SEC_STATS = "إحصائيات المباراة"
     const val SEC_H2H = "المواجهات السابقة"
+    const val SEC_CARDS = "الكروت"
+    const val UNPUBLISHED = "ما لم يُنشر بعد"
+    const val UNPUBLISHED_NOTE = "لم تُنشر الكروت ولا التبديلات لهذه المباراة بعد"
     const val SEC_TEAMS = "عن الفريقين"
 
     /** Blocks of the team card. Each is drawn only when it holds at least one real value. */
@@ -115,7 +118,11 @@ internal object Ar {
     const val GOALS_ABSENT = "أهداف المباراة غير متاحة"
     const val STATS_BEHIND = "الإحصائيات متأخرة عن المباراة"
     const val STATS_AS_OF = "آخر تحديث"
-    const val STATS_ABSENT = "إحصائيات المباراة غير متاحة"
+    /** Under the heading إحصائيات المباراة: the line must not say the heading again, so it says what is missing instead. */
+    const val STATS_ABSENT = "لا تتوفر إحصائيات لهذه المباراة"
+    const val GOALS_WAITING = "تظهر الأهداف مع انطلاق المباراة"
+    const val STATS_WAITING = "تظهر الإحصائيات بعد انطلاق المباراة"
+    const val TEAMS_ABSENT = "بيانات الفريقين غير متاحة"
     const val H2H_ABSENT = "لا توجد مواجهات سابقة منشورة"
 
     const val LOADING = "جارٍ تحميل تفاصيل المباراة"

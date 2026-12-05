@@ -29,6 +29,8 @@ class KitGlyphTest {
         fun walk(s: SectionUi) { when (s) {
             is SectionUi.Goals -> s.rows.forEach { strings += it.minute; strings += it.player; it.note?.let(strings::add) }
             is SectionUi.Awaiting -> { strings += s.title; strings += s.note }
+            is SectionUi.Cards -> { strings += s.title; s.note?.let(strings::add); s.rows.forEach { r -> strings += r.minute; r.name?.let(strings::add) } }
+            is SectionUi.Subs -> { strings += s.title; s.note?.let(strings::add); s.rows.forEach { r -> strings += r.minute; r.inName?.let(strings::add); r.outName?.let(strings::add) } }
             is SectionUi.Lineup -> {
                 strings += s.title; strings += s.homeName; strings += s.awayName
                 for (side in listOf(s.home, s.away)) {

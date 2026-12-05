@@ -32,6 +32,28 @@ import org.robolectric.annotation.Config
 class PageFitFillsTheWidthTest {
     private val ctx = RuntimeEnvironment.getApplication()
 
+    /**
+     * A page that answers nothing is not a page that is one pixel wide, and it is not a page that is zero high either.
+     * The details page builds its rows in onSizeChanged, so on the first measure it answers 0x0; taking that answer
+     * drew it one pixel wide at a 2560x scale on his window, an empty screen, and measuring it again with an unspecified
+     * height kept the zero and laid it out nothing high. The guard draws it on the aspect surface, in both dimensions,
+     * and says so in the log.
+     */
+    @Test
+    fun aPageThatAnswersNothingIsDrawnOnTheAspectSurface() {
+        val blank = android.widget.FrameLayout(ctx)   // no children: measures 0x0 under UNSPECIFIED
+        val fit = PageFit(ctx).apply { setContent(blank, scrolls = false) }
+        fit.measure(
+            View.MeasureSpec.makeMeasureSpec(2560, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1183, View.MeasureSpec.EXACTLY)
+        )
+        fit.layout(0, 0, 2560, 1183)
+        val (surfaceW, surfaceH) = fit.surface(2560, 1183, ctx.resources.displayMetrics.density)
+        assertEquals("the page was not drawn on the aspect surface", surfaceW, blank.measuredWidth)
+        assertEquals("the page was not given the surface height", surfaceH, blank.measuredHeight)
+        assertTrue("the scale is not the width ratio: " + fit.scale, Math.abs(fit.scale - 2560f / surfaceW) < 0.01f)
+    }
+
     /** A page that fills the width it is given and comes out [times] times that tall. */
     private class Page(c: Context, private val times: Float) : View(c) {
         override fun onMeasure(w: Int, h: Int) {

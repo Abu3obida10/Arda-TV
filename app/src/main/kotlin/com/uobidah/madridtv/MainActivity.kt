@@ -249,6 +249,9 @@ class MainActivity : Activity() {
         when (dest) {
             com.uobidah.madridtv.screensettings.Destination.DEVICE_DIAGNOSTICS -> openDiagnostics()
             com.uobidah.madridtv.screensettings.Destination.FAVOURITE_TEAMS -> openFavourites()
+            // The prayer alerts page: the module's own panel, hosted here because only the app can hold the alarm clock
+            // it writes through. It is a settings sub-page, so BACK returns to the settings list before it leaves.
+            com.uobidah.madridtv.screensettings.Destination.PRAYER_SOUNDS -> showSettingsPage(PrayerSettingsEntry.create(this))
             else -> android.util.Log.w("ArdaSettings", "no page for " + dest + ": it is not in openable")
         }
     }
@@ -440,10 +443,7 @@ class MainActivity : Activity() {
                 settingsStore,
                 { dest -> openSettingsPage(dest) },
                 { closeSettingsPage(); if (!r.back()) go(Dest.HOME) },
-                openable = setOf(
-                    com.uobidah.madridtv.screensettings.Destination.DEVICE_DIAGNOSTICS,
-                    com.uobidah.madridtv.screensettings.Destination.FAVOURITE_TEAMS,
-                ),
+                openable = SETTINGS_PAGES_THE_APP_BACKS,
             )
         }
         // MATCH_DETAILS: the card the user pressed is carried in. The header is drawn at once, then the stats block and
@@ -743,3 +743,14 @@ class MainActivity : Activity() {
         const val CLOCK_MS = 1_000L
     }
 }
+
+/**
+ * The settings destinations this app can back with a page it actually builds. A destination left out gets no row, so a
+ * row is never a promise the app cannot keep; openSettingsPage() is the other half, and a destination in this set with no
+ * branch there is what SettingsPageRowsAreBackedTest guards.
+ */
+internal val SETTINGS_PAGES_THE_APP_BACKS: Set<com.uobidah.madridtv.screensettings.Destination> = setOf(
+    com.uobidah.madridtv.screensettings.Destination.DEVICE_DIAGNOSTICS,
+    com.uobidah.madridtv.screensettings.Destination.FAVOURITE_TEAMS,
+    com.uobidah.madridtv.screensettings.Destination.PRAYER_SOUNDS,
+)

@@ -15,6 +15,8 @@ import com.uobidah.madridtv.dataprayerweather.AdhanSettings
 import com.uobidah.madridtv.dataprayerweather.AlarmKind
 import com.uobidah.madridtv.dataprayerweather.Prayer
 import com.uobidah.madridtv.dataprayerweather.PrayerMinuteSlot
+import com.uobidah.madridtv.dataprayerweather.PrayerAlarmSink
+import com.uobidah.madridtv.dataprayerweather.PlannedAlarm
 import com.uobidah.madridtv.dataprayerweather.PrayerSoundSlot
 import com.uobidah.madridtv.dataprayerweather.PrefsPrayerSettingsStore
 import java.time.Instant
@@ -28,7 +30,7 @@ import java.time.ZoneId
  * Android 11 needs SCHEDULE_EXACT_ALARM for setExactAndAllowWhileIdle and can revoke it. When it is not granted the alarm
  * is still set with setAndAllowWhileIdle: it may arrive a few minutes late, and a late adhan is better than none.
  */
-class PrayerAlarms(private val context: Context) {
+class PrayerAlarms(private val context: Context) : PrayerAlarmSink {
     private val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     private val store = PrayerAlarmStore(context)
     /**
@@ -62,14 +64,7 @@ class PrayerAlarms(private val context: Context) {
         store.saveTimes(days, zone.id)
         cancelScheduled()
         val wanted = AdhanPlanner.plan(Instant.now(), zone, days, plannedSettings())
-        for (a in wanted) {
-            val pi = intentFor(a.requestCode, a.prayer, a.kind, a.jumuah, a.sound)
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()) {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, a.at.toEpochMilli(), pi)
-            } else {
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, a.at.toEpochMilli(), pi)
-            }
-        }
+        for (a in wanted) register(a)
         store.saveScheduled(wanted.map { it.requestCode })
     }
 
@@ -101,13 +96,40 @@ class PrayerAlarms(private val context: Context) {
     }
 
     private fun cancelScheduled() {
-        for (rc in store.scheduled()) {
-            val i = Intent(context, PrayerAlarmReceiver::class.java)
-            val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
-            PendingIntent.getBroadcast(context, rc, i, flags).cancel()
-            am.cancel(PendingIntent.getBroadcast(context, rc, i, flags))
-        }
+        for (rc in store.scheduled()) cancelOne(rc)
         store.saveScheduled(emptyList())
+    }
+
+    private fun cancelOne(requestCode: Int) {
+        val i = Intent(context, PrayerAlarmReceiver::class.java)
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
+        PendingIntent.getBroadcast(context, requestCode, i, flags).cancel()
+        am.cancel(PendingIntent.getBroadcast(context, requestCode, i, flags))
+    }
+
+    /**
+     * One alarm, the same call [plan] makes for every alarm in a plan, so a settings press and a fresh read cannot
+     * register an alarm two different ways. This is the whole of [PrayerAlarmSink]: the settings panel's binder reaches
+     * AlarmManager through here, and the panel itself never touches the alarm clock.
+     */
+    override fun set(alarm: PlannedAlarm) {
+        register(alarm)
+        store.saveScheduled((store.scheduled() + alarm.requestCode).distinct())
+    }
+
+    /** One code off the clock and off the stored list, so a cancel the binder asked for survives the next boot. */
+    override fun cancel(requestCode: Int) {
+        cancelOne(requestCode)
+        store.saveScheduled(store.scheduled() - requestCode)
+    }
+
+    private fun register(a: PlannedAlarm) {
+        val pi = intentFor(a.requestCode, a.prayer, a.kind, a.jumuah, a.sound)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || am.canScheduleExactAlarms()) {
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, a.at.toEpochMilli(), pi)
+        } else {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, a.at.toEpochMilli(), pi)
+        }
     }
 
     private fun intentFor(requestCode: Int, p: Prayer, k: AlarmKind, jumuah: Boolean, sound: String?): PendingIntent {

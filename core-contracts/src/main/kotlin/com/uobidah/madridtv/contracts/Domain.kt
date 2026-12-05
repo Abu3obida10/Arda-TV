@@ -63,7 +63,13 @@ data class MatchDetails(
     /** Previous meetings between the two sides, most recent first. Empty when the source has none. */
     val h2h: List<H2hMeeting> = emptyList(),
     /** What the source publishes about each team itself. Null when it has no team page for this fixture. */
-    val teamInfo: TeamInfoPair? = null
+    val teamInfo: TeamInfoPair? = null,
+    /**
+     * match_stats.json's own state for this fixture. NOT_STARTED means the collector had not seen this match start, so
+     * the numbers in [stats] belong to the snapshot it took before kickoff and not to a match that has since finished.
+     * UNKNOWN when the file prints no state: the page then draws what it has, because the state proves nothing either way.
+     */
+    val statsState: StatsState = StatsState.UNKNOWN
 )
 
 /** Live events produced by diffing two polls of match_live. */

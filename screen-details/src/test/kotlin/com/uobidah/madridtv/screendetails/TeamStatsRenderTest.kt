@@ -204,7 +204,10 @@ class TeamStatsRenderTest {
     /** Every disc the page draws in a face slot, found by its shape, never by its place in the tree. */
     private fun collectDiscs(v: View, out: MutableList<TextView>) {
         val bg = v.background
-        if (v is TextView && bg is GradientDrawable && bg.shape == GradientDrawable.OVAL) out += v
+        // A crest slot is also a disc now - it holds the club's monogram when no crest arrived - and it is a different
+        // thing from a player's face fallback, so it is skipped by its tag rather than by its shape.
+        val isCrest = (v.tag as? String)?.startsWith("crestSlot") == true
+        if (v is TextView && bg is GradientDrawable && bg.shape == GradientDrawable.OVAL && !isCrest) out += v
         if (v is ViewGroup) for (i in 0 until v.childCount) collectDiscs(v.getChildAt(i), out)
     }
 

@@ -107,6 +107,17 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
             addView(p.teamColumn(r, false, nameSp, nameLines, nameHeight, scoreInward = true, scoreSp = scoreSp), cell(1f))
         }
 
+    /**
+     * Redraws one card's pill into the container that holds it. A minute that moved is the only thing on a card that
+     * changes without the card changing, so it is refreshed in place: the card keeps its view, its focus and its place.
+     */
+    fun pillInto(container: android.view.ViewGroup, r: AmRow, today: String) {
+        container.removeAllViews()
+        p.pill(r, today)?.let {
+            container.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, CENTRE_H_DP)))
+        }
+    }
+
     // ---- list: one column, two lines per match ----
 
     private fun listRow(r: AmRow): View {

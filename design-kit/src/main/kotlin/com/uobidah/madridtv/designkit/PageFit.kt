@@ -72,7 +72,16 @@ class PageFit(context: Context) : FrameLayout(context) {
                 "page answered " + c.measuredWidth + " wide; laid out at the aspect surface " + pageW + " for a " + w + "x" + h + " window"
             )
         }
-        c.measure(MeasureSpec.makeMeasureSpec(pageW, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+        // A page that answered nothing has not decided its height either, and an unspecified height keeps the zero it
+        // answered: it was laid out zero high and drew nothing at all. Given the surface's height it builds at a size it
+        // can draw in. A page that did answer keeps the unspecified height, because its natural height is what decides
+        // whether it has to be shrunk.
+        val surfaceH = surface(w, h, resources.displayMetrics.density).second
+        val blind = c.measuredWidth < MIN_ANSWERED_W
+        c.measure(
+            MeasureSpec.makeMeasureSpec(pageW, MeasureSpec.EXACTLY),
+            if (blind) MeasureSpec.makeMeasureSpec(surfaceH.coerceAtLeast(1), MeasureSpec.EXACTLY) else MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        )
         // The scale that fills the window is the width ratio, so the type is drawn at the size it was designed at. A page
         // that scrolls keeps that scale whatever its height; one that does not is shrunk until it fits.
         var s = w.toFloat() / pageW
@@ -95,6 +104,11 @@ class PageFit(context: Context) : FrameLayout(context) {
             if (natural > 0 && natural * s > h) s = h.toFloat() / natural
         }
         scale = s
+    }
+
+    private companion object {
+        /** The narrowest answer believed from a page. Below this the page has said nothing, not "I am small". */
+        const val MIN_ANSWERED_W = 2
     }
 
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {

@@ -82,16 +82,19 @@ class DetailsModelTest {
         assertFalse(h.status!!.contains("75")); assertTrue(h.status!!.contains(Ar.MINUTE_STALE))
     }
 
-    @Test fun notStartedHasNoGoalsSection() {
+    @Test fun notStartedKeepsTheGoalsBlockWithItsQuietLine() {
         val ui = DetailsModel.build(Fixtures.card(Fixtures.live(LiveStatus.NOT_STARTED, null, null)), DataResult.Ok(Fixtures.bareDetails()))
-        assertTrue(ui.sections.none { it is SectionUi.Goals })
+        val g = ui.sections.filterIsInstance<SectionUi.Goals>().single()
+        assertTrue(g.rows.isEmpty())
+        assertEquals(Ar.GOALS_WAITING, g.absentNote)
         assertEquals(Ar.NOT_STARTED, ui.header.status)
     }
 
-    @Test fun scoreWithoutScorersDrawsNothing() {
+    @Test fun scoreWithoutScorersDrawsNoRowsAndSaysSo() {
         val d = Fixtures.bareDetails().copy(scoreHome = 1, scoreAway = 0)
-        val g = DetailsModel.build(Fixtures.card(), DataResult.Ok(d)).sections.filterIsInstance<SectionUi.Goals>()
-        assertTrue(g.all { it.absentNote == null && it.rows.isEmpty() })   // unknown, not 0:0: nothing is drawn
+        val g = DetailsModel.build(Fixtures.card(), DataResult.Ok(d)).sections.filterIsInstance<SectionUi.Goals>().single()
+        assertTrue(g.rows.isEmpty())
+        assertTrue(g.absentNote != null)
     }
 
     @Test fun cancelledGoalIsStruckAndLabelled() {
@@ -124,19 +127,56 @@ class DetailsModelTest {
 
     @Test fun lineupsComeLastAndInfoIsInTheHeader() {
         val ui = DetailsModel.build(Fixtures.card(), DataResult.Ok(Fixtures.fullDetails()))
-        // The page ends with the substitutions block, drawn with its empty state until the feed publishes it; the
-        // official lineup keeps its place just above.
-        assertTrue(ui.sections.last() is SectionUi.Awaiting)
-        assertEquals(Ar.SEC_SUBS, ui.sections.last().title)
+        // The page is one column in a fixed order and the head-to-head is last, whether or not every block has rows.
+        assertTrue(ui.sections.last() is SectionUi.H2h, "the head-to-head closes the page")
+        // Cards and substitutions sit after the lineups and before the stats, and a match with neither says so in one
+        // line instead of drawing two empty blocks.
+        val awaiting = ui.sections.filterIsInstance<SectionUi.Awaiting>().singleOrNull()
+        assertTrue(awaiting == null || awaiting.title == Ar.UNPUBLISHED, "one line, not two empty blocks")
+        assertTrue(ui.sections.any { it is SectionUi.Lineups })
         assertTrue(ui.sections.any { it is SectionUi.Lineups })
         assertEquals(listOf("${Ar.VENUE}: غوديسون بارك", "${Ar.REFEREE}: مايكل أوليفر"), ui.header.infoLines.take(2))
-        assertTrue(ui.header.infoLines.any { it.startsWith(Ar.PRESENTER) })
+        // The studio is off this page: the header keeps the pitch facts, the referee, the channel and the commentator.
+        assertTrue(ui.header.infoLines.none { it.startsWith(Ar.PRESENTER) || it.startsWith(Ar.ANALYSTS) }, "no studio line on the page")
     }
 
     @Test fun h2hWithoutGoalsHasNoScore() {
         val d = Fixtures.bareDetails().copy(h2h = listOf(H2hMeeting("2026-01-02T00:00:00Z", "كأس", "أ", "ب", null, 1)))
         val h = DetailsModel.build(Fixtures.card(), DataResult.Ok(d)).sections.filterIsInstance<SectionUi.H2h>().single()
-        assertNull(h.rows.single().score); assertTrue(h.rows.single().date!!.contains("2026-01-02"))
+        assertNull(h.rows.single().score); assertEquals("الجمعة 2 يناير", h.rows.single().date)
+    }
+
+    /**
+     * The stats collector can be a day behind, so a match that has finished still carries the snapshot the file took
+     * before kickoff. Those rows are not this match's numbers: the block keeps its place and says it has nothing, and
+     * the "behind" line goes with the numbers it described rather than standing over an empty block.
+     */
+    @Test fun aFinishedMatchWithAPreKickoffStatsSnapshotDrawsNoNumbers() {
+        val d = Fixtures.fullDetails().copy(stats = Fixtures.stats(Fixtures.sample("not_started")), statsState = StatsState.NOT_STARTED)
+        val s = DetailsModel.build(Fixtures.card(Fixtures.live(LiveStatus.FINISHED, 1, 2)), DataResult.Ok(d), statsAsOfMs = 1_795_953_600_000L)
+            .sections.filterIsInstance<SectionUi.Stats>().single()
+        assertTrue(s.rows.isEmpty())
+        assertEquals(Ar.STATS_ABSENT, s.absentNote)
+        assertNull(s.behindNote)
+    }
+
+    /** The other side of the same condition: the stats row itself says finished, so it is drawn whatever the live feed says. */
+    @Test fun aFinishedMatchWhoseStatsRowSaysFinishedDrawsItsNumbers() {
+        val d = Fixtures.fullDetails().copy(stats = Fixtures.stats(Fixtures.sample("finished")), statsState = StatsState.FINISHED)
+        val s = DetailsModel.build(Fixtures.card(Fixtures.live(LiveStatus.FINISHED, 1, 2)), DataResult.Ok(d), statsAsOfMs = 1_795_953_600_000L)
+            .sections.filterIsInstance<SectionUi.Stats>().single()
+        assertTrue(s.rows.isNotEmpty())
+        assertNull(s.absentNote)
+        assertNotNull(s.behindNote)   // old numbers are still said to be old
+    }
+
+    /** A file with no state proves nothing either way, so the page draws what it has instead of hiding it. */
+    @Test fun aFinishedMatchWithNoStatsStateDrawsWhatTheFileHas() {
+        val d = Fixtures.fullDetails().copy(stats = Fixtures.stats(Fixtures.sample("finished")), statsState = StatsState.UNKNOWN)
+        val s = DetailsModel.build(Fixtures.card(Fixtures.live(LiveStatus.FINISHED, 1, 2)), DataResult.Ok(d))
+            .sections.filterIsInstance<SectionUi.Stats>().single()
+        assertTrue(s.rows.isNotEmpty())
+        assertNull(s.absentNote)
     }
 
     @Test fun failureWithoutCopyIsAnEmptyStateNotAFakePage() {
@@ -209,7 +249,9 @@ class DetailsModelTest {
     @Test fun nothingBeforeKickoffNotZerosNotDashes() {
         val details = Fixtures.fullDetails().copy(stats = Fixtures.stats(Fixtures.sample("not_started")))
         val ui = DetailsModel.build(Fixtures.card(Fixtures.live(LiveStatus.NOT_STARTED, null, null)), DataResult.Ok(details), nowMs = kickoff - 3600_000)
-        assertTrue(ui.sections.none { it is SectionUi.Stats })     // even though the file carries a snapshot for this match
+        val st = ui.sections.filterIsInstance<SectionUi.Stats>().single()
+        assertTrue(st.rows.isEmpty())
+        assertEquals(Ar.STATS_WAITING, st.absentNote)
     }
 
     @Test fun realLiveRowGivesNumbersAndBarsAndDropsNothingKnown() {
@@ -266,7 +308,9 @@ class DetailsModelTest {
         }
         val ui = DetailsModel.build(Fixtures.card(Fixtures.live(LiveStatus.LIVE, 1, 0, "40'")),
             DataResult.Ok(Fixtures.fullDetails().copy(stats = StatsReader.readStats(org.json.JSONObject("""{"stats":{"a":1}}""").get("stats")))), nowMs = kickoff + 40 * 60_000L)
-        assertTrue(ui.sections.none { it is SectionUi.Stats })
+        val st = ui.sections.filterIsInstance<SectionUi.Stats>().single()
+        assertTrue(st.rows.isEmpty())
+        assertEquals(Ar.STATS_ABSENT, st.absentNote)
     }
 
     @Test fun liveWithOldKickoffIsNotDrawnAsLive() {

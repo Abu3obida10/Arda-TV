@@ -201,12 +201,10 @@ class DetailsView(context: Context) : FrameLayout(context) {
         column.setPadding(side, context.dp(Space.XS), side, context.dp(Space.S))
 
         m.banner?.let { column.addView(text(it, Type.LABEL, Palette.gold300, bold = true), wrapW(bottom = Space.XS)) }
-        val goalsSection = m.sections.firstOrNull() as? SectionUi.Goals
         // Clubs, then each club's goals under it, then the reference block: the channel at the far edge and the
         // venue facts under it. The goals sit directly under the clubs they belong to rather than below the reference
         // paragraph, which used to push them apart.
         val hf = framed(headerCard(m.header, w).also {
-            if (goalsSection != null) goalsInHeader(it, goalsSection, w, m.header)
             referenceBlock(it, m.header, w)
         })
         headerFrame = hf
@@ -216,13 +214,11 @@ class DetailsView(context: Context) : FrameLayout(context) {
             column.addView(framed(card().also { it.addView(text(m.emptyState, Type.BODY_L, Palette.textPrimary)) }), wrapW())
             return
         }
-        val rest = m.sections.filter { it !is SectionUi.Goals }
-        tabs = listOf(
-            Ar.TAB_SUMMARY to rest.filter { it is SectionUi.Teams || it is SectionUi.TeamStats || it is SectionUi.H2h || it is SectionUi.Awaiting || it is SectionUi.Lineup },
-            Ar.TAB_STATS to rest.filterIsInstance<SectionUi.Stats>(),
-            Ar.TAB_LINEUPS to rest.filterIsInstance<SectionUi.Lineups>()
-        ).filter { it.second.isNotEmpty() }
-        if (tab >= tabs.size) tab = 0
+        // One column, no chips: every block in the order the model built it, the header above them, and the compact
+        // strip pinned over them once they scroll under it. Nothing is behind a tab, so nothing can be missed by a
+        // remote press that never happens.
+        tabs = emptyList()
+        tab = 0
         overlay.setPaddingRelative(side, 0, side, 0)
         val st = compactStrip(m.header)
         strip = st
@@ -230,15 +226,9 @@ class DetailsView(context: Context) : FrameLayout(context) {
         stripH = st.measuredHeight
         st.visibility = View.GONE
         overlay.addView(st, wrapW())
-        if (tabs.size > 1) {
-            val tr = tabRow()
-            overlay.addView(tr, wrapW())
-            tr.measure(MeasureSpec.makeMeasureSpec((pageW - 2 * side).coerceAtLeast(1), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-            column.addView(View(context), LinearLayout.LayoutParams(1, tr.measuredHeight))   // reserves the chips' resting place
-            // Tall enough that the content can always be scrolled up under the pinned strip and chips.
-            tabHolder.minimumHeight = (pageH - tr.measuredHeight - stripH).coerceAtLeast(0)
-            scroll.edgePx = stripH + tr.measuredHeight
-        }
+        // Tall enough that the content can always be scrolled up under the pinned strip.
+        tabHolder.minimumHeight = (pageH - stripH).coerceAtLeast(0)
+        scroll.edgePx = stripH
         (tabHolder.parent as? ViewGroup)?.removeView(tabHolder)
         column.addView(tabHolder, wrapW())
         fillTab()
@@ -257,10 +247,25 @@ class DetailsView(context: Context) : FrameLayout(context) {
     /** Open or close the bench and absent lists on the lineups tab. */
     fun setExtraOpen(open: Boolean) { extraOpen = open; fillTab() }
 
+    /** A block that has nothing to draw: it keeps its place and its heading, and stops taking a tall panel of the page. */
+    private fun isQuiet(s: SectionUi): Boolean = when (s) {
+        is SectionUi.Awaiting -> true
+        is SectionUi.Goals -> s.rows.isEmpty()
+        is SectionUi.Stats -> s.rows.isEmpty()
+        is SectionUi.H2h -> s.rows.isEmpty()
+        is SectionUi.Teams -> s.rows.isEmpty()
+        is SectionUi.Cards -> s.rows.isEmpty()
+        is SectionUi.Subs -> s.rows.isEmpty()
+        else -> false
+    }
+
     private fun fillTab() {
         tabHolder.removeAllViews()
         val w = wide ?: isWide()
-        tabs.getOrNull(tab)?.second?.forEach { tabHolder.addView(framed(sectionCard(it, w)), wrapW()) }
+        val m = ui ?: return
+        // No chips: every block, in the model's order. A bench toggle or a tab press redraws the same one column.
+        val blocks = if (tabs.isEmpty()) m.sections else tabs.getOrNull(tab)?.second.orEmpty()
+        blocks.forEach { tabHolder.addView(framed(sectionCard(it, w), quiet = isQuiet(it)), wrapW()) }
         tabHolder.requestLayout()
     }
 
@@ -314,10 +319,10 @@ class DetailsView(context: Context) : FrameLayout(context) {
         val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val crestDp = Type.TITLE * Type.LINE * 1.2f
         row.addView(text(h.homeName, Type.TITLE, Palette.textPrimary, bold = true, center = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        images.crest(Side.HOME, h)?.let { row.addView(crest(it, crestDp)) }
+        row.addView(crestSlot(h, Side.HOME, h.homeName, crestDp))
         val score = if (h.homeScore != null && h.awayScore != null) "${h.homeScore} - ${h.awayScore}" else null
         score?.let { row.addView(text(it, Type.TITLE, Palette.gold400, bold = true, center = true).apply { setPadding(context.dp(Space.S), 0, context.dp(Space.S), 0) }) }
-        images.crest(Side.AWAY, h)?.let { row.addView(crest(it, crestDp)) }
+        row.addView(crestSlot(h, Side.AWAY, h.awayName, crestDp))
         row.addView(text(h.awayName, Type.TITLE, Palette.textPrimary, bold = true, center = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         h.status?.let { row.addView(text(it, Type.LABEL, if (it.startsWith(Ar.LIVE)) Palette.liveText else Palette.textSecondary, bold = true).apply { setPaddingRelative(context.dp(Space.M), 0, 0, 0) }) }
         return row.apply { setPadding(0, context.dp(Space.XS), 0, context.dp(Space.XS)) }
@@ -360,29 +365,29 @@ class DetailsView(context: Context) : FrameLayout(context) {
         val nameSp = if (w) Type.HEADLINE else Type.TITLE
         // A crest is sized off the club-name line height: about 1.7 lines tall.
         val crestDp = nameSp * Type.LINE * 1.7f
-        // A club name is one line at every window. It shrinks to fit rather than wrapping, because a name two lines deep
-        // in a header built for one line pushes the score and the crests out of the card on a phone-shaped window (411
-        // units wide is the case that caught it). The floor is below the page's usual one for exactly this line: it is
-        // the smallest type that still fits "أتلتيك بلباو" beside a crest, a score and the other club.
+        // A club name is one line at every window (maxLines = 1), so it cannot wrap and the token is the whole name: at
+        // the kit's floor "أتلتيك بلباو" measured 2px too wide at 411 units across and laid out two lines deep, and a
+        // name set small is better than a name broken in two. This is the one place on the page where an unbreakable
+        // string is more than one word, so it gets its own floor rather than the token floor.
         fun clubName(n: String): TextView = text(n, nameSp, Palette.textPrimary, bold = true, center = true).also {
             it.maxLines = 1
-            Txt.fit(it, floorSp = 6f)
+            Txt.fit(it, floorSp = CLUB_NAME_FLOOR)
         }
         row.addView(clubName(h.homeName), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        images.crest(Side.HOME, h)?.let { row.addView(crest(it, crestDp)) }
+        row.addView(crestSlot(h, Side.HOME, h.homeName, crestDp))
         if (h.homeScore != null && h.awayScore != null) {
             val scoreSp = if (w) Type.DISPLAY else Type.HEADLINE
             val sc = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(context.dp(Space.M), 0, context.dp(Space.M), 0) }
-            sc.addView(Txt.display(context, h.homeScore, scoreSp, Palette.gold400).also { it.gravity = Gravity.CENTER })
+            sc.addView(digitCell(Txt.display(context, h.homeScore, scoreSp, Palette.gold400)))
             sc.addView(Txt.display(context, "-", scoreSp, Palette.textMuted).also { it.gravity = Gravity.CENTER }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(context.dp(Space.M), 0, context.dp(Space.M), 0) })
-            sc.addView(Txt.display(context, h.awayScore, scoreSp, Palette.gold400).also { it.gravity = Gravity.CENTER })
+            sc.addView(digitCell(Txt.display(context, h.awayScore, scoreSp, Palette.gold400)))
             row.addView(sc, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         } else {
             // No score published yet, so nothing sits between the two names. On a narrow window they then read as one
             // string of text; the spacer takes the room the score would have had, so the pair stays two names.
             row.addView(View(context), LinearLayout.LayoutParams(context.dp(if (w) Space.XL else Space.XL * 3), 1))
         }
-        images.crest(Side.AWAY, h)?.let { row.addView(crest(it, crestDp)) }
+        row.addView(crestSlot(h, Side.AWAY, h.awayName, crestDp))
         row.addView(clubName(h.awayName), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         c.addView(row, wrapW())
         val sub = listOfNotNull(h.status, h.kickoff)
@@ -394,6 +399,50 @@ class DetailsView(context: Context) : FrameLayout(context) {
             c.addView(line, wrapW(top = Space.XS))
         }
         return c
+    }
+
+    /**
+     * The crest box. A crest when one arrived; otherwise a monogram, not the club's short name: the name is already
+     * beside the score, and drawing it twice in one header is duplication he has complained about. Two letters of one
+     * word, the first letter of each of two words.
+     */
+    private fun crestSlot(h: HeaderUi, side: Side, name: String?, dp: Float): View {
+        images.crest(side, h)?.let { return crest(it, dp) }
+        // Two letters floating on the card read as stray text beside the club name, not as a badge standing in for a
+        // crest. A dim disc holds them: the same square the crest takes, a step lighter than the card.
+        val t = text(monogram(name), Type.LABEL, Palette.textSecondary, center = true)
+        t.gravity = Gravity.CENTER
+        t.background = android.graphics.drawable.GradientDrawable().apply {
+            shape = android.graphics.drawable.GradientDrawable.OVAL
+            setColor(Palette.cardStrong)
+        }
+        t.layoutParams = LinearLayout.LayoutParams(context.dp(dp), context.dp(dp))
+        t.tag = "crestSlot:${side.name}"
+        return t
+    }
+
+    /**
+     * One score digit in a cell two digits wide, centred. A 1 and a 2 then hold the same cell, so the two gaps either
+     * side of the score are equal to the pixel, and a 10 still fits: the cell is never one character wide.
+     */
+    private fun digitCell(tv: TextView): View {
+        tv.tag = "scoreCell"
+        tv.gravity = Gravity.CENTER
+        tv.layoutParams = LinearLayout.LayoutParams(tv.paint.measureText("00").toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+        return tv
+    }
+
+    /**
+     * Two letters that stand for a name: one per word when there are two words, the first two letters when there is one.
+     * A single Arabic letter would be ambiguous between several clubs, so it is never one.
+     */
+    private fun monogram(name: String?): String {
+        val parts = (name ?: "").trim().split(" ").filter { it.isNotEmpty() }
+        return when {
+            parts.size >= 2 -> parts.take(2).mapNotNull { it.firstOrNull() }.joinToString("")
+            parts.size == 1 -> parts[0].take(2)
+            else -> Ar.ABSENT
+        }
     }
 
     /**
@@ -512,9 +561,16 @@ class DetailsView(context: Context) : FrameLayout(context) {
 
     private fun sectionCard(s: SectionUi, w: Boolean): LinearLayout {
         val c = card()
-        if (s !is SectionUi.Stats && s !is SectionUi.Lineups && s !is SectionUi.TeamStats) c.addView(text(s.title, Type.TITLE, Palette.gold400, bold = true), wrapW(bottom = Space.XS))
+        // A block is named in both states. The heading is what tells him what the numbers under it are, and an unlabelled
+        // grid of percentages sitting between two labelled blocks reads as a missing title, not as a continuation of the
+        // block above. The team card is the one block that names itself: it draws both club names as its own head.
+        // التشكيل is the projection; the published sheet is a different thing and gets its own heading, so the two never
+        // read as one block repeated.
+        if (s !is SectionUi.TeamStats) c.addView(text(s.title, Type.TITLE, Palette.gold400, bold = true), wrapW(bottom = Space.XS))
         when (s) {
             is SectionUi.Goals -> goals(c, s, w)   // only reached if Goals is not the first section
+            is SectionUi.Cards -> { s.note?.let { c.addView(text(it, Type.LABEL, Palette.textMuted), wrapW()) }; eventRows(c, s.rows.filter { it.side == Side.HOME }.map { cardLine(it) }, s.rows.filter { it.side == Side.AWAY }.map { cardLine(it) }) }
+            is SectionUi.Subs -> { s.note?.let { c.addView(text(it, Type.LABEL, Palette.textMuted), wrapW()) }; eventRows(c, s.rows.filter { it.side == Side.HOME }.map { subLine(it) }, s.rows.filter { it.side == Side.AWAY }.map { subLine(it) }) }
             is SectionUi.Lineups -> lineups(c, s, w)
             is SectionUi.Awaiting -> c.addView(text(s.note, Type.BODY_L, Palette.textMuted), wrapW())
             is SectionUi.Lineup -> lineupSection(c, s, w)
@@ -761,7 +817,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
         val side = valueCellPx(context)
         fun cell(v: String?, home: Boolean) = text(v ?: "", Type.LABEL, Palette.textPrimary).also {
             it.gravity = innerGravity(home) or Gravity.CENTER_VERTICAL
-            Txt.fit(it, floorSp = 8f)
+            Txt.fit(it, floorSp = floorFor(it.text.toString()))
         }
         for (r in rows) {
             val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
@@ -770,7 +826,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
             // muted ink the dot under a ب and the body of a ي are the same few pixels, and "لاعبون" reads as "لاعيون".
             // One step up in size and the brighter secondary ink keep the letters apart without making the label shout.
             val label = text(r.label, Type.LABEL, Palette.textSecondary, bold = true, center = true)
-            Txt.fit(label, floorSp = 8f)
+            Txt.fit(label, floorSp = floorFor(label.text.toString()))
             row.addView(label,
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(context.dp(Space.XS), 0, context.dp(Space.XS), 0) })
             row.addView(cell(r.away, home = false), LinearLayout.LayoutParams(side, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -821,11 +877,11 @@ class DetailsView(context: Context) : FrameLayout(context) {
         val top = listOfNotNull(word, p.score).joinToString(" ")
         val tone = when (p.result) { "W" -> Palette.accent200; "D" -> Palette.gold300; else -> Palette.textSecondary }
         val first = text(top, Type.CAPTION, tone, bold = true, center = true)
-        Txt.fit(first, floorSp = 8f)
+        Txt.fit(first, floorSp = floorFor(first.text.toString()))
         col.addView(first, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         p.opponent?.let {
             val second = text(it, Type.CAPTION, Palette.textMuted, center = true)
-            Txt.fit(second, floorSp = 7f)
+            Txt.fit(second, floorSp = floorFor(second.text.toString()))
             col.addView(second, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         return col
@@ -880,7 +936,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
             // A narrow window (1920x1080 at density 3 is 640dp across) leaves this column about 68dp once the value
             // cell, the face and the rank have theirs, and an 8sp floor still measured wider than the box. A name set
             // smaller is readable; a name clipped is the defect he reports first.
-            Txt.fit(it, floorSp = 6f)
+            Txt.fit(it, floorSp = floorFor(it.text.toString()))
         }
         val face = playerFace(p)
         // The face keeps its own square. A wrap_content slot would give a real photo its bitmap's own size and a letter
@@ -1006,7 +1062,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
             // A name with no space in it cannot wrap, so the kit's 16sp floor left it wider than its cell on a window that
             // reports 640dp across 1920 pixels: the audit caught it as "line 0 wider than box" on his density only. The floor
             // is lowered for these cells so the word shrinks until it fits; nothing is ever cut.
-            (cell as? TextView)?.let { Txt.fit(it, floorSp = 6f) }
+            (cell as? TextView)?.let { Txt.fit(it, floorSp = floorFor(it.text.toString())) }
             row.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = context.dp(Space.XS) })
         }
         row.apply { setPadding(0, 0, 0, context.dp(Space.XS)) }
@@ -1028,7 +1084,7 @@ class DetailsView(context: Context) : FrameLayout(context) {
         val middle = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         val label = text(r.label, Type.CAPTION, Palette.textSecondary, center = true)
         // A label wider than its cell shrinks rather than drawing outside it: nothing is cut and nothing overlaps.
-        Txt.fit(label, floorSp = 8f)
+        Txt.fit(label, floorSp = floorFor(label.text.toString()))
         middle.addView(label, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         // Air between the caption and its bar. With the bar sitting straight on the caption's descenders the label read
         // as struck through by the bar line in the dense blocks, so the bar keeps one small step of the card's rhythm
@@ -1068,7 +1124,15 @@ class DetailsView(context: Context) : FrameLayout(context) {
     }
 
     /** A card: design-kit art inside a FocusFrame, so D-pad focus draws the kit ring and glow. */
-    private fun framed(content: LinearLayout): View {
+    /**
+     * The shrink floor for one string. The kit's floor is Type.MIN and the kit's rule is: shrink to the floor, then wrap,
+     * then never clip. So a string that can wrap takes the floor and wraps. A single unbreakable token cannot wrap - at
+     * the floor it draws wider than its cell and is cut - so only that token may go under, and only as far as it needs:
+     * the ladder still stops the moment it fits. The exception is per string, never per cell.
+     */
+    private fun floorFor(s: String): Float = if (s.trim().contains(' ')) Type.MIN else UNBREAKABLE_TOKEN_FLOOR
+
+    private fun framed(content: LinearLayout, quiet: Boolean = false): View {
         val cv = CardView(context, strong = false, focusableCard = true)
         // The agreed card: a large radius, a fill that lifts off the ground, and an edge drawn rather than implied.
         cv.background = android.graphics.drawable.GradientDrawable(
@@ -1078,9 +1142,12 @@ class DetailsView(context: Context) : FrameLayout(context) {
             cornerRadius = context.dp(Radius.PANEL).toFloat()
             setStroke(context.dp(1f), CARD_EDGE)
         }
-        // Generous padding, as the agreed cards have: the panel breathes instead of hugging its rows.
+        // Generous padding, as the agreed cards have: the panel breathes instead of hugging its rows. A block with
+        // nothing to draw keeps the same width and the same place but not the same height: seven tall panels holding one
+        // line each is a page of dead space, which he complains about as much as clipping.
         val p = context.dp(Space.XL)
-        cv.setPadding(p, p, p, p)
+        val v = if (quiet) context.dp(Space.S) else p
+        cv.setPadding(p, v, p, v)
         cv.addView(content, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val f = FocusFrame(context)
         f.addView(cv, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -1201,6 +1268,15 @@ class DetailsView(context: Context) : FrameLayout(context) {
         val GROUND_TOP = 0xFF1B2C43.toInt()
         val GROUND_BOTTOM = 0xFF0E1729.toInt()
         /** The agreed card fill and its drawn edge. */
+        /**
+         * The only floor below the kit's own, and it exists for one reason: an unbreakable token cannot wrap, so at
+         * Type.MIN it would be drawn wider than its cell and cut. Nothing else on the page may use it.
+         */
+        val UNBREAKABLE_TOKEN_FLOOR = 8f
+
+        /** A club name is the one multi-word string that may not wrap: it is drawn on one line by design. */
+        val CLUB_NAME_FLOOR = 6f
+
         val CARD_TOP = 0xFF1C2A45.toInt()
         val CARD_BOTTOM = 0xFF16203A.toInt()
         val CARD_EDGE = 0xFF2E476C.toInt()

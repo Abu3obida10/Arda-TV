@@ -12,6 +12,7 @@ import com.uobidah.madridtv.contracts.MatchCard
 import com.uobidah.madridtv.contracts.MatchDetails
 import com.uobidah.madridtv.contracts.Side
 import com.uobidah.madridtv.contracts.StatRow
+import com.uobidah.madridtv.contracts.StatsState
 import com.uobidah.madridtv.contracts.TeamLineup
 import com.uobidah.madridtv.contracts.TeamInfoPair
 import com.uobidah.madridtv.contracts.TeamSideInfo
@@ -153,6 +154,10 @@ sealed interface SectionUi {
     val title: String
 
     data class Goals(override val title: String, val rows: List<GoalRowUi>, val absentNote: String?) : SectionUi
+    /** الكروت: one line per card event, drawn even when the player behind it is still pending. */
+    data class Cards(override val title: String, val rows: List<CardEvent>, val note: String? = null) : SectionUi
+    /** التبديلات: who came on and who went off, by minute. */
+    data class Subs(override val title: String, val rows: List<SubEvent>, val note: String? = null) : SectionUi
     data class Lineups(override val title: String, val home: LineupUi, val away: LineupUi) : SectionUi
     /** A block the design requires that the feed has not published yet: drawn with its own empty state. */
     data class Awaiting(override val title: String, val note: String) : SectionUi
@@ -237,31 +242,47 @@ object DetailsModel {
         val live = card.live
         val sections = ArrayList<SectionUi>()
 
-        if (live?.status != LiveStatus.NOT_STARTED) goals(d, card).takeIf { it.rows.isNotEmpty() || it.absentNote != null }?.let { sections += it }
-        // The stats block exists only for a match that has started: before kickoff nothing is drawn, not zeros and not dashes.
-        if (started(card, d, nowMs)) stats(d.stats, behindNote(card, d, statsAsOfMs, nowMs, zone)).takeIf { it.rows.isNotEmpty() }?.let { sections += it }   // no usable rows (or an unreadable file) draws what a pre-kickoff match draws: nothing
-        sections += h2h(d.h2h, card.competitionAr)
+        // One column, one fixed order: a block with nothing to say keeps its place and says so rather than moving. The
+        // order is the design's - goals, the lineup (a projection, then the sheet), cards, substitutions, the stats, the
+        // team card, and the head-to-head last - and it is the same order whether the feed is thin or full.
+        // Every named block keeps its place, so the page has one shape whether the feed is thin or full. A block with
+        // nothing to draw is one quiet line: never a zero scoreline, never an empty table, and never a block that
+        // vanishes and takes the shape of the page with it.
+        val g = if (live?.status != LiveStatus.NOT_STARTED) goals(d, card) else SectionUi.Goals(Ar.SEC_GOALS, emptyList(), null)
+        val goalsBlock = if (g.rows.isEmpty() && g.absentNote == null)
+            g.copy(absentNote = if (started(card, d, nowMs)) Ar.GOALS_ABSENT else Ar.GOALS_WAITING) else g
+        val st = stats(d.stats, behindNote(card, d, statsAsOfMs, nowMs, zone))
+        // The stats collector can be a day behind. A match that has finished then still carries the snapshot the file took
+        // before kickoff, and those rows are not this match's numbers: drawing them would be a block of zeros that reads
+        // as a real answer. The source's own state says when that has happened, so the block keeps its place and says it
+        // has nothing, and the "behind" line goes with the numbers it described. When the stats row itself says finished,
+        // it is drawn whatever the live feed says.
+        val preKickoffStats = card.live?.status == LiveStatus.FINISHED && d.statsState == StatsState.NOT_STARTED
+        // Before kickoff the file may already carry a snapshot, and it is still not drawn: no numbers, no zeros, no
+        // dashes, just the line that says when they come. After kickoff a block with no usable rows says it is absent.
+        val statsBlock = when {
+            preKickoffStats -> st.copy(rows = emptyList(), absentNote = Ar.STATS_ABSENT, behindNote = null)
+            !started(card, d, nowMs) -> st.copy(rows = emptyList(), absentNote = Ar.STATS_WAITING, behindNote = null)
+            st.rows.isNotEmpty() -> st
+            else -> st.copy(absentNote = Ar.STATS_ABSENT)
+        }
         // team_stats.json replaces the teamInfo table, and carries the four teamInfo facts team_stats does not hold
-        // (rating, rating rank, goals per match, goals conceded per match) in its own block, so the tab loses nothing.
-        // No team_stats entry for the fixture, or a failed fetch: the teamInfo table is drawn exactly as before.
+        // (rating, rating rank, goals per match, goals conceded per match) in its own block, so the page loses nothing.
         val teamBlock = teamStats?.let { teamStatsSection(homeName, awayName, it, d.teamInfo, cards, subs) }
-        if (teamBlock != null) sections += teamBlock else d.teamInfo?.let { t ->
+        val teamsBlock = if (teamBlock != null) null else d.teamInfo?.let { t ->
             val rows = teamRows(t.home, t.away)
-            if (rows.isNotEmpty()) sections += SectionUi.Teams(Ar.SEC_TEAMS, homeName, awayName, rows,
+            if (rows.isEmpty()) null else SectionUi.Teams(Ar.SEC_TEAMS, homeName, awayName, rows,
                 homeNote = if (sideLines(t.home).isEmpty()) Ar.ABSENT else null, awayNote = if (sideLines(t.away).isEmpty()) Ar.ABSENT else null)
         }
         // A finished match with no lineup row says the lineup is not available for this match. "Not yet" belongs to a
         // match that has not started; on a match that ended it is a claim he can see is false.
         val over = card.live?.status == LiveStatus.FINISHED || (!started(card, d, nowMs) && card.kickoffUtcMs + 3 * 3_600_000L < nowMs)
-        sections += SectionUi.Lineups(Ar.SEC_LINEUPS, lineup(homeName, d.home, over), lineup(awayName, d.away, over))
-
-        // A match whose team card is not drawn still carries the two blocks the design promises, each with its own
-        // empty state, so a thin fixture never reads as a feature that does not exist. When the card is drawn it
-        // already holds both blocks, and repeating them here would print the same promise twice.
-        // The lineup block is always present: a projection, the confirmed sheet, or the words that say what is coming and
-        // when. One of the three, never two, and never an empty pitch standing in for a sheet nobody has published.
         val xi = lineup
         val probable = xi?.isProbable == true
+
+        sections += goalsBlock
+        // التشكيل المتوقع and التشكيل are one block in one place: the swap an hour before kickoff changes the words and
+        // the names and moves nothing else on the page.
         sections += SectionUi.Lineup(
             title = if (probable) Ar.SEC_EXPECTED else Ar.SEC_SHEET,
             homeName = homeName,
@@ -270,7 +291,20 @@ object DetailsModel {
             away = xi?.away ?: XiSide(null, SheetState.NOT_YET, emptyList()),
             probable = probable
         )
-        if (sections.none { it is SectionUi.TeamStats }) sections += SectionUi.Awaiting(Ar.SEC_SUBS, Ar.SUBS_PAGE_WAITING)
+        sections += SectionUi.Lineups(Ar.SEC_LINEUPS, lineup(homeName, d.home, over), lineup(awayName, d.away, over))
+        // Cards and substitutions: the team card already holds both when it is drawn, so they are drawn once, there.
+        // When it is not, they are their own blocks, and when neither has a row the two become one line saying what is
+        // not published yet rather than two empty tables under two headings.
+        if (teamBlock == null) {
+            if (cards.isNotEmpty()) sections += SectionUi.Cards(Ar.SEC_CARDS, cards)
+            if (subs.isNotEmpty()) sections += SectionUi.Subs(Ar.SEC_SUBS, subs)
+            if (cards.isEmpty() && subs.isEmpty()) sections += SectionUi.Awaiting(Ar.UNPUBLISHED, Ar.UNPUBLISHED_NOTE)
+        }
+        sections += statsBlock
+        teamBlock?.let { sections += it }
+        if (teamsBlock != null) sections += teamsBlock
+        else if (teamBlock == null) sections += SectionUi.Awaiting(Ar.SEC_TEAMS, Ar.TEAMS_ABSENT)
+        sections += h2h(d.h2h, card.competitionAr)
         return DetailsUi(banner, header, sections, null)
     }
 
@@ -282,6 +316,8 @@ object DetailsModel {
     fun iso(s: String): String = "\u200E$s\u200E"
 
     private const val Ar_SEP = "، "
+    /** Competition then round: a middle dot, not a comma, because the two are labels rather than a list. */
+    private const val COMP_SEP = " \u00B7 "
 
     private fun failureText(r: FailureReason) = when (r) {
         FailureReason.OFFLINE -> Ar.ERR_OFFLINE
@@ -311,7 +347,9 @@ object DetailsModel {
         return HeaderUi(
             homeName = card.homeNameAr ?: Ar.HOME_FALLBACK,
             awayName = card.awayNameAr ?: Ar.AWAY_FALLBACK,
-            competition = listOfNotNull(card.competitionAr ?: matchCompetition(d), card.roundAr).filter { it.isNotBlank() }.joinToString(Ar_SEP).ifEmpty { null },
+            // A competition and its round are two labels, not a list: a comma between them reads as one run of text, and
+            // an Arabic comma next to Latin digits is the wrong mark anyway. A middle dot separates them at a glance.
+            competition = listOfNotNull(card.competitionAr ?: matchCompetition(d), card.roundAr).filter { it.isNotBlank() }.joinToString(COMP_SEP).ifEmpty { null },
             homeScore = if (scored) h.toString() else null,
             awayScore = if (scored) a.toString() else null,
             status = status,
@@ -337,6 +375,18 @@ object DetailsModel {
         val mm = if (t.minute < 10) "0" + t.minute else t.minute.toString()
         return Ar.WEEKDAYS[t.dayOfWeek.value - 1] + " " + t.dayOfMonth + " " + Ar.MONTHS[t.monthValue - 1] +
             " " + h + ":" + mm + " " + (if (t.hour < 12) Ar.AM else Ar.PM)
+    }
+
+    /**
+     * A past meeting's date the way this page writes every other date: weekday, day, month, in Latin digits. The row used
+     * to print the first ten characters of an ISO timestamp, which is the same mistake the kickoff line had - a machine's
+     * date in an Arabic page. A date that cannot be read is left out rather than printed raw.
+     */
+    private fun fmtDay(iso: String): String? = try {
+        val d = java.time.LocalDate.parse(iso.take(10))
+        Ar.WEEKDAYS[d.dayOfWeek.value - 1] + " " + d.dayOfMonth + " " + Ar.MONTHS[d.monthValue - 1]
+    } catch (e: Exception) {
+        null
     }
 
     private fun goals(d: MatchDetails, card: MatchCard): SectionUi.Goals {
@@ -395,10 +445,8 @@ object DetailsModel {
         fact(Ar.REFEREE, d?.refereeAr ?: card.live?.refereeAr)
         fact(Ar.CHANNEL, card.live?.channelAr)
         fact(Ar.COMMENTATOR, card.live?.commentatorAr)
-        d?.studio?.let { s ->
-            s.presenter?.takeIf { it.isNotBlank() }?.let { out += "${Ar.PRESENTER}: $it" }
-            if (s.analysts.isNotEmpty()) out += "${Ar.ANALYSTS}: ${s.analysts.joinToString(Ar_SEP)}"
-        }
+        // The studio is not drawn on this page: the header keeps the pitch facts, the referee, the channel and the
+        // commentator. The model still carries presenter and analysts; nothing here reads them.
         return out
     }
 
@@ -471,7 +519,7 @@ object DetailsModel {
     private fun h2h(ms: List<H2hMeeting>, matchCompetition: String?): SectionUi.H2h {
         val rows = ms.map { m ->
             val score = if (m.homeGoals != null && m.awayGoals != null) "${m.homeGoals} - ${m.awayGoals}" else null
-            H2hRowUi(m.dateUtc.take(10).takeIf { it.length == 10 }?.let(::iso), m.competition?.takeIf { it != matchCompetition }, m.home, m.away, score)
+            H2hRowUi(fmtDay(m.dateUtc), m.competition?.takeIf { it != matchCompetition }, m.home, m.away, score)
         }
         return SectionUi.H2h(Ar.SEC_H2H, rows, if (rows.isEmpty()) Ar.H2H_ABSENT else null)
     }

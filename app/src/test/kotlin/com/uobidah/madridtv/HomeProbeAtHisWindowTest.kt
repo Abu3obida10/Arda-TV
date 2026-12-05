@@ -34,7 +34,7 @@ class HomeProbeAtHisWindowTest {
         val host = find(root)
         val page = (host as ViewGroup).getChildAt(0)
         val scale = when (host) {
-            is TvStage -> host.scaleFor(w, ctx.resources.displayMetrics.density)
+            is TvStage -> host.scaleFor(w, h, ctx.resources.displayMetrics.density)
             is PageFit -> host.scale
             else -> -1f
         }

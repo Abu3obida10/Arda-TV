@@ -6,12 +6,18 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 
 /**
- * Hosts a screen drawn on the kit's 1280-unit-wide surface and scales it so the drawn surface is the window in both axes.
+ * Hosts a screen drawn on the kit's design surface: [Stage.H_DP] units high and as wide as the window's aspect asks,
+ * scaled so that surface is the window in both axes.
  *
- * The surface keeps its 1280 units of width and takes its height from the window's own aspect. It used to be a fixed
- * 1280x720 box fitted inside the window and centred, which letterboxed every window that is not 16:9: his TV reports
- * 2560x1183, so 228 pixels on each side of every screen were the window behind the app and he read it as the screen
- * being cut short. A 16:9 window still gets exactly 1280x720, so nothing that was drawn before moves.
+ * It used to swap those two axes, keeping 1280 units of width and taking the height from the window's aspect. On his
+ * 2560x1183 television that is a 1280x591.5 surface, and every unit of the home drew at 75% of the kit's unit while every
+ * other screen drew on 720 units: the home had 128.5 units less height than the details page, the settings screen, the
+ * quran grid and the hisn screen beside it, and the same 26sp title came out at a different size on the home than on the
+ * screen a press away. Tokens.kt:145-151 documents the opposite rule - 720 units of height, the width from the aspect,
+ * 1559x720 on his window - and PageFit, HisnScreen and QuranScreen all follow it. This class was the one that did not.
+ *
+ * A 16:9 window is unchanged in both rules: 1280x720 at scale 1, so every approved render and every test that draws at
+ * 1280x720 produces the same pixels as before.
  */
 class TvStage(context: Context) : FrameLayout(context) {
     private var content: View? = null
@@ -24,13 +30,16 @@ class TvStage(context: Context) : FrameLayout(context) {
         addView(v, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
-    /** Scale that makes the surface's width the window's width. The height follows from the window's aspect, not from this. */
-    fun scaleFor(w: Int, density: Float): Float =
-        if (w <= 0 || density <= 0f) 1f else w / (Stage.W_DP * density)
+    /** The surface a window of [w] x [h] pixels is drawn on: 720 design units high, the window's aspect wide. */
+    fun surfaceWidth(w: Int, h: Int, density: Float): Int =
+        if (w <= 0 || h <= 0 || density <= 0f) (Stage.W_DP * density).toInt()
+        else Math.round(Stage.H_DP * density * w / h.toFloat()).toInt()
 
-    /** The surface's height in pixels for a window of [w] x [h]: 1280 units wide, as tall as the window's own aspect asks. */
-    fun surfaceHeight(w: Int, h: Int, density: Float): Int =
-        if (w <= 0 || h <= 0) (Stage.H_DP * density).toInt() else Math.round(Stage.W_DP * density * h / w.toFloat())
+    /** Scale that makes the surface's width the window's width. The height follows from the same ratio. */
+    fun scaleFor(w: Int, h: Int, density: Float): Float {
+        val sw = surfaceWidth(w, h, density)
+        return if (sw <= 0) 1f else w / sw.toFloat()
+    }
 
     override fun onMeasure(wSpec: Int, hSpec: Int) {
         val w = MeasureSpec.getSize(wSpec)
@@ -39,8 +48,8 @@ class TvStage(context: Context) : FrameLayout(context) {
         val c = content ?: return
         val d = resources.displayMetrics.density
         c.measure(
-            MeasureSpec.makeMeasureSpec((Stage.W_DP * d).toInt(), MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(surfaceHeight(w, h, d), MeasureSpec.EXACTLY)
+            MeasureSpec.makeMeasureSpec(surfaceWidth(w, h, d), MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec((Stage.H_DP * d).toInt(), MeasureSpec.EXACTLY)
         )
     }
 
@@ -49,9 +58,9 @@ class TvStage(context: Context) : FrameLayout(context) {
         val w = r - l
         val h = b - t
         val d = resources.displayMetrics.density
-        val sw = (Stage.W_DP * d).toInt()
-        val sh = surfaceHeight(w, h, d)
-        val s = scaleFor(w, d)
+        val sw = surfaceWidth(w, h, d)
+        val sh = (Stage.H_DP * d).toInt()
+        val s = scaleFor(w, h, d)
         c.layout(0, 0, sw, sh)
         c.pivotX = 0f; c.pivotY = 0f
         c.scaleX = s; c.scaleY = s

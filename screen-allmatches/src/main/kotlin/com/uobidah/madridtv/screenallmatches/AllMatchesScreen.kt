@@ -83,6 +83,26 @@ class AllMatchesScreen @JvmOverloads constructor(
     /** What the last render drew, so a bind that would draw the same thing leaves the tree alone. */
     private var drawn: Drawn? = null
 
+    /** True while a posted draw is waiting for the next frame, so a second bind in that frame replaces it. */
+    private var drawPosted = false
+
+    /**
+     * What the drawn tree is made of: the days, the matches in their order, the tab, the layout, the filter and the
+     * notice. Two binds with the same keys draw the same tree, so the tree stays - even when a live minute has moved,
+     * because a minute is a value inside a card and not a reason to rebuild the list.
+     */
+    private var drawnKeys: List<String>? = null
+
+    private fun keysOf(st: AmState): List<String> = buildList {
+        add("tab:" + st.tab.name); add("layout:" + st.layout.name); add("today:" + st.today)
+        add("fav:" + st.favouritesOnly); add("notice:" + (notice ?: "")); add("err:" + noticeIsError)
+        add("slugs:" + favourites.sorted().joinToString(","))
+        for (d in st.days) {
+            add("day:" + d.date)
+            for (c in d.cards) add("card:" + d.date + "/" + c.matchKey)
+        }
+    }
+
     /** The list, and the view inside it that should hold focus when the screen is shown. */
     private var list: ScrollView? = null
     private var landing: View? = null
@@ -127,14 +147,59 @@ class AllMatchesScreen @JvmOverloads constructor(
         val first = !bound
         bound = true
         // One bind per change, not per call: the same days, favourites, notice and minute draw the same screen, so the
-        // tree stays and only what can differ without a rebuild, the crests, is refreshed in place.
-        if (!first && drawn == Drawn(next, favourites, notice, noticeIsError, clock() / 60_000L)) {
-            state = next
-            refreshCrests()
-            return
-        }
+        // tree stays and only what can differ without a rebuild is refreshed in place.
+        val same = !first && drawnKeys == keysOf(next)
         state = next
-        render(keepScroll = !first && drawn?.state?.let { it.tab == next.tab && it.layout == next.layout } == true)
+        if (same) {
+            refreshCrests()
+            // The tree is the same tree: the only thing that can have moved is a live minute, and that is set on the
+            // card it belongs to rather than paid for with a teardown. If the tree does not match the rows, rebuild.
+            if (refreshPills()) return
+        }
+        // One draw per frame, not one per bind. The host can hand the same read twice - a fresh read, then the crest
+        // post-pass a few lines later - and two full rebuilds in a row is what he sees as the list emptying and the
+        // count jumping before it settles. While the screen is attached the draw is posted, so a second bind inside the
+        // same frame replaces the first instead of tearing the tree down; the draw reads the latest state when it runs.
+        val keepScroll = !first && drawn?.state?.let { it.tab == next.tab && it.layout == next.layout } == true
+        if (isAttachedToWindow) {
+            if (!drawPosted) {
+                drawPosted = true
+                post {
+                    drawPosted = false
+                    render(keepScroll = keepScroll)
+                }
+            }
+        } else render(keepScroll = keepScroll)
+    }
+
+    /**
+     * Sets the minute and phase of every drawn card's pill from the rows the screen now holds, in place. False when the
+     * drawn tree and the rows do not line up, which is the one case that needs a real rebuild.
+     */
+    private fun refreshPills(): Boolean {
+        val rows = AmRows.rowsForTab(state, favourites, zone, clock()).associateBy { it.matchKey }
+        var matched = true
+        fun walk(v: View) {
+            val t = v.tag as? String
+            if (t != null && t.startsWith("card:")) {
+                val row = rows[t.removePrefix("card:")]
+                val centre = findTagged(v, "centre") as? android.view.ViewGroup
+                if (row == null || centre == null) matched = false else renderers.pillInto(centre, row, state.today)
+            }
+            if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(this)
+        return matched
+    }
+
+    private fun findTagged(root: View, tagName: String): View? {
+        var found: View? = null
+        fun walk(v: View) {
+            if (found == null && v.tag == tagName) found = v
+            if (found == null && v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(root)
+        return found
     }
 
     /**
@@ -248,6 +313,7 @@ class AllMatchesScreen @JvmOverloads constructor(
         root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         addView(root, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         drawn = Drawn(state, favourites, notice, noticeIsError, clock() / 60_000L)
+        drawnKeys = keysOf(state)
         scroll.pendingY = keepY
         scroll.more = more
         // A television drops every press until a view on the screen holds focus, and a freshly drawn tree has none:
