@@ -63,7 +63,7 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
     internal var menuChip: View? = null
     internal var clockNum: android.widget.TextView? = null
     /** The bar's meridiem, date and hijri date: they change with the clock, not only with a bind. */
-    private var clockMer: android.widget.TextView? = null
+    internal var clockMer: android.widget.TextView? = null
     private var dateView: android.widget.TextView? = null
     private var hijriView: android.widget.TextView? = null
     private val countdownCells = ArrayList<android.widget.TextView>()
@@ -441,29 +441,14 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
     }
 
     /**
-     * The bar's clock: 24-hour, seconds kept, never a meridiem.
+     * The bar's clock: twelve-hour with its meridiem, seconds kept.
      *
-     * The model's own 24-hour reading is used when the app supplies one. When it does not, the 12-hour reading is
-     * converted here rather than drawn as it is: "3:50:12" with no marker leaves the reader guessing which half of the
-     * day it is, and the bar is the part of the screen he looks at most. ص/م or 24-hour, never neither.
+     * The approved bar reads "3:50" - a twelve-hour reading - and carries no marker only because it is a still frame.
+     * A twelve-hour clock with no marker leaves the reader guessing which half of the day it is, so the meridiem is
+     * drawn, small, beside the digits. The seconds are his own request and the reference has none; that divergence is
+     * his, not ours.
      */
-    private fun barClock(m: HomeModel): String {
-        if (m.status.clock24Text.isNotEmpty()) return m.status.clock24Text
-        val parts = m.status.clockText.trim().split(" ")
-        val hm = parts.firstOrNull().orEmpty()
-        val mer = parts.getOrNull(1).orEmpty()
-        val bits = hm.split(":")
-        val h = bits.getOrNull(0)?.toIntOrNull() ?: return hm
-        val rest = bits.drop(1).joinToString(":")
-        // No marker at all means the reading is already what it is; with one, the hour moves to the 24-hour scale.
-        val h24 = when {
-            mer.isEmpty() -> h
-            mer.contains("م") -> if (h == 12) 12 else h + 12
-            else -> if (h == 12) 0 else h
-        }
-        val hh = h24.toString().padStart(2, '0')
-        return if (rest.isEmpty()) hh else "$hh:$rest"
-    }
+    private fun barClock(m: HomeModel): String = m.status.clockText.trim()
 
     private fun bar(m: HomeModel, skin: HomeSkin) {
         val c = context
@@ -482,21 +467,34 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // 24-hour and no meridiem: the approved bar prints "09:45" and nothing else, and a 24-hour clock leaves
         // nothing ambiguous at 03:50 either. The seconds stay - he asked for them on this bar.
         val barClockText = barClock(m)
-        val num = HV.text(c, barClockText, 34f, skin.ink, display = true, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
+        val clockParts = barClockText.split(" ")
+        val clockDigits = clockParts.firstOrNull().orEmpty()
+        val num = HV.text(c, clockDigits, 34f, skin.ink, display = true, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
         val d = c.resources.displayMetrics.density
-        val widest = HV.text(c, barClockText.map { if (it.isDigit()) '0' else it }.joinToString(""), 34f, skin.ink, display = true)
+        val widest = HV.text(c, clockDigits.map { if (it.isDigit()) '0' else it }.joinToString(""), 34f, skin.ink, display = true)
         val nw = maxOf(HV.widthOf(num, c.dp(200f)), HV.widthOf(widest, c.dp(200f))); val nh = HV.heightAt(num, nw)
         clockNum = num
-        clockMer = null
+        // The meridiem is a smaller run beside the digits, the way the card draws its kickoff time. At the clock's own
+        // size it fights the number, and the reference gives us no picture of how it should sit.
+        val mer = clockParts.getOrNull(1)?.let {
+            HV.text(c, it, 14f, skin.inkSoft, bold = true, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
+        }
+        val merW = mer?.let { HV.widthOf(it, c.dp(60f)) } ?: 0
+        val merH = mer?.let { HV.heightAt(it, maxOf(merW, 1)) } ?: 0
+        clockMer = mer
         val clockR = edgeR - 44f
         val numLeft = clockR - nw / d
         HV.put(stage, num, numLeft, 26f - nh / d / 2f, nw / d, nh / d)
+        if (mer != null) HV.put(stage, mer, numLeft - 3f - merW / d, 26f + nh / d / 2f - merH / d - 3f, merW / d, merH / d)
         // His badge and wordmark sit between the date block and the clock: a 26-unit gold ring with the star in it, then
         // «مدريد TV», the pair ending 14 units short of the clock. Measured from the target at 1559.
         val mark = HV.text(c, HomeText.WORDMARK, 15f, skin.ink, bold = true, gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
         val markW = HV.widthOf(mark, c.dp(200f)) / d
         val markH = HV.heightAt(mark, c.dp(200f)) / d
-        val markRight = numLeft - 14f
+        // The wordmark ends short of whatever the clock's left edge is, and the clock's left edge is the meridiem when
+        // there is one: measuring from the digits alone put the wordmark on top of the meridiem.
+        val clockLeft = if (mer != null) numLeft - 3f - merW / d else numLeft
+        val markRight = clockLeft - 14f
         // The centre band stays empty. On a window narrow enough that the wordmark would reach into it, the wordmark is
         // not drawn at all: a badge crowding the clock island is worse than no badge, and the date block keeps its room.
         val bandEdge = designW / 2f + 244f
@@ -558,8 +556,11 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
      * a still clock cannot happen while this is called.
      */
     fun tickCountdown(m: HomeModel) {
-        clockNum?.text = barClock(m)
-        clockMer?.text = null
+        val parts = barClock(m).split(" ")
+        clockNum?.text = parts.firstOrNull().orEmpty()
+        // The meridiem moves with the clock: it flips at noon and at midnight, and a tick that only moved the digits
+        // would leave 11:59 م sitting beside 12:00.
+        clockMer?.text = parts.getOrNull(1)
         dateView?.text = m.status.dateText
         hijriView?.text = m.status.hijriText ?: ""
         val p = m.prayer as? PrayerModel.Ready ?: return

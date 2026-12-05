@@ -690,7 +690,9 @@ abstract class HomeRenderBase {
             v.tickCountdown(m.copy(status = m.status.copy(clockText = if (tag == "fajr") "3:50:13 ص" else "10:00:01 ص", clock24Text = if (tag == "fajr") "03:50:13" else "10:00:01"), prayer = prayer.copy(cells = cells, nextName = nm, countdown = hms.dropLast(1) + "9")))
             assertEquals(before, v.stage.childCount)
             fun texts(x: View, o: MutableList<String> = ArrayList()): List<String> { if (x is TextView) o.add(x.text.toString()); if (x is ViewGroup) for (i in 0 until x.childCount) texts(x.getChildAt(i), o); return o }
-            assertTrue("clock ticked", texts(v).contains(if (tag == "fajr") "03:50:13" else "10:00:01"))
+            // The bar draws the twelve-hour digits with the meridiem beside them, so after a tick the digits are
+            // "3:50:13", not the 24-hour "03:50:13".
+            assertTrue("clock ticked", texts(v).contains(if (tag == "fajr") "3:50:13" else "10:00:01"))
             assertEquals("countdown ticked", hms.dropLast(1) + "9", v.countdownShown())
         }
     }

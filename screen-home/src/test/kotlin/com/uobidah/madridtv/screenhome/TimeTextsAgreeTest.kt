@@ -4,6 +4,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -14,10 +15,10 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * The two places the home prints a time it did not invent: the top bar's clock and an upcoming card's kickoff.
  *
- * Both were wrong in ways a person sees and a number does not. The bar drew "03:50:12" with no marker whenever the app
- * did not hand it a 24-hour reading, which leaves the reader guessing which half of the day it is; and a card's pill and
- * its body took the kickoff time from two fields, so a card could print 6:30 at the top and 6:00 in the middle. These
- * checks hold both to one reading each.
+ * Both were wrong in ways a person sees and a number does not. The bar drew the digits of a twelve-hour reading with no
+ * marker, which leaves the reader guessing which half of the day it is; and a card's pill and its body took the kickoff
+ * time from two fields, so a card could print 6:30 at the top and 6:00 in the middle. These checks hold both to one
+ * reading each: the clock twelve-hour with its meridiem drawn beside the digits, the card's two times the same value.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -60,30 +61,28 @@ class TimeTextsAgreeTest : HomeRenderBase() {
         }
     }
 
-    /** The bar's clock is 24-hour and never carries a meridiem, whichever reading the app supplies. */
-    @Test fun theBarClockIsTwentyFourHourAndCarriesNoMeridiem() {
+    /**
+     * The bar's clock is twelve-hour with its meridiem drawn beside the digits: the digits alone are ambiguous, and the
+     * approved bar's "3:50" has no marker only because it is a still frame.
+     */
+    @Test fun theBarClockIsTwelveHourAndCarriesItsMeridiem() {
         for (status in listOf(
-            model.status,                                                // both readings present
-            model.status.copy(clock24Text = ""),                         // only the 12-hour morning reading
-            model.status.copy(clock24Text = "", clockText = "3:50:12 م")  // only a 12-hour evening reading
+            model.status,                                        // 3:50:12 ص
+            model.status.copy(clockText = "3:50:12 م")            // the evening half of the same reading
         )) {
             val v = HomeScreenView(ctx)
             v.bind(model.copy(status = status), HomeSkins.of(HomeStyle.ROYAL)) { null }
             HomeAudit.layoutOnly(v, 1280, 720)
-            val shown = v.clockNum?.text?.toString().orEmpty()
-            println("BARCLOCK in=" + status.clockText + "|" + status.clock24Text + " out=" + shown)
-            assertTrue("the bar draws a clock: " + shown, shown.isNotEmpty())
-            assertTrue("the bar's clock carries no meridiem: " + shown, !shown.contains("ص") && !shown.contains("م"))
-            val hh = shown.substringBefore(":").toInt()
-            assertTrue("the bar's clock is 24-hour: " + shown, hh in 0..23)
-            if (status.clock24Text.isNotEmpty()) assertEquals("the app's own 24-hour reading is what is drawn", status.clock24Text, shown)
-        }
-        // The conversions themselves: morning stays, evening moves, and 12 moves to 12 and to 00.
-        val v = HomeScreenView(ctx)
-        for ((inText, want) in listOf("3:50:12 ص" to "03:50:12", "3:50:12 م" to "15:50:12", "12:05:00 م" to "12:05:00", "12:05:00 ص" to "00:05:00")) {
-            v.bind(model.copy(status = model.status.copy(clockText = inText, clock24Text = "")), HomeSkins.of(HomeStyle.ROYAL)) { null }
-            HomeAudit.layoutOnly(v, 1280, 720)
-            assertEquals("12-hour " + inText + " becomes 24-hour", want, v.clockNum?.text?.toString())
+            val digits = v.clockNum?.text?.toString().orEmpty()
+            val mer = v.clockMer?.text?.toString().orEmpty()
+            val wantMer = status.clockText.trim().substringAfter(" ", "")
+            println("BARCLOCK in=" + status.clockText + " digits=" + digits + " mer=" + mer)
+            assertEquals("the bar draws the digits of the reading", status.clockText.trim().substringBefore(" "), digits)
+            assertEquals("the bar draws the reading's own meridiem beside the digits", wantMer, mer)
+            assertTrue("the meridiem is drawn as its own run", mer.isNotEmpty() && !digits.contains(mer))
+            val hh = digits.substringBefore(":").toInt()
+            assertTrue("the bar's clock is twelve-hour: " + digits, hh in 1..12)
+            assertNotNull("the meridiem view is on the bar", v.clockMer)
         }
     }
 }
