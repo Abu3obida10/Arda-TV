@@ -83,6 +83,7 @@ class AmInkAuditTest {
             }
         }
 
+        var judged = 0
         for (bx in boxes) {
             // A box scrolled out of the frame is not drawn, so it cannot be judged.
             if (bx.rect.bottom <= 0 || bx.rect.top >= h || bx.rect.right <= 0 || bx.rect.left >= w) continue
@@ -94,9 +95,12 @@ class AmInkAuditTest {
                     if (a[y * w + x] != b[y * w + x]) ink++
                 }
             }
-            // Only a box that can be drawn in full is required to show ink.
+            // Only a box that can be drawn in full is required to show ink. Fully inside the frame is not enough: a
+            // row scrolled under the pinned bar is inside the frame and outside the list's viewport, and clipRect
+            // hands back an empty rect for it.
             val whole = bx.rect.top >= 0 && bx.rect.bottom <= h && bx.rect.left >= 0 && bx.rect.right <= w &&
                 Harness.clipRect(v, s) == bx.rect
+            if (whole) judged++
             if (ink == 0 && whole) out += "no ink drawn for $label"
 
             val card = Harness.cardOf(v, s)
@@ -118,6 +122,9 @@ class AmInkAuditTest {
             if (!cut && lay.getLineEnd(lay.lineCount - 1) < v.text.length) out += "text cut off $label"
             if (!cut && v.text.contains('\u2026')) out += "ellipsis outside a cut-capable cell $label"
         }
+        // A frame that judged nothing would pass every rule above without having looked at anything. If the viewport
+        // test ever gets too strict, this says so instead of going quietly green.
+        if (judged == 0) out += "the audit judged no text in this frame"
         return out
     }
 
@@ -140,6 +147,32 @@ class AmInkAuditTest {
     @Test fun noDefectOnceTheListIsScrolled() {
         assertEquals(emptyList<String>(), auditDevice(Harness.tv, 260))
         assertEquals(emptyList<String>(), auditDevice(Harness.phone, 700))
+    }
+
+    /**
+     * The evidence behind the viewport rule, in the frame that raised the question. The failure named "18:00" at
+     * Rect(276, 24 - 377, 68) on tv1280x720/GRID at scroll 260. That box is inside the frame and entirely above the
+     * list, which starts below the header and the pinned bar, so the cell was scrolled out of the list and not blank.
+     * If this test ever fails, the diagnosis was wrong and the blank cell is real.
+     */
+    @Test fun aCellScrolledAboveTheListIsInsideTheFrameAndOutsideTheViewport() {
+        val s = Harness.screen(Harness.tv, AmLayout.GRID)
+        scrollBy(s, 260)
+        val list = Harness.byTag<View>(s, "scroll")!!
+        val listTop = Harness.absRect(list, s).top
+        assertTrue("the list starts at $listTop, so nothing can be hidden above it", listTop > 0)
+        val hidden = mutableListOf<String>()
+        Harness.walk(s) { v ->
+            if (v is TextView && v.text.isNotEmpty()) {
+                val r = Harness.absRect(v, s)
+                if (r.top >= 0 && r.bottom <= Harness.tv.hPx && r.bottom <= listTop) hidden += "${v.text} at $r"
+            }
+        }
+        assertTrue("no cell is fully above the list at scroll 260: $listTop", hidden.isNotEmpty())
+        assertTrue("the 18:00 kickoff is not one of the cells scrolled above the list: $hidden",
+            hidden.any { it.startsWith("18:00 ") })
+        // 18:00 is the top row's kickoff: the list starts at ${listTop}px and the cell ends above it, inside the frame.
+        assertTrue("the list starts at $listTop, which is not below the reported cell", listTop > 68)
     }
 
     @Test fun aFailureWithoutFallbackShowsTheReasonAndNoRows() {

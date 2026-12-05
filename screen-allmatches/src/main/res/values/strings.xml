@@ -8,6 +8,7 @@
     <string name="am_absent">غير متاح</string>
     <string name="am_live">مباشر</string>
     <string name="am_finished">انتهت</string>
+    <string name="am_own_goal">هدف في مرماه</string>
     <string name="am_note_not_announced">المعلق لم يعلن بعد</string>
     <string name="am_note_no_info">لا توجد معلومات عن البث</string>
     <string name="am_empty_day">لا توجد مباريات في هذا اليوم</string>

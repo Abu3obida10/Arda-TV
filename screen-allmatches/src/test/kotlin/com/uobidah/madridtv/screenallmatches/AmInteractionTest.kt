@@ -3,6 +3,7 @@ package com.uobidah.madridtv.screenallmatches
 import android.view.KeyEvent
 import android.view.View
 import android.widget.LinearLayout
+import android.widget.TextView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -28,6 +29,14 @@ class AmInteractionTest {
     }
 
     private fun cards(s: AllMatchesScreen) = Harness.byPrefix(s, "card:")
+
+    private companion object {
+        /** The two scorers of m3, which is finished 2-2: one goal a side. */
+        const val RASHFORD = "\u0645\u0627\u0631\u0643\u0648\u0633 \u0631\u0627\u0634\u0641\u0648\u0631\u062F"
+        const val SALAH = "\u0645\u062D\u0645\u062F \u0635\u0644\u0627\u062D"
+        /** m1's disallowed goal. It is not a goal, so it is never drawn. */
+        const val CANCELLED = "\u0645\u0644\u063A\u0649"
+    }
 
     @Test fun eachTabShowsItsOwnDay() {
         val s = Harness.screen(d)
@@ -245,12 +254,41 @@ class AmInteractionTest {
         return false
     }
 
-    @Test fun scorersAreNotOnThisScreen() {
-        val s = Harness.screen(d)
+    /**
+     * Inverted on 2026-12-05, not deleted and not weakened. Until that morning the rule was that this screen draws no
+     * scorer and this test held it. Mostafa asked by voice note for the scorers on every match card and every row, and
+     * 0001 is the patch that draws them, so the expectation now runs the other way. The other half of the same
+     * instruction is guarded here too: a match with no goals draws no scorer line, and no word of ours stands in for
+     * a goal the feed did not report. Every form is checked, COMPACT included: it grows a line for the scorers rather
+     * than leaving the goals out, because every form is reachable from the direction chips on his own television.
+     */
+    @Test fun everyRowShowsItsScorersAndAMatchWithNoGoalsShowsNoLine() {
         for (l in AmLayout.values()) {
-            press(s, "dir:${l.name}")
-            val all = Harness.texts(s)
-            assertFalse("$l draws a scorer", all.any { it.contains("كهربا") || it.contains("راشفورد") || it.contains("زيزو") })
+            val s = Harness.screen(d, l)
+            // m3 is finished, 2-2, one goal a side, so each name fits a card half and which side it lands on is the point.
+            val finished = Harness.byTag<View>(s, "card:m3") ?: error("$l has no card m3")
+            val home = Harness.byTag<TextView>(finished, "scorers:home")
+            val away = Harness.byTag<TextView>(finished, "scorers:away")
+            assertNotNull("$l draws no home scorer line on a finished match", home)
+            assertNotNull("$l draws no away scorer line on a finished match", away)
+            assertTrue("$l: the home line is not the home side's scorer: ${home!!.text}",
+                home.text.toString().contains(RASHFORD))
+            assertTrue("$l: the away line is not the away side's scorer: ${away!!.text}",
+                away.text.toString().contains(SALAH))
+            val mid = Harness.absRect(finished, s).let { (it.left + it.right) / 2 }
+            assertTrue("$l put the home scorers on the away half",
+                Harness.absRect(home, s).let { (it.left + it.right) / 2 } > mid)
+            assertTrue("$l put the away scorers on the home half",
+                Harness.absRect(away, s).let { (it.left + it.right) / 2 } < mid)
+            // m1 is live with goals on both sides. Whatever fits on the line, it is a whole reading of the goals.
+            val withGoals = Harness.byTag<View>(s, "card:m1") ?: error("$l has no card m1")
+            val line = Harness.byTag<TextView>(withGoals, "scorers:home")
+            assertNotNull("$l draws no scorer line on a match with goals", line)
+            assertTrue("$l drew an empty scorer line", line!!.text.toString().isNotEmpty())
+            assertTrue("$l drew a disallowed goal", Harness.texts(s).none { it.contains(CANCELLED) })
+            // m2 has not started and has no goals: the line is absent, not empty, and nothing of ours fills it.
+            val none = Harness.byTag<View>(s, "card:m2") ?: error("$l has no card m2")
+            assertTrue("$l drew a scorer line on a match with no goals", Harness.byPrefix(none, "scorers").isEmpty())
         }
     }
 

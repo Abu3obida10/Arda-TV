@@ -7,6 +7,7 @@ import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -20,10 +21,21 @@ import com.uobidah.madridtv.designkit.Icons
 import com.uobidah.madridtv.designkit.Radius
 import com.uobidah.madridtv.designkit.Txt
 import com.uobidah.madridtv.designkit.Type
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import kotlin.math.ceil
 
 private const val STATE_ON = "مفعّل"
 private const val STATE_OFF = "متوقف"
+private const val IN_MS = 160L
+// The panel opens out of the row he pressed and folds back into it: a small scale from that point, not a slide.
+private const val GROW_FROM = 0.90f
+// The dim leads: the scrim is at its full value inside the first third of the transition, and the panel does not start to
+// grow or become legible until it is. Two screens readable on top of each other is worse than either one alone.
+private const val DIM_MS = 45L
+private const val PANEL_FROM_ALPHA = 0.12f
+private const val SHRINK_TO = 0.94f
+private const val OUT_MS = 120L
 private const val BRAND = "Madrid TV"
 private const val BRAND_SUB = "ULTIMATE LAUNCHER"
 
@@ -107,6 +119,10 @@ internal class SwitchPill(context: Context) : View(context) {
     }
 }
 
+/**
+ * The settings screen. A section chosen on the rail draws in place; a row that opens a page raises it as a panel over the
+ * settings, and BACK walks up one level per press: the panel, then the content to the rail, then out.
+ */
 class SettingsView(
     context: Context,
     private val settings: Settings,
@@ -129,6 +145,14 @@ class SettingsView(
     private val railItems = HashMap<SectionId, View>()
     private val rows = ArrayList<View>()
     private var pageView: View? = null
+    private val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    // The panel layer: the page over the settings, the settings dimmed behind it. Kept as a field so a rebuild (a theme
+    // change with a panel open) re-adds the same layer instead of dropping the page he is reading.
+    private val panelLayer = FrameLayout(context)
+    private val panelScrim = View(context)
+    private val panelBox = FrameLayout(context)
+    private var panel: View? = null
+    private var openedFrom: View? = null
     private val backdrop = Backdrop(context)
     private val liveSwitch: (SettingKey, Boolean) -> Unit = { _, _ -> post { refreshRows() } }
     private val liveChoice: (ChoiceKey, ChoiceValue) -> Unit = { k, _ -> post { onChoice(k) } }
@@ -138,7 +162,23 @@ class SettingsView(
 
     init {
         layoutDirection = LAYOUT_DIRECTION_RTL
+        initPanel()
         build()
+    }
+
+    private fun initPanel() {
+        panelLayer.visibility = GONE
+        // A press on the dimmed edge stays on the panel layer and never reaches a row behind it. The layer is not a focus
+        // stop itself: the D-pad belongs to the page it carries.
+        panelLayer.isClickable = true
+        panelLayer.isFocusable = false
+        panelLayer.descendantFocusability = FOCUS_AFTER_DESCENDANTS
+        panelScrim.isFocusable = false
+        panelScrim.isClickable = true
+        panelScrim.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        panelLayer.addView(panelScrim, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        panelBox.clipToOutline = true
+        panelLayer.addView(panelBox, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); settings.addListener(liveSwitch); settings.addChoiceListener(liveChoice) }
@@ -185,7 +225,8 @@ class SettingsView(
         scheme = Schemes.of(settings.choice(ChoiceKey.COLOR_SCHEME).id)
         backdrop.scheme = scheme
         addView(backdrop, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        column.removeAllViews()
+        column.descendantFocusability = if (panel != null) FOCUS_BLOCK_DESCENDANTS else FOCUS_BEFORE_DESCENDANTS
         column.addView(header(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         column.addView(hairline(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1.coerceAtLeast(dp(1))))
         val body = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
@@ -195,6 +236,8 @@ class SettingsView(
         body.addView(page(), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
         column.addView(body, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        stylePanel()
+        addView(panelLayer, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         wireDpad()
         post { restoreFocus() }
     }
@@ -370,7 +413,7 @@ class SettingsView(
     private fun openRow(dest: Destination): View {
         val row = rowShell(dest.labelAr, dest.descAr, chevron(scheme.muted))
         row.tag = dest
-        row.setOnClickListener { onOpen(dest) }
+        row.setOnClickListener { openedFrom = row; onOpen(dest) }
         return row
     }
 
@@ -417,8 +460,129 @@ class SettingsView(
         }
     }
 
-    /** Host calls this on BACK. Always consumes: content goes to the rail, the rail leaves. */
+    /** True while a page is up over the settings. */
+    val panelOpen: Boolean get() = panel != null
+
+    /**
+     * Raises [page] as a panel over the settings. The settings stay drawn underneath and dimmed, and the D-pad cannot reach
+     * them while the panel is up, so the panel is the only thing a press can land on. The page arrives from the start edge
+     * and leaves the same way: one view moving, no relayout, which is what keeps it smooth on the 1 GB box.
+     */
+    fun openPanel(page: View, from: View? = null) {
+        closePanel(now = true)
+        openedFrom = from ?: openedFrom
+        panel = page
+        stylePanel()
+        panelBox.removeAllViews()
+        panelBox.addView(page, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        if (panelLayer.parent == null) addView(panelLayer, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        panelLayer.visibility = VISIBLE
+        column.descendantFocusability = FOCUS_BLOCK_DESCENDANTS
+        // It comes from the row he pressed, not from the screen edge: the pivot is that row's centre, mapped into the
+        // panel's own box, so the panel opens out of the row rather than sliding in from off-screen.
+        val from2 = openedFrom
+        val m = panelBox.layoutParams as LayoutParams
+        val centre = if (from2 != null && from2.width > 0) rowCentre(from2) else floatArrayOf(width / 2f, height / 2f)
+        panelBox.pivotX = centre[0] - m.leftMargin
+        panelBox.pivotY = centre[1] - m.topMargin
+        panelBox.scaleX = GROW_FROM
+        panelBox.scaleY = GROW_FROM
+        panelBox.alpha = PANEL_FROM_ALPHA
+        panelScrim.alpha = 0f
+        // The scrim goes up first, on its own; the panel's growth starts once the background is already down.
+        panelScrim.animate().alpha(1f).setDuration(DIM_MS).setInterpolator(DecelerateInterpolator()).start()
+        panelBox.animate().scaleX(1f).scaleY(1f).alpha(1f)
+            .setStartDelay(DIM_MS).setDuration(IN_MS - DIM_MS).setInterpolator(DecelerateInterpolator()).start()
+        post { firstFocusable(page)?.requestFocus() }
+    }
+
+    /** Dismisses the panel. Returns true when there was one, which is one level of back. */
+    fun closePanel(): Boolean = closePanel(now = false)
+
+    private fun closePanel(now: Boolean): Boolean {
+        if (panel == null) return false
+        panel = null
+        column.descendantFocusability = FOCUS_BEFORE_DESCENDANTS
+        if (now) {
+            panelBox.animate().cancel()
+            panelScrim.animate().cancel()
+            panelBox.removeAllViews()
+            panelBox.scaleX = 1f
+            panelBox.scaleY = 1f
+            panelBox.alpha = 1f
+            panelScrim.alpha = 1f
+            panelLayer.visibility = GONE
+        } else {
+            // Out the same way round: the panel folds first, the background comes back last.
+            panelBox.animate().scaleX(SHRINK_TO).scaleY(SHRINK_TO).alpha(PANEL_FROM_ALPHA).setDuration(OUT_MS).setInterpolator(AccelerateInterpolator())
+                .withEndAction { if (panel == null) settle() }.start()
+            panelScrim.animate().alpha(0f).setDuration(DIM_MS).setStartDelay(OUT_MS - DIM_MS).start()
+        }
+        val back = openedFrom
+        openedFrom = null
+        if (back != null) post { if (panel == null) back.requestFocus() }
+        return true
+    }
+
+    private fun settle() {
+        panelBox.removeAllViews()
+        panelBox.scaleX = 1f
+        panelBox.scaleY = 1f
+        panelBox.alpha = 1f
+        panelScrim.alpha = 1f
+        panelLayer.visibility = GONE
+    }
+
+    /** Where a view's centre sits in this screen's own coordinates, walking up the tree it is drawn in. */
+    private fun rowCentre(v: View): FloatArray {
+        var x = 0f
+        var y = 0f
+        var c: View? = v
+        while (c != null && c !== this) { x += c.left; y += c.top; c = c.parent as? View }
+        return floatArrayOf(x + v.width / 2f, y + v.height / 2f)
+    }
+
+    private fun stylePanel() {
+        val wide = sw >= 900f
+        (panelBox.layoutParams as LayoutParams).apply { setMargins(if (wide) dp(84) else dp(26), if (wide) dp(32) else dp(18), if (wide) dp(84) else dp(26), if (wide) dp(32) else dp(18)) }
+        val edge = maxOf(1, dp(1))
+        // The page is laid out inside the edge, so the hairline around the panel is not painted over by the page's own
+        // backdrop: the panel's edge is the only thing that says where the screen behind it ends.
+        panelBox.setPadding(edge, edge, edge, edge)
+        panelBox.background = GradientDrawable().apply {
+            cornerRadius = dp(Radius.CARD).toFloat()
+            setColor(scheme.bg)
+            setStroke(edge, (scheme.accent and 0x00FFFFFF) or 0x66000000)
+        }
+        // The screen he was on stays readable as a ghost behind the panel, not as a second set of controls: the dim is
+        // heavy enough that nothing behind it competes with the page he opened.
+        panelScrim.setBackgroundColor((scheme.bg and 0x00FFFFFF) or -0x28000000)
+    }
+
+    private fun firstFocusable(v: View): View? = when {
+        v is ViewGroup -> (0 until v.childCount).firstNotNullOfOrNull { firstFocusable(v.getChildAt(it)) }
+        v.isFocusable -> v
+        else -> null
+    }
+
+    /**
+     * The remote's back key dismisses the panel even when the host is not routing back presses to this view: one press, one
+     * level, and nothing behind the panel ever sees it.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_BACK && panel != null) {
+            if (event.action == KeyEvent.ACTION_UP) closePanel()
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    /**
+     * Host calls this on BACK. Always consumes, one level per press: an open panel goes first, then the content goes to the
+     * rail, then the rail leaves.
+     */
     fun handleBack(): Boolean {
+        if (closePanel()) return true
         when (val r = nav.back()) {
             is BackResult.Stayed -> restoreFocus()
             is BackResult.Left -> onLeave(r.to)

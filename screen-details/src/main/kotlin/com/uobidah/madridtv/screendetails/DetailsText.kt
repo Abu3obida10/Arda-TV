@@ -35,6 +35,7 @@ internal object Ar {
     const val BLOCK_FORM = "آخر المباريات"
     const val BLOCK_SCORERS = "الهدافون"
     const val BLOCK_ASSISTS = "صناعة الأهداف"
+    const val BLOCK_PENALTIES = "ضربات الجزاء"
     const val BLOCK_AVERAGES = "المتوسطات لكل مباراة"
     /** Said in words under the averages block: two averages close to each other are not a broken total. */
     const val AVERAGE_NOTE = "كل رقم هنا متوسط لكل مباراة في الموسم"

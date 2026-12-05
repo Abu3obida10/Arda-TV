@@ -461,22 +461,28 @@ class DetailsView(context: Context) : FrameLayout(context) {
      * The team card: team_stats.json's season view of both sides, block by block. The numeric rows are this page's own
      * stat row and the grid is this page's own column count, so a value, a bar and a label are drawn exactly once and
      * in one shape across the page. A block arrives only when it holds a value, so no section is ever drawn empty.
+     *
+     * It is one card, drawn the way every other card on this page is drawn: the kit's panel on the card gradient inside
+     * a FocusFrame, so the D-pad gets the 4dp gold ring and the small scale rather than a bare column of rows. The rows
+     * themselves are unchanged.
      */
     private fun teamStats(c: LinearLayout, s: SectionUi.TeamStats, w: Boolean) {
         c.addView(text(s.title, Type.TITLE, Palette.gold400, bold = true), wrapW(bottom = Space.XS))
-        teamLegend(c, s.homeName, s.awayName)
+        val body = card()
+        teamLegend(body, s.homeName, s.awayName)
         for (b in s.blocks) {
             val head = text(b.title, Type.CAPTION, Palette.accent200, bold = true)
             head.setPadding(0, context.dp(Space.XS), 0, context.dp(Space.XS))
-            c.addView(head, wrapW())
-            (b as? TeamBlockUi.Compare)?.note?.let { note -> c.addView(text(note, Type.CAPTION, Palette.textMuted), wrapW(bottom = Space.XS)) }
+            body.addView(head, wrapW())
+            (b as? TeamBlockUi.Compare)?.note?.let { note -> body.addView(text(note, Type.CAPTION, Palette.textMuted), wrapW(bottom = Space.XS)) }
             when (b) {
-                is TeamBlockUi.Compare -> for (r in b.rows) c.addView(statRow(r, absentWord = false), wrapW(bottom = Space.XS))
-                is TeamBlockUi.Text -> teamTextRows(c, b.rows)
-                is TeamBlockUi.Form -> teamForm(c, b, w)
-                is TeamBlockUi.Players -> teamPlayers(c, b, w)
+                is TeamBlockUi.Compare -> for (r in b.rows) body.addView(statRow(r, absentWord = false), wrapW(bottom = Space.XS))
+                is TeamBlockUi.Text -> teamTextRows(body, b.rows)
+                is TeamBlockUi.Form -> teamForm(body, b, w)
+                is TeamBlockUi.Players -> teamPlayers(body, b, w)
             }
         }
+        c.addView(framed(body), wrapW())
     }
 
     /** The two club names over the two value columns: every row under them reads as a comparison. */

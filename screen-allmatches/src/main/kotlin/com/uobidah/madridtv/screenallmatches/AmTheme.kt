@@ -111,6 +111,50 @@ internal object AmTheme {
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
         }
 
+    /**
+     * One line that holds the longest of [candidates] that fits the width it is given, measured at measure time because
+     * the width comes from the layout and not from here. Every candidate is a whole reading of the same data: all the
+     * scorers, then one fewer with the count of those left out, down to the count alone. So the line shows the most the
+     * row can hold, never cuts a name and never grows past one line.
+     */
+    class Fitting(ctx: Context, private val candidates: List<String>, private val baseSp: Float) : TextView(ctx) {
+        init {
+            // Never empty before the first measure: a view measured at no width would otherwise draw nothing at all.
+            text = candidates.lastOrNull().orEmpty()
+        }
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val avail = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+            if (avail <= 0 || candidates.isEmpty()) return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            val shown = fit(avail) ?: candidates.last()
+            if (text.toString() != shown) text = shown
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
+
+        /** The longest candidate that fits [avail] at the base size or a step below it, or null when none fits even at MIN. */
+        private fun fit(avail: Int): String? {
+            var sp = baseSp
+            while (true) {
+                setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp)
+                val pick = candidates.firstOrNull { paint.measureText(it) <= avail }
+                if (pick != null || sp <= Type.MIN) return pick
+                sp -= 1f
+            }
+        }
+    }
+
+    fun fitting(ctx: Context, candidates: List<String>, sp: Float, color: Int, gravity: Int, bold: Boolean = false): TextView =
+        Fitting(ctx, candidates.map { com.uobidah.madridtv.designkit.Digits.toLatin(it) }, sp).apply {
+            setTextColor(color)
+            typeface = if (bold) com.uobidah.madridtv.designkit.Kufi.bold(ctx) else com.uobidah.madridtv.designkit.Kufi.medium(ctx)
+            maxLines = 1
+            includeFontPadding = false
+            textDirection = View.TEXT_DIRECTION_RTL
+            // In an RTL line START is the right edge: the home side's names hug it, the away side's hug the left.
+            textAlignment = if (gravity and Gravity.RIGHT == Gravity.RIGHT) View.TEXT_ALIGNMENT_VIEW_START else View.TEXT_ALIGNMENT_VIEW_END
+            this.gravity = gravity
+        }
+
     /** Display-face text for scores and times. */
     fun display(ctx: Context, text: CharSequence, sp: Float, color: Int = this.text): TextView =
         Txt.display(ctx, text.toString(), sp, color, heavy = false, maxLines = MAX_LINES, gravity = Gravity.START or Gravity.TOP).apply {

@@ -157,6 +157,7 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
     fun centre(r: AmRow): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER
+        tag = "centre"
         addView(kickoff(r, Type.BODY_L).apply { gravity = Gravity.CENTER }, lp(dp(ctx, 76), ViewGroup.LayoutParams.WRAP_CONTENT))
         phase(r)?.let { addView(it, lp(dp(ctx, 76), dp(ctx, LINE_DP))) }
     }
@@ -186,6 +187,49 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
     fun competition(r: AmRow): TextView? {
         val t = r.competition?.let { listOfNotNull(it, r.round).joinToString(" - ") } ?: return null
         return AmTheme.fit(ctx, t, Type.CAPTION, AmTheme.gold).apply { tag = "competition" }
+    }
+
+    /**
+     * One club's column: its own line - star, crest, name, its own score - and, under it and on that same side, the
+     * goals that club scored. A club with no goals gets no second line, and the goals of one club never cross the
+     * centre to sit under the other club: that is the whole reason the two sides are separate views.
+     */
+    fun teamColumn(r: AmRow, home: Boolean, nameSp: Float, nameLines: Int, height: Int, scoreInward: Boolean,
+                   starSize: Int = STAR_DP, scoreSp: Float = Type.TITLE): LinearLayout {
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            tag = if (home) "column:home" else "column:away"
+        }
+        col.addView(teamBox(r, home, nameSp, nameLines, height, scoreInward, starSize, scoreSp),
+            lp(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, height)))
+        sideScorers(if (home) r.homeScorers else r.awayScorers, if (home) "home" else "away",
+            if (home) Gravity.RIGHT else Gravity.LEFT)?.let {
+            col.addView(it, lp(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, LINE_DP)))
+        }
+        return col
+    }
+
+    /**
+     * One side's goals as the candidates [AmTheme.Fitting] chooses between, longest first: every goal with its minute,
+     * then one fewer with the count of those left out, then the same without the minutes, down to the count alone. So a
+     * narrow half shows as much as it can hold and always says how many it left out. An own goal carries the same two
+     * words the details page uses, and that mark is the first thing a narrow row drops.
+     */
+    private fun sideScorers(list: List<AmScorer>, side: String, gravity: Int): TextView? {
+        if (list.isEmpty()) return null
+        val own = ctx.getString(R.string.am_own_goal)
+        fun line(n: Int, marks: Boolean, minutes: Boolean): String {
+            val shown = list.take(n).joinToString("\u060C ") { s ->
+                val mark = if (marks && s.own) " ($own)" else ""
+                s.name + if (minutes) " " + s.minute + "'" + mark else ""
+            }
+            val rest = list.size - n
+            return shown + if (rest > 0) "  +$rest" else ""
+        }
+        val candidates = ArrayList<String>()
+        for (minutes in listOf(true, false)) for (marks in listOf(true, false)) for (n in list.size downTo 1) candidates += line(n, marks, minutes)
+        candidates += "+" + list.size
+        return AmTheme.fitting(ctx, candidates, Type.CAPTION, AmTheme.secondary, gravity).apply { tag = "scorers:$side" }
     }
 
     /** The card as one focusable, pressable surface. */

@@ -94,7 +94,7 @@ object TeamStatsReader {
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
             val name = text(o, "player_ar") ?: continue
-            out += PlayerLine(int(o, "rank"), name, int(o, "value"))
+            out += PlayerLine(int(o, "rank"), name, int(o, "value"), text(o, "ys_player_id"))
         }
         return out
     }

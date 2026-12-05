@@ -19,6 +19,8 @@ object Harness {
     val tv = Device("tv1280x720", "w960dp-h540dp-land-tvdpi", 1280, 720, 960)
     /** His TV as it reports itself: 1920x1080 at 640dp across, density 3.0. Not the same screen as [tv]. */
     val tv640 = Device("tv1920x1080dp640", "w640dp-h360dp-land-xxhdpi", 1920, 1080, 640)
+    /** His window as the details block was designed on it: 2560x1183, 1280dp across, density 2.0. */
+    val tv2560 = Device("tv2560x1183", "w1280dp-h592dp-land-xhdpi", 2560, 1183, 1280)
     val phone = Device("phone1080x2336", "w360dp-h779dp-port-xxhdpi", 1080, 2336, 360)
     val devices = listOf(tv, tv640, phone)
 
@@ -89,13 +91,18 @@ object Harness {
 
     /**
      * The part of [v] that can actually be drawn: its box intersected with every ancestor's box, so a row scrolled
-     * under the top edge is not judged as if it were on screen.
+     * under the top edge is not judged as if it were on screen. An empty rect means nothing of it can be drawn.
+     *
+     * Rect.intersect leaves the rectangle alone when the two do not overlap, so the miss is caught here. Without this,
+     * a row scrolled fully under the pinned bar still reports its own unclipped box, and the ink audit asks a cell
+     * that cannot be drawn to show ink: on 2026-12-05 that reported a kickoff at y 24..68 as blank when it was simply
+     * above the list's viewport, under the header.
      */
     fun clipRect(v: View, root: View): Rect {
         val r = absRect(v, root)
         var p: View? = v.parent as? View
         while (p != null) {
-            r.intersect(absRect(p, root))
+            if (!r.intersect(absRect(p, root))) return Rect()
             p = p.parent as? View
         }
         return r

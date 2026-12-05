@@ -2,9 +2,12 @@ package com.uobidah.madridtv.screenallmatches
 
 import com.uobidah.madridtv.contracts.ChannelPair
 import com.uobidah.madridtv.contracts.CommentatorState
+import com.uobidah.madridtv.contracts.Goal
+import com.uobidah.madridtv.contracts.GoalState
 import com.uobidah.madridtv.contracts.LiveStatus
 import com.uobidah.madridtv.contracts.MatchCard
 import com.uobidah.madridtv.contracts.MatchDay
+import com.uobidah.madridtv.contracts.Side
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -13,6 +16,12 @@ import java.util.Locale
 enum class AmPhase { NOT_STARTED, LIVE, FINISHED, UNKNOWN }
 
 enum class AmNote { NONE, NOT_ANNOUNCED, NO_BROADCAST_INFO }
+
+/**
+ * One goal as a row draws it. [own] and [penalty] are the feed's own kind for the goal, drawn as a mark after the name
+ * because an own goal in the scorers' line would otherwise read as a goal for the side that conceded it.
+ */
+data class AmScorer(val name: String, val minute: String, val own: Boolean = false, val penalty: Boolean = false)
 
 /**
  * One match, prepared for drawing. A null field is an absent value and is drawn as absent.
@@ -42,7 +51,13 @@ data class AmRow(
     val broadcastLines: List<String>,
     val note: AmNote,
     /** True when the publisher says one source or a conflict stands behind the broadcast lines. */
-    val broadcastUncertain: Boolean
+    val broadcastUncertain: Boolean,
+    /**
+     * The goals each side scored, as the feed publishes them. Both empty for a match with no goals, and then the row
+     * draws no scorer line at all: an empty list is never a reason to write a word of our own.
+     */
+    val homeScorers: List<AmScorer> = emptyList(),
+    val awayScorers: List<AmScorer> = emptyList()
 ) {
     /** A kickoff time with no team is not a match: with neither team name known the row is not drawn. */
     val isEmpty: Boolean get() = homeName == null && awayName == null
@@ -86,7 +101,9 @@ object AmRows {
             round = card.roundAr?.takeIf { it.isNotBlank() },
             broadcastLines = lines,
             note = note,
-            broadcastUncertain = lines.isNotEmpty() && (card.sourceStatus == "single-source" || card.sourceStatus == "conflict")
+            broadcastUncertain = lines.isNotEmpty() && (card.sourceStatus == "single-source" || card.sourceStatus == "conflict"),
+            homeScorers = scorers(card.goals, Side.HOME, if (scoreShown) live?.scoreHome else null),
+            awayScorers = scorers(card.goals, Side.AWAY, if (scoreShown) live?.scoreAway else null)
         )
     }
 
@@ -105,6 +122,30 @@ object AmRows {
         val date = AmController.dateFor(state.tab, state.today)
         val days = if (state.tab == AmTab.SCHEDULE) state.days.sortedBy { it.date } else state.days.filter { it.date == date }
         return days.flatMap { rowsFor(it, favourites, state.favouritesOnly, zone, nowMs) }
+    }
+
+    /**
+     * One side's goals from the card's own goal rows. The side is the row's own side and nothing else: the match's
+     * home side is the home side here whatever club the viewer follows, so a goal cannot be moved to the other name.
+     *
+     * A goal the feed marked disallowed is not a goal and is not drawn. A goal whose side is unknown is never placed on
+     * a side, because a name under the wrong club is worse than a missing name. A row the feed repeated shows once:
+     * (name, minute) identifies a goal. The minute is the published one, with the added time when the feed gives it.
+     *
+     * The score is what says how many goals a side scored; the feed only says who and when. So [cap] holds the side at
+     * its own score, earliest minute first, and the surplus rows a dirty feed repeats are not drawn: two names under a
+     * 0-1 score would read as our mistake. A side with fewer names than goals is left short, never padded.
+     */
+    private fun scorers(goals: List<Goal>, side: Side, cap: Int?): List<AmScorer> {
+        val kept = goals
+            .filter { it.side == side && it.state != GoalState.CANCELLED }
+            .distinctBy { it.playerNameAr to it.minute }
+            .sortedBy { it.minute }
+            .let { if (cap == null) it else it.take(cap.coerceAtLeast(0)) }
+        return kept.map { g ->
+            val minute = g.added?.takeIf { it > 0 }?.let { "${g.minute}+$it" } ?: "${g.minute}"
+            AmScorer(g.playerNameAr, minute, own = g.type == "own" || g.type == "own_goal", penalty = g.type == "penalty")
+        }
     }
 
     private fun pairLine(p: ChannelPair): String? {

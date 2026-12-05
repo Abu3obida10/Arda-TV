@@ -12,6 +12,11 @@ import com.uobidah.madridtv.screenallmatches.AmTheme.dp
  * The three directions. Each takes the same rows and builds a structurally different view tree: the grid puts two
  * cards on a line, the list gives each match two lines, the compact form gives it one. Every cell has a fixed height
  * taken from the text it holds, so a long name is shrunk or cut at a word instead of growing the row.
+ *
+ * All three draw the card in one shape: the two clubs facing each other, each club's goals under that club on that
+ * club's own side, the live minute between the two clubs, and the channel and commentator together as one block at the
+ * far edge, the least prominent thing on the card. The grid is the one form too narrow for all four on one line; there
+ * the channel keeps a line of its own under the clubs, which is the same ranking read downwards.
  */
 internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests: AmCrests?) {
     private val p = AmPieces(ctx, host, crests)
@@ -47,12 +52,18 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
 
     private fun column(): LinearLayout = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
 
+    /** A full-width line that is as tall as what it holds: the club columns grow when a club has goals. */
+    private fun grow() = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+
     // ---- grid: two columns on a TV, one on a phone ----
 
     private fun grid(root: LinearLayout, rows: List<AmRow>, columns: Int) {
         for (chunk in rows.chunked(columns)) {
             val line = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            for (r in chunk) line.addView(gridCard(r), cell(1f))
+            // Cards in one line are as tall as the tallest of them: a card that carries a scorer line must not sit short
+            // beside one that does not, and the line must not come out ragged.
+            // cell() keeps the gap between cards; only the height changes, so the line's cards are level.
+            for (r in chunk) line.addView(gridCard(r), cell(1f).apply { height = ViewGroup.LayoutParams.MATCH_PARENT })
             repeat(columns - chunk.size) { line.addView(View(ctx), cell(1f)) }
             root.addView(line, full())
         }
@@ -63,21 +74,33 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
         if (narrow) {
             topLine(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
             box.addView(centreLine(r, badge = false), fixed(ViewGroup.LayoutParams.MATCH_PARENT, NAME1_DP))
-            box.addView(p.teamBox(r, true, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), fixed(ViewGroup.LayoutParams.MATCH_PARENT, NAME1_DP))
-            box.addView(p.teamBox(r, false, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), fixed(ViewGroup.LayoutParams.MATCH_PARENT, NAME1_DP))
+            box.addView(p.teamColumn(r, true, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), grow())
+            box.addView(p.teamColumn(r, false, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), grow())
         } else {
             topLine(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
-            box.addView(LinearLayout(ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                addView(p.teamBox(r, true, Type.BODY, 2, NAME2_DP, scoreInward = true), cell(1f))
-                addView(p.centre(r), fixed(CENTRE_DP, CENTRE_H_DP))
-                addView(p.teamBox(r, false, Type.BODY, 2, NAME2_DP, scoreInward = true), cell(1f))
-            }, fixed(ViewGroup.LayoutParams.MATCH_PARENT, NAME2_DP))
+            box.addView(clubs(r, Type.BODY, 2, NAME2_DP, Type.TITLE), grow())
         }
+        // The channel is the least prominent thing on the card and the grid is the narrowest card there is: two club
+        // columns, the minute between them and a channel block at the far edge need more than the 573px a half-width
+        // card gives at 1280, so here the channel keeps its own line under the clubs. The list and the compact row are
+        // full width and carry it at the far edge.
         p.broadcast(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
         return p.shell(r, box, padV = 10)
     }
+
+    /**
+     * The two clubs facing each other with the minute between them, and each club's goals under that club. This is the
+     * shape he asked for: two clubs, then under each of them its own scorers, and the live minute in the middle.
+     */
+    private fun clubs(r: AmRow, nameSp: Float, nameLines: Int, nameHeight: Int, scoreSp: Float): LinearLayout =
+        LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            tag = "clubs"
+            addView(p.teamColumn(r, true, nameSp, nameLines, nameHeight, scoreInward = true, scoreSp = scoreSp), cell(1f))
+            addView(p.centre(r), fixed(CENTRE_DP, CENTRE_H_DP))
+            addView(p.teamColumn(r, false, nameSp, nameLines, nameHeight, scoreInward = true, scoreSp = scoreSp), cell(1f))
+        }
 
     // ---- list: one column, two lines per match ----
 
@@ -85,40 +108,24 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
         val box = column()
         if (narrow) {
             box.addView(centreLine(r, badge = true), fixed(ViewGroup.LayoutParams.MATCH_PARENT, NAME1_DP))
-            box.addView(p.teamBox(r, true, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), fixed(ViewGroup.LayoutParams.MATCH_PARENT, NAME1_DP))
-            box.addView(p.teamBox(r, false, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), fixed(ViewGroup.LayoutParams.MATCH_PARENT, NAME1_DP))
+            box.addView(p.teamColumn(r, true, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), grow())
+            box.addView(p.teamColumn(r, false, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L), grow())
             p.competition(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
             p.broadcast(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
         } else {
-            box.addView(LinearLayout(ctx).apply {
+            // Full width, so all four fit on the line: the two clubs with their own goals under them, the minute
+            // between them, and the channel and commentator together at the far edge where they are reference only.
+            val line = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 p.dayBadge(r, today)?.let { addView(it, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP)) }
-                addView(p.teamBox(r, true, Type.BODY, 1, NAME1_DP, scoreInward = true, scoreSp = Type.BODY_L), cell(1f))
-                addView(p.kickoff(r, Type.BODY_L).apply { gravity = Gravity.CENTER }, fixed(CENTRE_DP, NAME1_DP))
-                addView(p.teamBox(r, false, Type.BODY, 1, NAME1_DP, scoreInward = true, scoreSp = Type.BODY_L), cell(1f))
-            }, fixed(ViewGroup.LayoutParams.MATCH_PARENT, NAME1_DP))
+                addView(clubs(r, Type.BODY, 1, NAME1_DP, Type.BODY_L), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                p.broadcast(r)?.let { addView(it, fixed(CHANNEL_DP, LINE_DP, GAP_DP)) }
+            }
+            box.addView(line, grow())
+            p.competition(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
         }
-        if (!narrow) box.addView(secondLine(r, withPhase = true), fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP))
         return p.shell(r, box, padV = 8)
-    }
-
-    /**
-     * Competition at the start, the live phase when the teams line has no room for it, the broadcast at the far edge.
-     * Both halves are weighted: the broadcast is itself a weighted row, and a weighted row measured at wrap content
-     * takes the whole line and pushes its neighbour off the card.
-     */
-    private fun secondLine(r: AmRow, withPhase: Boolean): View = LinearLayout(ctx).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        val comp = p.competition(r)
-        val phase = if (withPhase) p.phase(r) else null
-        val bc = p.broadcast(r)
-        if (comp != null) addView(comp, LinearLayout.LayoutParams(0, dp(ctx, LINE_DP), if (bc == null) 1f else 0.5f))
-        if (phase != null) addView(phase, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP, GAP_DP))
-        if (bc != null) addView(bc, LinearLayout.LayoutParams(0, dp(ctx, LINE_DP), if (comp == null) 1f else 0.5f).apply {
-            if (comp != null) marginStart = dp(ctx, GAP_DP)
-        })
     }
 
     // ---- compact: one line per match ----
@@ -127,18 +134,21 @@ internal class AmRenderers(private val ctx: Context, host: AmPieces.Host, crests
         val box = column()
         if (narrow) {
             box.addView(centreLine(r, badge = true), fixed(ViewGroup.LayoutParams.MATCH_PARENT, NAME1_DP))
-            box.addView(p.teamBox(r, true, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L, starSize = 32), fixed(ViewGroup.LayoutParams.MATCH_PARENT, NAME1_DP))
-            box.addView(p.teamBox(r, false, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L, starSize = 32), fixed(ViewGroup.LayoutParams.MATCH_PARENT, NAME1_DP))
+            box.addView(p.teamColumn(r, true, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L, starSize = 32), grow())
+            box.addView(p.teamColumn(r, false, Type.BODY, 1, NAME1_DP, scoreInward = false, scoreSp = Type.BODY_L, starSize = 32), grow())
+            p.broadcast(r)?.let { box.addView(it, fixed(ViewGroup.LayoutParams.MATCH_PARENT, LINE_DP)) }
         } else {
-            box.addView(LinearLayout(ctx).apply {
+            // The same four elements as the list row, on one line: this form is the densest and it still carries all
+            // of them, because a form that drops a fact is not a denser form, it is a smaller one.
+            val line = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                addView(p.teamBox(r, true, Type.BODY, 1, NAME1_DP, scoreInward = true, scoreSp = Type.BODY_L, starSize = 32), cell(1f))
-                addView(p.centre(r), fixed(CENTRE_DP, CENTRE_H_DP))
-                addView(p.teamBox(r, false, Type.BODY, 1, NAME1_DP, scoreInward = true, scoreSp = Type.BODY_L, starSize = 32), cell(1f))
+                p.dayBadge(r, today)?.let { addView(it, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP)) }
+                addView(clubs(r, Type.BODY, 1, NAME1_DP, Type.BODY_L), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                // Last child, so it lands on the far edge: in this layout's reading order that is the left side.
                 p.broadcast(r)?.let { addView(it, fixed(CHANNEL_DP, LINE_DP, GAP_DP)) }
-                p.dayBadge(r, today)?.let { addView(it, fixed(ViewGroup.LayoutParams.WRAP_CONTENT, LINE_DP, GAP_DP)) }
-            }, fixed(ViewGroup.LayoutParams.MATCH_PARENT, CENTRE_H_DP))
+            }
+            box.addView(line, grow())
         }
         return p.shell(r, box, padV = 6)
     }
