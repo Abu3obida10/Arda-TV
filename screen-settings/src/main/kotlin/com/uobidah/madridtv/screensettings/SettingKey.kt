@@ -140,7 +140,9 @@ enum class ChoiceKey(
     BACKGROUND("look.background", PartId.LOOK_APPEARANCE, "الخلفية", "ثابتة أو متحركة حسب الأداء",
         listOf(ChoiceValue("night_stand", "مدرج الليل"), ChoiceValue("navy_plain", "كحلي سادة"), ChoiceValue("stand_motion", "مدرج متحرك")), Reader(Consumer.THEME, "Background.style")),
     ISLAND_SIZE("island.size", PartId.ISLAND_OVER_APPS, "حجم الجزيرة الديناميكية", "حجم الشريط عند ظهوره",
-        listOf(ChoiceValue("small", "صغير"), ChoiceValue("medium", "متوسط"), ChoiceValue("large", "كبير")), Reader(Consumer.ISLAND, "IslandView.size"));
+        listOf(ChoiceValue("small", "صغير"), ChoiceValue("medium", "متوسط"), ChoiceValue("large", "كبير")), Reader(Consumer.ISLAND, "IslandView.size")),
+    COVER("look.cover", PartId.LOOK_APPEARANCE, "غلاف المباراة", "شكل غلاف المباراة في الرئيسية",
+        listOf(ChoiceValue("crest", "غلاف أ - بالشعارات"), ChoiceValue("type", "غلاف ج - بالأسماء")), Reader(Consumer.HOME, "CoverStyle.typeCover"));
 
     /** The value shown when nothing was stored: the second entry for sizes, the first for the rest. */
     val default: ChoiceValue get() = if (this == FONT_SIZE || this == ISLAND_SIZE) values[1] else values[0]

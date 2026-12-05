@@ -124,7 +124,7 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         // A: the crest absorbs the slack, so the block fills the band exactly and the only empty area left is the
         // margins beside each crest. Capped by the half it sits in, so at a narrow card the crest gives way rather
         // than the type or the middle column.
-        val nameH0 = HV.heightAt(HV.text(c, card.clubName, 19f * s, skin.ink, bold = true, gravity = Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s), c.dp(halfW)) / dens
+        val nameH0 = HV.heightAt(HV.text(c, card.clubName, (if (CoverStyle.typeCover) 27f else 19f) * s, skin.ink, bold = true, gravity = Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s), c.dp(halfW)) / dens
         // The three goal rows are reserved only when the card has goals to draw. An upcoming card draws none, and a
         // block centred against three rows it never fills leaves a void under its kickoff time - on the card that is
         // on screen most often, since the next match is what the screen is for. A card with goals keeps the same
@@ -145,7 +145,7 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         )
         val atShare = minOf(W * CREST_SHARE, bandH - (INK_GAP * 2f + nameH0 + goalsH0)).coerceAtLeast(bandH * 0.28f)
         val metaShown = meta.isNotEmpty() && bandH - (atShare + INK_GAP * 2f + nameH0 + goalsH0) >= META_LINE_H * s
-        val crestSize = if (metaShown) atShare
+        val crestSize = if (CoverStyle.typeCover) 0f else if (metaShown) atShare
             else minOf(W * CREST_FALLBACK_SHARE, bandH - (INK_GAP * 2f + nameH0 + goalsH0)).coerceAtLeast(bandH * 0.28f)
         crestSizeDrawn = crestSize
         // The block - crest, name, then the goals - is centred in the band rather than pinned to its top, so the space
@@ -227,7 +227,7 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         val c = context
         val dens = c.resources.displayMetrics.density
         val g = if (right) Gravity.RIGHT else Gravity.LEFT
-        val nv = HV.text(c, name, 19f * s, skin.ink, bold = true, gravity = g or Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s)
+        val nv = HV.text(c, name, (if (CoverStyle.typeCover) 27f else 19f) * s, skin.ink, bold = true, gravity = g or Gravity.CENTER_VERTICAL, lines = 2, floorSp = 11f * s)
         val top = crestTop + (if (hasCrest) crestSize else 0f) + INK_GAP
         val nh = HV.heightAt(nv, c.dp(colW)) / dens
         HV.put(this, nv, cx - colW / 2f, top, colW, nh)
@@ -476,4 +476,12 @@ class MatchCardView(context: Context) : FrameLayout(context) {
             return if (m.isEmpty()) who else who + "  " + LRM + m + LRM + LRM + "'" + LRM
         }
     }
+}
+
+/**
+ * Which cover the home draws. A keeps the crests; C gives the crests' room to the names, so the club reads at a
+ * distance and the card carries no picture it does not need. The setting stores it; the host sets it before a bind.
+ */
+object CoverStyle {
+    @Volatile var typeCover: Boolean = false
 }
