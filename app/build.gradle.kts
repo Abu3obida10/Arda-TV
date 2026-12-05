@@ -76,6 +76,11 @@ android {
         debug {
             signingConfigs.getByName("alpha").takeIf { it.storeFile != null }?.let { signingConfig = it }
                 ?: signingConfigs.getByName("debugFixed").takeIf { it.storeFile?.isFile == true }?.let { signingConfig = it }
+            // The preview he installs is shrunk like a release: the debug dex alone is 8.6 MB of the 11.7 MB apk, and
+            // most of it is code nothing reaches. The rules keep the manifest's own components and the media stack.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
         release {
             isMinifyEnabled = true
