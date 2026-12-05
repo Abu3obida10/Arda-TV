@@ -110,6 +110,7 @@ dependencies {
     implementation(project(":screen-details"))
     implementation(project(":screen-prayer"))
     implementation(project(":screen-radio"))
+    implementation(project(":match-notifications"))
     implementation(project(":tv-input"))
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")

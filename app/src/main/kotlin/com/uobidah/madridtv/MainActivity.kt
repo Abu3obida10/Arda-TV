@@ -68,6 +68,11 @@ class MainActivity : Activity() {
         override fun stopPlayback() { com.uobidah.madridtv.radio.RadioEntry.stop(this@MainActivity) }
         override fun togglePlayback() { com.uobidah.madridtv.radio.RadioSession.peek()?.toggle() }
     }
+
+     * The match alerts: the switches the settings screen writes, the notifier module's decisions, and the notification.
+     * It reads nothing itself: every evaluation is handed the cards the home has just read.
+     */
+    private val matchAlerts by lazy { MatchAlerts(this, settingsStore, { favouritesStore.slugs().toSet() }) }
     private lateinit var allApps: AllAppsOverlay
     private var hisnView: HisnScreen? = null
     private var quranView: View? = null
@@ -625,6 +630,8 @@ class MainActivity : Activity() {
         StartupGuard.step(this, "setContentView")
         Beat.boot(this)
         StartupGuard.watch(this, wrap)
+        // Android 13 and up post nothing without this permission, not even the prayer alarm, so it is asked once here.
+        askToNotify()
         loadHome()
         // The strip fills on its own cadence, behind the first frame: a headline is never worth a late first paint.
         // When the pass lands it asks for one redraw, so the headlines are on screen seconds after launch.
@@ -684,6 +691,7 @@ class MainActivity : Activity() {
                     lastCards = loaded.cards
                     lastHome = loaded
                     host.refreshLive(loaded)
+                    matchAlerts.evaluate(loaded.cards, watching = watchingNow())
                 }
             }
         }, "home-live").apply { isDaemon = true }.start()
@@ -743,6 +751,8 @@ class MainActivity : Activity() {
                 lastCards = show.cards
                 lastHome = show
                 host.refreshLive(show)
+                // The alerts ride on the read that already landed: no second network pass, and the same cards the home draws.
+                matchAlerts.evaluate(show.cards, watching = watchingNow())
                 StartupGuard.firstBind = true
                 StartupGuard.step(this, "home bound")
             }
@@ -756,7 +766,27 @@ class MainActivity : Activity() {
         }, "home-read").apply { isDaemon = true }.start()
     }
 
+    /**
+     * True while a stream of his own is on screen, which is the one case the "while watching" switch silences: the radio
+     * screen and the HDMI/TV layer are the two the launcher draws itself.
+     */
+    private fun watchingNow(): Boolean {
+        val radio = ::router.isInitialized && router.current == Dest.RADIO
+        val tv = ::tvHost.isInitialized && tvHost.visibility == View.VISIBLE
+        return radio || tv
+    }
+
+    /** Asks for the notification permission Android 13 and up requires. Declaring it in the manifest grants nothing. */
+    private fun askToNotify() {
+        if (Build.VERSION.SDK_INT < 33) return
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        // A launcher that is refused keeps working: nothing is posted and nothing crashes.
+        runCatching { requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), NOTIFY_REQUEST) }
+    }
+
     private companion object {
+        /** The notification permission's request code. Nothing reads the answer: a refusal simply posts nothing. */
+        const val NOTIFY_REQUEST = 71
         /** Shown when a destination has no screen yet. The router throws; a press must not. */
         const val NOT_READY = "\u0627\u0644\u0634\u0627\u0634\u0629 \u062f\u064a \u0644\u0633\u0647 \u0645\u0634 \u062c\u0627\u0647\u0632\u0629"
         /** The published files change on the collector's cadence, so a minute is enough and cheap. */

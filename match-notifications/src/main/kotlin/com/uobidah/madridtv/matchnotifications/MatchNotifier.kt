@@ -19,7 +19,9 @@ class MatchNotifier(
     private val settings: NotificationSettings,
     private val log: MomentLog,
     /** Status seen on the previous evaluation, to tell a real LIVE -> FINISHED from a match first seen finished. */
-    private val seen: MutableMap<String, LiveStatus> = HashMap()
+    private val seen: MutableMap<String, LiveStatus> = HashMap(),
+    /** Confirmed goals seen on the previous evaluation, so a goal is announced once and a first sight announces none. */
+    private val seenGoals: MutableMap<String, Int> = HashMap()
 ) {
     fun evaluate(
         cards: List<MatchCard>,
@@ -46,7 +48,33 @@ class MatchNotifier(
                 if (speakNow(watching)) out += moment(k, MomentKind.START, card, home, away, comp,
                     lateByMinutes = late.takeIf { it > 0 }, minuteAr = minuteOf(row), goals = confirmedGoals(card))
             }
-            if (endDue(card, status, before)) {
+            // A goal: each new confirmed goal of a match in scope, once. The first sight of a match records its count and
+            // says nothing, so opening the app on a match already at 3-0 does not announce three goals at once; after
+            // that, a poll that finds two new goals is still one alert, for the latest one.
+            if (settings.onGoal) {
+                val confirmed = confirmedGoals(card)
+                // The count is the score the lane publishes, not the goal rows: match_center is stale or empty for a live
+                // match often enough that a card at 3-0 can carry no goal rows at all, and the alert would never fire.
+                // The rows are the fallback for a row that has no score yet.
+                val score = row ?: card.live
+                val total = if (score?.scoreHome != null && score.scoreAway != null) score.scoreHome!! + score.scoreAway!! else null
+                val count = total ?: confirmed.size
+                val beforeCount = seenGoals.put(card.matchKey, count)
+                if (beforeCount != null && count > beforeCount) {
+                    val k = goalKey(card.matchKey, count)
+                    if (!log.fired(k)) {
+                        log.mark(k, nowMs)
+                        if (speakNow(watching)) out += moment(
+                            k, MomentKind.GOAL, card, home, away, comp,
+                            scoreHome = score?.scoreHome,
+                            scoreAway = score?.scoreAway,
+                            minuteAr = minuteOf(score),
+                            goals = confirmed
+                        )
+                    }
+                }
+            }
+            if (endDue(card, status, before, nowMs)) {
                 val k = key(card.matchKey, MomentKind.END)
                 log.mark(k, nowMs)
                 val r = row ?: card.live
@@ -109,8 +137,20 @@ class MatchNotifier(
         return if (late > LATE_GRACE_MS) (late / 60_000L).toInt() else 0
     }
 
-    private fun endDue(card: MatchCard, status: LiveStatus?, before: LiveStatus?): Boolean =
-        settings.onEnd && status == LiveStatus.FINISHED && before == LiveStatus.LIVE && !log.fired(key(card.matchKey, MomentKind.END))
+    /**
+     * The final result is due once. Seen live a moment ago in this process is the plain case; the other is a restart
+     * between the last goal and the whistle, which must not swallow the result. A match cannot have ended sooner than
+     * [RECENT_END_MIN_MS] after its kickoff, and one that kicked off longer ago than [RECENT_END_MAX_MS] is history rather
+     * than a result he is waiting for, so those two bounds are what "just finished" means here.
+     */
+    private fun endDue(card: MatchCard, status: LiveStatus?, before: LiveStatus?, nowMs: Long): Boolean {
+        if (!settings.onEnd || status != LiveStatus.FINISHED) return false
+        if (log.fired(key(card.matchKey, MomentKind.END))) return false
+        if (before == LiveStatus.LIVE) return true
+        if (card.kickoffUtcMs <= 0L) return false
+        val sinceKick = nowMs - card.kickoffUtcMs
+        return sinceKick >= RECENT_END_MIN_MS && sinceKick <= RECENT_END_MAX_MS
+    }
 
     private fun inScope(card: MatchCard, fav: Set<String>): Boolean =
         !settings.favoritesOnly || card.homeSlug in fav || card.awaySlug in fav
@@ -123,6 +163,15 @@ class MatchNotifier(
         /** Lateness still read as "now". */
         const val LATE_GRACE_MS = 2 * 60_000L
 
+        /** No match finishes sooner than this after its kickoff, so a finished row before it is not a result. */
+        const val RECENT_END_MIN_MS = 90 * 60_000L
+
+        /** Past this, a finished match is history: the alert is for a result he is waiting on, not for the archive. */
+        const val RECENT_END_MAX_MS = 165 * 60_000L
+
         fun key(matchKey: String, kind: MomentKind) = "$matchKey|${kind.name}"
+
+        /** A goal's own key carries the count, so the third goal is never confused with the second. */
+        fun goalKey(matchKey: String, count: Int) = "$matchKey|${MomentKind.GOAL.name}|$count"
     }
 }
