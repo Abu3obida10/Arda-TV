@@ -7,6 +7,7 @@ import android.widget.FrameLayout
 import com.uobidah.madridtv.designkit.Palette
 import com.uobidah.madridtv.designkit.Txt
 import com.uobidah.madridtv.designkit.Type
+import com.uobidah.madridtv.diag.StartupGuard
 
 /** Every place the launcher can show. Arabic titles are the ones on the design spec. */
 enum class Dest(val titleAr: String) {
@@ -53,7 +54,12 @@ class Router(private val context: Context, private val container: FrameLayout) {
 
     private fun show(d: Dest) {
         val factory = factories[d] ?: throw IllegalStateException("destination $d has no registered screen")
+        // A screen is built on the UI thread. One that takes seconds is a black window, so the slow ones are written to
+        // the startup log with their own time: the next report then names the screen instead of guessing at it.
+        val t0 = System.currentTimeMillis()
         val v = factory(this)
+        val built = System.currentTimeMillis() - t0
+        if (built > 120) StartupGuard.step(context as? android.app.Activity, "screen " + d + " built in " + built + "ms")
         // removeAllViews() here took the side menu out of the window with the old screen: the menu is added to this container
         // before the first destination is shown, so the first show() detached it for good and every later open() worked on a
         // view that was not on screen. Only the screen's own view is removed, and the new one goes underneath whatever else

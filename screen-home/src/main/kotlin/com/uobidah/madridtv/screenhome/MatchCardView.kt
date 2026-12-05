@@ -102,6 +102,13 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         HV.put(this, View(context).apply { background = HV.round(HV.withAlpha(skin.hairline, 0.55f), 0.5f, context) }, 14f, 0f, W - 28f, 1f)
         contentDescription = listOfNotNull(card.clubName, card.oppName).joinToString(" - ")
         HV.focusable(this, skin, 18f)
+        // A cold start binds a model whose clubs are not known yet: three empty boxes read as a broken screen, so a card
+        // with no club and no fixture draws the shape of what is coming and says so. A held place for a club that has no
+        // fixture carries its club name, so this never hides the real "no fixture" state.
+        if (card.state == CardState.NONE && card.clubName.isBlank()) {
+            skeleton(skin)
+            return
+        }
 
         // Top row, as the approved card has it: competition on the right, the state badge on the left.
         card.competition?.let { comp ->
@@ -289,6 +296,22 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         val nh = HV.heightAt(nv, c.dp(colW)) / dens
         HV.put(this, nv, cx - colW / 2f, top, colW, nh)
         return top + inkBottom(nv, c.dp(colW)) / dens + INK_GAP
+    }
+
+    /** The card's loading shape: a title bar, a second line, the crest's circle and the words that say it is loading. */
+    private fun skeleton(skin: HomeSkin) {
+        val c = context
+        val wash = HV.round(HV.withAlpha(skin.inkSoft, 0.13f), 6f, c)
+        val barW = (W - 2 * PAD) * 0.55f
+        HV.put(this, View(c).apply { background = wash }, W - PAD - barW, 14f, barW, 12f)
+        val bar2 = (W - 2 * PAD) * 0.34f
+        HV.put(this, View(c).apply { background = wash }, W - PAD - bar2, 34f, bar2, 10f)
+        val d = minOf(W, H) * 0.30f
+        HV.put(this, View(c).apply { background = HV.round(HV.withAlpha(skin.inkSoft, 0.10f), 40f, c) }, (W - d) / 2f, H / 2f - d / 2f, d, d)
+        val label = HV.text(c, "جارِ التحميل…", 11f, skin.inkSoft, gravity = Gravity.CENTER)
+        val lh = HV.heightAt(label, c.dp(W - 2 * PAD)) / c.resources.displayMetrics.density
+        HV.put(this, label, PAD, H - 24f - lh, W - 2 * PAD, lh)
+        contentDescription = "جارِ التحميل"
     }
 
     /**

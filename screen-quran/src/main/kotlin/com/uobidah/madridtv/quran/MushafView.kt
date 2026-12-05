@@ -101,7 +101,11 @@ class MushafView(context: Context) : FrameLayout(context) {
                         status.visibility = View.GONE
                         if (laidOut) showPage(0)
                     },
-                    onFailure = { e -> status.text = "تعذّر تحميل النص: " + (e.message ?: e.javaClass.simpleName) }
+                    // The reason stays in the log: a raw asset path on the page told him nothing and read as a broken app.
+                    onFailure = { e ->
+                        android.util.Log.e("ArdaMushaf", "mushaf text failed to load", e)
+                        status.text = "تعذّر تحميل نص المصحف"
+                    }
                 )
             }
         }.apply { isDaemon = true }.start()
@@ -280,8 +284,7 @@ class MushafView(context: Context) : FrameLayout(context) {
 
     /** The bundled text, checked before it is trusted. A short or padded file is a failure, not a Quran. */
     private fun load(): List<Surah> {
-        val raw = GZIPInputStream(context.assets.open("quran/mushaf.json.gz"))
-            .bufferedReader(Charsets.UTF_8).use { it.readText() }
+        val raw = openText()
         val arr = JSONObject(raw).getJSONArray("surahs")
         val out = ArrayList<Surah>(arr.length())
         for (i in 0 until arr.length()) {
@@ -295,6 +298,18 @@ class MushafView(context: Context) : FrameLayout(context) {
         require(out.size == 114) { "عدد السور " + out.size }
         require(verses == 6236) { "عدد الآيات " + verses }
         return out
+    }
+
+    /**
+     * The bundled text, inflated. aapt strips a `.gz` suffix from an asset's name and stores the inflated bytes, so the
+     * shipped file is `quran/mushaf.json`; the `.gz` name only exists in the source tree and in unit tests. Both are
+     * tried, because reading the wrong one left the whole page on a failure line.
+     */
+    private fun openText(): String {
+        val plain = runCatching { context.assets.open("quran/mushaf.json") }.getOrNull()
+        if (plain != null) return plain.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        return GZIPInputStream(context.assets.open("quran/mushaf.json.gz"))
+            .bufferedReader(Charsets.UTF_8).use { it.readText() }
     }
 
     private fun digits(n: Int): String = n.toString().map { if (it in '0'..'9') '\u0660' + (it - '0') else it }.joinToString("")
