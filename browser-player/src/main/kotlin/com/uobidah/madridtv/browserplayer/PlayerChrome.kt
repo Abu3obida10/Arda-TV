@@ -53,7 +53,7 @@ internal class PlayerChrome(context: Context, private val act: Actions) : FrameL
     /** One scrim under the controls so the row is legible over a bright pitch. */
     private val scrim = View(context).apply {
         background = GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(
-            (0xE6000000).toInt(), (0xB3000000).toInt(), (0x00000000)
+            BrowserTheme.scrimStrong, BrowserTheme.scrim, android.graphics.Color.TRANSPARENT
         ))
     }
 
@@ -75,7 +75,7 @@ internal class PlayerChrome(context: Context, private val act: Actions) : FrameL
         setTextColor(Palette.textPrimary)
         gravity = Gravity.CENTER
         background = GradientDrawable().apply {
-            setColor(0xFFD01B2E.toInt())
+            setColor(Palette.live)
             cornerRadius = dp(11f).toFloat()
         }
         val p = dp(9f)
