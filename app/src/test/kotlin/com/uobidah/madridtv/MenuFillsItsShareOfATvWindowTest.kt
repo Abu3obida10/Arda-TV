@@ -4,7 +4,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
-import com.uobidah.madridtv.designkit.TvStage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,10 +28,10 @@ class MenuFillsItsShareOfATvWindowTest {
         return out
     }
 
-    private fun stageAround(v: View): TvStage? {
+    private fun stageAround(v: View): MenuStage? {
         var p: View? = v.parent as? View
         while (p != null) {
-            if (p is TvStage) return p
+            if (p is MenuStage) return p
             p = p.parent as? View
         }
         return null
@@ -67,7 +66,7 @@ override fun openQuran() {}
 
         val stage = stageAround(menu.panel)
         assertTrue("the panel is not drawn on a design surface, so it is sized in raw dp", stage != null)
-        val scale = stage!!.scaleFor(w, ctx.resources.displayMetrics.density)
+        val scale = stage!!.scaleFor(h, ctx.resources.displayMetrics.density)
         val share = menu.panel.width * scale / w
         assertTrue("the panel covers only " + (share * 100).toInt() + "% of the window", share >= 0.25f)
 

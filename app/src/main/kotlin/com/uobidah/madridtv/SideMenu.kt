@@ -14,7 +14,7 @@ import android.widget.LinearLayout
 import com.uobidah.madridtv.designkit.CardView
 import com.uobidah.madridtv.designkit.Palette
 import com.uobidah.madridtv.designkit.Space
-import com.uobidah.madridtv.designkit.TvStage
+import com.uobidah.madridtv.designkit.Stage
 import com.uobidah.madridtv.designkit.Txt
 import com.uobidah.madridtv.designkit.Type
 import com.uobidah.madridtv.designkit.dp
@@ -41,10 +41,13 @@ class SideMenu(context: Context, private val host: Host) : FrameLayout(context) 
     /** The panel, exposed so a harness can measure it. */
     val panel = LinearLayout(context)
     /**
-     * The panel is drawn on the home's own 1280x720 design surface and scaled with it. In raw dp it was a narrow strip
-     * on his 1080p TV - 360dp of a 3990dp-wide window - which reads as no panel at all behind the blur.
+     * The panel is drawn on the kit's design surface - 720 units tall and as wide as the window's aspect asks - and
+     * scaled with it, which is the surface the home lays out on too, so the menu and the home behind it agree at every
+     * window shape. In raw dp it was a narrow strip on his 1080p TV - 360dp of a 3990dp-wide window - which reads as no
+     * panel at all behind the blur. It used to sit on a stage that kept 1280 units of width and took its height from
+     * the aspect, which drew the panel a fifth larger than the home it opens over.
      */
-    private val stage = TvStage(context)
+    private val stage = MenuStage(context)
     private val design = FrameLayout(context)
     private val scrim = View(context)
     private val blurLayer = ImageView(context)
@@ -232,5 +235,63 @@ class SideMenu(context: Context, private val host: Host) : FrameLayout(context) 
         private const val TITLE = "\u0627\u0644\u0642\u0627\u0626\u0645\u0629"
         private const val ADHKAR = "\u0627\u0644\u0623\u0630\u0643\u0627\u0631"
         private const val SETTINGS = "\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a"
+    }
+}
+
+/**
+ * The panel's stage: the kit's design surface as [Stage] documents it - 720 units of height and as wide as the window's
+ * aspect asks - so the menu draws at the same scale as the home behind it.
+ *
+ * It is not [com.uobidah.madridtv.designkit.TvStage], which keeps 1280 units of width and takes its height from the
+ * aspect. The home is calibrated against that one (it derives its own 1557x720 surface from the height it is handed and
+ * the two scales multiply back to design size), so the home's path is left exactly as it is. The menu had no such
+ * compensation: on it the width rule drew the panel and its type a fifth larger than the home it opens over - 2.0 px
+ * per unit against the home's 1.6438 - which is the defect this stage exists to end.
+ */
+internal class MenuStage(context: Context) : FrameLayout(context) {
+    private var content: View? = null
+
+    init { layoutDirection = LAYOUT_DIRECTION_RTL; clipChildren = false }
+
+    fun setContent(v: View) {
+        content?.let { removeView(it) }
+        content = v
+        addView(v, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+    }
+
+    /** Scale that makes the surface's height the window's height. The width follows from the window's aspect. */
+    fun scaleFor(h: Int, density: Float): Float =
+        if (h <= 0 || density <= 0f) 1f else h / (Stage.H_DP * density)
+
+    /** The surface's width in design units for a window of [w] x [h]: the window's aspect, never a fixed 1280. */
+    fun surfaceWidth(w: Int, h: Int, density: Float): Float =
+        if (w <= 0 || h <= 0 || density <= 0f) Stage.W_DP
+        else Math.round((w / (scaleFor(h, density) * density)) * 2f) / 2f
+
+    override fun onMeasure(wSpec: Int, hSpec: Int) {
+        val w = MeasureSpec.getSize(wSpec)
+        val h = MeasureSpec.getSize(hSpec)
+        setMeasuredDimension(w, h)
+        val c = content ?: return
+        val d = resources.displayMetrics.density
+        c.measure(
+            // Rounded, not truncated: a drawer whose surface is one pixel short of the window stops short of the edge.
+            MeasureSpec.makeMeasureSpec(Math.round(surfaceWidth(w, h, d) * d), MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec((Stage.H_DP * d).toInt(), MeasureSpec.EXACTLY)
+        )
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val c = content ?: return
+        val w = r - l
+        val h = b - t
+        val d = resources.displayMetrics.density
+        val sw = Math.round(surfaceWidth(w, h, d) * d)
+        val sh = (Stage.H_DP * d).toInt()
+        val s = scaleFor(h, d)
+        c.layout(0, 0, sw, sh)
+        c.pivotX = 0f; c.pivotY = 0f
+        c.scaleX = s; c.scaleY = s
+        c.translationX = 0f; c.translationY = 0f
     }
 }
