@@ -104,16 +104,18 @@ class HomeCardsCarryTheirOwnCrestTest {
         val home = HomeHost(ctx, Host(), art)
         home.bind(HomeLoader.Loaded(model(listOf(card("الأهلي", "al-ahly-egypt", "101745"), card("الأهلي", "al-ahli-saudi", "2530"))), null))
         val cards = cardViews(home)
-        // The home draws three card slots whatever it is given: three columns always, padded with an empty slot when the
-        // host has fewer favourites. So the count is the layout's, not the card list's, and the fact this test owns is
-        // which crest each *bound* card wears - the two الأهلي cards at their own indices, and nothing on the padding.
-        assertEquals("the home did not draw its three card slots", 3, cards.size)
+        // The home draws three columns whatever it is given: the cards it has, and a held place for a favourite with no
+        // card. The held place is not a card (0313a66e made it an EmptySlotView), so the cards are the matches and the
+        // columns are the layout's. The fact this test owns is which crest each *bound* card wears, at its own index.
+        assertEquals("the home did not draw its two cards", 2, cards.size)
+        assertEquals("the home did not draw its three columns", 3, home.view.cardSlots)
         val egyptColour = egypt.hashCode()
         val saudiColour = saudi.hashCode()
         assertEquals("his Egyptian card is not wearing the Egyptian crest", listOf(egyptColour), crestColours(cards[0]))
         assertEquals("the Saudi card is not wearing the Saudi crest", listOf(saudiColour), crestColours(cards[1]))
         assertNotEquals("the two الأهلي cards resolved to the same crest", egyptColour, saudiColour)
-        assertEquals("the empty slot wore a crest", emptyList<Int>(), crestColours(cards[2]))
+        // Nothing is left over to wear a crest: the third column is the held place, not a card. Proven above by the
+        // card count and the column count, so there is no padding view here to ask about a crest.
         assertTrue(
             "a club was looked up by something other than its ids: " + asked,
             asked.all { it.startsWith(CrestArt.YS_PREFIX) || it.startsWith(CrestArt.FOTMOB_PREFIX) }
@@ -125,9 +127,10 @@ class HomeCardsCarryTheirOwnCrestTest {
         val home = HomeHost(ctx, Host(), art)
         home.bind(HomeLoader.Loaded(model(listOf(card("الأهلي", "al-ahly-egypt", null))), null))
         val cards = cardViews(home)
-        assertEquals("the home did not draw its three card slots", 3, cards.size)
+        // One match, so one card: the other two columns are held places and hold no crest of their own.
+        assertEquals("the home did not draw its single card", 1, cards.size)
+        assertEquals("the home did not draw its three columns", 3, home.view.cardSlots)
         assertEquals("a card with no team id drew a crest anyway: it can only have come from the club's name", emptyList<Int>(), crestColours(cards[0]))
-        assertEquals("an empty slot drew a crest", emptyList<Int>(), crestColours(cards[1]) + crestColours(cards[2]))
     }
 
     @Test
