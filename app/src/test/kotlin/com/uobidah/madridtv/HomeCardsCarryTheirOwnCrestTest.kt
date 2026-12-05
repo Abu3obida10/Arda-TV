@@ -107,8 +107,9 @@ class HomeCardsCarryTheirOwnCrestTest {
         // The home draws three columns whatever it is given: the cards it has, and a held place for a favourite with no
         // card. The held place is not a card (0313a66e made it an EmptySlotView), so the cards are the matches and the
         // columns are the layout's. The fact this test owns is which crest each *bound* card wears, at its own index.
+        // The column count is asserted where it is visible: cardSlots is internal to screen-home, so the three-column
+        // fact lives in CardColumnsTest, HomeHostTest and LiveRefreshTest. Here the fact is the cards.
         assertEquals("the home did not draw its two cards", 2, cards.size)
-        assertEquals("the home did not draw its three columns", 3, home.view.cardSlots)
         val egyptColour = egypt.hashCode()
         val saudiColour = saudi.hashCode()
         assertEquals("his Egyptian card is not wearing the Egyptian crest", listOf(egyptColour), crestColours(cards[0]))
@@ -129,7 +130,6 @@ class HomeCardsCarryTheirOwnCrestTest {
         val cards = cardViews(home)
         // One match, so one card: the other two columns are held places and hold no crest of their own.
         assertEquals("the home did not draw its single card", 1, cards.size)
-        assertEquals("the home did not draw its three columns", 3, home.view.cardSlots)
         assertEquals("a card with no team id drew a crest anyway: it can only have come from the club's name", emptyList<Int>(), crestColours(cards[0]))
     }
 
