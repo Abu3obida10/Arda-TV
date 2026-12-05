@@ -63,6 +63,17 @@ object StartupGuard {
         runCatching { Beat.fault(a, name, e, tail()) }
     }
 
+    /**
+     * A crash, recorded from the uncaught handler while the process is still alive. It goes to the FRONT of the list: the
+     * page he opens after a restart has to show the crash that caused the restart, not a clean list that makes us believe
+     * nothing happened. Written by [CrashGuard], which flushes before it hands the process back to Android.
+     */
+    @Synchronized
+    fun recordCrash(name: String, detail: String) {
+        faults.add(0, Fault(System.currentTimeMillis(), "CRASH " + name, detail))
+        while (faults.size > KEEP_FAULTS) faults.removeAt(faults.size - 1)
+    }
+
     private fun isFlat(a: Activity, done: (Boolean?) -> Unit) {
         try {
             val w = a.window.decorView.width
