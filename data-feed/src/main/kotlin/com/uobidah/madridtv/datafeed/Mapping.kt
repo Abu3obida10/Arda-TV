@@ -34,6 +34,7 @@ object Mapping {
                 status = when (r.status) { MatchStatus.NotStarted -> LiveStatus.NOT_STARTED; MatchStatus.Live -> LiveStatus.LIVE; MatchStatus.Finished -> LiveStatus.FINISHED; MatchStatus.Unknown -> LiveStatus.UNKNOWN },
                 minute = r.minuteText, scoreHome = r.scoreHome, scoreAway = r.scoreAway, stadiumAr = r.stadiumAr, refereeAr = r.refereeAr,
                 channelAr = r.channelAr, commentatorAr = r.commentatorAr, state = st, sourceUrl = r.sourceUrl, readAtMs = rd,
+                ysHomeTeamId = r.ysHomeTeamId?.toString(), ysAwayTeamId = r.ysAwayTeamId?.toString(),
             )
         }
         return Mapped(out, issues)
