@@ -52,7 +52,12 @@ class PrayerSettingsRenderTest {
         override fun cancel(requestCode: Int) {}
     }
 
-    private fun build(seed: PrayerSettings, wPx: Int, hPx: Int, iqamaSound: Boolean = false): Pair<View, PrayerSettingsPanel> {
+    /**
+     * The iqama sounds: that is the state the app enters, because every iqama entry in the catalog ships in the APK and
+     * the alarm plays the file the plan carried. The harness used to default to silence, a state no host produces, so
+     * every screenshot we reviewed showed an iqama that would never ring. Pass false only to draw that impossible state.
+     */
+    private fun build(seed: PrayerSettings, wPx: Int, hPx: Int, iqamaSound: Boolean = true): Pair<View, PrayerSettingsPanel> {
         val ctl = Robolectric.buildActivity(Activity::class.java).setup()
         ctl.visible()
         val act = ctl.get()
@@ -321,6 +326,26 @@ class PrayerSettingsRenderTest {
         dumpTree(host, "tv2560-his-iqama-tone")
         audit(host, "his window 2560x1183 iqama tone")
         render(host, "prayer-settings-2560x1183-iqama-tone")
+    }
+
+    /**
+     * 1920x1080: the pair under the three switch cards keeps their card width and is centred in the band, so the two
+     * lines look like one grid rather than a full line and a short one.
+     */
+    @Config(qualifiers = "w1280dp-h720dp-240dpi") @Test fun theSwitchPairIsCentredAt1920x1080() {
+        val (host, _) = build(PrayerSettings(), 1920, 1080)
+        assertEquals(1920, host.width)
+        assertEquals(1080, host.height)
+        val asr = all(host).first { it.tag == PrayerSettingsModel.adhanRowId(Prayer.ASR) }
+        val maghrib = all(host).first { it.tag == PrayerSettingsModel.adhanRowId(Prayer.MAGHRIB) }
+        val isha = all(host).first { it.tag == PrayerSettingsModel.adhanRowId(Prayer.ISHA) }
+        assertEquals("the pair is not the width of a card in the full line", asr.width.toDouble(), maghrib.width.toDouble(), 2.0)
+        assertEquals("the pair is not the width of a card in the full line", asr.width.toDouble(), isha.width.toDouble(), 2.0)
+        val middle = (cx(maghrib, host) + cx(isha, host)) / 2f
+        assertTrue("the pair is not centred in the band: $middle of ${host.width}", kotlin.math.abs(middle - host.width / 2f) <= 3f)
+        dumpTree(host, "tv1920")
+        audit(host, "1920x1080")
+        render(host, "prayer-settings-1920x1080")
     }
 
     /**

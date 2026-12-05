@@ -181,6 +181,13 @@ class PrayerSettingsPanel(
                 // Three then two: the last two share the full width between them, so no cell is ever an empty frame.
                 rows.subList(i, j).chunked(3).forEach { group ->
                     val line = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+                    // A line short of three keeps the card width of a full line and centres itself. A pair stretched
+                    // across the whole band is the same size as nothing else on the screen and its own middle sits
+                    // empty between a switch and a label; the same card size in both lines, with equal margins, reads
+                    // as a decision. The spacers carry the weight the missing cards would have had, so the pair is
+                    // centred in the band at exactly one third of it, as the line above is.
+                    val side = (3 - group.size) / 2f
+                    if (side > 0f) line.addView(View(context), LinearLayout.LayoutParams(0, 1, side))
                     group.forEachIndexed { at, r ->
                         line.addView(
                             switchRow(r),
@@ -188,6 +195,7 @@ class PrayerSettingsPanel(
                                 .apply { if (at > 0) marginStart = dp(4f) },
                         )
                     }
+                    if (side > 0f) line.addView(View(context), LinearLayout.LayoutParams(0, 1, side))
                     add(line)
                 }
                 i = j
