@@ -27,8 +27,20 @@ class DeadControlsTest {
      * its window, its side menu and its all-apps overlay stay set up after the test that made it: the next test in the
      * class inherits a half-open screen whose focusable children no longer answer. That is why
      * everyFocusableControlHasAHandler passed on its own and failed in a whole-class run.
+     *
+     * The same leftover crosses class boundaries when two classes share a JVM, which is how
+     * DeadControlsNavigationTest failed in a module-wide run and passed on its own. So every controller this class opens
+     * is closed in [closeEverything], whether the test tore it down itself or not.
      */
-    private fun screen() = Robolectric.buildActivity(MainActivity::class.java).setup()
+    private val opened = ArrayList<org.robolectric.android.controller.ActivityController<MainActivity>>()
+
+    private fun screen() = Robolectric.buildActivity(MainActivity::class.java).setup().also { opened.add(it) }
+
+    @org.junit.After
+    fun closeEverything() {
+        opened.forEach { shutdown(it) }
+        opened.clear()
+    }
 
     private fun shutdown(c: org.robolectric.android.controller.ActivityController<MainActivity>) {
         runCatching { allAppsOf(c.get()).close() }

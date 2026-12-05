@@ -103,12 +103,16 @@ class HomeCardsCarryTheirOwnCrestTest {
         val home = HomeHost(ctx, Host(), art)
         home.bind(HomeLoader.Loaded(model(listOf(card("الأهلي", "al-ahly-egypt", "101745"), card("الأهلي", "al-ahli-saudi", "2530"))), null))
         val cards = cardViews(home)
-        assertEquals("the home did not draw both cards", 2, cards.size)
+        // The home draws three card slots whatever it is given: three columns always, padded with an empty slot when the
+        // host has fewer favourites. So the count is the layout's, not the card list's, and the fact this test owns is
+        // which crest each *bound* card wears - the two الأهلي cards at their own indices, and nothing on the padding.
+        assertEquals("the home did not draw its three card slots", 3, cards.size)
         val egyptColour = egypt.hashCode()
         val saudiColour = saudi.hashCode()
         assertEquals("his Egyptian card is not wearing the Egyptian crest", listOf(egyptColour), crestColours(cards[0]))
         assertEquals("the Saudi card is not wearing the Saudi crest", listOf(saudiColour), crestColours(cards[1]))
         assertNotEquals("the two الأهلي cards resolved to the same crest", egyptColour, saudiColour)
+        assertEquals("the empty slot wore a crest", emptyList<Int>(), crestColours(cards[2]))
         assertTrue(
             "a club was looked up by something other than its ids: " + asked,
             asked.all { it.startsWith(CrestArt.YS_PREFIX) || it.startsWith(CrestArt.FOTMOB_PREFIX) }
@@ -120,8 +124,9 @@ class HomeCardsCarryTheirOwnCrestTest {
         val home = HomeHost(ctx, Host(), art)
         home.bind(HomeLoader.Loaded(model(listOf(card("الأهلي", "al-ahly-egypt", null))), null))
         val cards = cardViews(home)
-        assertEquals(1, cards.size)
+        assertEquals("the home did not draw its three card slots", 3, cards.size)
         assertEquals("a card with no team id drew a crest anyway: it can only have come from the club's name", emptyList<Int>(), crestColours(cards[0]))
+        assertEquals("an empty slot drew a crest", emptyList<Int>(), crestColours(cards[1]) + crestColours(cards[2]))
     }
 
     @Test

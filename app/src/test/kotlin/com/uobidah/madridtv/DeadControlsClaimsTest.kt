@@ -73,7 +73,13 @@ internal object DeadControlsFixture {
     fun declared(a: MainActivity): LinkedHashMap<String, View> {
         val out = LinkedHashMap<String, View>()
         val home = homeOf(a)
-        listField(home, "cardViews").forEachIndexed { i, v -> out["card" + i] = v }
+        listField(home, "cardViews").forEachIndexed { i, v ->
+            // The home draws three card slots whatever the host has, padding with an empty slot. An empty slot carries no
+            // description because it has no clubs to describe. It is left out of the declared set on purpose: it holds
+            // no match, so a press cannot go anywhere by design. A card that does carry one is still walked below, so a
+            // drawn card that is dead fails exactly as before - the filter is "carries a card", not "answers a press".
+            if (!v.contentDescription.isNullOrEmpty()) out["card" + i] = v
+        }
         listField(home, "dockAppViews").forEachIndexed { i, v -> out["dock" + i] = v }
         viewField(home, "dockAllAppsView")?.let { out["allAppsTile"] = it }
         viewField(home, "menuChip")?.let { out["menuChip"] = it }
@@ -167,9 +173,12 @@ class DeadControlsCoverageTest {
         )
         // Views the home and the menu hold that are not controls: the two slots, the ticker, the stage, the clock and
         // date texts, the countdown, dockViews because it holds the same tiles dockAppViews holds, and the menu's
-        // panel, design, scrim, blur layer, the view behind it and its focus target.
+        // panel, design, scrim, blur layer, the view behind it and its focus target. dockBand is the dock's clip box, not
+        // a control: it takes no press and no focus. Its fact is geometry - that it is the band DockWindow.fit computed
+        // and that nothing crosses its edge - and that is asserted by DockBandIsTheWindowsBandTest in screen-home, which
+        // fails if the band and the window ever drift apart.
         val notControls = setOf(
-            "verseSlot", "tickerSlot", "ticker", "stage", "dockViews", "panel", "design", "scrim",
+            "verseSlot", "tickerSlot", "ticker", "stage", "dockViews", "dockBand", "panel", "design", "scrim",
             "blurLayer", "focusTarget", "behind", "clockNum", "clockMer", "dateView", "hijriView",
             "countdownView", "countdownCells", "verseBand"
         )
