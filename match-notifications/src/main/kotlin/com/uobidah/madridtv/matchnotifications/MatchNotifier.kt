@@ -19,7 +19,9 @@ class MatchNotifier(
     private val settings: NotificationSettings,
     private val log: MomentLog,
     /** Status seen on the previous evaluation, to tell a real LIVE -> FINISHED from a match first seen finished. */
-    private val seen: MutableMap<String, LiveStatus> = HashMap()
+    private val seen: MutableMap<String, LiveStatus> = HashMap(),
+    /** Confirmed goals seen on the previous evaluation, so a goal is announced once and a first sight announces none. */
+    private val seenGoals: MutableMap<String, Int> = HashMap()
 ) {
     fun evaluate(
         cards: List<MatchCard>,
@@ -45,6 +47,27 @@ class MatchNotifier(
                 log.mark(k, nowMs)
                 if (speakNow(watching)) out += moment(k, MomentKind.START, card, home, away, comp,
                     lateByMinutes = late.takeIf { it > 0 }, minuteAr = minuteOf(row), goals = confirmedGoals(card))
+            }
+            // A goal: each new confirmed goal of a match in scope, once. The first sight of a match records its count and
+            // says nothing, so opening the app on a match already at 3-0 does not announce three goals at once; after
+            // that, a poll that finds two new goals is still one alert, for the latest one.
+            if (settings.onGoal) {
+                val confirmed = confirmedGoals(card)
+                val count = confirmed.size
+                val beforeCount = seenGoals.put(card.matchKey, count)
+                if (beforeCount != null && count > beforeCount) {
+                    val k = goalKey(card.matchKey, count)
+                    if (!log.fired(k)) {
+                        log.mark(k, nowMs)
+                        if (speakNow(watching)) out += moment(
+                            k, MomentKind.GOAL, card, home, away, comp,
+                            scoreHome = row?.scoreHome ?: card.live?.scoreHome,
+                            scoreAway = row?.scoreAway ?: card.live?.scoreAway,
+                            minuteAr = minuteOf(row ?: card.live),
+                            goals = confirmed
+                        )
+                    }
+                }
             }
             if (endDue(card, status, before)) {
                 val k = key(card.matchKey, MomentKind.END)
@@ -124,5 +147,8 @@ class MatchNotifier(
         const val LATE_GRACE_MS = 2 * 60_000L
 
         fun key(matchKey: String, kind: MomentKind) = "$matchKey|${kind.name}"
+
+        /** A goal's own key carries the count, so the third goal is never confused with the second. */
+        fun goalKey(matchKey: String, count: Int) = "$matchKey|${MomentKind.GOAL.name}|$count"
     }
 }

@@ -2,7 +2,7 @@ package com.uobidah.madridtv.matchnotifications
 
 import com.uobidah.madridtv.contracts.Goal
 
-enum class MomentKind { START, END }
+enum class MomentKind { START, END, GOAL }
 
 /**
  * One start or end alert. Everything the banner shows comes from here, so the banner and the system notification
@@ -51,7 +51,8 @@ interface NotificationSettings {
     val enabled: Boolean
     val onStart: Boolean
     val onEnd: Boolean
-    /** Only his favourite teams' matches. Off: every match in the published bundle (his tournaments). */
+    /** A goal, once per confirmed goal. The settings screen promises this one as "إشعار عند كل هدف". */
+    val onGoal: Boolean
     val favoritesOnly: Boolean
     /** Announce while a stream is full screen. Off: he is already watching, so stay quiet. */
     val whileWatching: Boolean
@@ -61,6 +62,7 @@ data class FixedNotificationSettings(
     override val enabled: Boolean = true,
     override val onStart: Boolean = true,
     override val onEnd: Boolean = true,
+    override val onGoal: Boolean = true,
     override val favoritesOnly: Boolean = false,
     override val whileWatching: Boolean = false
 ) : NotificationSettings
