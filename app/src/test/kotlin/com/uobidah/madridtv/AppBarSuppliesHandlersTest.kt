@@ -32,6 +32,7 @@ class AppBarSuppliesHandlersTest {
         var settings = 0
         var menu = 0
         override fun openMatch(matchKey: String?) {}
+        override fun openFavourites() {}
         override fun openSettings() { settings++ }
         override fun openHisn() {}
         override fun openIptv() {}

@@ -30,6 +30,8 @@ class HomeHost(
 
     interface Host {
         fun openMatch(matchKey: String?)
+        /** The favourite-team picker: the way to fill a held place on the home. */
+        fun openFavourites()
         fun openSettings()
         fun openHisn()
         fun openIptv()
@@ -103,7 +105,10 @@ class HomeHost(
         home.cardViews.forEachIndexed { i, v ->
             val key = model.cards.getOrNull(i)?.matchKey
             v.isClickable = true
-            v.setOnClickListener { host.openMatch(key) }
+            // A held place names no match, so pressing it opens the favourite-team picker instead: the column is then a
+            // way to add the club whose place it holds, not a tile that takes the focus ring and does nothing. A dead
+            // control on the home is worse than an empty column, because an empty column is honest.
+            v.setOnClickListener { if (key == null) host.openFavourites() else host.openMatch(key) }
         }
         // The bottom row carries apps only now: everything that is not an app lives in the side menu.
         // The three-lines chip is the only way the menu opens.

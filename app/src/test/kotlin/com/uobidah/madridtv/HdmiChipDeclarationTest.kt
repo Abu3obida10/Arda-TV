@@ -35,6 +35,7 @@ class HdmiChipDeclarationTest {
     private class Host(private val switchable: Set<Int>) : HomeHost.Host {
         val ports = ArrayList<Int>()
         override fun openMatch(matchKey: String?) {}
+        override fun openFavourites() {}
         override fun openSettings() {}
         override fun openHisn() {}
         override fun openIptv() {}

@@ -525,6 +525,9 @@ class MainActivity : Activity() {
         router.register(Dest.HOME) { _ ->
             HomeHost(this, object : HomeHost.Host {
                 override fun openMatch(matchKey: String?) { openDetails(lastCards.firstOrNull { it.matchKey == matchKey }) }
+                // A held place on the home has no match to open, so its press comes here: the same picker the settings
+                // screen reaches, so the column is a way to add the club rather than a tile that presses and does nothing.
+                override fun openFavourites() { this@MainActivity.openFavourites() }
                 override fun openSettings() { go(Dest.SETTINGS) }
                 override fun openHisn() { go(Dest.HISN) }
                 // The IPTV screen is not on this head, so there is no destination to open and nothing draws a control

@@ -185,6 +185,7 @@ class MenuChipStopTest {
         var opened = 0
         val home = HomeHost(ctx, object : HomeHost.Host {
             override fun openMatch(matchKey: String?) {}
+        override fun openFavourites() {}
             override fun openSettings() {}
             override fun openHisn() {}
             override fun openIptv() {}

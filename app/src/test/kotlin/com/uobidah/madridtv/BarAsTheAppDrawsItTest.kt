@@ -49,6 +49,7 @@ class BarAsTheAppDrawsItTest {
         var radioPresses = 0
         val hdmiPresses = ArrayList<Int>()
         override fun openMatch(matchKey: String?) {}
+        override fun openFavourites() {}
         override fun openSettings() {}
         override fun openHisn() {}
         override fun openIptv() {}

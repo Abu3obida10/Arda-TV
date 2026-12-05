@@ -29,6 +29,7 @@ class ClockTicksTest {
 
     private class Fake : HomeHost.Host {
         override fun openMatch(matchKey: String?) {}
+        override fun openFavourites() {}
         override fun openSettings() {}
         override fun openHisn() {}
         override fun openIptv() {}
