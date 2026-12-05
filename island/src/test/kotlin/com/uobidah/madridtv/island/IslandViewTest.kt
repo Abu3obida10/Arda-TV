@@ -156,7 +156,6 @@ class IslandViewTest {
             IslandState.Goal("k", "ريال مدريد", "مانشستر", 2, 1, "ريال مدريد", "بيلينغهام", "45+2", 0),
             IslandState.Moment(IslandState.Moment.Kind.KICKOFF, "k", "ريال مدريد", "مانشستر", null, null, 0),
             IslandState.Moment(IslandState.Moment.Kind.FULL_TIME, "k", "ريال مدريد", "مانشستر", 2, 1, 0),
-            IslandState.Audio("سورة الإخلاص", "مشاري العفاسي", 1000, 5000, true),
             IslandState.PrayerSoon("العصر", "14:40", 750_000, 900_000)
         )
         for (st in states) {
@@ -165,6 +164,16 @@ class IslandViewTest {
             assertTrue("$st empty", texts(v).isNotEmpty())
             for (t in texts(v)) assertTrue(t.lineCount <= 1)
         }
+    }
+
+    /** The resting audio island is the capsule alone: no words, because the words are what made it a bar. */
+    @Test fun theAudioIslandAtRestCarriesNoWords() {
+        val v = IslandView(act, IslandSize.MEDIUM).apply {
+            maxWidthPx = (558 * d).toInt()
+            bind(IslandState.Audio("سورة الإخلاص", "مشاري العفاسي", 1000, 5000, true))
+        }
+        layout(v)
+        assertTrue("the resting island drew words: ${texts(v).map { it.text }}", texts(v).isEmpty())
     }
 
     @Test fun audioTimeReadsElapsedOnTheRightTotalOnTheLeft() {

@@ -145,6 +145,10 @@ object Face {
             // the same order as the player bars
             Piece.Text(if (s.totalMs != null) "${mmss(s.totalMs)} / ${mmss(s.elapsedMs)}" else mmss(s.elapsedMs), Role.GOLD, false, ltr = true)
         ) else emptyList()
+        // At rest the island is the small capsule his render shows: the app's circle and nothing else. The title and the
+        // clock belong to the card a press opens, not to a strip that must stay out of the top bar's way - at his window
+        // a radio title turned it into a bar half the screen wide.
+        if (!focused) return listOf(listOf(icon))
         return listOf(
             listOf(icon, Piece.Text(s.title, Role.PRIMARY, true)) + (s.subtitle?.let { listOf(Piece.Text(it, Role.SECONDARY)) } ?: emptyList()) + times,
             listOf(icon, Piece.Text(s.title, Role.PRIMARY, true)) + times,
