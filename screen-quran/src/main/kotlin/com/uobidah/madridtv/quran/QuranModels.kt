@@ -1,5 +1,6 @@
 package com.uobidah.madridtv.quran
 
+import com.uobidah.madridtv.designkit.Initials
 import org.json.JSONObject
 
 data class Surah(val id: Int, val name: String, val startPage: Int, val endPage: Int, val makki: Boolean)
@@ -11,16 +12,20 @@ data class Moshaf(val id: Int, val name: String, val server: String, val surahs:
 }
 
 data class Reciter(val id: Int, val name: String, val moshafs: List<Moshaf>) {
-    /** One letter for the placeholder portrait: the first letter of the first word of the name. */
-    val initials: String get() = name.trim().firstOrNull { !it.isWhitespace() }?.toString() ?: "؟"
+    /** Two letters for the placeholder portrait: the rule lives once in [Initials], not once per screen. */
+    val initials: String get() = Initials.of(name)
 }
 
 class QuranData(val surahs: List<Surah>, val reciters: List<Reciter>) {
     private val byId = surahs.associateBy { it.id }
     fun surah(id: Int): Surah? = byId[id]
     fun reciter(id: Int): Reciter? = reciters.firstOrNull { it.id == id }
-    /** Colour slot 0..7 for the placeholder disc: the position in the list modulo 8, so any 8 neighbours in the grid (both visible rows) all differ. It moves if the list changes. */
-    fun tone(r: Reciter): Int = reciters.indexOf(r).coerceAtLeast(0) % 8
+    /**
+     * Colour slot 0..7 for the placeholder disc: the reciter's own id modulo 8, so a disc keeps its tone when the list
+     * gains or loses a name. The old rule used the list position, which recoloured every disc in the app between two
+     * releases of the same data file.
+     */
+    fun tone(r: Reciter): Int = Math.floorMod(r.id, 8)
 }
 
 object QuranParser {

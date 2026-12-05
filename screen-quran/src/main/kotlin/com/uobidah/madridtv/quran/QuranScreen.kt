@@ -26,6 +26,11 @@ import kotlin.math.sin
  * القرآن الكريم: surah list, reciter grid and player bar, drawn on a 1280x720 design canvas scaled to the view.
  * Reciters follow section 11 of the design spec. The surah list has no spec yet and is built from the same tokens.
  */
+/** The pin hint's left edge. The chevron is placed from it, so the two can never overlap. */
+private const val PIN_HINT_LEFT = 620f
+/** The reciter grid's top, which the card height is measured down from. */
+private const val REC_TOP = 132f
+
 class QuranScreen(
     context: Context,
     val controller: QuranController,
@@ -253,9 +258,10 @@ class QuranScreen(
             c.restore()
             stroke.color = Palette.gold400; stroke.strokeWidth = 1.6f; c.drawCircle(cx, cy, r, stroke)
         } else {
-            // placeholder: initials on a disc with a dashed ring, so it never reads as a real photo
-            val hue = tone * 45f + 20f
-            fill.shader = LinearGradient(cx, cy - r, cx, cy + r, android.graphics.Color.HSVToColor(floatArrayOf(hue, 0.55f, 0.72f)), android.graphics.Color.HSVToColor(floatArrayOf(hue, 0.65f, 0.38f)), Shader.TileMode.CLAMP)
+            // placeholder: two letters on a disc with a dashed ring, so it never reads as a real photo. The disc's tone
+            // walks from the theme's royal to its gold and never leaves the two colours the app owns: the old hue wheel
+            // put green, cyan and purple discs on a royal-and-gold screen, and they were its only saturated fills.
+            fill.shader = LinearGradient(cx, cy - r, cx, cy + r, discTone(tone, 1f), discTone(tone, 0.55f), Shader.TileMode.CLAMP)
             fill.alpha = 255; c.drawCircle(cx, cy, r, fill); fill.shader = null
             stroke.color = Palette.gold400; stroke.strokeWidth = 1.4f
             stroke.pathEffect = android.graphics.DashPathEffect(floatArrayOf(5f, 4f), 0f)
@@ -265,6 +271,14 @@ class QuranScreen(
             c.save(); c.translate(cx - w.toInt() / 2f, cy - f.height / 2f); f.layout.draw(c); c.restore()
             drawn.add(Drawn(reciter.initials, f.sp, w, f.height.toFloat(), f))
         }
+    }
+
+    /** A placeholder disc tone: the theme's royal at tone 0 to its gold at tone 7, scaled by [k] for the gradient's foot. */
+    private fun discTone(tone: Int, k: Float): Int {
+        val t = tone.coerceIn(0, 7) / 7f
+        fun ch(a: Int, b: Int, shift: Int): Int =
+            ((((a shr shift) and 0xFF) * (1 - t) + ((b shr shift) and 0xFF) * t) * k).toInt().coerceIn(0, 255)
+        return android.graphics.Color.rgb(ch(Palette.accent600, Palette.gold400, 16), ch(Palette.accent600, Palette.gold400, 8), ch(Palette.accent600, Palette.gold400, 0))
     }
 
     // ---------------------------------------------------------------- frame
@@ -366,6 +380,16 @@ class QuranScreen(
     }
     private fun surahCardHeight(rows: Int) = gridCardHeight(Grid.TOP, rows)
 
+    /**
+     * The reciter card height that makes the two rows land on the same footer line the surah grid uses. The tab used to
+     * stop at 560 and leave 160 units of the stage bare under it while the grid next door filled to 639.
+     */
+    private fun reciterCardHeight(): Float {
+        val gridBottom = surahFooterY() - Grid.FOOTER_GAP
+        val rows = QuranController.REC_ROWS
+        return (gridBottom - REC_TOP - (rows - 1) * Grid.ROW_GAP) / rows
+    }
+
     private fun strip(c: Canvas) {
         val ct = controller
         // reciter chip
@@ -401,7 +425,7 @@ class QuranScreen(
     }
 
     private fun pinHint(c: Canvas, y: Float, text: String) =
-        text(c, text, 620f, y, 560f, Type.CAPTION, kufi, Palette.textMuted)
+        text(c, text, PIN_HINT_LEFT, y, 560f, Type.CAPTION, kufi, Palette.textMuted)
 
     /**
      * One row for a surah or a reciter, used in the surah list, favourites and search results: the name on one line
@@ -554,14 +578,16 @@ class QuranScreen(
         val ct = controller
         val top = ct.reciterTop
         val cardW = gridW(QuranController.REC_COLS)
+        val cardH = reciterCardHeight()
         for (row in top until min(top + QuranController.REC_ROWS, ct.reciterRows)) for (col in 0 until QuranController.REC_COLS) {
             val idx = row * QuranController.REC_COLS + col
             if (idx >= ct.data.reciters.size) break
-            val cr = right - col * (cardW + gridGap); val y = 132f + (row - top) * 216f
-            reciterCard(c, ct.data.reciters[idx], cr - cardW, y, cr, y + 212f, ct.zone == QZone.GRID && ct.reciterIndex == idx, now)
+            val cr = right - col * (cardW + gridGap); val y = REC_TOP + (row - top) * (cardH + Grid.ROW_GAP)
+            reciterCard(c, ct.data.reciters[idx], cr - cardW, y, cr, y + cardH, ct.zone == QZone.GRID && ct.reciterIndex == idx, now)
         }
-        footer(c, "القرّاء", ct.moreBelowReciters, ct.data.reciters.size, 556f)
-        pinHint(c, 556f, "اضغط مطولاً على OK للتثبيت في المفضلة")
+        val footerY = surahFooterY()
+        footer(c, "القرّاء", ct.moreBelowReciters, ct.data.reciters.size, footerY)
+        pinHint(c, footerY, "اضغط مطولاً على OK للتثبيت في المفضلة")
     }
 
     private fun reciterCard(c: Canvas, r: Reciter, l: Float, t: Float, rt: Float, b: Float, focused: Boolean, now: Long) {
@@ -595,7 +621,7 @@ class QuranScreen(
         // A count, not a clock: the range and the total read in Arabic-Indic, like the ayah badge and the page counter.
         val line = "$noun ${arabicDigits(a.toString())} – ${arabicDigits(z.toString())} من ${arabicDigits(total.toString())}" + if (more) " · اضغط لأسفل لعرض المزيد" else ""
         text(c, line, right, y, 700f, Type.CAPTION, kufi, Palette.gold300)
-        if (more) chevronDown(c, 640f, y + 10f, Palette.gold300)
+        if (more) chevronDown(c, PIN_HINT_LEFT - 24f, y + 10f, Palette.gold300)
     }
 
     // ---------------------------------------------------------------- player bar (spec section 11)

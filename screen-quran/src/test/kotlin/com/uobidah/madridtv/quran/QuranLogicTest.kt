@@ -29,24 +29,27 @@ class QuranLogicTest {
     }
     @Test fun initialKeepsTheHamzaOrMaddaItStartsWith() {
         fun r(n: String) = Reciter(1, n, emptyList())
-        assertEquals("إ", r("إبراهيم الأخضر").initials); assertEquals("أ", r("أكرم").initials)
-        assertEquals("آ", r("آدم").initials); assertEquals("ا", r("احمد").initials)
+        assertEquals("إأ", r("إبراهيم الأخضر").initials); assertEquals("أك", r("أكرم").initials)
+        assertEquals("آد", r("آدم").initials); assertEquals("اح", r("احمد").initials)
         assertEquals(4, listOf("إ", "أ", "آ", "ا").toSet().size)
     }
-    @Test fun toneNeverRepeatsAmongEightNeighboursAndEveryVisiblePageIsAllDifferent() {
+    @Test fun toneIsTheReciterIdAndNeverMovesWithTheList() {
         assertTrue(data.reciters.all { data.tone(it) in 0..7 })
-        for (top in 0..(data.reciters.size / 4 - 2)) {
-            val page = data.reciters.subList(top * 4, minOf(data.reciters.size, top * 4 + 8)).map { data.tone(it) }
-            assertEquals("page at row $top: $page", page.size, page.toSet().size)
-        }
-        assertEquals(data.tone(data.reciters[3]), data.tone(data.reciters[3]))
+        for (r in data.reciters) assertEquals("reciter ${r.id} ${r.name}", r.id % 8, data.tone(r))
+        // A published file that gains or loses a name must not recolour every disc in the app between two releases.
+        val reversed = QuranData(data.surahs, data.reciters.reversed())
+        for (r in data.reciters) assertEquals("reciter ${r.id}", data.tone(r), reversed.tone(r))
     }
-    @Test fun initialsAreTheFirstLetterOfTheFirstWordAndDifferPerName() {
+    @Test fun initialsAreTheFirstLetterOfTheFirstTwoWordsAndDifferPerName() {
         fun r(n: String) = Reciter(1, n, emptyList())
-        assertEquals("أ", r("أكرم العلاقمي").initials); assertEquals("م", r("محمد الحديدان").initials)
-        assertEquals("ع", r("عبد الباسط").initials); assertEquals("م", r("ماهر المعيقلي").initials)
-        assertTrue(data.reciters.map { it.initials }.all { it.length == 1 && it != " " })
-        assertTrue(data.reciters.map { it.initials }.toSet().size > 15)
+        assertEquals("أع", r("أكرم العلاقمي").initials); assertEquals("مح", r("محمد الحديدان").initials)
+        assertEquals("عب", r("عبد الباسط").initials); assertEquals("مم", r("ماهر المعيقلي").initials)
+        // The article is skipped: م ع, never م ا.
+        assertEquals("مع", r("مشاري العفاسي").initials); assertEquals("عب", r("عبد الباسط عبد الصمد").initials)
+        assertTrue(data.reciters.map { it.initials }.all { it.length == 2 && it != " " })
+        // One letter made five of the eight discs on the first page the same م. Two letters make all eight different.
+        assertEquals(8, data.reciters.take(8).map { it.initials }.toSet().size)
+        assertTrue(data.reciters.map { it.initials }.toSet().size > 100)
     }
     @Test fun shortRiwayaDropsTheRecordingKind() { assertEquals("حفص عن عاصم", QuranParser.shortRiwaya("حفص عن عاصم - مرتل")) }
 
