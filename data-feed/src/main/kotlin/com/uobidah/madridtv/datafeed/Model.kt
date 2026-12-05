@@ -55,6 +55,8 @@ data class TickEvent(
     val stateAr: String?,
     val cancelledAtUtcMs: Long?,
     val note: String?,
+    val playerName: String? = null,
+    val assistName: String? = null,
 ) { val isCancelled: Boolean get() = cancelledAtUtcMs != null || state == "cancelled" }
 
 /** One entry of live_ticks.json "matches", keyed by match_key. */

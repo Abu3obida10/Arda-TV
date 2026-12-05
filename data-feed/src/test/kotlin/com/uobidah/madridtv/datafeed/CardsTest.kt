@@ -88,11 +88,11 @@ class CardsTest {
         assertEquals(CommentatorState.NOT_ANNOUNCED_YET, future.commentatorState)
     }
 
-    @Test fun inPlayGoalsComeFromTicksOnlyWhenTheyNameAScorer() {
+    @Test fun inPlayGoalsComeFromTicksAndAnUnnamedOneIsKeptWithoutAName() {
         val feed = FeedParsers.liveTicks("""{"schema":1,"paused":false,"matches":{"k":{"status":"LIVE","held_events":0,"stale":false,"events":[{"type":"goal","team":"home","minute":10,"player":"X","state":"unconfirmed"},{"type":"goal","team":"away","minute":20,"player":null,"state":"unconfirmed"}]}}}""").value!!
         val row = rows[0].copy(matchKey = "k", kickoffUtcMs = 0)
         val cards = CardJoin.cards(listOf(row), emptyList(), emptyList(), Mapping.liveTicks(feed).value, Mapping.tickEvents(feed).value, 1_000)
-        assertEquals(1, cards[0].goals.size); assertEquals("X", cards[0].goals[0].playerNameAr); assertEquals(GoalState.UNCONFIRMED, cards[0].goals[0].state)
+        assertEquals(2, cards[0].goals.size); assertEquals("X", cards[0].goals[0].playerNameAr); assertEquals("", cards[0].goals[1].playerNameAr); assertEquals(GoalState.UNCONFIRMED, cards[0].goals[0].state)
         // paused feed: leftovers are not used
         val paused = FeedParsers.liveTicks("""{"schema":1,"paused":true,"matches":{"k":{"status":"LIVE","held_events":0,"stale":false,"events":[{"type":"goal","team":"home","minute":10,"player":"X","state":"confirmed"}]}}}""").value!!
         val c2 = CardJoin.cards(listOf(row), emptyList(), emptyList(), Mapping.liveTicks(paused).value, Mapping.tickEvents(paused).value, 1_000)
