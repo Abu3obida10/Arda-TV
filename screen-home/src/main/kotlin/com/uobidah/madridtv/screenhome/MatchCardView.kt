@@ -14,7 +14,6 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import com.uobidah.madridtv.designkit.Palette
 import com.uobidah.madridtv.designkit.dp
 
 /**
@@ -47,10 +46,6 @@ class MatchCardView(context: Context) : FrameLayout(context) {
     private var H = DEFAULT_H
     /** The crest size this card actually drew, so a check can prove the token reached the card it is measuring. */
     internal var crestSizeDrawn = 0f
-
-    /** The widths the bottom strip actually drew, and the room it had, so a check can prove the three fields fit. */
-    internal var footerDrawn: MutableList<Float> = ArrayList()
-    internal var footerRoom = 0f
         private set
 
     /**
@@ -131,21 +126,7 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         // three-row reserve as before, so the finished card's geometry does not move.
         val hasGoals = card.clubScorers.any { !it.cancelled } || card.oppScorers.any { !it.cancelled }
         val goalsH0 = if (hasGoals) 3f * 12f * s else 0f
-        // The crest's share of the card's width, which is what the approved card had before it grew: at the shipped 396 it
-        // drew 128.8, 32.5% of the card and 52% of its height, and he called that a third of the card and too big. It is
-        // now a fifth, still capped by the band it sits in so a short card cannot push it into the name or the goals.
-        // The band's slack goes to information, never to margin. الملعب and الحكم are what he asked the freed space to
-        // carry, so a card whose band has room for one more line draws them under the scoreline at the kit's floor. A
-        // card the feed gives neither keeps its space by letting the crest take it back, capped well under the third he
-        // objected to: an information-poor card is not allowed to be an empty one.
-        val meta = listOfNotNull(
-            card.venue?.takeIf { it.isNotBlank() }?.let { HomeText.VENUE_LABEL + ": " + it },
-            card.referee?.takeIf { it.isNotBlank() }?.let { HomeText.REFEREE_LABEL + ": " + it }
-        )
-        val atShare = minOf(W * CREST_SHARE, bandH - (INK_GAP * 2f + nameH0 + goalsH0)).coerceAtLeast(bandH * 0.28f)
-        val metaShown = meta.isNotEmpty() && bandH - (atShare + INK_GAP * 2f + nameH0 + goalsH0) >= META_LINE_H * s
-        val crestSize = if (metaShown) atShare
-            else minOf(W * CREST_FALLBACK_SHARE, bandH - (INK_GAP * 2f + nameH0 + goalsH0)).coerceAtLeast(bandH * 0.28f)
+        val crestSize = minOf(halfW * 0.92f, bandH - (INK_GAP * 2f + nameH0 + goalsH0)).coerceAtLeast(bandH * 0.45f)
         crestSizeDrawn = crestSize
         // The block - crest, name, then the goals - is centred in the band rather than pinned to its top, so the space
         // the type does not use is split above and below instead of collecting under the goals.
@@ -157,15 +138,6 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         // The scoreline sits on the crests' own centre line, not at the top edge: it is the middle column of the band.
         centre(card, skin, W / 2f, blockTop + crestSize / 2f)
 
-        // The band's own line, at the band's foot: the venue first, then the referee, one measured piece so it can never
-        // run past the card's edges. Absent fields draw nothing and leave no gap, and the crest has already taken the
-        // room back in that case.
-        if (metaShown) {
-            val mv = HV.text(c, meta.joinToString("  ·  "), META_TYPE, skin.inkSoft, false, gravity = Gravity.CENTER, lines = 1, floorSp = 11f)
-            val mw = minOf(W - 2 * PAD, HV.widthOf(mv, c.dp(W - 2 * PAD)) / dens)
-            HV.put(this, mv, W / 2f - mw / 2f, stripTop - META_LINE_H * s - 4f, mw, META_LINE_H * s)
-        }
-
         // Under each crest, that club's name and then its own goals on its own side, inside its own half.
         val clubTop = side(card.clubName, clubCrest != null, blockTop, crestSize, clubCx, halfW, true, skin)
         val oppTop = card.oppName?.let { side(it, oppCrest != null, blockTop, crestSize, oppCx, halfW, false, skin) } ?: (blockTop + crestSize + INK_GAP)
@@ -173,38 +145,26 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         scorers(card.clubScorers, card.clubScore, skin, clubCx, halfW, clubTop, room, true)
         scorers(card.oppScorers, card.oppScore, skin, oppCx, halfW, oppTop, room, false)
 
-        // The bottom strip: the channel, the commentator and the referee along the card's bottom, at the far left. Three
-        // fields where two used to be, so each takes an equal share of the strip and shrinks its own type inside that
-        // share: a fixed pair of widths cannot promise a third field will not run off the card, and a clipped footer is
-        // the defect he reports more than any other.
+        // The bottom strip: the channel and the commentator along the card's bottom, at the far left.
         val strip = View(c).apply { background = HV.round(HV.withAlpha(skin.bgBottom, 0.55f), 12f, c) }
         HV.put(this, strip, 0f, H - STRIP_H * s, W, STRIP_H * s)
-        // The value is the information and the label is furniture: the names draw in the gold the card already uses for
-        // what matters, and الحكم / المعلق / القناة recede to the muted ink, so the eye lands on who, not on the word.
-        val fields = listOfNotNull(
-            card.channel?.let { Field(it, HomeText.CHANNEL_LABEL, Palette.gold300, false) },
-            card.commentator?.let { Field(it, HomeText.COMMENTATOR_LABEL, Palette.gold300, false) },
-            card.referee?.let { Field(it, HomeText.REFEREE_LABEL, Palette.gold300, false) }
-        )
-        val inner = W - 2 * PAD
-        val share = if (fields.isEmpty()) 0f else (inner - (fields.size - 1) * FIELD_GAP) / fields.size
-        footerRoom = inner; footerDrawn = ArrayList(fields.size * 2)
         var sx = PAD
-        for (f in fields) {
-            // The label follows the value, so it is the rightmost of the pair: in Arabic a labelled field reads label first.
-            val lv = f.label?.let { HV.text(c, it + ":", FOOTER_TYPE, skin.inkDim, false, gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL, lines = 1, floorSp = 11f) }
-            val lw = lv?.let { minOf(share * 0.46f, HV.widthOf(it, c.dp(share * 0.46f)) / dens) } ?: 0f
-            val vw = (share - (if (lv != null) lw + 4f else 0f)).coerceAtLeast(1f)
-            val v = HV.text(c, f.value, FOOTER_TYPE, f.ink, f.bold, gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL, lines = 1, floorSp = 11f)
+        card.channel?.let { ch ->
+            val v = HV.text(c, ch, 10f * s, skin.ink, true, gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL, lines = 1, floorSp = 8f)
+            val vw = minOf(halfW * 0.7f, HV.widthOf(v, c.dp(halfW * 0.7f)) / dens)
             HV.put(this, v, sx, H - STRIP_H * s, vw, STRIP_H * s)
-            if (lv != null) HV.put(this, lv, sx + vw + 4f, H - STRIP_H * s, lw, STRIP_H * s)
-            footerDrawn.add(vw); if (lv != null) footerDrawn.add(lw)
-            sx += share + FIELD_GAP
+            sx += vw + 10f
+        }
+        card.commentator?.let { cm ->
+            // The label follows the value, so it is the rightmost of the pair: in Arabic a labelled field reads label first.
+            val v = HV.text(c, cm, 10f * s, skin.inkSoft, false, gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL, lines = 1, floorSp = 8f)
+            val vw = minOf(halfW * 0.62f, HV.widthOf(v, c.dp(halfW * 0.62f)) / dens)
+            HV.put(this, v, sx, H - STRIP_H * s, vw, STRIP_H * s)
+            val lv = HV.text(c, HomeText.COMMENTATOR_LABEL + ":", 9f * s, skin.inkDim, false, gravity = Gravity.LEFT or Gravity.CENTER_VERTICAL)
+            val lw = HV.widthOf(lv, c.dp(70f)) / dens
+            HV.put(this, lv, sx + vw + 4f, H - STRIP_H * s, lw, STRIP_H * s)
         }
     }
-
-    /** One field of the card's bottom strip: a value, and the label that follows it when it has one. */
-    private class Field(val value: String, val label: String?, val ink: Int, val bold: Boolean)
 
     /** A club's name under its own crest, inside its own half. Returns where that side's goals begin. */
     private fun side(name: String, hasCrest: Boolean, crestTop: Float, crestSize: Float, cx: Float, colW: Float, right: Boolean, skin: HomeSkin): Float {
@@ -414,20 +374,7 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         /** Where a crest starts: under the top row. */
         const val CREST_TOP = 34f
         /** The bottom strip that carries the channel and the commentator. */
-        const val STRIP_H = 32f
-        /**
-         * The strip's type in design units, not scaled by the card: 16 is the kit's floor for anything a person reads,
-         * and at his density (2559 wide, 1.625) a dp is 0.8125 of a unit, so the old 10 units drew at 12.3sp there.
-         */
-        const val FOOTER_TYPE = 16f
-        /** The band's own line: the kit's floor, and the height it takes including its air. */
-        const val META_TYPE = 16f
-        const val META_LINE_H = 22f
-        /**
-         * The share the crest takes back when the band has no information to carry. Well under the third he objected to,
-         * so a card the feed gives neither a venue nor a referee is dense rather than empty.
-         */
-        const val CREST_FALLBACK_SHARE = 0.26f
+        const val STRIP_H = 26f
         /** The width the state word and the kickoff date are drawn in, on the centre line. */
         const val CENTRE_W = 76f
         /** Where the two halves meet, at the card's top and bottom: the edge leans left going down. */
@@ -441,8 +388,6 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         const val WASH_CAP = 56f
         /** The design lane's gap between the Arabic name, the Latin under it and the crest, measured on drawn ink. */
         const val INK_GAP = 10f
-        /** The gap between two fields of the bottom strip. */
-        const val FIELD_GAP = 12f
         /** U+200E: the LTR isolation mark. One pair per run, so no RTL paragraph can reorder the minute. */
         private const val LRM = "\u200E"
 

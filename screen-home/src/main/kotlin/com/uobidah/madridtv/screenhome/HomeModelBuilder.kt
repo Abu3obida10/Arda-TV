@@ -344,7 +344,6 @@ private const val TICKER_MAX_HEADLINES = 24
             oppLatin = (if (isHome) c.awaySlug else c.homeSlug)?.let { i.teamLatin[it] },
             competition = clean(c.competitionAr),
             round = clean(c.roundAr),
-            referee = clean(c.live?.refereeAr),
             state = state,
             pill = pillFor(
                 state, l?.minute, l?.minuteStale == true,
