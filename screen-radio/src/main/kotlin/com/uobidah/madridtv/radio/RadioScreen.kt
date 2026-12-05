@@ -14,6 +14,7 @@ import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import com.uobidah.madridtv.designkit.Digits
 import com.uobidah.madridtv.designkit.Kufi
@@ -111,6 +112,37 @@ class RadioScreen(
             return onExit != null
         }
         return controller.key(k) || super.onKeyDown(keyCode, event)
+    }
+
+    /**
+     * A finger, on a phone. Every screen in this app is drawn on a canvas and driven by the D-pad, so a tap used to do
+     * nothing at all and the radio looked broken. The tap is mapped back through the same fit the drawing uses, then a
+     * station row selects its station and the button toggles playback.
+     */
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        if (e.actionMasked != MotionEvent.ACTION_UP) return true
+        if (width <= 0 || height <= 0) return true
+        val u = min(width / RadioLayout.W, height / RadioLayout.H)
+        if (u <= 0f) return true
+        val x = (e.x - (width - RadioLayout.W * u) / 2f) / u
+        val y = (e.y - (height - RadioLayout.H * u) / 2f) / u
+        val b = RadioLayout.buttonRect()
+        if (x >= b.l && x <= b.r && y >= b.t && y <= b.b) {
+            controller.toggle()
+            performClick()
+            return true
+        }
+        val rows = RadioLayout.drawnRows(controller)
+        val first = rows.first
+        for (i in rows) {
+            val r = RadioLayout.rowRect(i, first)
+            if (y >= r.t && y <= r.b) {
+                controller.select(i)
+                performClick()
+                return true
+            }
+        }
+        return true
     }
 
     // ---------------------------------------------------------------- drawing

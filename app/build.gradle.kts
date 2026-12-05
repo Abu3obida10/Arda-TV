@@ -52,6 +52,16 @@ android {
             }
         }
         // The keystore never lives in the repo: CI decodes it from a secret and passes the passwords as env vars.
+        // A committed debug key, the same one on every runner. Without it each CI run signs with a throwaway key,
+        // Android sees a different signature and refuses the update, and the old copy has to be uninstalled first -
+        // which is exactly what he complained about. Its password is the public one every Android tool uses, so it
+        // protects nothing and is not a secret: the alpha key above still wins whenever it is present.
+        create("debugFixed") {
+            storeFile = rootProject.file("app/debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         create("release") {
             val storePath = providers.gradleProperty("novaReleaseStore").getOrNull()
             if (storePath != null && file(storePath).isFile) {
@@ -65,6 +75,7 @@ android {
     buildTypes {
         debug {
             signingConfigs.getByName("alpha").takeIf { it.storeFile != null }?.let { signingConfig = it }
+                ?: signingConfigs.getByName("debugFixed").takeIf { it.storeFile?.isFile == true }?.let { signingConfig = it }
         }
         release {
             isMinifyEnabled = true
