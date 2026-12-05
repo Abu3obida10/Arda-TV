@@ -674,24 +674,29 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         val maxN = ((room + gap) / (84f + gap)).toInt().coerceAtLeast(0)
         val apps = m.dock.take(maxN)
         val n = apps.size
-        // Few apps stretch up to 160 wide rather than leaving a run of empty band beside one 120 tile; with a full row
-        // they stay at 120.
-        val tileW = if (n == 0) 120f else minOf(160f, (room - gap * (n - 1)) / n)
+        // The row fills the band it has, up to a 300 ceiling on a tile, and the leftover centres when the ceiling bites.
+        // Filling is the point: a fixed 160 left 477 units bare beside five apps at his window and 1478 at 2560. The 160
+        // floor keeps a tile from shrinking below the width it has always had.
+        val tileW = if (n == 0) 120f else ((room - gap * (n - 1)) / n).coerceIn(160f, 300f)
         // One contiguous run from the right edge: the app tiles, then all-apps right after the last one.
         // The dock is chrome, so a tile is always drawn; it becomes a focus stop only when the host gave it something
         // to do. A tile that takes focus, takes the OK press and answers nothing is the dead button he reports as
         // «الزرار مابيعملش حاجة», and no wiring mistake may leave one on the screen.
         val openApp = onApp
         val openAll = onAllApps
+        // The run is centred in its band rather than pinned to the right edge. Pinned, a five-app dock and the
+        // all-apps tile use 1018 of the 1495 band at his window, 1018 of 1216 at 1280 and 1018 of 2496 at 2560, so
+        // the leftover collected as one empty strip beside the row. Centred, it splits evenly and the row reads as a row.
+        val runW = if (n == 0) allW else n * tileW + n * gap + allW
+        val runLeft = left + ((edgeR - left) - runW) / 2f
         apps.forEachIndexed { i, t ->
             val tile = dockTile(t.label, t.iconRes, t.icon, skin, tileW, openApp?.let { go -> { go(t) } })
-            HV.put(stage, tile, edgeR - tileW - i * (tileW + gap), top, tileW, tileH)
+            HV.put(stage, tile, runLeft + allW + gap + (n - 1 - i) * (tileW + gap), top, tileW, tileH)
             dockAppViews.add(tile)
         }
-        val allX = edgeR - n * (tileW + gap) - allW
         val all = dockTile(HomeText.ALL_APPS, "dk_ic_apps", null, skin, allW, openAll)
         dockAllAppsView = all
-        HV.put(stage, all, allX, top, allW, tileH)
+        HV.put(stage, all, runLeft, top, allW, tileH)
     }
 
     /** Icon centre at tile top + 26, label centre at + 55, label 10.5sp in its own full-line-box row. */
