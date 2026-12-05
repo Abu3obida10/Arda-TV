@@ -69,6 +69,7 @@ class MainActivity : Activity() {
         override fun togglePlayback() { com.uobidah.madridtv.radio.RadioSession.peek()?.toggle() }
     }
 
+    /**
      * The match alerts: the switches the settings screen writes, the notifier module's decisions, and the notification.
      * It reads nothing itself: every evaluation is handed the cards the home has just read.
      */
