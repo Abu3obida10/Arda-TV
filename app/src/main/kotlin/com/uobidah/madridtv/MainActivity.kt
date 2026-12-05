@@ -520,7 +520,11 @@ class MainActivity : Activity() {
                     allMatchDays?.let { screen.bind(it, favouritesStore.slugs(), allMatchesLayout) }
                 }
             }, "all-matches-read").apply { isDaemon = true }.start()
-            screen
+            // The list is hosted the way the details page is: on the kit's 720-unit surface, so its geometry follows the
+            // window's aspect instead of the window's density, and it scrolls inside that surface. A page that scrolls
+            // keeps the fit's scale, and the fit measures it to a window-tall viewport, so its own ScrollView has a real
+            // range and a D-pad press that moves focus below the fold moves the list with it.
+            com.uobidah.madridtv.designkit.PageFit(this).apply { setContent(screen, scrolls = true) }
         }
         router.register(Dest.HOME) { _ ->
             HomeHost(this, object : HomeHost.Host {
