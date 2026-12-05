@@ -129,9 +129,8 @@ class HomeHost(
         val model: HomeModel = loaded?.model ?: return
         // The cover the settings screen stored. Read here, before the bind, so the cards are drawn in it from the first
         // frame rather than after a rebuild.
-        com.uobidah.madridtv.screenhome.CoverStyle.style =
-            com.uobidah.madridtv.screensettings.Settings(com.uobidah.madridtv.screensettings.PrefsStore(context))
-                .choice(com.uobidah.madridtv.screensettings.ChoiceKey.COVER).id
+        com.uobidah.madridtv.screenhome.CoverStyle.style = coverNow()
+        boundCover = com.uobidah.madridtv.screenhome.CoverStyle.style
         home.bind(model, HomeSkins.of(DEFAULT_HOME_STYLE)) { keys -> crests.crestForCard(keys) }
         boundKeys = model.cards.map { it.matchKey }
         home.cardViews.forEachIndexed { i, v ->
@@ -156,6 +155,7 @@ class HomeHost(
 
     /** The card keys of the model last laid out, in order: what tells a score change from a new card set. */
     private var boundKeys: List<String?> = emptyList()
+    private var boundCover: String? = null
 
     /**
      * A live read. When the card set has not changed this updates the cards in place and touches nothing else, so a
@@ -165,13 +165,20 @@ class HomeHost(
     fun refreshLive(loaded: HomeLoader.Loaded?): Boolean {
         val model = loaded?.model ?: return false
         val keys = model.cards.map { it.matchKey }
-        if (keys == boundKeys && home.cardViews.size == model.cards.size) {
+        // A cover chosen in the settings screen is drawn by a full bind: the cheap path below only refreshes the cards it
+        // already has, and it would keep drawing the old cover until the next cold start.
+        if (coverNow() == boundCover && keys == boundKeys && home.cardViews.size == model.cards.size) {
             home.refreshLive(model)
             return false
         }
         bind(loaded)
         return true
     }
+
+    /** The cover the settings screen stores, read fresh so a change reaches the cards without a restart. */
+    private fun coverNow(): String =
+        com.uobidah.madridtv.screensettings.Settings(com.uobidah.madridtv.screensettings.PrefsStore(context))
+            .choice(com.uobidah.madridtv.screensettings.ChoiceKey.COVER).id
 
     /**
      * The clock's second hand. Only the texts the clock decides move: the cards, the dock and the focus order are left
