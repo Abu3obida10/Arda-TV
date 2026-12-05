@@ -76,8 +76,13 @@ class AttachedDirectionTest {
     @Test fun homeIsRightWhenTheAppResolvesLtr() = check("en-w960dp-h540dp-land-tvdpi")
     @Test fun homeIsRightWhenTheAppResolvesRtl() = check("ar-w960dp-h540dp-land-tvdpi")
     /**
-     * His TV as the device reports itself: 1920x1080 at 640dp across, density 3.0. The direction must hold on the density
-     * his screen actually has, not only on tvdpi, and at the pixel size the page really gets.
+     * His television's own shape: 2560x1183 at density 1.625, which is 1575 x 728 dp. The direction must hold at the
+     * density and the pixel size his screen actually has, not only on tvdpi.
+     *
+     * This used to run 1920x1080 at 640dp across and density 3.0, on the belief that the TV reports itself that way. It
+     * does not, and on that shape both goal rows collapse to the full width and land on the same centre, so the
+     * assertion could not tell a direction failure from that collapse. A shape his device cannot present proves nothing
+     * about his device.
      */
-    @Test fun homeIsRightOnHisTvDensity() = check("ar-w640dp-h360dp-land-xxhdpi", 1920, 1080)
+    @Test fun homeIsRightOnHisTvShape() = check("ar-w1575dp-h728dp-260dpi", 2560, 1183)
 }
