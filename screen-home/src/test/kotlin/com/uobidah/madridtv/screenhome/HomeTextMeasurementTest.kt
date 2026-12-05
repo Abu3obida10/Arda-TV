@@ -74,4 +74,46 @@ class HomeTextMeasurementTest {
         }
         }
     }
+    @Test
+    fun everyTextOnTheHomeThatIsWiderThanItsBox() {
+        val v = HomeScreenView(ctx)
+        v.bind(model, HomeSkins.of(HomeStyle.ROYAL)) { null }
+        HomeAudit.render(v, pxW, pxH)
+
+        fun walk(x: View, out: MutableList<TextView>) {
+            if (x is TextView) out.add(x)
+            if (x is ViewGroup) for (i in 0 until x.childCount) walk(x.getChildAt(i), out)
+        }
+        val texts = ArrayList<TextView>()
+        walk(v, texts)
+        var over = 0
+        var zero = 0
+        var shrunk = 0
+        var worst = 0f
+        for (t in texts) {
+            val s = t.text?.toString() ?: ""
+            if (s.isBlank()) continue
+            val box = (t.width - t.paddingLeft - t.paddingRight).toFloat()
+            val needed = t.paint.measureText(s)
+            val ell = t.layout?.getEllipsisCount(0) ?: 0
+            // The designed size the label was built at, before the measure pass shrank it.
+            val base = try {
+                val f = t.javaClass.getDeclaredField("baseSp").apply { isAccessible = true }
+                f.getFloat(t)
+            } catch (e: Exception) { t.textSize }
+            // The home draws on its own design surface, so ArdaText was given sizePx: baseSp is the designed size in
+            // PIXELS, the same unit as textSize. Comparing it against sp invents a shrink that is not there.
+            val drawn = t.textSize
+            if (needed - box > 0.5f) {
+                over++
+                println("BARBOX OVER text=\"" + s + "\" box=" + box + " needed=" + needed + " over=" + (needed - box) + " ellipsis=" + ell + " base=" + base + " drawn=" + drawn)
+            } else if (Math.abs(needed - box) <= 0.5f) zero++
+            if (base - drawn > 0.6f) {
+                shrunk++
+                if (base - drawn > worst) worst = base - drawn
+                println("BARBOX SHRUNK text=\"" + s + "\" base=" + base + " drawn=" + drawn + " lost=" + (base - drawn) + " box=" + box + " needed=" + needed)
+            }
+        }
+        println("BARBOX total=" + texts.size + " over=" + over + " fittedToTheBox=" + zero + " shrunk=" + shrunk + " worstLostSp=" + worst)
+    }
 }
