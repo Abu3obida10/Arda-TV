@@ -92,3 +92,8 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
+
+      # Last, and after the APK is already handed over: this compiles every module's unit tests without running
+      # them, so a test that does not compile turns the run red without costing him the build.
+      - name: compile the unit tests, do not run them
+        run: ./gradlew --no-daemon compileDebugUnitTestKotlin
