@@ -68,6 +68,16 @@ object RadioStations {
      * whole rows, so the list is longer than the screen without a row ever being cut.
      */
     val ALL: List<Station> = listOf(
-        CAIRO_QURAN, ABDULBASIT, MINSHAWI, HUSSARY, MAHER, SUDAES, AFASI
+        CAIRO_QURAN, ABDULBASIT, MINSHAWI, HUSSARY, MAHER, SUDAES, AFASI,
+        reciter("alakdar", "إبراهيم الأخضر", "ibrahim_alakdar"),
+        reciter("shatri", "أبو بكر الشاطري", "shaik_abu_bakr_al_shatri"),
+        reciter("ajmy", "أحمد العجمي", "ahmad_alajmy"),
+        reciter("hawashi", "أحمد الحواشي", "ahmad_alhawashi"),
+        reciter("saber", "أحمد صابر", "ahmad_saber"),
+        reciter("nauina", "أحمد نعينع", "ahmad_nauina"),
+        reciter("alaqmi", "أكرم العلاقمي", "akram_alalaqmi"),
+        reciter("abkr", "إدريس أبكر", "idrees_abkr"),
+        reciter("zain", "الزين محمد أحمد", "alzain_mohammad_ahmad"),
+        reciter("yassen", "القارئ ياسين", "alqaria_yassen")
     )
 }

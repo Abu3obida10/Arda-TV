@@ -119,11 +119,42 @@ class RadioScreen(
      * nothing at all and the radio looked broken. The tap is mapped back through the same fit the drawing uses, then a
      * station row selects its station and the button toggles playback.
      */
+    private var lastTouchY = 0f
+    private var draggedPx = 0f
+    private var moved = false
+
     override fun onTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked != MotionEvent.ACTION_UP) return true
         if (width <= 0 || height <= 0) return true
         val u = min(width / RadioLayout.W, height / RadioLayout.H)
         if (u <= 0f) return true
+        // A drag moves the list a row at a time, the same way the D-pad does: the column shows four rows and there are
+        // more stations than that, so a finger that can only tap could never reach the rest of them.
+        val rowPx = (RadioLayout.ROW_H + RadioLayout.ROW_GAP) * u
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                lastTouchY = e.y
+                draggedPx = 0f
+                moved = false
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                draggedPx += lastTouchY - e.y
+                lastTouchY = e.y
+                while (draggedPx >= rowPx) {
+                    controller.key(HKey.DOWN)
+                    draggedPx -= rowPx
+                    moved = true
+                }
+                while (draggedPx <= -rowPx) {
+                    controller.key(HKey.UP)
+                    draggedPx += rowPx
+                    moved = true
+                }
+                return true
+            }
+            MotionEvent.ACTION_UP -> if (moved) return true
+            else -> return true
+        }
         val x = (e.x - (width - RadioLayout.W * u) / 2f) / u
         val y = (e.y - (height - RadioLayout.H * u) / 2f) / u
         val b = RadioLayout.buttonRect()
