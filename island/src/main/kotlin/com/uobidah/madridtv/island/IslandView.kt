@@ -20,7 +20,7 @@ import com.uobidah.madridtv.designkit.Txt
 import com.uobidah.madridtv.designkit.dp
 
 /**
- * The island: one capsule centred on the top edge, exactly [IslandGeometry.bodyDp] tall, +6dp on focus, with a gold
+ * The island: one capsule centred on the top edge, exactly [IslandGeometry.bodyUnits] tall, +6 units on focus, with a gold
  * hairline under it. It takes the first rung of the face ladder that fits [maxWidthPx], so text is whole or the rung
  * is leaner: no wrap, no ellipsis, no cut. Colours come from the theme slots by role.
  */
@@ -53,19 +53,24 @@ class IslandView(context: Context, val size: IslandSize = IslandSize.DEFAULT) : 
     }
 
     private val d get() = resources.displayMetrics.density
-    private fun bodyPx() = context.dp(IslandGeometry.bodyDp(size, focusedState).toFloat())
+    /** Pixels in one design unit: the window is 1280 units wide, whatever its pixels and density. */
+    private val unitPx get() = IslandGeometry.unitPx(resources.displayMetrics.widthPixels, d)
+    private fun u(v: Float) = v * unitPx
+    /** A size in units as the sp value the text helpers want, so a unit stays a unit at any density. */
+    private fun sp(v: Float) = v * unitPx / d
+    private fun bodyPx() = u(IslandGeometry.bodyUnits(size, focusedState).toFloat()).toInt()
     private fun iconPx() = (bodyPx() * 0.6f).toInt()
-    private fun padPx() = context.dp(Space.M)
-    private fun gapPx() = context.dp(Space.S)
+    private fun padPx() = u(Space.M).toInt()
+    private fun gapPx() = u(Space.S).toInt()
 
     private fun measure(p: Piece): Int = when (p) {
         is Piece.Icon -> iconPx()
         is Piece.Dot -> (bodyPx() * 0.3f).toInt()
-        is Piece.Score -> measure(Piece.Text(p.home.toString(), p.role, true)) + measure(Piece.Text("-", p.role, true)) + measure(Piece.Text(p.away.toString(), p.role, true)) + 2 * context.dp(Space.XS)
+        is Piece.Score -> measure(Piece.Text(p.home.toString(), p.role, true)) + measure(Piece.Text("-", p.role, true)) + measure(Piece.Text(p.away.toString(), p.role, true)) + (2 * u(Space.XS)).toInt()
         is Piece.Text -> {
             val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = if (p.bold) Kufi.bold(context) else Kufi.medium(context)
-                textSize = size.textSp * d * resources.configuration.fontScale
+                textSize = sp(size.textUnits) * d * resources.configuration.fontScale
             }
             Math.ceil(paint.measureText(Digits.toLatin(p.text)).toDouble()).toInt() + 2
         }
@@ -88,7 +93,7 @@ class IslandView(context: Context, val size: IslandSize = IslandSize.DEFAULT) : 
             layoutDirection = LAYOUT_DIRECTION_RTL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(padPx(), 0, padPx(), 0)
-            background = CardArt.capsule(context, Gradients.island, IslandGeometry.bodyDp(size, focusedState).toFloat(), Palette.stroke)
+            background = CardArt.capsule(context, Gradients.island, sp(IslandGeometry.bodyUnits(size, focusedState).toFloat()), Palette.stroke)
         }
         row.forEachIndexed { i, p ->
             val v = viewFor(p)
@@ -103,22 +108,22 @@ class IslandView(context: Context, val size: IslandSize = IslandSize.DEFAULT) : 
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 setColor(Palette.gold400)
-                cornerRadius = context.dp(IslandGeometry.HAIRLINE_DP.toFloat()) / 2f
+                cornerRadius = u(IslandGeometry.HAIRLINE_UNITS.toFloat()) / 2f
             }
             alpha = if (focusedState) 1f else 0.35f
         }
         val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; layoutDirection = LAYOUT_DIRECTION_RTL }
         col.addView(pill, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, bodyPx()))
-        col.addView(hair, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, context.dp(IslandGeometry.HAIRLINE_DP.toFloat())).apply {
+        col.addView(hair, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, u(IslandGeometry.HAIRLINE_UNITS.toFloat()).toInt()).apply {
             marginStart = bodyPx() / 4; marginEnd = bodyPx() / 4
         })
         addView(col, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
-            topMargin = context.dp(IslandGeometry.TOP_MARGIN_DP.toFloat())
+            topMargin = u(IslandGeometry.TOP_MARGIN_UNITS.toFloat()).toInt()
         })
     }
 
     private fun viewFor(p: Piece): View = when (p) {
-        is Piece.Text -> Txt.make(context, p.text, size.textSp, role(p.role), p.bold, 1, Gravity.CENTER_VERTICAL or Gravity.START).also {
+        is Piece.Text -> Txt.make(context, p.text, sp(size.textUnits), role(p.role), p.bold, 1, Gravity.CENTER_VERTICAL or Gravity.START).also {
             if (p.ltr) it.textDirection = View.TEXT_DIRECTION_LTR
         }
         is Piece.Icon -> ImageView(context).apply {
@@ -133,9 +138,9 @@ class IslandView(context: Context, val size: IslandSize = IslandSize.DEFAULT) : 
             gravity = Gravity.CENTER_VERTICAL
             // laid out in row order, right to left: home, dash, away. Each number is its own view.
             for ((i, t) in listOf(p.home.toString(), "-", p.away.toString()).withIndex()) {
-                val tv = Txt.make(context, t, size.textSp, role(p.role), true, 1, Gravity.CENTER)
+                val tv = Txt.make(context, t, sp(size.textUnits), role(p.role), true, 1, Gravity.CENTER)
                 addView(tv, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                    if (i > 0) marginStart = context.dp(Space.XS)
+                    if (i > 0) marginStart = u(Space.XS).toInt()
                 })
             }
         }

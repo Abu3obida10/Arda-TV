@@ -164,10 +164,10 @@ class IslandTest {
     }
 
     @Test fun geometryAndSizes() {
-        assertEquals(listOf(28, 34, 40), IslandSize.values().map { it.restDp })
-        assertEquals(listOf(16f, 18f, 20f), IslandSize.values().map { it.textSp })
-        assertEquals(6 + 40 + 6 + 2, IslandGeometry.stackDp(IslandSize.LARGE, true))
-        for (s in IslandSize.values()) assertEquals(6, IslandGeometry.bodyDp(s, true) - IslandGeometry.bodyDp(s, false))
+        assertEquals(listOf(40, 48, 56), IslandSize.values().map { it.restUnits })
+        assertEquals(listOf(20f, 24f, 28f), IslandSize.values().map { it.textUnits })
+        assertEquals(6 + 56 + 6 + 2, IslandGeometry.stackUnits(IslandSize.LARGE, true))
+        for (s in IslandSize.values()) assertEquals(6, IslandGeometry.bodyUnits(s, true) - IslandGeometry.bodyUnits(s, false))
         assertEquals(IslandSize.SMALL, IslandSize.of(null))
         assertEquals(IslandSize.SMALL, IslandSize.of("huge"))
         assertEquals(IslandSize.LARGE, IslandSize.of("large"))

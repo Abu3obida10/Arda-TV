@@ -48,10 +48,10 @@ class IslandViewTest {
         for (s in IslandSize.values()) {
             val v = IslandView(act, s).apply { bind(score) }
             layout(v)
-            assertEquals("${s.id} rest", Math.round(s.restDp * d), pill(v).height)
+            assertEquals("${s.id} rest", Math.round(s.restUnits * d), pill(v).height)
             v.focusedState = true
             layout(v)
-            assertEquals("${s.id} focus", Math.round((s.restDp + 6) * d), pill(v).height)
+            assertEquals("${s.id} focus", Math.round((s.restUnits + 6) * d), pill(v).height)
         }
     }
 
@@ -141,7 +141,7 @@ class IslandViewTest {
             layout(v)
             assertTrue("rung chosen", v.shownRung >= 0)
             val p = pill(v)
-            assertEquals(Math.round((s.restDp + if (foc) 6 else 0) * d), p.height)
+            assertEquals(Math.round((s.restUnits + if (foc) 6 else 0) * d), p.height)
             for (t in texts(v)) {
                 assertTrue("'${t.text}' wrapped at ${s.id} focus=$foc", t.lineCount <= 1)
                 assertTrue("'${t.text}' wider than its view", t.layout == null || t.layout.getLineWidth(0) <= t.width + 1)
@@ -175,8 +175,8 @@ class IslandViewTest {
     }
 
     @Test fun stackTakesAtMostFiftyFourDp() {
-        assertEquals(48, IslandGeometry.stackDp(IslandSize.LARGE, false))
-        assertEquals(54, IslandGeometry.stackDp(IslandSize.LARGE, true))
-        assertEquals(36, IslandGeometry.stackDp(IslandSize.SMALL, false))
+        assertEquals(64, IslandGeometry.stackUnits(IslandSize.LARGE, false))
+        assertEquals(70, IslandGeometry.stackUnits(IslandSize.LARGE, true))
+        assertEquals(48, IslandGeometry.stackUnits(IslandSize.SMALL, false))
     }
 }
