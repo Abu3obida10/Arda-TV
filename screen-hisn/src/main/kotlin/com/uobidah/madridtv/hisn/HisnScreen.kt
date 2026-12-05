@@ -10,6 +10,8 @@ import android.graphics.Shader
 import android.os.SystemClock
 import android.text.Layout
 import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.View
 import com.uobidah.madridtv.designkit.Palette
 import com.uobidah.madridtv.designkit.RowFit
@@ -114,6 +116,62 @@ class HisnScreen(
         else -> super.onKeyUp(keyCode, event)
     }
 
+    // ---------------------------------------------------------------- touch
+    // The screen was written for the remote and took no touch at all: on a phone every tap did nothing. A tap now hits what
+    // was drawn under the finger (the rectangles of the last frame), and a drag moves like the D-pad.
+
+    /** Where the last frame drew its tappable things, in design units, newest last. */
+    private class Hit(val l: Float, val t: Float, val r: Float, val b: Float, val act: () -> Unit)
+    private val hitRects = ArrayList<Hit>()
+    private var downX = 0f
+    private var downY = 0f
+    private var lastStepY = 0f
+    private var lastStepX = 0f
+    private var dragged = false
+    private val slop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+
+    private fun hit(l: Float, t: Float, r: Float, b: Float, act: () -> Unit) { hitRects.add(Hit(l, t, r, b, act)) }
+
+    /** A tap that landed on no drawn target still counts: in the reader it is the count, elsewhere it is OK. */
+    internal fun tapAt(ux: Float, uy: Float) {
+        val h = hitRects.lastOrNull { ux >= it.l && ux <= it.r && uy >= it.t && uy <= it.b }
+        if (h != null) { h.act(); return }
+        val now = clock()
+        if (controller.inReader || controller.overlay) { controller.okDown(now); controller.okUp(now) }
+    }
+
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        val u = if (height > 0) height / 720f else width / 1280f
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = e.x; downY = e.y; lastStepX = e.x; lastStepY = e.y; dragged = false
+                if (!hasFocus()) requestFocus()
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val step = 90f
+                val now = clock()
+                var dy = e.y - lastStepY
+                while (dy <= -step) { controller.key(HKey.DOWN, now); lastStepY -= step; dy += step; dragged = true }
+                while (dy >= step) { controller.key(HKey.UP, now); lastStepY += step; dy -= step; dragged = true }
+                var dx = e.x - lastStepX
+                while (dx <= -step * 2) { controller.key(HKey.LEFT, now); lastStepX -= step * 2; dx += step * 2; dragged = true }
+                while (dx >= step * 2) { controller.key(HKey.RIGHT, now); lastStepX += step * 2; dx -= step * 2; dragged = true }
+                return true
+            }
+            MotionEvent.ACTION_UP -> {
+                if (!dragged && Math.abs(e.x - downX) < slop * 2 && Math.abs(e.y - downY) < slop * 2) {
+                    performClick()
+                    tapAt(e.x / u, e.y / u)
+                }
+                return true
+            }
+        }
+        return super.onTouchEvent(e)
+    }
+
+    override fun performClick(): Boolean { super.performClick(); return true }
+
     // ---------------------------------------------------------------- drawing helpers (design units)
 
     private fun rr(c: Canvas, l: Float, t: Float, r: Float, b: Float, rad: Float, color: Int) {
@@ -198,6 +256,7 @@ class HisnScreen(
 
     override fun onDraw(canvas: Canvas) {
         drawn.clear()
+        hitRects.clear()
         // The height sets the scale, so nothing is clipped top or bottom, and the surface is as wide as the window's
         // aspect asks. Scaling by the width drew 1440 units tall inside a 1183-high view on his window and cut the
         // footer and the last row off the bottom.
@@ -232,6 +291,7 @@ class HisnScreen(
         val tf = text(c, title, boxW - 44f, 20f, 560f, 22f, kufiB, Palette.textPrimary)
         text(c, sub, boxW - 44f - tf.widestLine() - 16f, 27f, 260f, 12f, kufi, Palette.textMuted)
         // the back hint (the remote's back key does the work)
+        hit(40f, 14f, 140f, 62f) { if (!controller.back()) onExit?.invoke() }
         rr(c, 40f, 22f, 124f, 54f, 16f, (Palette.cardStrong and 0xFFFFFF) or (0xC0 shl 24))
         textMid(c, "رجوع", 112f, 22f, 54f, 60f, 13f, kufi, Palette.textPrimary)
     }
@@ -242,6 +302,7 @@ class HisnScreen(
         for ((i, p) in names.withIndex()) {
             val r = boxW - 40f - i * 118f; val l = r - 110f
             val sel = ct.tab == p.second
+            hit(l, 72f, r, 108f) { controller.tapTab(p.second) }
             if (sel) goldFill(c, l, 72f, r, 108f, 18f) else rr(c, l, 72f, r, 108f, 18f, Palette.card)
             textMid(c, p.first, r - 8f, 72f, 108f, 94f, 14f, kufiB, if (sel) Palette.textOnGold else Palette.textPrimary, align = Layout.Alignment.ALIGN_CENTER)
             if (ct.zone == Zone.TABS && sel) ring(c, l, 72f, r, 108f, 18f)
@@ -270,6 +331,7 @@ class HisnScreen(
                 if (idx >= ct.gridCount) break
                 val right = gridRight[col]; val left = right - gridCell
                 val y = 120f + (row - top) * 96f
+                hit(left, y, right, y + 84f) { controller.tapGrid(idx) }
                 card(c, idx, left, y, right, y + 84f, ct.zone == Zone.GRID && ct.gridIndex == idx)
             }
         }
@@ -343,11 +405,12 @@ class HisnScreen(
         for (r in 0 until Keyboard.ROWS) {
             val y = 134f + r * 46f
             if (r < Keyboard.LETTER_ROWS) for (col in 0 until Keyboard.COLS) {
-                val rt = 474f - col * 54f; key(c, Keyboard.keyAt(r, col), rt - 48f, y, rt, y + 40f, ct.zone == Zone.KEYS && ct.keyRow == r && ct.keyCol == col)
+                val rt = 474f - col * 54f; hit(rt - 48f, y, rt, y + 40f) { controller.tapKey(r, col) }; key(c, Keyboard.keyAt(r, col), rt - 48f, y, rt, y + 40f, ct.zone == Zone.KEYS && ct.keyRow == r && ct.keyCol == col)
             } else {
                 val widths = listOf(214f, 100f, 100f); var rt = 474f
                 for (col in 0 until 3) {
                     val w = widths[col]; val lab = when (Keyboard.BOTTOM[col]) { Keyboard.SPACE -> "مسافة"; Keyboard.DELETE -> "حذف"; else -> "مسح" }
+                    val kc = col; hit(rt - w, y, rt, y + 40f) { controller.tapKey(r, kc) }
                     key(c, lab, rt - w, y, rt, y + 40f, ct.zone == Zone.KEYS && ct.keyRow == r && ct.keyCol == col)
                     rt -= w + 6f
                 }
@@ -394,6 +457,7 @@ class HisnScreen(
             val h = ct.hits.getOrNull(k) ?: break
             val y = 160f + i * 98f
             val focused = ct.zone == Zone.RESULTS && ct.resultIndex == k
+            hit(522f, y, boxW - 42f, y + 88f) { controller.tapResult(k) }
             rr(c, 522f, y, boxW - 42f, y + 88f, 14f, if (focused) Palette.cardStrong else Palette.card)
             rrLine(c, 522f, y, boxW - 42f, y + 88f, 14f, (Palette.stroke and 0xFFFFFF) or (0x70 shl 24), 1f)
             val txRight = boxW - 60f; val txW = 640f

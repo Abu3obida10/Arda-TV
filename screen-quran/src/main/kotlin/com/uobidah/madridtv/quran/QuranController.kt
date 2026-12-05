@@ -293,6 +293,35 @@ class QuranController(val data: QuranData, private val store: QuranStore, val pl
      */
     internal fun showTab(t: QTab) { tab = t; enterBelowTabs() }
 
+    // ---- touch: a finger does what the remote does when it moves to the thing and presses OK ----
+    fun tapTab(t: QTab) { showTab(t); changed() }
+
+    fun tapGrid(idx: Int) {
+        if (zone != QZone.GRID && zone != QZone.STRIP && zone != QZone.TABS && zone != QZone.PLAYER && zone != QZone.KEYS && zone != QZone.RESULTS) return
+        if (idx !in 0 until gridCount()) return
+        when (tab) { QTab.SURAHS -> surahIndex = idx; QTab.RECITERS -> reciterIndex = idx; QTab.FAVS -> favIndex = idx; else -> return }
+        zone = QZone.GRID
+        key(QKey.OK)
+    }
+
+    fun tapStrip(i: Int) {
+        if (tab != QTab.SURAHS || (i == 1 && !hasMoshafChoice)) return
+        zone = QZone.STRIP; stripIndex = i
+        key(QKey.OK)
+    }
+
+    fun tapKey(r: Int, c: Int) {
+        if (tab != QTab.SEARCH || r !in 0 until QuranKeyboard.ROWS || c !in 0 until QuranKeyboard.rowSize(r)) return
+        zone = QZone.KEYS; keyRow = r; keyCol = c
+        key(QKey.OK)
+    }
+
+    fun tapResult(k: Int) {
+        if (tab != QTab.SEARCH || rows.getOrNull(k) !is ResultRow.Hit) return
+        zone = QZone.RESULTS; resultIndex = k
+        key(QKey.OK)
+    }
+
     private fun moveTab(d: Int) {
         val all = QTab.values(); tab = all[(tab.ordinal + d).coerceIn(0, all.size - 1)]
     }

@@ -36,6 +36,8 @@ class SideMenu(context: Context, private val host: Host) : FrameLayout(context) 
         fun openHisn()
         fun openAllMatches()
         fun openQuran()
+        fun openRadio() {}
+        fun openSettings() {}
     }
 
     /** The panel, exposed so a harness can measure it. */
@@ -93,12 +95,16 @@ class SideMenu(context: Context, private val host: Host) : FrameLayout(context) 
         // Every match, the whole schedule. The row exists because the screen behind it does: a row is drawn only when
         // it reaches a registered destination.
         item("dk_ic_football", Dest.ALL_MATCHES.titleAr) { host.openAllMatches() }
+        // The radio screen is registered and reachable from the home, so its row is drawn here too.
+        item("dk_ic_radio", Dest.RADIO.titleAr) { host.openRadio() }
         // No IPTV row until the subscription screen is wired to its module: a row that opens a placeholder is the same
         // "drawn but dead" failure as a control that does nothing.
 
         // Settings sits at the very bottom of the menu, away from the content items. It has no screen on this head yet,
         // so the row is not drawn: a row that opens a placeholder is the failure he keeps reporting.
         panel.addView(View(context), LinearLayout.LayoutParams(1, 0, 1f))
+        // Settings is registered now, so its row is drawn, at the very bottom as designed.
+        item("dk_ic_settings", Dest.SETTINGS.titleAr) { host.openSettings() }
     }
 
     private fun space(dp: Float): View = View(context).apply { layoutParams = LinearLayout.LayoutParams(1, context.dp(dp)) }
