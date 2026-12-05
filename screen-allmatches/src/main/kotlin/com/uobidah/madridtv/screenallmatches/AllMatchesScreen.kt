@@ -82,6 +82,10 @@ class AllMatchesScreen @JvmOverloads constructor(
 
     /** What the last render drew, so a bind that would draw the same thing leaves the tree alone. */
     private var drawn: Drawn? = null
+
+    /** The list, and the view inside it that should hold focus when the screen is shown. */
+    private var list: ScrollView? = null
+    private var landing: View? = null
     private data class Drawn(val state: AmState, val favourites: Set<String>, val notice: String?, val isError: Boolean, val minute: Long)
 
     init {
@@ -208,6 +212,9 @@ class AllMatchesScreen @JvmOverloads constructor(
         val nowToday = today()
         if (state.today != nowToday) state = state.copy(today = nowToday)
         val keepY = if (keepScroll) (findViewWithTag<View>("scroll") as? ScrollView)?.scrollY ?: 0 else 0
+        // A press on this screen is dropped by the window until something on it holds focus, and the tree is rebuilt
+        // whenever the day, the filter or the layout changes: the card he was on is carried across the rebuild.
+        val keepFocusKey = (findFocus()?.tag as? String)?.takeIf { it.startsWith("card:") }
         removeAllViews()
         val widthDp = widthDp()
         val root = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -243,6 +250,41 @@ class AllMatchesScreen @JvmOverloads constructor(
         drawn = Drawn(state, favourites, notice, noticeIsError, clock() / 60_000L)
         scroll.pendingY = keepY
         scroll.more = more
+        // A television drops every press until a view on the screen holds focus, and a freshly drawn tree has none:
+        // that is why the remote did nothing here. The list is the only place a press can usefully land, so the
+        // landing goes on the card he was on, or on the first one, and the top bar gets an explicit way down into it.
+        list = scroll
+        landing = focusLanding(scroll, keepFocusKey)
+        val back = findViewWithTag<View>("back")
+        val target = landing
+        if (back != null && target != null) {
+            target.id = View.generateViewId()
+            back.nextFocusDownId = target.id
+        }
+        land()
+    }
+
+    /** The card that should hold focus: the one that held it before a rebuild, else the first the list drew. */
+    private fun focusLanding(scroll: ScrollView, key: String?): View? {
+        val cards = ArrayList<View>()
+        fun walk(v: View) {
+            if ((v.tag as? String)?.startsWith("card:") == true && v.isFocusable) cards += v
+            if (v is ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
+        }
+        walk(scroll)
+        return cards.firstOrNull { it.tag == key } ?: cards.firstOrNull()
+    }
+
+    /** Puts focus on the landing view, once, and only when nothing on the screen holds it. */
+    private fun land() {
+        if (findFocus() != null) return
+        landing?.requestFocus()
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // The tree is drawn before the host attaches it, so the landing is taken here as well as at the end of a render.
+        land()
     }
 
     // ---- header: title, the day it shows, the count, and the way back ----
