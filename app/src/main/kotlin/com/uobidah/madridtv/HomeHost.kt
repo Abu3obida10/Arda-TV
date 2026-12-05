@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.FrameLayout
 import com.uobidah.madridtv.designkit.Palette
 import com.uobidah.madridtv.designkit.TvStage
+import com.uobidah.madridtv.island.IslandCommands
 import com.uobidah.madridtv.island.IslandSize
 import com.uobidah.madridtv.island.IslandState
 import com.uobidah.madridtv.island.IslandView
@@ -67,6 +68,29 @@ class HomeHost(
     /** What the home was last bound with, so a changed port set can rebuild the bar without a second read. */
     private var bound: HomeLoader.Loaded? = null
 
+    /**
+     * The island as it is right now. The loaded model carries the island of its read; the sound playing is not in any
+     * read, so the host is asked for the island again on every bind and on every tick of the second hand.
+     */
+    var islandState: (() -> IslandState?)? = null
+
+    /** What the island's card may ask of the player. Wired by the activity; a host with nothing wired keeps a dead card. */
+    fun setIslandCommands(c: IslandCommands) { island.commands = c }
+
+    /**
+     * Puts an island state on screen, with what its card can do and the D-pad's way to it. The island is a focus stop only
+     * while there is sound to act on, so a launcher with no audio keeps exactly the focus order it had before the card.
+     */
+    fun showIsland(s: IslandState?) {
+        island.bind(s)
+        island.visibility = if (s == null) GONE else VISIBLE
+        val audio = s is IslandState.Audio
+        island.isFocusable = audio
+        island.isClickable = audio
+        // The sound stopped while he was on the card: the press goes back to the content rather than to nothing.
+        if (!audio && island.hasFocus()) firstFocus()?.requestFocus()
+    }
+
     private val stage = TvStage(context)
     private val home = HomeScreenView(context)
     private val island = IslandView(context, IslandSize.DEFAULT)
@@ -121,9 +145,8 @@ class HomeHost(
         // Every control on the row is wired to what it shows: a tile opens its own app, the add tile picks an app to
         // pin, the all-apps button opens the full list. Nothing here is dead, and no index is assumed.
 
-        val s = loaded.island
-        island.bind(s)
-        island.visibility = if (s == null) GONE else VISIBLE
+        val s = islandState?.invoke() ?: loaded.island
+        showIsland(s)
     }
 
     /** The card keys of the model last laid out, in order: what tells a score change from a new card set. */

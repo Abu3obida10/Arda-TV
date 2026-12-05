@@ -57,7 +57,12 @@ class HomeLoader(
      * with nothing is not allowed to be silent either: it goes to the app's own health path, so a prayer that does
      * not come can be traced to the read that never landed.
      */
-    private val onFault: ((String, Throwable?, String) -> Unit)? = null
+    private val onFault: ((String, Throwable?, String) -> Unit)? = null,
+    /**
+     * The sound that is playing, asked again on every read and again on every second: the island's audio lane is live
+     * state, and no published file can carry it.
+     */
+    private val playback: (() -> com.uobidah.madridtv.island.PlaybackSnapshot?)? = null
 ) {
     /**
      * [cards] is the same read the model was built from, kept whole so a press on a home card can open the details
@@ -88,6 +93,29 @@ class HomeLoader(
 
     /** The island of the last read. A live tick does not rebuild it: the island is the next match's countdown, not a score. */
     @Volatile private var heldIsland: IslandState? = null
+
+    /** The clock the island's moments are measured on: the read's own time, then the second hand's. */
+    @Volatile private var islandNowMs: Long = 0L
+
+    /** Guards the island reducer: a read lands on the loader's thread, the second hand asks from the main thread. */
+    private val islandLock = Any()
+
+    /**
+     * The one island reducer for the life of the loader. One instance, so a goal that fired two reads ago is still held to
+     * its own second, and so the sound playing is re-read on the same reducer the read used.
+     */
+    private val islandController: IslandController by lazy { IslandController({ islandNowMs }, zone) }
+
+    /**
+     * The island right now, for the second hand: the sound that is playing and the moments that expire are read again, and
+     * nothing is fetched. Cheap enough for a tick a second, and the next full read replaces what it holds.
+     */
+    fun islandNow(nowMs: Long = System.currentTimeMillis()): IslandState? = synchronized(islandLock) {
+        islandNowMs = nowMs
+        val controller = islandController
+        controller.playback = playback?.invoke()
+        controller.state().also { heldIsland = it }
+    }
 
     /**
      * True when the last read put a match in its live window on the home. This is what makes a fast poll allowed at all:
@@ -229,9 +257,14 @@ class HomeLoader(
             dock = dock(),
             placeName = PLACE
         )
-        val controller = IslandController({ nowMs }, zone)
-        controller.favourites = readFavourites.map { it.slug }.toSet()
-        controller.matches = readCards
+        val island: IslandState? = synchronized(islandLock) {
+            islandNowMs = nowMs
+            val controller = islandController
+            controller.favourites = readFavourites.map { it.slug }.toSet()
+            controller.matches = readCards
+            controller.playback = playback?.invoke()
+            controller.state().also { heldIsland = it }
+        }
         // The cards kept for a press, not for drawing: the model above already carries the read's own failure, so this
         // list is only what a press can resolve against. A failure with a last good copy is still on screen, so its cards
         // are here; a failure with no copy draws no card at all, so there is nothing to press and nothing to keep.
@@ -239,10 +272,8 @@ class HomeLoader(
             is DataResult.Ok -> readCards.value
             is DataResult.Failure -> readCards.fallback?.value ?: emptyList()
         }
-        val island = controller.state()
         lastInput = input
         heldCards = cardsForPress
-        heldIsland = island
         return Loaded(HomeModelBuilder.build(input), island, cardsForPress)
     }
 

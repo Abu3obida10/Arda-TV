@@ -71,7 +71,7 @@ class IslandController(private val clock: () -> Long, private val zone: ZoneId) 
         goal?.let { if (now < it.untilMs) return it else goal = null }
         moment?.let { if (now < it.untilMs) return it else moment = null }
         ScoreLane.state(matches, favourites, now, zone)?.let { return it }
-        playback?.takeIf { !launcherInFront }?.let { return IslandState.Audio(it.title, it.subtitle, it.elapsedMs, it.totalMs, it.playing) }
+        playback?.takeIf { !launcherInFront }?.let { return IslandState.Audio(it.title, it.subtitle, it.elapsedMs, it.totalMs, it.playing, it.sourcePackage, it.live) }
         return PrayerLane.state(prayer, now, zone)
     }
 
