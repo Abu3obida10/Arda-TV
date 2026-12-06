@@ -31,6 +31,9 @@ data class MatchInfo(
     val kickoff: Instant,
     val scorersHome: List<Scorer>,
     val scorersAway: List<Scorer>,
+    val status: String = "",
+    val scoreHome: Int? = null,
+    val scoreAway: Int? = null,
 )
 
 data class Goal(
@@ -119,6 +122,9 @@ object MatchJson {
             kickoff = Instant.parse(m.getString("kickoff_utc")),
             scorersHome = parseScorers(scorers?.optJSONArray("home")),
             scorersAway = parseScorers(scorers?.optJSONArray("away")),
+            status = m.optString("status"),
+            scoreHome = intOrNull(m, "score_home"),
+            scoreAway = intOrNull(m, "score_away"),
         )
     }
 
@@ -172,6 +178,9 @@ object MatchJson {
             stale = m.optBoolean("stale", false),
         )
     }
+
+    /** Any instant as Cairo wall clock, Latin digits. */
+    fun kickoffLabelOf(instant: Instant): String = instant.atZone(CairoZone).format(KickoffFormat)
 
     /** Kickoff as the island writes it: Cairo wall clock, Latin digits. */
     fun kickoffLabel(info: MatchInfo): String =

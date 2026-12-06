@@ -62,6 +62,9 @@ class MatchRepository(private val appContext: Context) {
     private val _island = MutableStateFlow<IslandState?>(null)
     val island: StateFlow<IslandState?> = _island
 
+    private val _matches = MutableStateFlow<List<MatchInfo>>(emptyList())
+    val matches: StateFlow<List<MatchInfo>> = _matches
+
     private val _health = MutableStateFlow(FeedHealth())
     val health: StateFlow<FeedHealth> = _health
 
@@ -108,7 +111,9 @@ class MatchRepository(private val appContext: Context) {
         val centerRaw = feed.cached("match_center")
         val ticksRaw = feed.cached("live_ticks")
         if (centerRaw != null) {
-            info = pickMatch(runCatching { MatchJson.matchList(centerRaw) }.getOrDefault(emptyList()), Instant.now())
+            val list = runCatching { MatchJson.matchList(centerRaw) }.getOrDefault(emptyList())
+            info = pickMatch(list, Instant.now())
+            _matches.value = dayMatches(list, Instant.now())
             lastCenterAt = 0L
         }
         if (ticksRaw != null && info != null) {
@@ -128,6 +133,7 @@ class MatchRepository(private val appContext: Context) {
         }
         val picked = pickMatch(list, Instant.now())
         if (picked != null) info = picked
+        _matches.value = dayMatches(list, Instant.now())
         lastCenterAt = System.currentTimeMillis()
         return res.error == null
     }
@@ -172,6 +178,16 @@ class MatchRepository(private val appContext: Context) {
         _health.value = _health.value.copy(
             tickAgeSeconds = t?.generatedUtc?.let { Duration.between(it, now).seconds },
         )
+    }
+
+    /** Today's fixtures in Cairo, plus the next few if today is empty. */
+    private fun dayMatches(list: List<MatchInfo>, now: Instant): List<MatchInfo> {
+        val today = now.atZone(CairoZone).toLocalDate()
+        val todayMatches = list
+            .filter { it.kickoff.atZone(CairoZone).toLocalDate() == today }
+            .sortedBy { it.kickoff }
+        if (todayMatches.isNotEmpty()) return todayMatches.take(8)
+        return list.filter { it.kickoff.isAfter(now) }.sortedBy { it.kickoff }.take(8)
     }
 
     /** Live first, then the nearest upcoming Madrid match. */

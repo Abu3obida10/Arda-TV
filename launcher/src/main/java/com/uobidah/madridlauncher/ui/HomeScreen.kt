@@ -30,8 +30,18 @@ import androidx.compose.ui.unit.sp
 import com.uobidah.madridlauncher.BuildConfig
 import com.uobidah.madridlauncher.LauncherConfig
 import com.uobidah.madridlauncher.LauncherMode
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.unit.Dp
 import com.uobidah.madridlauncher.data.AppEntry
 import com.uobidah.madridlauncher.data.InstalledApps
+import com.uobidah.madridlauncher.data.IslandState
+import com.uobidah.madridlauncher.data.MatchInfo
+import com.uobidah.madridlauncher.data.MatchJson
+import com.uobidah.madridlauncher.data.MatchRepository
+import com.uobidah.madridlauncher.data.RemoteImages
+import com.uobidah.madridlauncher.ui.sections.IslandOverlay
 import com.uobidah.madridlauncher.ui.components.Sym
 import com.uobidah.madridlauncher.ui.sections.AppsOverlay
 import com.uobidah.madridlauncher.ui.sections.DrawerItemUi
@@ -67,10 +77,56 @@ enum class Overlay { NONE, DRAWER, APPS }
 fun HomeScreenRoute(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val apps = remember { InstalledApps.load(context) }
+    val repo = remember {
+        RemoteImages.install(context.applicationContext)
+        MatchRepository(context.applicationContext)
+    }
+    val scope = rememberCoroutineScope()
+    val island by repo.island.collectAsState()
+    val matches by repo.matches.collectAsState()
+    val health by repo.health.collectAsState()
+
+    DisposableEffect(Unit) {
+        repo.start(scope)
+        onDispose { repo.stop() }
+    }
+
     HomeScreen(
         apps = apps,
         onLaunchApp = { InstalledApps.launch(context, it) },
         modifier = modifier,
+        island = island,
+        feedMatches = matches,
+        connectionLabel = when {
+            health.lastSuccessAt == null -> "لم تُربط الشبكة"
+            health.consecutiveFailures > 0 -> "الشبكة متقطعة"
+            else -> "متصل · تحديث حي"
+        },
+        lastUpdatedLabel = "آخر تحديث للمباريات " + (health.lastSuccessAt?.let { MatchJson.kickoffLabelOf(it) } ?: "—"),
+    )
+}
+
+/** Card shape for one match row, from match_center. */
+private fun MatchInfo.toCardUi(): MatchCardUi {
+    val started = status == "live" || status == "finished" || scoreHome != null
+    val label = when {
+        status == "live" -> "مباشر"
+        started -> "انتهت"
+        else -> "لم تبدأ · ${MatchJson.kickoffLabel(this)}"
+    }
+    return MatchCardUi(
+        competition = competition ?: "",
+        stateLabel = label,
+        homeName = home.name,
+        awayName = away.name,
+        homeColor = TeamBlue,
+        awayColor = TeamRed,
+        score = if (started && scoreHome != null && scoreAway != null) "$scoreAway - $scoreHome" else "— - —",
+        homeScorers = scorersHome.map { s -> s.minute?.let { "${s.name} $it′" } ?: s.name },
+        awayScorers = scorersAway.map { s -> s.minute?.let { "${s.name} $it′" } ?: s.name },
+        broadcaster = channel ?: "—",
+        commentator = commentator ?: "—",
+        isLive = status == "live",
     )
 }
 
@@ -81,6 +137,10 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     mode: LauncherMode = LauncherConfig.mode,
     initialOverlay: Overlay = Overlay.NONE,
+    island: IslandState? = null,
+    feedMatches: List<MatchInfo> = emptyList(),
+    connectionLabel: String = "لم تُربط الشبكة",
+    lastUpdatedLabel: String = "آخر تحديث للمباريات —",
 ) {
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     var overlay by remember { mutableStateOf(initialOverlay) }
@@ -111,7 +171,7 @@ fun HomeScreen(
             Spacer(Modifier.height(10.dp))
             MatchSlot(
                 mode = mode,
-                matches = placeholderMatches,
+                matches = if (feedMatches.isEmpty()) placeholderMatches else feedMatches.map { it.toCardUi() },
                 modifier = Modifier.fillMaxWidth().weight(1f),
             )
             Spacer(Modifier.height(10.dp))
@@ -154,8 +214,8 @@ fun HomeScreen(
             Spacer(Modifier.height(6.dp))
             FooterBar(
                 version = "v${BuildConfig.VERSION_NAME}",
-                connection = "لم تُربط الشبكة",
-                lastUpdated = "آخر تحديث للمباريات —",
+                connection = connectionLabel,
+                lastUpdated = lastUpdatedLabel,
                 modifier = Modifier.fillMaxWidth().height(20.dp),
             )
         }
@@ -186,6 +246,11 @@ fun HomeScreen(
             )
 
             Overlay.NONE -> Unit
+        }
+
+        // The island sits above everything, centred on the design's x=960.
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+            IslandOverlay(state = island, modifier = Modifier.padding(top = 10.dp))
         }
     }
 }

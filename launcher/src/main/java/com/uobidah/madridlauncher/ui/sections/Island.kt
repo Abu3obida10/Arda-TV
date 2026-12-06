@@ -128,51 +128,71 @@ private fun kickoffText(info: MatchInfo): String = "لم تبدأ · ${MatchJson
 @Composable
 private fun PreContent(info: MatchInfo, px: (Float) -> Dp) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(px(28f))) {
-        TeamBlock(info, px, showScore = null)
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(kickoffText(info), color = TextPrimary, fontFamily = Tajawal, fontWeight = FontWeight.Bold, fontSize = px(28f).value.sp)
+        TeamBlock(info.home, px)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(px(230f))) {
+            Text(kickoffText(info), color = TextPrimary, fontFamily = Tajawal, fontWeight = FontWeight.Bold, fontSize = px(26f).value.sp, maxLines = 1)
             info.competition?.let {
-                Text(it, color = TextSecondary, fontFamily = Tajawal, fontSize = px(18f).value.sp)
+                Text(it, color = TextSecondary, fontFamily = Tajawal, fontSize = px(18f).value.sp, maxLines = 1)
             }
         }
+        TeamBlock(info.away, px)
     }
 }
 
 @Composable
 private fun ScoreRow(info: MatchInfo, tick: LiveTick, px: (Float) -> Dp, label: String? = null) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(px(20f))) {
-        TeamBlock(info, px, showScore = tick.awayGoals)
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        TeamBlock(info.home, px, showScore = tick.homeGoals)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(px(150f))) {
             Text(
                 text = scoreText(tick),
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold,
                 fontSize = px(34f).value.sp,
-                textDirection = TextDirection.Ltr,
+                maxLines = 1,
+                style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr),
             )
             val caption = label ?: tick.minute?.let { "$it′" }
             if (caption != null) {
-                Text(caption, color = if (label == null) Gold else TextSecondary, fontFamily = Tajawal, fontSize = px(18f).value.sp)
+                Text(
+                    caption,
+                    color = if (label == null) Gold else TextSecondary,
+                    fontFamily = Tajawal,
+                    fontSize = px(18f).value.sp,
+                    maxLines = 1,
+                )
             }
         }
-        TeamBlock(info, px, showScore = tick.homeGoals)
+        TeamBlock(info.away, px, showScore = tick.awayGoals)
     }
 }
 
 private fun scoreText(tick: LiveTick): String {
     val h = tick.homeGoals ?: return "—"
     val a = tick.awayGoals ?: return "—"
-    return "$a — $h"
+    return "$a - $h"
 }
 
 @Composable
-private fun TeamBlock(info: MatchInfo, px: (Float) -> Dp, showScore: Int?) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(px(12f))) {
-        Crest(info.home.crestUrl, px(40f))
+private fun TeamBlock(side: com.uobidah.madridlauncher.data.TeamSide, px: (Float) -> Dp, showScore: Int? = null) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(px(12f)),
+        modifier = Modifier.width(px(260f)),
+    ) {
+        Crest(side.crestUrl, px(40f))
         Column {
-            Text(info.home.name, color = TextPrimary, fontFamily = Tajawal, fontWeight = FontWeight.Bold, fontSize = px(22f).value.sp)
+            Text(
+                side.name,
+                color = TextPrimary,
+                fontFamily = Tajawal,
+                fontWeight = FontWeight.Bold,
+                fontSize = px(22f).value.sp,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
             showScore?.let {
-                Text(it.toString(), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = px(34f).value.sp)
+                Text(it.toString(), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = px(24f).value.sp)
             }
         }
     }
