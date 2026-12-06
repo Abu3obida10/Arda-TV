@@ -1,6 +1,7 @@
 package com.uobidah.madridtv
 
 import com.uobidah.madridtv.contracts.DataResult
+import com.uobidah.madridtv.contracts.FailureReason
 import com.uobidah.madridtv.contracts.MatchCard
 import com.uobidah.madridtv.contracts.MatchDetails
 import com.uobidah.madridtv.contracts.MatchStatsEntry
@@ -48,6 +49,16 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
             }
         }
         return Loaded(result, asOf)
+    }
+
+    /**
+     * The page after a read that threw: the failure the repository would have reported, never an exception. The header
+     * and the card's own facts are still on screen, and the one line says the read failed instead of leaving the page
+     * waiting on an answer that is never coming.
+     */
+    fun failed(t: Throwable): Loaded {
+        val detail = t.javaClass.simpleName + (t.message?.let { ": " + it } ?: "")
+        return Loaded(DataResult.Failure(FailureReason.HTTP_ERROR, "match_stats.json: " + detail), null)
     }
 
     /** One match, from the card and whatever of it the published files carry. Nothing is invented for a field they lack. */

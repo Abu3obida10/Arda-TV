@@ -475,7 +475,14 @@ class MainActivity : Activity() {
             detailsResult = cardOnly.details
             screen.show(cardOnly.details)
             Thread({
-                val loaded = detailsLoader.load(card)
+                // A read that throws must still end the page's loading state. Without this the thread dies before the
+                // post below, and the page keeps the model it was opened with: a match that never finishes arriving,
+                // which from the sofa is indistinguishable from a broken app.
+                val loaded = try {
+                    detailsLoader.load(card)
+                } catch (t: Throwable) {
+                    detailsLoader.failed(t)
+                }
                 ui.post {
                     if (isFinishing || isDestroyed) return@post
                     // Kept so the live lane redraws this page from the result it already has, with a fresher card only.
