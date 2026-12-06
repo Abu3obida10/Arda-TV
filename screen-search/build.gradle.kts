@@ -1,0 +1,31 @@
+plugins {
+    id("com.android.library")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "com.uobidah.madridtv.screensearch"
+    compileSdk = 34
+    testOptions { unitTests { isIncludeAndroidResources = true } }
+
+    defaultConfig { minSdk = 26 }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+}
+
+dependencies {
+    implementation(project(":core-contracts"))
+    implementation(project(":design-kit"))
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
+    testImplementation("androidx.test:core:1.5.0")
+}
+
+tasks.withType<Test>().configureEach {
+    // Harness only: an output folder for the renders. Optional.
+    System.getenv("SS_RENDER_DIR")?.let { systemProperty("ss.renderDir", it) }
+}
