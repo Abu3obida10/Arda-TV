@@ -128,7 +128,19 @@ object StartupGuard {
                 // nothing, and it holds the activity it was made for behind it. The platform refuses
                 // removeOnDrawListener from inside onDraw itself ("Cannot call removeOnDrawListener inside of onDraw"),
                 // so the removal goes on the next pass of the view's queue.
-                wrap.post { observer.removeOnDrawListener(this) }
+                //
+                // The observer captured when this was registered can already be dead by then: a setContentView between
+                // the first draw and this pass detaches the hierarchy the observer belonged to, and on Android 17
+                // removeOnDrawListener on a detached observer throws "This ViewTreeObserver is not alive" on the main
+                // thread - the app draws its first frame and then closes. The listener has already done the one thing it
+                // exists for, so a removal that cannot happen is a no-op and not a failure, and it must never be able to
+                // take the process down.
+                wrap.post {
+                    runCatching {
+                        val live = wrap.viewTreeObserver
+                        if (live.isAlive) live.removeOnDrawListener(this)
+                    }
+                }
             }
         }
         observer.addOnDrawListener(listener)
