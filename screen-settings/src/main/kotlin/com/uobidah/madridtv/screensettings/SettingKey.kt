@@ -142,10 +142,23 @@ enum class ChoiceKey(
     BACKGROUND("look.background", PartId.LOOK_APPEARANCE, "الخلفية", "ثابتة أو متحركة حسب الأداء",
         listOf(ChoiceValue("night_stand", "مدرج الليل"), ChoiceValue("navy_plain", "كحلي سادة"), ChoiceValue("stand_motion", "مدرج متحرك")), Reader(Consumer.THEME, "Background.style")),
     ISLAND_SIZE("island.size", PartId.ISLAND_OVER_APPS, "حجم البطاقة العائمة", "حجم الشريط عند ظهوره",
-        listOf(ChoiceValue("small", "صغير"), ChoiceValue("medium", "متوسط"), ChoiceValue("large", "كبير")), Reader(Consumer.ISLAND, "IslandView.size"));
+        listOf(ChoiceValue("small", "صغير"), ChoiceValue("medium", "متوسط"), ChoiceValue("large", "كبير")), Reader(Consumer.ISLAND, "IslandView.size")),
+    // The adhkar reminder card on the home. Both times are minutes away from a prayer the launcher already computes, so
+    // they move with the year; the stored value is the number of minutes. Evening is BEFORE Maghrib on purpose.
+    ADHKAR_REMINDER("adhkar.reminder", PartId.PRAYER_TIMES, "تذكير الأذكار", "بطاقة على الشاشة الرئيسية، بدون صوت",
+        listOf(ChoiceValue("on", "مفعّل"), ChoiceValue("off", "متوقف")), Reader(Consumer.HOME, "AdhkarController.settings.enabled")),
+    ADHKAR_MORNING("adhkar.morning_after_fajr", PartId.PRAYER_TIMES, "أذكار الصباح بعد الفجر", "كم دقيقة بعد أذان الفجر",
+        listOf("15", "30", "45", "60", "90", "120").map { ChoiceValue(it, "بعد $it دقيقة") }, Reader(Consumer.HOME, "AdhkarController.settings.morningAfterFajrMin")),
+    ADHKAR_EVENING("adhkar.evening_before_maghrib", PartId.PRAYER_TIMES, "أذكار المساء قبل المغرب", "كم دقيقة قبل أذان المغرب",
+        listOf("10", "15", "20", "30", "45", "60").map { ChoiceValue(it, "قبل $it دقيقة") }, Reader(Consumer.HOME, "AdhkarController.settings.eveningBeforeMaghribMin"));
 
-    /** The value shown when nothing was stored: the second entry for sizes, the first for the rest. */
-    val default: ChoiceValue get() = if (this == FONT_SIZE || this == ISLAND_SIZE) values[1] else values[0]
+    /** The value shown when nothing was stored: the second entry for sizes, one hour after Fajr, twenty minutes before Maghrib, else the first. */
+    val default: ChoiceValue get() = when (this) {
+        FONT_SIZE, ISLAND_SIZE -> values[1]
+        ADHKAR_MORNING -> values.first { it.id == "60" }
+        ADHKAR_EVENING -> values.first { it.id == "20" }
+        else -> values[0]
+    }
     fun byId(id: String?): ChoiceValue = values.firstOrNull { it.id == id } ?: default
     fun next(current: ChoiceValue): ChoiceValue = values[(values.indexOf(current) + 1) % values.size]
 }

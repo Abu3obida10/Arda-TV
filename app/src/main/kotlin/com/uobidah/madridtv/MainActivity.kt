@@ -129,7 +129,8 @@ class MainActivity : Activity() {
     /** The adhkar reminder card: driven by [clockTick], state in its own prefs, opens the Hisn screen on press. */
     private val adhkar: com.uobidah.madridtv.adhkarui.AdhkarController by lazy {
         com.uobidah.madridtv.adhkarui.AdhkarController(
-            this, com.uobidah.madridtv.adhkarui.AdhkarPrefs(this), { zone }, { PrayerAlarmStore(this).times() }, { go(Dest.HISN) }
+            com.uobidah.madridtv.adhkarui.AdhkarBannerView(this), com.uobidah.madridtv.adhkarui.AdhkarPrefs(this),
+            { AdhkarSettingsBridge.read(settingsStore) }, { zone }, { PrayerAlarmStore(this).times() }, { go(Dest.HISN) }
         )
     }
 
