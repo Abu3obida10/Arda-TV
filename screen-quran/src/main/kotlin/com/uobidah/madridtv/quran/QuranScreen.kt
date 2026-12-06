@@ -9,6 +9,8 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.os.SystemClock
 import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextDirectionHeuristics
 import android.view.KeyEvent
 import android.view.View
 import com.uobidah.madridtv.designkit.Palette
@@ -23,8 +25,13 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * القرآن الكريم: surah list, reciter grid and player bar, drawn on a 1280x720 design canvas scaled to the view.
- * Reciters follow section 11 of the design spec. The surah list has no spec yet and is built from the same tokens.
+ * القرآن الكريم: surah list, mushaf reader, reciter grid and player bar, drawn on a 1280x720 design canvas scaled to
+ * the view. Reciters follow section 11 of the design spec. The surah list and the reader have no spec yet and are built
+ * from the same tokens.
+ *
+ * The reader is the tab that reads the bundled Uthmani text (assets/quran/mushaf.json.gz). It is drawn here, on the same
+ * canvas and in the same design units as everything else, rather than as a ScrollView: a ScrollView on this screen had
+ * no focus, no key handling and no frame, which on a remote-only television is a page nobody can turn.
  */
 /**
  * The pin hint's right edge. Its text is right-aligned on it, so however long the hint gets, its ink never passes this x.
@@ -85,6 +92,7 @@ class QuranScreen(
     val drawn = ArrayList<Drawn>()
 
     init {
+        controller.mushafPageCount = { mushafPages() }
         isFocusable = true
         isFocusableInTouchMode = true
         layoutDirection = LAYOUT_DIRECTION_RTL
@@ -301,6 +309,7 @@ class QuranScreen(
             QTab.RECITERS -> reciters(canvas, now)
             QTab.SEARCH -> searchTab(canvas, now)
             QTab.FAVS -> favsTab(canvas, now)
+            QTab.MUSHAF -> mushafTab(canvas)
         }
         if (controller.state.request != null) playerBar(canvas)
         canvas.restore()
@@ -318,7 +327,11 @@ class QuranScreen(
 
     private fun tabs(c: Canvas) {
         val ct = controller
-        val names = listOf("السور" to QTab.SURAHS, "القرّاء" to QTab.RECITERS, "بحث" to QTab.SEARCH, "المفضلة" to QTab.FAVS)
+        // The reader is appended at the end so the four tabs he knows keep their places.
+        val names = listOf(
+            "السور" to QTab.SURAHS, "القرّاء" to QTab.RECITERS, "بحث" to QTab.SEARCH, "المفضلة" to QTab.FAVS,
+            "المصحف" to QTab.MUSHAF
+        )
         for ((i, p) in names.withIndex()) {
             val r = right - Space.L - i * 118f; val l = r - 110f
             val sel = ct.tab == p.second
@@ -624,6 +637,235 @@ class QuranScreen(
         val line = "$noun $a – $z من $total" + if (more) " · اضغط لأسفل لعرض المزيد" else ""
         text(c, line, right, y, 700f, Type.CAPTION, kufi, Palette.gold300)
         if (more) chevronDown(c, PIN_HINT_LEFT + PIN_HINT_CHEVRON_GAP, y + 10f, Palette.gold300)
+    }
+
+    // ---------------------------------------------------------------- mushaf (the reading tab)
+
+    /**
+     * The reading panel's geometry, in design units. It owns everything between the tab row and the player bar's band,
+     * and takes that band back when the bar is not on screen: the same rule the surah grid follows, so the frame is
+     * never half empty.
+     */
+    private object Read {
+        const val TOP = 128f
+        const val PAD = 20f
+        /** The reading size: big enough from three metres, and never below the kit's floor. */
+        const val SP = 26f
+        /**
+         * Uthmani text carries harakat above and below the line, and the bundled Kufi already reserves room for them in
+         * its own line box (about 1.8 em). Measured at 1.5 the pitch was 70 units for a 26-unit face - five lines in a
+         * 420-unit box, more than a third of the panel empty. 1.2 gives seven lines and still clears the marks.
+         */
+        const val LINE_MULT = 1.2f
+        /** The largest face a surah that fits one page is grown to, so a short surah is not two lines in an empty frame. */
+        const val MAX_SP = 38f
+        const val TITLE_H = 38f
+        const val META_H = 24f
+        const val FOOT_H = 22f
+        /** The player bar's top edge is 600; the panel stops short of it, and ends on the frame's own margin without it. */
+        fun bottom(bar: Boolean) = if (bar) 592f else 684f
+    }
+
+    private var mushafText: MushafText? = null
+    /** The asset that failed and why, drawn on the panel instead of an empty page. */
+    private var mushafError: String? = null
+    private var layoutSurah = -1
+    private var layoutW = -1
+    private var layoutH = -1
+    private var readLayout: StaticLayout? = null
+    private var lineTops = IntArray(0)
+    /** The first line of every page. Greedy: a page takes every line that fits, so no page leaves a line of its box empty. */
+    private var pageStarts = IntArray(0)
+    private var readPages = 1
+    /** The page on screen as its own layout, so the line above it and the line below it can never bleed into it. */
+    private var pageLayout: StaticLayout? = null
+    private var pageKey = ""
+    /** The face the open surah is drawn at: [Read.SP], or larger when the whole surah fits one page. */
+    private var readSp = Read.SP
+    /** The text box the panel was last drawn in, so the keys can clamp to the same page count the frame shows. */
+    private var readW = 0
+    private var readH = 0
+
+    /**
+     * The bundled text, read once and only when the reader is opened: the surah list, the reciters and the player never
+     * touch it, so the screen still costs nothing until someone presses المصحف.
+     */
+    private fun mushaf(): MushafText? {
+        mushafText?.let { return it }
+        if (mushafError != null) return null
+        return try {
+            MushafLoader.load(context).also { mushafText = it }
+        } catch (e: QuranDataException) {
+            mushafError = e.asset + " · " + (e.cause?.javaClass?.simpleName ?: e.javaClass.simpleName)
+            null
+        }
+    }
+
+    /**
+     * The whole surah laid out once, then cut into pages at line boundaries. That is the rule the owner asked for: a
+     * verse longer than a page is split over two pages, never dropped, and a page can never end in the middle of a line
+     * because a page is a whole number of lines.
+     */
+    private fun layoutFor(surah: MushafSurah, w: Int, h: Int): StaticLayout? {
+        readLayout?.let { if (layoutSurah == surah.number && layoutW == w && layoutH == h) return it }
+        if (w <= 0 || h <= 0) return null
+        val body = surah.oneText()
+        var sp = Read.SP
+        var l = buildBody(body, sp, w)
+        // A surah that fits one page is grown until one more step would spill onto a second page, so الفاتحة is not two
+        // lines at the top of an empty frame. A surah of more than one page keeps one size, so paging never resizes.
+        if (pageCountOf(l, h) == 1) {
+            var next = sp + 2f
+            while (next <= Read.MAX_SP) {
+                val bigger = buildBody(body, next, w)
+                if (pageCountOf(bigger, h) > 1) break
+                l = bigger; sp = next; next += 2f
+            }
+        }
+        readSp = sp
+        val n = l.lineCount
+        val tops = IntArray(n + 1)
+        for (i in 0 until n) tops[i] = l.getLineTop(i)
+        tops[n] = l.getLineBottom(n - 1)
+        lineTops = tops
+        // Greedy pages: each takes every line whose bottom still fits the box. A fixed number of lines per page was the
+        // first cut and it wasted half the panel, because Uthmani lines are not all the same height: one tall line set
+        // the count for the whole surah.
+        val starts = ArrayList<Int>(n / 4 + 1)
+        starts.add(0)
+        var i = 0
+        while (i < n) {
+            val top = tops[i]
+            var j = i
+            while (j + 1 < n && tops[j + 2] - top <= h) j++
+            if (j + 1 < n) starts.add(j + 1)
+            i = j + 1
+        }
+        pageStarts = starts.toIntArray()
+        readPages = starts.size
+        pageLayout = null; pageKey = ""
+        layoutSurah = surah.number; layoutW = w; layoutH = h; readLayout = l
+        return l
+    }
+
+    /**
+     * One page as its own layout, cut at the master layout's own line boundaries. Drawn from a substring the page
+     * carries only its lines: the marks of the line above or below cannot show inside it, which a clip on the master
+     * layout allowed at the page's edge.
+     */
+    private fun buildBody(body: CharSequence, sp: Float, w: Int): StaticLayout =
+        StaticLayout.Builder.obtain(body, 0, body.length, QuranText.paint(kufi, sp, Palette.textPrimary), w)
+            .setAlignment(Layout.Alignment.ALIGN_NORMAL)   // RTL: normal is the right edge
+            .setTextDirection(TextDirectionHeuristics.RTL)
+            .setIncludePad(true)                            // harakat above and below stay inside the line
+            .setLineSpacing(0f, Read.LINE_MULT)
+            .build()
+
+    /** How many pages a layout takes in a box [h] tall, by the same greedy rule the pages are cut with. */
+    private fun pageCountOf(l: StaticLayout, h: Int): Int {
+        val n = l.lineCount
+        var pages = 1
+        var i = 0
+        while (i < n) {
+            val top = l.getLineTop(i)
+            var j = i
+            while (j + 1 < n && l.getLineBottom(j + 1) - top <= h) j++
+            if (j + 1 < n) pages++
+            i = j + 1
+        }
+        return pages
+    }
+
+    private fun pageLayoutFor(master: StaticLayout, from: Int, to: Int, w: Int): StaticLayout {
+        val key = "$layoutSurah:$from:$to:$w:$layoutH"
+        pageLayout?.let { if (pageKey == key) return it }
+        val body = master.text
+        val a = master.getLineStart(from)
+        val b = master.getLineEnd(to - 1)
+        val l = buildBody(body.subSequence(a, b), readSp, w)
+        pageLayout = l; pageKey = key
+        return l
+    }
+
+    /** The reader's measured geometry, for the tests that prove no line is lost between two pages. */
+    internal val readerPages get() = readPages
+    internal val readerLineCount get() = (lineTops.size - 1).coerceAtLeast(0)
+    internal val readerPageStarts get() = pageStarts
+    internal val readerBoxHeight get() = readH
+    internal fun readerLineTop(i: Int) = lineTops[i]
+    internal fun readerLineBottom(i: Int) = lineTops[i + 1]
+    internal fun readerPageOfLine(line: Int) = pageStarts.indexOfLast { it <= line }.coerceAtLeast(0)
+    internal fun readerLayout(surah: Int): StaticLayout? = mushaf()?.surah(surah)?.let { layoutFor(it, readW, readH) }
+    internal fun mushafSurah(number: Int): MushafSurah? = mushaf()?.surah(number)
+
+    /** Pages the open surah takes in the box it was last drawn in: what the remote's page keys clamp to. */
+    private fun mushafPages(): Int {
+        val d = mushaf() ?: return 1
+        val s = d.surah(controller.mushafSurah) ?: return 1
+        layoutFor(s, readW, readH) ?: return 1
+        return readPages
+    }
+
+    private fun mushafTab(c: Canvas) {
+        val top = Read.TOP
+        val bottom = Read.bottom(controller.barPresent)
+        val l = margin
+        val r = right
+        rr(c, l, top, r, bottom, Radius.CARD, (Palette.card and 0xFFFFFF) or (0xDC shl 24))
+        rrLine(c, l, top, r, bottom, Radius.CARD, (Palette.gold400 and 0xFFFFFF) or (0x66 shl 24), 1.6f)
+        // the frame is thick and clear while the reader holds the focus: three glow rings and a 3-unit focus line
+        if (controller.zone == QZone.MUSHAF) ring(c, l, top, r, bottom, Radius.CARD)
+
+        val number = controller.mushafSurah
+        val meta = controller.data.surah(number)
+        val loaded = mushaf()
+        val verseCount = loaded?.surah(number)?.verses
+        val name = "سورة " + (meta?.name ?: arabicDigits(number.toString()))
+        text(c, name, r - Read.PAD, top + Space.L, 620f, Type.TITLE, kufiB, Palette.textPrimary)
+        val facts = buildList {
+            if (meta != null) add(if (meta.makki) "مكية" else "مدنية")
+            if (verseCount != null) add(arabicDigits(verseCount.toString()) + " آية")
+            // the surah's own pages in the printed mushaf, from suwar.json: a real fact, not a page we computed
+            if (meta != null) add("صفحات المصحف " + arabicDigits(meta.startPage.toString()) + "–" + arabicDigits(meta.endPage.toString()))
+        }
+        text(c, facts.joinToString(" · "), r - Read.PAD, top + Space.L + Read.TITLE_H, 760f, Type.CAPTION, kufi, Palette.gold300)
+
+        val tl = l + Read.PAD
+        val tr = r - Read.PAD
+        val tt = top + Space.L + Read.TITLE_H + Read.META_H + Space.S
+        val tb = bottom - Read.PAD - Read.FOOT_H - Space.S
+        readW = (tr - tl).toInt(); readH = (tb - tt).toInt()
+
+        val page = controller.mushafPage
+        val foot = bottom - Read.PAD - Read.FOOT_H
+        text(c, "صفحة " + arabicDigits((page + 1).toString()) + " من " + arabicDigits(readPages.toString()),
+            r - Read.PAD, foot, 400f, Type.CAPTION, kufiB, Palette.gold300)
+        text(c, "OK قائمة السور · أعلى وأسفل الصفحات · يمين ويسار السور", tl + 420f, foot, 420f, Type.CAPTION, kufi,
+            Palette.textMuted, align = Layout.Alignment.ALIGN_OPPOSITE)
+
+        if (loaded == null) {
+            text(c, "تعذّر تحميل نص المصحف", tr, tt, tr - tl, Type.LABEL, kufiB, Palette.textPrimary)
+            text(c, mushafError ?: "", tr, tt + 34f, tr - tl, Type.CAPTION, kufi, Palette.textMuted)
+            return
+        }
+        val surah = loaded.surah(number)
+        if (surah == null) {
+            text(c, "السورة " + arabicDigits(number.toString()) + " غير موجودة في النص", tr, tt, tr - tl, Type.LABEL, kufiB, Palette.textPrimary)
+            return
+        }
+        val master = layoutFor(surah, readW, readH) ?: return
+        val start = pageStarts.getOrElse(page) { 0 }
+        val end = if (page + 1 < pageStarts.size) pageStarts[page + 1] else master.lineCount
+        val one = pageLayoutFor(master, start, end, readW)
+        // a surah that fits one page is centred in it; a page of a longer surah starts at the top, where it continues
+        val ty = if (readPages == 1) tt + ((tb - tt - one.height) / 2f).coerceAtLeast(0f) else tt
+        c.save()
+        c.clipRect(tl, tt, tr, min(tb, tt + one.height))
+        c.translate(tl, ty)
+        one.draw(c)
+        c.restore()
+        // the page is recorded with its own line count, so the no-clip audit sees the layout that was actually drawn
+        drawn.add(Drawn("«$name» صفحة " + arabicDigits((page + 1).toString()), readSp, tr - tl, tb - tt, Fit(one, readSp), one.lineCount))
     }
 
     // ---------------------------------------------------------------- player bar (spec section 11)

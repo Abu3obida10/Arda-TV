@@ -1,8 +1,8 @@
 package com.uobidah.madridtv.quran
 
 enum class QKey { UP, DOWN, LEFT, RIGHT, OK }
-enum class QTab { SURAHS, RECITERS, SEARCH, FAVS }
-enum class QZone { TABS, STRIP, GRID, KEYS, RESULTS, PLAYER }
+enum class QTab { SURAHS, RECITERS, SEARCH, FAVS, MUSHAF }
+enum class QZone { TABS, STRIP, GRID, KEYS, RESULTS, PLAYER, MUSHAF }
 
 /** What a card, a favourite or a search hit stands for. [key] is the pin key. */
 sealed class Item(val key: String) {
@@ -36,6 +36,8 @@ class QuranController(val data: QuranData, private val store: QuranStore, val pl
         val SPEEDS = floatArrayOf(1f, 1.25f, 1.5f, 0.75f)
         const val PLAYER_CONTROLS = 5   // prev, play/pause, next, speed, repeat (right to left)
         const val SEEK_MS = 10_000L
+        /** A request for "the last page of the surah", resolved once the screen has measured that surah. */
+        const val LAST_PAGE = 9_999
     }
 
     var onChange: (() -> Unit)? = null
@@ -80,6 +82,68 @@ class QuranController(val data: QuranData, private val store: QuranStore, val pl
     /** True while the player bar is on screen. Its band is reserved only when the bar exists; the grid takes it when it does not. */
     val barPresent get() = state.request != null
 
+    // ------------------------------------------------------------ mushaf (the reading tab)
+
+    /**
+     * Where the reader is. The page count is not the controller's to know: a page is whatever fits the box after the
+     * text is measured, so the screen hands the count back for the surah it has laid out. Until a screen says
+     * otherwise the count is one page, which is also what a headless test sees.
+     */
+    var mushafPageCount: () -> Int = { 1 }
+    var mushafSurah = (store.mushafSurah.takeIf { it in 1..MushafLoader.SURAH_COUNT }
+        ?: store.surah.takeIf { it in 1..MushafLoader.SURAH_COUNT } ?: 1)
+        private set
+    private var pageWanted = store.mushafPage.coerceAtLeast(0)
+    /** The page on screen: what was asked for, clamped to the pages this surah actually has in this box. */
+    val mushafPage: Int get() = pageWanted.coerceIn(0, (mushafPageCount() - 1).coerceAtLeast(0))
+
+    /** Opens the reader on [surah] at [page], and moves the surah grid's focus with it so both agree on where he is. */
+    fun openMushaf(surah: Int, page: Int = 0) {
+        mushafSurah = surah.coerceIn(1, MushafLoader.SURAH_COUNT)
+        pageWanted = page.coerceAtLeast(0)
+        persistMushaf()
+        val i = availableSurahs.indexOfFirst { it.id == mushafSurah }
+        if (i >= 0) { surahIndex = i; surahTop = clampTop(surahTop, i / SURAH_COLS, surahVisibleRows, surahRows) }
+        changed()
+    }
+
+    private fun persistMushaf() { store.mushafSurah = mushafSurah; store.mushafPage = pageWanted }
+
+    /** DOWN in the reader: the next page, or the first page of the next surah once this one is finished. */
+    fun mushafNext(): Boolean {
+        val last = (mushafPageCount() - 1).coerceAtLeast(0)
+        when {
+            mushafPage < last -> pageWanted = mushafPage + 1
+            mushafSurah < MushafLoader.SURAH_COUNT -> { mushafSurah++; pageWanted = 0 }
+            else -> return false
+        }
+        persistMushaf(); changed(); return true
+    }
+
+    /** UP in the reader: the page before, or the last page of the surah before once this one is at its first page. */
+    fun mushafPrev(): Boolean {
+        when {
+            mushafPage > 0 -> pageWanted = mushafPage - 1
+            mushafSurah > 1 -> { mushafSurah--; pageWanted = LAST_PAGE }   // clamped to whatever the surah before has
+            else -> return false
+        }
+        persistMushaf(); changed(); return true
+    }
+
+    /** LEFT/RIGHT: one surah at a time, in mushaf order, at its first page. */
+    fun mushafSurahBy(d: Int): Boolean {
+        val n = (mushafSurah + d).coerceIn(1, MushafLoader.SURAH_COUNT)
+        if (n == mushafSurah) return false
+        openMushaf(n, 0)
+        return true
+    }
+
+    /** Coming to the reader from the tab row opens the surah the grid has highlighted, so picking one there lands on it. */
+    private fun syncMushafToGrid() {
+        val s = availableSurahs.getOrNull(surahIndex)?.id ?: return
+        if (s != mushafSurah) openMushaf(s, 0)
+    }
+
     /**
      * Rows of surah cards the screen shows: four while the bar is on screen, five when it is not and its band is free.
      * The grid, the footer's range and the paging all read this one number, so what is drawn and what can be reached
@@ -108,6 +172,7 @@ class QuranController(val data: QuranData, private val store: QuranStore, val pl
         QTab.RECITERS -> (reciterTop * REC_COLS + 1) to minOf(data.reciters.size, (reciterTop + REC_ROWS) * REC_COLS)
         QTab.FAVS -> (favTop * SURAH_COLS + 1) to minOf(favItems.size, (favTop + favVisibleRows) * SURAH_COLS)
         QTab.SEARCH -> (resultTop + 1) to minOf(rows.size, resultTop + RESULT_SLOTS)
+        QTab.MUSHAF -> (mushafPage + 1) to (mushafPage + 1)
     }
 
     private fun changed() { onChange?.invoke() }
@@ -283,6 +348,7 @@ class QuranController(val data: QuranData, private val store: QuranStore, val pl
             QTab.RECITERS -> QZone.GRID
             QTab.FAVS -> if (favItems.isEmpty()) QZone.TABS else QZone.GRID
             QTab.SEARCH -> QZone.KEYS
+            QTab.MUSHAF -> { syncMushafToGrid(); QZone.MUSHAF }
         }
     }
 
@@ -345,8 +411,15 @@ class QuranController(val data: QuranData, private val store: QuranStore, val pl
                 QKey.LEFT -> true
                 QKey.OK -> { (rows.getOrNull(resultIndex) as? ResultRow.Hit)?.let { activate(it.item) }; true }
             }
+            QZone.MUSHAF -> when (k) {
+                QKey.DOWN -> mushafNext()
+                QKey.UP -> if (mushafPrev()) true else { zone = QZone.TABS; true }
+                QKey.LEFT -> mushafSurahBy(1)      // RTL: left is forward, the same as on the tab row
+                QKey.RIGHT -> mushafSurahBy(-1)
+                QKey.OK -> { tab = QTab.SURAHS; zone = QZone.GRID; true }   // OK opens the list a surah is picked from
+            }
             QZone.PLAYER -> when (k) {
-                QKey.UP -> { zone = when (tab) { QTab.SEARCH -> if (hitCount > 0) QZone.RESULTS else QZone.KEYS; QTab.FAVS -> if (favItems.isEmpty()) QZone.TABS else QZone.GRID; else -> QZone.GRID }; true }
+                QKey.UP -> { zone = when (tab) { QTab.SEARCH -> if (hitCount > 0) QZone.RESULTS else QZone.KEYS; QTab.FAVS -> if (favItems.isEmpty()) QZone.TABS else QZone.GRID; QTab.MUSHAF -> QZone.MUSHAF; else -> QZone.GRID }; true }
                 QKey.DOWN -> { zone = QZone.TABS; true }
                 QKey.LEFT -> { playerIndex = minOf(PLAYER_CONTROLS - 1, playerIndex + 1); true }
                 QKey.RIGHT -> { playerIndex = maxOf(0, playerIndex - 1); true }
@@ -359,7 +432,7 @@ class QuranController(val data: QuranData, private val store: QuranStore, val pl
                 }
             }
         }
-        if (zone == QZone.PLAYER && !playerActive) zone = when (tab) { QTab.SEARCH -> QZone.KEYS; QTab.FAVS -> if (favItems.isEmpty()) QZone.TABS else QZone.GRID; else -> QZone.GRID }
+        if (zone == QZone.PLAYER && !playerActive) zone = when (tab) { QTab.SEARCH -> QZone.KEYS; QTab.FAVS -> if (favItems.isEmpty()) QZone.TABS else QZone.GRID; QTab.MUSHAF -> QZone.MUSHAF; else -> QZone.GRID }
         changed()
         return handled
     }

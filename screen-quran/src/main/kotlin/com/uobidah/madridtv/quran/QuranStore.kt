@@ -8,6 +8,9 @@ interface QuranStore {
     var moshafId: Int
     var surah: Int
     var pins: Set<String>
+    /** Where the mushaf reader was left: the surah and the page of it, so reading resumes instead of restarting. */
+    var mushafSurah: Int
+    var mushafPage: Int
 }
 
 class PrefsQuranStore(context: Context) : QuranStore {
@@ -16,6 +19,8 @@ class PrefsQuranStore(context: Context) : QuranStore {
     override var moshafId: Int get() = sp.getInt("moshaf", 0); set(v) { sp.edit().putInt("moshaf", v).commit() }
     override var surah: Int get() = sp.getInt("surah", 0); set(v) { sp.edit().putInt("surah", v).commit() }
     override var pins: Set<String> get() = sp.getStringSet("pins", emptySet())!!.toSet(); set(v) { sp.edit().putStringSet("pins", v.toSet()).commit() }
+    override var mushafSurah: Int get() = sp.getInt("mushafSurah", 0); set(v) { sp.edit().putInt("mushafSurah", v).commit() }
+    override var mushafPage: Int get() = sp.getInt("mushafPage", 0); set(v) { sp.edit().putInt("mushafPage", v).commit() }
 }
 
 class MemoryQuranStore : QuranStore {
@@ -23,4 +28,6 @@ class MemoryQuranStore : QuranStore {
     override var moshafId = 0
     override var surah = 0
     override var pins: Set<String> = emptySet()
+    override var mushafSurah = 0
+    override var mushafPage = 0
 }

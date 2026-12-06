@@ -13,7 +13,8 @@ class QuranSearchTest {
     private fun hits(c: QuranController) = c.rows.filterIsInstance<ResultRow.Hit>()
 
     @Test fun tabsReachSearchAndFavsAndStopAtTheEnds() {
-        val c = ctl(); c.key(QKey.UP); c.key(QKey.UP); repeat(6) { c.key(QKey.LEFT) }; assertEquals(QTab.FAVS, c.tab)
+        // the tab row ends at المصحف, appended after المفضلة so the four tabs he knows keep their places
+        val c = ctl(); c.key(QKey.UP); c.key(QKey.UP); repeat(6) { c.key(QKey.LEFT) }; assertEquals(QTab.MUSHAF, c.tab)
         repeat(6) { c.key(QKey.RIGHT) }; assertEquals(QTab.SURAHS, c.tab)
     }
     @Test fun typingIsDiacriticInsensitiveAndGroupsSurahsBeforeReciters() {
