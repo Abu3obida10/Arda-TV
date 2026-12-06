@@ -40,13 +40,22 @@ MATCH = {
              "scorer_face": "vini", "assist": "أردا غولر", "assist_face": "guler"},
     "sub": {"minute": "٨٣′", "team": "ريال مدريد", "on": "كارلوس إسبي", "on_face": "espi",
             "off": "كيليان مبابي", "off_face": "mbappe"},
+    "scorers": [
+        {"name": "إدواردو كامافينجا", "face": "camavinga", "minute": "٥١′"},
+        {"name": "أنطونيو روديغر", "face": "rudiger", "minute": "٦٥′"},
+        {"name": "أردا غولر", "face": "guler", "minute": "٧١′"},
+        {"name": "فينيسيوس جونيور", "face": "vini", "minute": "٧٦′"},
+    ],
+    "yellow": {"minute": "٩٠′", "team": "ريال مدريد", "player": "أوريليان تشواميني", "face": "tchouameni"},
+    "red": {"minute": "٥٣′", "team": "ألباسيتي", "player": "داني برنابيو", "face": "bernabeu"},
+    "pre": "تبدأ بعد ١٥ دقيقة",
 }
 
 BASE_CSS = """
 @font-face { font-family:'Cairo'; src:url('%s') format('truetype'); font-weight:400 900; }
 @font-face { font-family:'Inter'; src:url('%s') format('truetype'); font-weight:100 900; }
 * { margin:0; padding:0; box-sizing:border-box; }
-html,body { width:1920px; height:1080px; overflow:hidden; }
+html,body { width:1920px; height:1700px; overflow:hidden; }
 body { background:#070C17; font-family:'Cairo'; -webkit-font-smoothing:antialiased; }
 .num { font-family:'Inter'; font-variant-numeric:tabular-nums; font-feature-settings:'tnum'; }
 .isl, .isl * { white-space:nowrap; flex-shrink:0; }
@@ -134,6 +143,52 @@ def a(state, h=100):
                 f'<span style="display:flex;align-items:center;gap:9px">{face(b["off_face"], fpx)}'
                 f'<span style="font-size:19px;font-weight:600;color:{SUB}">{b["off"]} '
                 f'<span style="font-size:17px">خرج</span></span></span>')
+    elif state == "pre":
+        body = (f'{dot(s(9, h))}<span style="font-size:21px;font-weight:800;color:{TXT}">{MATCH["pre"]}</span>'
+                f'{sep(s(26, h))}{img(MATCH["away"]["crest"], s(28, h))}'
+                f'{img(MATCH["home"]["crest"], s(28, h))}')
+    elif state in ("summary2", "summary1"):
+        # The summary says who scored. Four scorers, each with his own face.
+        sc = MATCH["scorers"]
+        if state == "summary1":
+            entries = "".join(
+                f'<span style="display:flex;align-items:center;gap:8px">{face(x["face"], 64)}'
+                f'<span style="font-size:19px;font-weight:600;color:{TXT}">{x["name"]} '
+                f'<span class="num" style="font-size:16px;color:{SUB}">{x["minute"]}</span></span></span>'
+                for x in sc)
+            body = (f'<span style="font-size:21px;font-weight:700;color:{SUB}">انتهت المباراة</span>'
+                    f'{sep(26)}{img(MATCH["away"]["crest"], 28)}{score(25)}'
+                    f'{img(MATCH["home"]["crest"], 28)}{sep(26)}{entries}')
+            return pill(body, 100, **tight)
+        # two rows of two, under the score line
+        def cell(x):
+            return (f'<span style="display:flex;align-items:center;gap:9px">{face(x["face"], 64)}'
+                    f'<span style="font-size:20px;font-weight:600;color:{TXT}">{x["name"]}</span>'
+                    f'<span class="num" style="font-size:17px;color:{SUB}">{x["minute"]}</span></span>')
+        top = (f'{dot(9)}<span style="font-size:22px;font-weight:700;color:{SUB}">انتهت المباراة</span>'
+               f'{sep(26)}{img(MATCH["away"]["crest"], 30)}{score(27)}'
+               f'{img(MATCH["home"]["crest"], 30)}')
+        rows = (f'<div style="display:flex;align-items:center;justify-content:center;gap:34px">'
+                f'{cell(sc[0])}{cell(sc[1])}</div>'
+                f'<div style="display:flex;align-items:center;justify-content:center;gap:34px">'
+                f'{cell(sc[2])}{cell(sc[3])}</div>')
+        return (f'<div class="isl" style="display:flex;flex-direction:column;align-items:center;'
+                f'gap:10px;padding:14px 26px;border-radius:44px;background:{SURF};'
+                f'box-shadow:0 16px 38px -8px rgba(0,0,0,.65)">'
+                f'<div style="display:flex;align-items:center;gap:8px;height:72px">{top}</div>'
+                f'{rows}</div>')
+    elif state in ("yellow", "red"):
+        c = MATCH["yellow" if state == "yellow" else "red"]
+        colour = GOLD if state == "yellow" else "#E0453B"
+        word = "إنذار" if state == "yellow" else "طرد"
+        body = (f"{dot(s(9, h))}{minute(c['minute'], 24)}{sep(s(26, h))}"
+                f'<span style="font-size:21px;font-weight:800;color:{colour}">{word}</span>'
+                f'{sep(s(26, h))}'
+                f'<span style="display:flex;align-items:center;gap:9px">{face(c["face"], 64)}'
+                f'<span style="font-size:20px;font-weight:700;color:{TXT}">{c["player"]}</span></span>'
+                f'{sep(s(26, h))}'
+                f'<span style="font-size:19px;color:{SUB}">{c["team"]}</span>')
+        return pill(body, h, **tight)
     elif state == "start":
         body = (f'{dot(s(9, h))}<span style="font-size:{s(23, h)}px;font-weight:800;color:{TXT}">'
                 f'انطلاق المباراة</span>'
@@ -238,7 +293,8 @@ def c(state, h=100):
 BUILDERS = {"A": a, "B": b, "C": c}
 
 STATES = [("live", "مباشر · مصغّر"), ("goal", "هدف"), ("sub", "تبديل"),
-          ("start", "انطلاق المباراة"), ("ht", "نهاية الشوط الأول"), ("ft", "انتهت المباراة")]
+          ("pre", "ما قبل المباراة"), ("ht", "نهاية الشوط الأول"), ("summary2", "النهاية · صفّين"),
+          ("yellow", "إنذار"), ("red", "طرد")]
 
 
 def home_page(key, state="goal", h=100):
@@ -266,10 +322,14 @@ def home_page(key, state="goal", h=100):
 def states_page(key, h=100):
     cells = []
     for i, (state, label) in enumerate(STATES):
-        row, col = divmod(i, 2)
-        x = [20, 960][col]
-        y = [230, 480, 730][row]
-        cells.append(f"""<div style="position:absolute;right:{x}px;top:{y}px;width:900px;height:230px">
+        if i < 8:
+            row, col = divmod(i, 2)
+            x = [20, 980][col]
+            y = [200, 490, 780, 1070][row]
+            w = 900
+        else:
+            x, y, w = 20, 1360, 1880
+        cells.append(f"""<div style="position:absolute;right:{x}px;top:{y}px;width:{w}px;height:280px">
             <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
               {BUILDERS[key](state, h)}</div>
             <div style="position:absolute;bottom:0;right:0;left:0;text-align:center">
@@ -278,11 +338,11 @@ def states_page(key, h=100):
     return f"""<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>{BASE_CSS}</style></head><body>
     <div style="position:absolute;right:60px;top:50px;width:1150px;text-align:right">
       <div style="font-size:44px;font-weight:900;color:{TXT}">«الخيط» <span style="color:{GOLD}">·</span> كبسولة سطر واحد</div>
-      <div style="font-size:21px;color:{SUB};margin-top:14px">ارتفاع ثابت {h}px في الحالات الست · يتوسّع أفقيًا فقط · لا شيء يتحرك رأسيًا</div>
+      <div style="font-size:21px;color:{SUB};margin-top:14px">ارتفاع ثابت {h}px في كل الحالات · يتوسّع أفقيًا فقط · لا شيء يتحرك رأسيًا</div>
     </div>
     <div style="position:absolute;left:60px;top:56px;width:560px;text-align:left">
       <div class="num" style="font-size:20px;color:{GOLD};letter-spacing:1px">CONCEPT A · {h}px</div>
-      <div style="font-size:18px;color:{SUB};margin-top:10px;line-height:1.65">الحالات الست مرسومة بالحجم الحقيقي ١:١ على ١٩٢٠×١٠٨٠ — لا تصغير ولا تكبير.</div>
+      <div style="font-size:18px;color:{SUB};margin-top:10px;line-height:1.65">الحالات التسع مرسومة بالحجم الحقيقي ١:١ على ١٩٢٠×١٠٨٠ — لا تصغير ولا تكبير.</div>
     </div>
     <div style="position:absolute;left:0;right:0;top:218px;height:2px;background:#16202F"></div>
     {''.join(cells)}
@@ -290,6 +350,20 @@ def states_page(key, h=100):
       <div style="font-size:19px;color:{SUB}">الألوان والخطوط من الشاشة المعتمدة v9 · لا إطار حول الشارة · لا شيء أصغر من ١٤px · شعارات وصور حقيقية فقط</div>
     </div>
     </body></html>"""
+
+
+def render_sheet(html_path, png_path, height, tries=3):
+    import time
+    for _ in range(tries):
+        subprocess.run(["google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu",
+                        "--hide-scrollbars", "--force-device-scale-factor=1",
+                        f"--window-size=1920,{height}", "--virtual-time-budget=6000",
+                        f"--screenshot={png_path}", "file://" + html_path],
+                       capture_output=True, text=True)
+        if os.path.exists(png_path) and os.path.getsize(png_path) > 60000:
+            return True
+        time.sleep(0.8)
+    return False
 
 
 def render(html_path, png_path, tries=4):
@@ -333,5 +407,5 @@ if __name__ == "__main__":
             render(hp, f"{D}/{k}-{state}-home{suffix}.png")
         sp = f"{D}/{k}-states{suffix}.html"
         open(sp, "w").write(states_page(k, h))
-        render(sp, f"{D}/island-{k}-states{suffix}.png")
+        render_sheet(sp, f"{D}/island-{k}-states{suffix}.png", 1700)
     print("rendered at h=%d" % h)
