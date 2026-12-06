@@ -82,25 +82,37 @@ class HomeHost(
         addView(island, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
     }
 
+    /**
+     * A press that reaches the app. Every control the home draws hands its press to [Host], and those run inside the
+     * click, on the main thread: a throw in one of them was a throw out of the click, which is the app closing while he
+     * presses a card - the first thing he ever presses. A press whose handler fails does nothing and says so in the log;
+     * it does not take the screen with it.
+     */
+    private fun guarded(name: String, action: () -> Unit) {
+        runCatching { action() }.onFailure { e ->
+            android.util.Log.w("ArdaHome", "press " + name + " threw: " + e.javaClass.simpleName + ": " + e.message)
+        }
+    }
+
     /** [loaded] is null when the read itself failed: the home then draws its own absent state. */
     fun bind(loaded: HomeLoader.Loaded?) {
         bound = loaded
         // The bar draws a control only when the app gives it a handler, so these are set before the model check:
         // a failed read must still leave a working bar rather than a blank one.
-        home.onSettings = { host.openSettings() }
-        home.onMenu = { host.openMenu() }
-        home.onRadio = { host.openRadio() }
+        home.onSettings = { guarded("settings") { host.openSettings() } }
+        home.onMenu = { guarded("menu") { host.openMenu() } }
+        home.onRadio = { guarded("radio") { host.openRadio() } }
         // A card is a control: it takes focus, so its press has to open the match it draws.
-        home.onOpenCard = { card -> host.openMatch(card.matchKey) }
+        home.onOpenCard = { card -> guarded("open-card") { host.openMatch(card.matchKey) } }
         // An input chip is drawn only for a port this device can switch to. A port it cannot honour is not declared:
         // a chip that presses and changes nothing is worse than no chip, and the home must not claim a control the set
         // cannot keep. A port the TV cannot answer for at all is still offered - that press reports its own failure.
-        home.onHdmi = { port -> host.openHdmi(port) }
+        home.onHdmi = { port -> guarded("hdmi") { host.openHdmi(port) } }
         home.canSwitchInput = { port -> host.canSwitchInput(port) }
         // The dock's actions are handed to the view, which attaches them where it draws each tile, so a rebuild on a size
         // change re-wires itself instead of leaving the new tiles dead.
-        home.onApp = { tile -> host.openApp(tile) }
-        home.onAllApps = { host.openAllApps() }
+        home.onApp = { tile -> guarded("app") { host.openApp(tile) } }
+        home.onAllApps = { guarded("all-apps") { host.openAllApps() } }
         val model: HomeModel = loaded?.model ?: return
         // The crest comes from the network through the cache, and this asks for it once per card inside the layout being
         // built, on the main thread. A throw there used to be a throw out of bind: the home's whole frame, on the thread
@@ -116,7 +128,7 @@ class HomeHost(
             // A held place names no match, so pressing it opens the favourite-team picker instead: the column is then a
             // way to add the club whose place it holds, not a tile that takes the focus ring and does nothing. A dead
             // control on the home is worse than an empty column, because an empty column is honest.
-            v.setOnClickListener { if (key == null) host.openFavourites() else host.openMatch(key) }
+            v.setOnClickListener { guarded("card") { if (key == null) host.openFavourites() else host.openMatch(key) } }
         }
         // The bottom row carries apps only now: everything that is not an app lives in the side menu.
         // The three-lines chip is the only way the menu opens.
