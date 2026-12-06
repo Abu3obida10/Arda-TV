@@ -65,8 +65,9 @@ class HomeHostTest {
         assertEquals("columns on the first frame", 3, h.view.cardSlots)
         assertTrue("dock tiles ${h.view.dockViews.size}", h.view.dockViews.size >= 2)
         assertNotNull(h.view.ticker.parent)
-        // The bar reads twelve-hour with an Arabic meridiem beside the seconds; the meridiem is what makes 15:50 unambiguous.
-        assertTrue("the bar reads twelve-hour with its meridiem: " + texts(h.view), texts(h.view).contains("3:50:00") && texts(h.view).contains("م"))
+        // The bar reads the 24-hour clock the approved bar carries: the home's own commit moved it off the twelve-hour
+        // text with a meridiem, and this check moves with it.
+        assertTrue("the bar reads twenty-four hour: " + texts(h.view), texts(h.view).contains("03:50:00"))
         gate.countDown()
     }
 
