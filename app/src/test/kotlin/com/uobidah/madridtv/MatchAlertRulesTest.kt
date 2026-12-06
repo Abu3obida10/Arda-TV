@@ -128,7 +128,7 @@ class MatchAlertRulesTest {
             listOf(card()), watching = false, nowMs = now
         )
         assertEquals(
-            listOf("بطاقة صفراء", "بطاقة حمراء", "بداية الشوط الثاني", "المباراة بعد ربع ساعة"),
+            listOf("بطاقة صفراء", "بطاقة حمراء", "بداية الشوط الثاني", "المباراة بعد ربع ساعة").sorted(),
             titles().sorted()
         )
     }

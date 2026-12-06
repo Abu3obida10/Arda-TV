@@ -146,6 +146,10 @@ class MatchAlerts(
         if (a.kind != "full_time" && (finished || log.fired(ended))) return true
         // The result has already been said, by the file or by the card: never say it a second time.
         if (a.kind == "full_time" && log.fired(ended)) return true
+        // The quarter hour has already been said from the kickoff, which is where half his matches get it from.
+        if (a.kind == "pre_15" || a.kind == "prematch" || a.kind == "prematch_15") {
+            if (log.fired(PRE_KEY + a.matchKey)) return true
+        }
         val kickoff = card.kickoffUtcMs.takeIf { it > 0L } ?: a.kickoffUtcMs ?: 0L
         if (kickoff > 0L && nowMs - kickoff > MATCH_LIFETIME_MS) return true
         // A moment the collector first saw long ago is not news any more. A lineup is stamped with the file's own build
