@@ -12,10 +12,10 @@ import com.uobidah.madridtv.designkit.dp
  * turns its headlines. The pill names what is actually showing, so a hadith is never labelled an ayah.
  *
  * The words are drawn at [VERSE_SP], and the band is sized for the lines they really take at the band's width, not for
- * a one-or-two branch. A verse longer than the band's budget allows at that size is drawn a unit smaller at a time
- * until it fits, down to [MIN_SP]: the words are never cut and the band never grows into the card row below it. A
- * verse that fits one line keeps the band at [ONE_LINE], so a short verse moves nothing. It is a readout, not a
- * control: no focus.
+ * a one-or-two branch. A verse that would take more lines than the band draws, or more height than its budget, is drawn
+ * a unit smaller at a time until it fits, down to [MIN_SP]: the words are never cut and the band never grows into the
+ * card row below it. A verse that fits one line keeps the band at [ONE_LINE], so a short verse moves nothing. It is a
+ * readout, not a control: no focus.
  */
 internal class VerseBandView(context: Context) : FrameLayout(context) {
     private val pill = HV.text(context, "", 11f, 0, bold = true)
@@ -62,9 +62,11 @@ internal class VerseBandView(context: Context) : FrameLayout(context) {
     private fun textWidth(wDp: Float): Float = wDp - 8f - PILL_W - 12f - 16f + SLACK
 
     /**
-     * The words at [textW]: the largest size from [VERSE_SP] down to [MIN_SP] whose band still fits [MAX_BAND], with the
-     * lines and the height they take there. The view it returns is the one it measured, so what is drawn is what was
-     * reserved. The count is never cut: the band is sized for the lines the words take at the size they are drawn at.
+     * The words at [textW]: the largest size from [VERSE_SP] down to [MIN_SP] that both fits [MAX_BAND] and stays inside
+     * [MAX_LINES], with the lines and the height they take there. The view it returns is the one it measured, so what is
+     * drawn is what was reserved. Both conditions matter: the budget keeps the band off the card row, and the line count
+     * keeps the words off the draw's own cap, which cuts a fifth line without an ellipsis. A verse long enough to need
+     * more lines than the cap at the smallest readable size keeps shrinking rather than losing its end.
      */
     internal fun fitFor(text: String, textW: Float): Fit {
         val c = context
@@ -74,7 +76,7 @@ internal class VerseBandView(context: Context) : FrameLayout(context) {
             val tv = HV.text(c, text, sp, 0, false, Gravity.CENTER, lines = MAX_LINES, floorSp = sp)
             val px = HV.heightAt(tv, c.dp(textW))
             val h = px / d
-            if (h + PAD * 2f <= MAX_BAND || sp <= MIN_SP) return Fit(sp, tv.lineCount, px, h, tv)
+            if ((tv.lineCount <= MAX_LINES && h + PAD * 2f <= MAX_BAND) || sp <= MIN_SP) return Fit(sp, tv.lineCount, px, h, tv)
             sp -= 1f
         }
     }
@@ -145,8 +147,12 @@ internal class VerseBandView(context: Context) : FrameLayout(context) {
 
     companion object {
         const val VERSE_SP = 14f
-        /** The smallest the words may shrink to when the lines they need at the design size would not fit the band. */
-        const val MIN_SP = 12f
+        /**
+         * The smallest the words may shrink to. At 9 units a four-line verse still fits [MAX_BAND] with the lines spaced
+         * as [com.uobidah.madridtv.designkit.Type.LINE] spaces them, so [MAX_LINES] and the budget are reachable together
+         * without cutting the words; a verse that needs a fifth line at this size is longer than the band can read.
+         */
+        const val MIN_SP = 9f
         const val ONE_LINE = 46f
         /** The most lines the band will ever draw: past this the words would cover the news, so the count is capped here. */
         const val MAX_LINES = 4
