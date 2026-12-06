@@ -50,7 +50,29 @@ class PhoneLayoutTest {
     @Test fun detail() = render("14-phone-detail") { HomeScreen(apps = demoApps, allMatches = real, initialScreen = "كل المباريات", initialDetail = real.firstOrNull { it.scorersHome.size + it.scorersAway.size >= 3 && it.status == "finished" } ?: upcoming().first()) }
     @Test fun iptv() = render("15-phone-iptv") { HomeScreen(apps = demoApps, allMatches = real, initialScreen = "IPTV") }
     @Test fun empty() = render("16-phone-empty-hisn") { HomeScreen(apps = demoApps, initialScreen = "حصن المسلم") }
-    @Test fun homeWithFeed() = render("17-phone-home-feed") { HomeScreen(apps = demoApps, feedMatches = upcoming().take(3), allMatches = real) }
+    @Test fun homeWithFeed() = render("17-phone-home-feed") {
+        val slots = com.uobidah.madridlauncher.data.followedSlots(real, java.time.Instant.now())
+        println("SLOTS " + slots.joinToString { "${it.clubId}:${it.match?.home?.name}-${it.match?.away?.name}:${it.match?.status}" })
+        HomeScreen(apps = demoApps, slots = slots, allMatches = real)
+    }
+    @Test fun homeEmptyClub() = render("18-phone-home-empty-club") {
+        val noReal = real.filter { it.home.fotmobId != 8633 && it.away.fotmobId != 8633 }
+        val slots = com.uobidah.madridlauncher.data.followedSlots(noReal, java.time.Instant.now())
+        HomeScreen(apps = demoApps, slots = slots, allMatches = noReal)
+    }
+    @Test fun slotsAreThePinnedClubs() {
+        val slots = com.uobidah.madridlauncher.data.followedSlots(real, java.time.Instant.now())
+        org.junit.Assert.assertEquals(listOf(101745, 10260, 8633), slots.map { it.clubId })
+        slots.forEach { sl ->
+            val m = sl.match!!
+            org.junit.Assert.assertTrue(m.home.fotmobId == sl.clubId || m.away.fotmobId == sl.clubId)
+        }
+        org.junit.Assert.assertEquals(3, slots.map { it.match!!.key }.distinct().size)
+        val noReal = real.filter { it.home.fotmobId != 8633 && it.away.fotmobId != 8633 }
+        val s2 = com.uobidah.madridlauncher.data.followedSlots(noReal, java.time.Instant.now())
+        org.junit.Assert.assertEquals(3, s2.size)
+        org.junit.Assert.assertNull(s2[2].match)
+    }
 
     private fun render(name: String, content: @Composable () -> Unit) {
         compose.setContent {

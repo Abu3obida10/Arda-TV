@@ -71,6 +71,9 @@ class MatchRepository(private val appContext: Context) {
 
     private val _matches = MutableStateFlow<List<MatchInfo>>(emptyList())
     val matches: StateFlow<List<MatchInfo>> = _matches
+    /** Exactly one slot per followed club, in order. Null until the first feed read. */
+    private val _slots = MutableStateFlow<List<FollowedSlot>?>(null)
+    val slots: StateFlow<List<FollowedSlot>?> = _slots
     private val _all = MutableStateFlow<List<MatchInfo>>(emptyList())
     /** Every fixture in the feed, for the full-schedule and channel screens. */
     val all: StateFlow<List<MatchInfo>> = _all
@@ -124,7 +127,8 @@ class MatchRepository(private val appContext: Context) {
             val list = runCatching { MatchJson.matchList(centerRaw) }.getOrDefault(emptyList())
             info = pickMatch(list, Instant.now())
             _all.value = list
-            _matches.value = clubMatches(list, Instant.now()).ifEmpty { dayMatches(list, Instant.now()) }
+            _matches.value = clubMatches(list, Instant.now()).mapNotNull { it.match }
+            _slots.value = clubMatches(list, Instant.now())
             lastCenterAt = 0L
         }
         if (ticksRaw != null && info != null) {
@@ -145,7 +149,8 @@ class MatchRepository(private val appContext: Context) {
         val picked = pickMatch(list, Instant.now())
         if (picked != null) info = picked
         _all.value = list
-        _matches.value = dayMatches(list, Instant.now())
+        _matches.value = clubMatches(list, Instant.now()).mapNotNull { it.match }
+        _slots.value = clubMatches(list, Instant.now())
         lastCenterAt = System.currentTimeMillis()
         return res.error == null
     }
@@ -198,18 +203,8 @@ class MatchRepository(private val appContext: Context) {
      * first, then its next kickoff, then its most recent finished match. Two
      * followed clubs meeting each other share a single card.
      */
-    private fun clubMatches(list: List<MatchInfo>, now: Instant): List<MatchInfo> {
-        val out = ArrayList<MatchInfo>(FOLLOWED_CLUBS.size)
-        for (club in FOLLOWED_CLUBS) {
-            if (out.any { it.home.fotmobId == club || it.away.fotmobId == club }) continue
-            val mine = list.filter { it.home.fotmobId == club || it.away.fotmobId == club }
-            val pick = mine.firstOrNull { it.status == "live" }
-                ?: mine.filter { it.kickoff.isAfter(now) }.minByOrNull { it.kickoff }
-                ?: mine.filter { it.status == "finished" }.maxByOrNull { it.kickoff }
-            if (pick != null) out.add(pick)
-        }
-        return out
-    }
+    private fun clubMatches(list: List<MatchInfo>, now: Instant): List<FollowedSlot> =
+        followedSlots(list, now)
 
     private fun dayMatches(list: List<MatchInfo>, now: Instant): List<MatchInfo> {
         val today = now.atZone(CairoZone).toLocalDate()
@@ -227,3 +222,27 @@ class MatchRepository(private val appContext: Context) {
         return madrid.filter { it.kickoff.isAfter(now) }.minByOrNull { it.kickoff }
     }
 }
+
+data class FollowedSlot(val clubId: Int, val clubName: String, val match: MatchInfo?)
+
+private val FOLLOWED = listOf(
+    101745 to "الأهلي",
+    10260 to "مانشستر يونايتد",
+    8633 to "ريال مدريد",
+)
+
+/**
+ * Three slots, always the same three clubs in the same order. Per club: a live
+ * match, else one that finished in the last 4 hours, else its next kickoff,
+ * else its latest result. A club with nothing in the feed gets an empty slot.
+ * No slot is ever filled with another club's match.
+ */
+fun followedSlots(list: List<MatchInfo>, now: Instant): List<FollowedSlot> =
+    FOLLOWED.map { (id, name) ->
+        val mine = list.filter { it.home.fotmobId == id || it.away.fotmobId == id }
+        val pick = mine.firstOrNull { it.status == "live" }
+            ?: mine.filter { it.status == "finished" && it.kickoff.isAfter(now.minusSeconds(4 * 3600)) }.maxByOrNull { it.kickoff }
+            ?: mine.filter { it.kickoff.isAfter(now) }.minByOrNull { it.kickoff }
+            ?: mine.filter { it.status == "finished" }.maxByOrNull { it.kickoff }
+        FollowedSlot(id, name, pick)
+    }

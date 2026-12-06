@@ -113,6 +113,7 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
     }
     val matches by repo.matches.collectAsState()
     val allMatches by repo.all.collectAsState()
+    val slots by repo.slots.collectAsState()
     val health by repo.health.collectAsState()
 
     DisposableEffect(Unit) {
@@ -127,6 +128,7 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
         island = island,
         feedMatches = matches,
         allMatches = allMatches,
+        slots = slots,
         connectionLabel = when {
             health.lastSuccessAt == null -> "لم تُربط الشبكة"
             health.consecutiveFailures > 0 -> "الشبكة متقطعة"
@@ -137,6 +139,19 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
         news = news,
     )
 }
+
+/** A followed club with nothing in the feed: its card stays, named, in an explicit empty state. */
+private fun emptyClubCard(club: String) = MatchCardUi(
+    competition = "",
+    stateLabel = "لا توجد مباراة",
+    homeName = club,
+    awayName = "",
+    homeColor = TeamBlue,
+    awayColor = TeamRed,
+    score = "—",
+    broadcaster = "—",
+    commentator = "—",
+)
 
 /** Card shape for one match row, from match_center. */
 private fun MatchInfo.toCardUi(): MatchCardUi {
@@ -186,6 +201,7 @@ fun HomeScreen(
     island: IslandState? = null,
     feedMatches: List<MatchInfo> = emptyList(),
     allMatches: List<MatchInfo> = emptyList(),
+    slots: List<com.uobidah.madridlauncher.data.FollowedSlot>? = null,
     initialScreen: String? = null,
     initialDetail: MatchInfo? = null,
     connectionLabel: String = "لم تُربط الشبكة",
@@ -252,7 +268,11 @@ fun HomeScreen(
     ) {
         val ctx = LocalContext.current
         val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 700
-        val cards = if (feedMatches.isEmpty()) placeholderMatches else feedMatches.map { it.toCardUi() }
+        val cards = when {
+            slots != null -> slots.map { sl -> sl.match?.toCardUi() ?: emptyClubCard(sl.clubName) }
+            feedMatches.isEmpty() -> placeholderMatches
+            else -> feedMatches.map { it.toCardUi() }
+        }
         val onQuick: (QuickActionUi) -> Unit = { action ->
             when (action.label) {
                 "كل التطبيقات", "إضافة" -> overlay = Overlay.APPS
