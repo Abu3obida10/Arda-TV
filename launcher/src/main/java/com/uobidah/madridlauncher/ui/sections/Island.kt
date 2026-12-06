@@ -240,7 +240,7 @@ private fun GoalContent(info: MatchInfo, tick: LiveTick, goal: Goal, px: (Float)
         Column {
             Text("هدف", color = Gold, fontFamily = Tajawal, fontWeight = FontWeight.Bold, fontSize = px(24f).value.sp)
             Text(
-                goal.player ?: "—",
+                goal.player?.let { com.uobidah.madridlauncher.data.PlayerNames.ar(it) } ?: "—",
                 color = TextPrimary,
                 fontFamily = Tajawal,
                 fontWeight = FontWeight.Bold,

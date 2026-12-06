@@ -13,8 +13,11 @@ data class WeatherNow(
     val tempC: Int,
     val humidity: Int,
     val windKmh: Int,
-    /** (Arabic weekday label, daily max °C) */
-    val days: List<Pair<String, Int>>,
+    /** Sunrise and sunset as HH:mm, Cairo time. */
+    val sunrise: String,
+    val sunset: String,
+    /** (Arabic weekday label, daily min °C, daily max °C) */
+    val days: List<Triple<String, Int, Int>>,
 )
 
 /**
@@ -30,7 +33,8 @@ object WeatherRepository {
         "https://api.open-meteo.com/v1/forecast" +
             "?latitude=$LAT&longitude=$LON" +
             "&current=temperature_2m,relative_humidity_2m,wind_speed_10m" +
-            "&daily=temperature_2m_max&forecast_days=5&timezone=Africa%2FCairo"
+            "&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset" +
+            "&forecast_days=5&timezone=Africa%2FCairo"
 
     // java.time DayOfWeek: Monday = 1 .. Sunday = 7
     private val weekdays = arrayOf(
@@ -56,20 +60,34 @@ object WeatherRepository {
         null
     }
 
+    /** Open-Meteo returns 2026-12-06T06:25; the panel shows 06:25. */
+    private fun hhmm(iso: String): String =
+        if (iso.length >= 16 && iso[10] == 'T') iso.substring(11, 16) else "—"
+
     private fun parse(text: String): WeatherNow {
         val root = JSONObject(text)
         val cur = root.getJSONObject("current")
         val daily = root.getJSONObject("daily")
         val dates = daily.getJSONArray("time")
         val maxima = daily.getJSONArray("temperature_2m_max")
-        val days = (0 until minOf(dates.length(), maxima.length())).map { i ->
+        val minima = daily.getJSONArray("temperature_2m_min")
+        val rises = daily.getJSONArray("sunrise")
+        val sets = daily.getJSONArray("sunset")
+        val n = minOf(dates.length(), maxima.length(), minima.length())
+        val days = (0 until n).map { i ->
             val date = LocalDate.parse(dates.getString(i), DateTimeFormatter.ISO_LOCAL_DATE)
-            weekdays[date.dayOfWeek.value - 1] to Math.round(maxima.getDouble(i)).toInt()
+            Triple(
+                weekdays[date.dayOfWeek.value - 1],
+                Math.round(minima.getDouble(i)).toInt(),
+                Math.round(maxima.getDouble(i)).toInt(),
+            )
         }
         return WeatherNow(
             tempC = Math.round(cur.getDouble("temperature_2m")).toInt(),
             humidity = cur.getInt("relative_humidity_2m"),
             windKmh = Math.round(cur.getDouble("wind_speed_10m")).toInt(),
+            sunrise = hhmm(rises.optString(0)),
+            sunset = hhmm(sets.optString(0)),
             days = days,
         )
     }

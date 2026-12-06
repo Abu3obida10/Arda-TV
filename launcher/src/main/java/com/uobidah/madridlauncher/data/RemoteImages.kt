@@ -24,7 +24,12 @@ object RemoteImages {
         AppContextHolder.cacheDir = File(context.cacheDir, "images").apply { mkdirs() }
     }
 
+    /** Tests only: serve a bitmap for a URL without the network. */
+    @Volatile
+    var override: ((String) -> Bitmap?)? = null
+
     suspend fun load(url: String): Bitmap? = withContext(Dispatchers.IO) {
+        override?.invoke(url)?.let { return@withContext it }
         memory.get(url)?.let { return@withContext it }
         val file = File(disk, url.hashCode().toUInt().toString(16) + ".img")
         val cached = if (file.isFile) BitmapFactory.decodeFile(file.absolutePath) else null

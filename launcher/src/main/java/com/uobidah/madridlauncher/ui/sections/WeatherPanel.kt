@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -29,12 +30,36 @@ import com.uobidah.madridlauncher.ui.theme.TextSecondary
 
 data class WeatherDayUi(val label: String, val temp: String)
 
+/**
+ * The cloud is drawn as a vector path, not taken from the icon font: the
+ * bundled Symbols subset has no cloud codepoint and a guessed one renders as
+ * an empty box.
+ */
+private val CloudGlyph: androidx.compose.ui.graphics.vector.ImageVector by lazy {
+    androidx.compose.ui.graphics.vector.ImageVector.Builder(
+        name = "cloud",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).addPath(
+        pathData = androidx.compose.ui.graphics.vector.addPathNodes(
+            "M19.35,10.04A7.49,7.49 0 0,0 12,4C9.11,4 6.6,5.64 5.35,8.04" +
+                "A5.994,5.994 0 0,0 0,14c0,3.31 2.69,6 6,6h13c2.76,0 5,-2.24 5,-5" +
+                "0,-2.64 -2.05,-4.78 -4.65,-4.96z",
+        ),
+        fill = androidx.compose.ui.graphics.SolidColor(androidx.compose.ui.graphics.Color(0xFFCBD0D6)),
+    ).build()
+}
+
 @Composable
 fun WeatherPanel(
     city: String,
     temperature: String,
     humidity: String,
     wind: String,
+    sunrise: String,
+    sunset: String,
     days: List<WeatherDayUi>,
     modifier: Modifier = Modifier,
 ) {
@@ -49,13 +74,25 @@ fun WeatherPanel(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(city, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text("الطقس - $city", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     Text(
                         "الرطوبة $humidity · رياح $wind",
                         color = TextSecondary,
                         fontSize = 14.sp,
                     )
+                    Text(
+                        "الشروق $sunrise · الغروب $sunset",
+                        color = TextSecondary,
+                        fontSize = 14.sp,
+                    )
                 }
+                androidx.compose.material3.Icon(
+                    imageVector = CloudGlyph,
+                    contentDescription = null,
+                    tint = androidx.compose.ui.graphics.Color(0xFFCBD0D6),
+                    modifier = Modifier.size(26.dp),
+                )
+                Spacer(Modifier.width(8.dp))
                 Text(temperature, color = Gold, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
             }
             Row(

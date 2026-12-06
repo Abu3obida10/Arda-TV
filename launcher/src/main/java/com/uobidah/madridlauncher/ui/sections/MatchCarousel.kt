@@ -88,7 +88,7 @@ fun MatchCarousel(
     if (compact) {
         BoxWithConstraints(modifier.fillMaxWidth()) {
             val cardWidth = maxWidth
-            val cardHeight = (cardWidth * 0.781f).coerceIn(250.dp, 470.dp)
+            val cardHeight = (cardWidth * 0.77f).coerceIn(250.dp, 470.dp)
             Column(
                 Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -107,12 +107,11 @@ fun MatchCarousel(
         // leaving one wide empty band under the row, the card grows to fill the
         // slot less a 40px gap at each edge, and the gap then matches the space
         // the approved render leaves between the card and the row below it.
-        val design = perCard * 0.781f
-        val cardHeight = if (maxHeight.value.isFinite() && maxHeight > design) {
-            (maxHeight - 80.dp).coerceIn(design, 620.dp)
-        } else {
-            design
-        }
+        // The approved render's card is 600 x 462 at 1920: the row is not
+        // stretched to the slot, the card keeps that shape and the leftover
+        // space stays empty above and below it.
+        val design = perCard * 0.77f
+        val cardHeight = design
         CarouselBody(matches, perCard, cardHeight, modifier, onOpen)
     }
 }
@@ -163,7 +162,9 @@ fun MatchCard(match: MatchCardUi, modifier: Modifier = Modifier, onClick: (() ->
     FocusableBox(
         modifier = modifier,
         shape = shape,
-        brush = Brush.verticalGradient(listOf(NavyCardAlt, NavyDeep)),
+        // Measured off the approved render: the card is darker than the page,
+        // (4,7,14) against the screen's (8,12,23).
+        background = Color(0xFF04070E),
         borderColor = NavyBorder,
         focusBorderColor = Gold,
         focusedScale = 1.02f,
@@ -179,52 +180,49 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
         Column(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 18.dp, vertical = 14.dp)) {
             Text(
                 match.competition,
-                color = Gold,
+                color = Color(0xFFCBD0D6),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.End,
             )
+            // The approved render puts the state at the top of the card, above
+            // the crests, centred.
+            Text(
+                match.stateLabel,
+                color = if (match.isLive) LiveRedCard else TextPrimary,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+            )
             Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            // The approved render stacks them: the two teams with their crests
+            // and scorers, then the score on its own line, centred under them.
+            Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.Bottom) {
                 TeamColumn(match.homeName, match.homeCrest, match.homeScorers, Modifier.weight(1f))
-                Column(Modifier.padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    // State sits directly above the score, centred on it.
-                    Text(
-                        match.stateLabel,
-                        color = if (match.isLive) LiveRedCard else TextPrimary,
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        text = match.score,
-                        color = TextPrimary,
-                        fontSize = 54.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center,
-                        style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr),
-                    )
-                }
+                Spacer(Modifier.weight(0.9f))
                 TeamColumn(match.awayName, match.awayCrest, match.awayScorers, Modifier.weight(1f))
             }
+            Text(
+                text = match.score,
+                color = TextPrimary,
+                fontSize = 96.sp,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+                style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            )
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Gold.copy(alpha = 0.25f)))
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(match.commentator, color = TextPrimary, fontSize = 14.sp)
+            // The approved render puts the channel on the right and the
+            // commentator, with his label, on the left.
+            Text(match.broadcaster, color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
-            // Channel sits in its own pill, as the approved render draws it.
-            Box(
-                Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .border(1.dp, Gold, RoundedCornerShape(8.dp))
-                    .padding(horizontal = 10.dp, vertical = 3.dp),
-            ) {
-                Text(match.broadcaster, color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            }
+            Text("المعلق: ${match.commentator}", color = TextPrimary, fontSize = 14.sp)
         }
     }
 }

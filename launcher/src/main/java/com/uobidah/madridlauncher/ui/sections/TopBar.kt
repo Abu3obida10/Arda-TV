@@ -64,7 +64,7 @@ fun TopBar(
             modifier = Modifier.align(Alignment.CenterStart),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            CircleIconButton(Sym.Star)
+            CircleIconButton(Sym.NightsStay)
             Spacer(Modifier.width(10.dp))
             CircleIconButton(Sym.Menu, onClick = onMenuClick)
         }
@@ -90,10 +90,10 @@ fun TopBar(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Chip("HDMI 1") { onChip("HDMI 1") }
-                Chip("HDMI 2") { onChip("HDMI 2") }
-                Chip("بحث") { onChip("بحث") }
-                Chip("إعدادات") { onChip("إعدادات") }
+                Chip("HDMI 1", Sym.Hdmi) { onChip("HDMI 1") }
+                Chip("HDMI 2", Sym.Hdmi) { onChip("HDMI 2") }
+                Chip("بحث", Sym.Search) { onChip("بحث") }
+                Chip("الإعدادات", Sym.Settings) { onChip("الإعدادات") }
             }
         }
     }
@@ -118,7 +118,7 @@ private fun CircleIconButton(glyph: String, onClick: () -> Unit = {}) {
 }
 
 @Composable
-private fun Chip(label: String, onClick: () -> Unit = {}) {
+private fun Chip(label: String, glyph: String? = null, onClick: () -> Unit = {}) {
     var focused by remember { mutableStateOf(false) }
     Box(
         modifier = Modifier
@@ -131,6 +131,10 @@ private fun Chip(label: String, onClick: () -> Unit = {}) {
             .clickable { onClick() },
         contentAlignment = Alignment.Center,
     ) {
+        if (glyph != null) {
+            SymIcon(glyph, color = TextSecondary, size = 16.sp)
+            Spacer(Modifier.width(6.dp))
+        }
         Text(
             text = label,
             color = TextPrimary,

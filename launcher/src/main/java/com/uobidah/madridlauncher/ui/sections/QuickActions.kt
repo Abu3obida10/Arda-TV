@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -23,8 +24,10 @@ import com.uobidah.madridlauncher.ui.components.FocusableBox
 import com.uobidah.madridlauncher.ui.components.Sym
 import com.uobidah.madridlauncher.ui.components.SymIcon
 import com.uobidah.madridlauncher.ui.theme.Gold
+import com.uobidah.madridlauncher.ui.theme.NavyCard
 import com.uobidah.madridlauncher.ui.theme.NavyCardAlt
 import com.uobidah.madridlauncher.ui.theme.TextPrimary
+import com.uobidah.madridlauncher.ui.theme.TextSecondary
 
 data class QuickActionUi(
     val label: String,
@@ -56,19 +59,31 @@ fun QuickActions(
     actions.chunked(columns.coerceAtLeast(1)).forEach { rowActions ->
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         rowActions.forEach { action ->
-            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            // The approved render's cell is 190x132: a 66px coloured square with
+            // a white glyph, and the label inside the cell under it.
+            Column(Modifier.weight(1f)) {
                 FocusableBox(
-                    modifier = Modifier.fillMaxWidth().height(96.dp),
-                    shape = RoundedCornerShape(22.dp),
+                    modifier = Modifier.fillMaxWidth().height(132.dp),
+                    shape = RoundedCornerShape(18.dp),
                     background = NavyCardAlt,
                     onClick = { onAction(action) },
                 ) {
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        SymIcon(action.glyph, color = action.tint, size = 34.sp)
+                    Column(
+                        Modifier.fillMaxSize(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
+                        Box(
+                            Modifier.size(66.dp).clip(RoundedCornerShape(16.dp))
+                                .background(if (action.tint == TextSecondary) NavyCard else action.tint),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            SymIcon(action.glyph, color = Color.White, size = 32.sp)
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Text(action.label, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                     }
                 }
-                Spacer(Modifier.height(6.dp))
-                Text(action.label, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
         }
         repeat(columns.coerceAtLeast(1) - rowActions.size) { Spacer(Modifier.weight(1f)) }

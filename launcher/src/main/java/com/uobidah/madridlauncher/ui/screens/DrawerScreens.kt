@@ -211,7 +211,7 @@ private fun ScoreRow(m: MatchInfo, size: androidx.compose.ui.unit.TextUnit) {
 
 private fun stateText(m: MatchInfo): String = when (m.status) {
     "live" -> "مباشر" + (m.minute?.let { " · $it\u2032" } ?: "")
-    "finished" -> "انتهت"
+    "finished" -> "النهاية"
     else -> "لم تبدأ"
 }
 
@@ -254,7 +254,8 @@ private fun Team(name: String, crest: String?, scorers: List<Scorer>, modifier: 
         Spacer(Modifier.height(10.dp))
         scorers.forEach {
             val tag = if (it.penalty) " (ض)" else if (it.ownGoal) " (ع)" else ""
-            Text("${it.name}${it.minute?.let { m -> " $m'" } ?: ""}$tag", color = TextSecondary, fontSize = 22.sp, textAlign = TextAlign.Center)
+            val who = com.uobidah.madridlauncher.data.PlayerNames.ar(it.name)
+            Text("$who${it.minute?.let { m -> " $m'" } ?: ""}$tag", color = TextSecondary, fontSize = 22.sp, textAlign = TextAlign.Center)
         }
     }
 }

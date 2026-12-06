@@ -79,22 +79,21 @@ private fun PrayerCell(prayer: PrayerUi, modifier: Modifier = Modifier) {
             .fillMaxHeight()
             .padding(horizontal = 3.dp)
             .clip(shape)
-            .background(if (prayer.highlighted) NavyCardAlt else Color.Transparent)
-            .then(
-                if (prayer.highlighted) Modifier.border(1.dp, Gold, shape) else Modifier,
-            ),
+            // The approved render fills the next prayer in solid gold, with dark
+            // text on it, instead of an outline.
+            .background(if (prayer.highlighted) Gold else Color.Transparent),
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = prayer.name,
-                color = if (prayer.highlighted) Gold else TextSecondary,
+                color = if (prayer.highlighted) NavyDeep else TextSecondary,
                 fontSize = 12.sp,
                 fontWeight = if (prayer.highlighted) FontWeight.Bold else FontWeight.Normal,
             )
             Text(
                 text = prayer.time,
-                color = TextPrimary,
+                color = if (prayer.highlighted) NavyDeep else TextPrimary,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
             )

@@ -105,6 +105,8 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
         }
     }
 
+    LaunchedEffect(Unit) { com.uobidah.madridlauncher.data.PlayerNames.loadOnce() }
+
     LaunchedEffect(Unit) {
         while (true) {
             weather = WeatherRepository.fetch() ?: weather
@@ -165,7 +167,7 @@ private fun MatchInfo.toCardUi(): MatchCardUi {
     val started = isLive || isFinished
     val label = when {
         isLive -> minute?.let { "مباشر · $it\u2032" } ?: "مباشر"
-        isFinished -> "انتهت"
+        isFinished -> "النهاية"
         else -> "لم تبدأ"
     }
     return MatchCardUi(
@@ -181,8 +183,16 @@ private fun MatchInfo.toCardUi(): MatchCardUi {
         } else {
             MatchJson.kickoffLabel(this)
         },
-        homeScorers = scorersHome.map { s -> s.minute?.let { "${s.name} $it′" } ?: s.name },
-        awayScorers = scorersAway.map { s -> s.minute?.let { "${s.name} $it′" } ?: s.name },
+        // One spelling everywhere: the Arabic name when player_names_ar has one,
+        // the feed's own otherwise.
+        homeScorers = scorersHome.map { s ->
+            val n = com.uobidah.madridlauncher.data.PlayerNames.ar(s.name)
+            s.minute?.let { "$n $it′" } ?: n
+        },
+        awayScorers = scorersAway.map { s ->
+            val n = com.uobidah.madridlauncher.data.PlayerNames.ar(s.name)
+            s.minute?.let { "$n $it′" } ?: n
+        },
         broadcaster = channel ?: "—",
         commentator = commentator ?: "—",
         isLive = isLive,
@@ -320,7 +330,9 @@ fun HomeScreen(
                 temperature = weather?.let { "${it.tempC}°" } ?: "—°",
                 humidity = weather?.let { "${it.humidity}%" } ?: "—",
                 wind = weather?.let { "${it.windKmh}" } ?: "—",
-                days = weather?.days?.map { WeatherDayUi(it.first, "${it.second}°") } ?: placeholderDays,
+                sunrise = weather?.sunrise ?: "—",
+                sunset = weather?.sunset ?: "—",
+                days = weather?.days?.map { WeatherDayUi(it.first, "${it.second}° / ${it.third}°") } ?: placeholderDays,
                 modifier = m,
             )
         }
@@ -474,15 +486,14 @@ private val placeholderPrayers = listOf(
 )
 
 private val placeholderDays = listOf(
-    WeatherDayUi("الخميس", "—°"),
-    WeatherDayUi("الجمعة", "—°"),
-    WeatherDayUi("السبت", "—°"),
-    WeatherDayUi("الأحد", "—°"),
-    WeatherDayUi("الاثنين", "—°"),
+    WeatherDayUi("الخميس", "— / —"),
+    WeatherDayUi("الجمعة", "— / —"),
+    WeatherDayUi("السبت", "— / —"),
+    WeatherDayUi("الأحد", "— / —"),
+    WeatherDayUi("الاثنين", "— / —"),
 )
 
 private val quickActions = listOf(
-    QuickActionUi("إضافة", Sym.Add, TextSecondary),
     QuickActionUi("كل التطبيقات", Sym.Apps, TextSecondary),
     QuickActionUi("الإعدادات", Sym.Settings, Color(0xFF8FA0C4)),
     QuickActionUi("موسيقى", Sym.Headphones, Color(0xFFE0457B)),
@@ -491,6 +502,8 @@ private val quickActions = listOf(
     QuickActionUi("شاهد", Sym.LiveTv, Color(0xFF12A594)),
     QuickActionUi("نتفليكس", Sym.PlayArrow, Color(0xFFE4403F)),
     QuickActionUi("يوتيوب", Sym.PlayArrow, Color(0xFFE4403F)),
+    // The approved render puts إضافة last, at the far left of the row.
+    QuickActionUi("إضافة", Sym.Add, TextSecondary),
 )
 
 private val drawerItems = listOf(
