@@ -57,12 +57,21 @@ object Text {
         if (summary.sample.isEmpty()) "" else summary.sample.joinToString(" · ")
 
     /** A panel login that checked out. Absent facts are said to be unknown, never filled with a zero. */
+    /** A panel status is a machine word. It is said in Arabic, and a word we do not know is "غير معروف", never raw. */
+    internal fun statusLabel(raw: String?): String? = when (raw?.trim()?.lowercase()) {
+        null, "" -> null
+        "active", "enabled", "1", "true" -> "الحساب يعمل"
+        "expired", "disabled", "0", "false" -> "انتهى الاشتراك"
+        "banned", "suspended", "blocked" -> "الحساب موقوف"
+        "trial" -> "حساب تجريبي"
+        else -> null
+    }
+
     fun accountReady(account: XtreamAccount, nowMs: Long): String {
         val state = when {
             account.expiredAt(nowMs) -> "انتهى الاشتراك"
             account.active -> "الحساب يعمل"
-            account.status != null -> "الحالة: ${account.status}"
-            else -> "الحالة: $UNKNOWN"
+            else -> statusLabel(account.status) ?: "الحالة: $UNKNOWN"
         }
         val expiry = account.expDateMs?.let { "ينتهي: " + dateOf(it) } ?: "تاريخ الانتهاء: $UNKNOWN"
         val conns = account.maxConnections?.let { "الاتصالات: $it" } ?: "الاتصالات: $UNKNOWN"
