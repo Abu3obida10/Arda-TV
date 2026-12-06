@@ -369,15 +369,15 @@ fun HomeScreen(
             val headerTop = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.header.top_y", 4f)
             val headerInset = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.header.header_inset_x", 14f)
             val headerH = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.header.block_bottom_y", 112f) - headerTop
-            val cardH = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.cards.height", 435f)
+            val cardH = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.cards.height", 410f)
             val rowTopGap = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.weather_prayer_row.top_y", 558f) - (headerTop + headerH + cardH)
             val rowH = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.weather_prayer_row.height", 183f)
             val weatherW = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.weather_prayer_row.weather_width", 758f)
             val prayerW = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.weather_prayer_row.prayer_width", 1058f)
             val rowGap = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.weather_prayer_row.gap", 18f)
             val appsTopGap = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.app_row.top_gap", 7f)
-            val tickerTopGap = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.ticker.top_gap", 42f)
-            val tickerH = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.ticker.height", 110f)
+            val tickerTopGap = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.ticker.top_gap", 34f)
+            val tickerH = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.ticker.height", 134f)
             Column(
                 Modifier.fillMaxSize()
                     .padding(start = pageMargin, end = pageMargin, top = headerTop),
