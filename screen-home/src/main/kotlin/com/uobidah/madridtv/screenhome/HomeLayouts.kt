@@ -338,7 +338,10 @@ class HeroHomeView(context: Context) : AltHomeView(context) {
                     val cand = line(sc.take(n), if (n < sc.size) "  +" + (sc.size - n) else "")
                     if (HV.widthOf(txt(cand, 11f, s.inkSoft), context.dp(avail)) / d <= avail) { label = cand; break }
                 }
-                label?.let { HV.put(b, txt(it, 11f, s.inkSoft, g = Gravity.RIGHT or Gravity.CENTER_VERTICAL), 12f, band, avail, 24f) }
+                // A scorer line that no full form fits is still a line: the count alone is drawn rather than dropped, and
+                // the box is the height the type asks for, so a form that wraps keeps its second line.
+                val v = txt(label ?: ("+" + sc.size), 11f, s.inkSoft, g = Gravity.RIGHT or Gravity.CENTER_VERTICAL)
+                HV.put(b, v, 12f, band, avail, maxOf(24f, HV.heightAt(v, context.dp(avail)) / d))
             }
         }
         val cw = w - 2 * 120f
