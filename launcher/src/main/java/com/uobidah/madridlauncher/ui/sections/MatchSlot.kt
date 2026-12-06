@@ -32,9 +32,10 @@ fun MatchSlot(
     matches: List<MatchCardUi>,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    onOpen: ((MatchCardUi) -> Unit)? = null,
 ) {
     when (mode) {
-        LauncherMode.REPLACEMENT_HOME -> MatchCarousel(matches, modifier, compact)
+        LauncherMode.REPLACEMENT_HOME -> MatchCarousel(matches, modifier, compact, onOpen)
         LauncherMode.COMPANION_APP -> LegacyHandoffCard(modifier)
     }
 }

@@ -44,7 +44,9 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.uobidah.madridlauncher.ui.components.FocusableBox
 import com.uobidah.madridlauncher.ui.theme.Gold
+import com.uobidah.madridlauncher.ui.theme.NavyBorder
 import com.uobidah.madridlauncher.ui.theme.NavyDeep
 import com.uobidah.madridlauncher.ui.theme.TextPrimary
 import com.uobidah.madridlauncher.ui.theme.TextSecondary
@@ -68,6 +70,8 @@ data class MatchCardUi(
     val isLive: Boolean = false,
     val homeCrest: String? = null,
     val awayCrest: String? = null,
+    /** Feed key, so a tap on the card can open the real match. */
+    val key: String = "",
 )
 
 @Composable
@@ -75,6 +79,7 @@ fun MatchCarousel(
     matches: List<MatchCardUi>,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
+    onOpen: ((MatchCardUi) -> Unit)? = null,
 ) {
     // Card geometry is a fraction of whatever width the screen gives us, capped
     // at the approved design size, so the same composable fills a phone in
@@ -108,7 +113,7 @@ fun MatchCarousel(
         } else {
             design
         }
-        CarouselBody(matches, perCard, cardHeight, modifier)
+        CarouselBody(matches, perCard, cardHeight, modifier, onOpen)
     }
 }
 
@@ -118,6 +123,7 @@ private fun CarouselBody(
     cardWidth: Dp,
     cardHeight: Dp,
     modifier: Modifier = Modifier,
+    onOpen: ((MatchCardUi) -> Unit)? = null,
 ) {
     // Cards keep the approved design size (598 x full height, 27px gaps) and are
     // centred when the feed has fewer than three matches. They never stretch to
@@ -131,7 +137,7 @@ private fun CarouselBody(
                 horizontalArrangement = Arrangement.spacedBy(27.dp, Alignment.CenterHorizontally),
             ) {
                 matches.forEach { match ->
-                    MatchCard(match, Modifier.width(cardWidth).height(cardHeight))
+                    MatchCard(match, Modifier.width(cardWidth).height(cardHeight)) { onOpen?.invoke(match) }
                 }
             }
         }
@@ -141,7 +147,7 @@ private fun CarouselBody(
             horizontalArrangement = Arrangement.spacedBy(27.dp),
         ) {
             itemsIndexed(matches) { _, match ->
-                MatchCard(match, Modifier.width(cardWidth).fillMaxHeight())
+                MatchCard(match, Modifier.width(cardWidth).fillMaxHeight()) { onOpen?.invoke(match) }
             }
         }
     }
@@ -150,14 +156,26 @@ private fun CarouselBody(
 private val LiveRedCard = Color(0xFFE4403F)
 
 @Composable
-fun MatchCard(match: MatchCardUi, modifier: Modifier = Modifier) {
+fun MatchCard(match: MatchCardUi, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
     val shape = RoundedCornerShape(18.dp)
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .background(Brush.verticalGradient(listOf(NavyCardAlt, NavyDeep)))
-            .border(2.dp, Gold, shape),
+    // Rest is a thin neutral frame; gold means the remote is standing on this
+    // card. Nothing else on the home screen is gold, so the focus is unique.
+    FocusableBox(
+        modifier = modifier,
+        shape = shape,
+        brush = Brush.verticalGradient(listOf(NavyCardAlt, NavyDeep)),
+        borderColor = NavyBorder,
+        focusBorderColor = Gold,
+        focusedScale = 1.02f,
+        onClick = onClick,
     ) {
+        MatchCardBody(match, Modifier.fillMaxSize())
+    }
+}
+
+@Composable
+private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
+    Column(modifier) {
         Column(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 18.dp, vertical = 14.dp)) {
             Text(
                 match.competition,

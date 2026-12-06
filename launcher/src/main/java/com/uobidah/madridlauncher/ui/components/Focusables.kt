@@ -20,7 +20,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -39,6 +41,8 @@ fun FocusableBox(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(20.dp),
     background: Color = NavyCard,
+    /** Card surfaces that are a gradient pass one here; it wins over [background]. */
+    brush: Brush? = null,
     borderColor: Color = NavyBorder,
     focusBorderColor: Color = Gold,
     focusedScale: Float = 1.03f,
@@ -57,7 +61,7 @@ fun FocusableBox(
                 scaleY = scale
             }
             .clip(shape)
-            .background(background)
+            .background(brush ?: SolidColor(background))
             .border(
                 width = if (focused) 3.dp else 1.dp,
                 color = if (focused) focusBorderColor else borderColor,

@@ -188,6 +188,7 @@ private fun MatchInfo.toCardUi(): MatchCardUi {
         isLive = isLive,
         homeCrest = home.crestUrl,
         awayCrest = away.crestUrl,
+        key = key,
     )
 }
 
@@ -283,6 +284,13 @@ fun HomeScreen(
             feedMatches.isEmpty() -> placeholderMatches
             else -> feedMatches.map { it.toCardUi() }
         }
+        // A card tap opens the same detail screen the drawer list opens, so the
+        // remote has one destination per match, not two.
+        val openCard: (MatchCardUi) -> Unit = { c ->
+            if (c.key.isNotEmpty()) {
+                allMatches.firstOrNull { it.key == c.key }?.let { m -> screen = "كل المباريات"; detail = m }
+            }
+        }
         val onQuick: (QuickActionUi) -> Unit = { action ->
             when (action.label) {
                 "كل التطبيقات", "إضافة" -> overlay = Overlay.APPS
@@ -330,7 +338,7 @@ fun HomeScreen(
                     compact = true, onMenuClick = { toggleDrawer() }, onChip = onChip,
                 )
                 Spacer(Modifier.height(10.dp))
-                MatchSlot(mode = mode, matches = cards, compact = true, modifier = Modifier.fillMaxWidth())
+                MatchSlot(mode = mode, matches = cards, compact = true, modifier = Modifier.fillMaxWidth(), onOpen = openCard)
                 Spacer(Modifier.height(12.dp))
                 prayerPanel(Modifier.fillMaxWidth().height(132.dp))
                 Spacer(Modifier.height(12.dp))
@@ -349,7 +357,7 @@ fun HomeScreen(
                     verse = verses[verseIndex], onMenuClick = { toggleDrawer() }, onChip = onChip,
                 )
                 Spacer(Modifier.height(10.dp))
-                MatchSlot(mode = mode, matches = cards, modifier = Modifier.fillMaxWidth().weight(1f))
+                MatchSlot(mode = mode, matches = cards, modifier = Modifier.fillMaxWidth().weight(1f), onOpen = openCard)
                 Spacer(Modifier.height(10.dp))
                 Row(Modifier.fillMaxWidth().height(132.dp)) {
                     prayerPanel(Modifier.weight(1.15f).fillMaxHeight())

@@ -2,12 +2,15 @@ package com.uobidah.madridlauncher.ui.screens
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -39,6 +43,7 @@ import com.uobidah.madridlauncher.data.LatinDigitsLocale
 import com.uobidah.madridlauncher.data.MatchInfo
 import com.uobidah.madridlauncher.data.RemoteImages
 import com.uobidah.madridlauncher.data.Scorer
+import com.uobidah.madridlauncher.ui.components.FocusableBox
 import com.uobidah.madridlauncher.ui.theme.BackdropBase
 import com.uobidah.madridlauncher.ui.theme.Gold
 import com.uobidah.madridlauncher.ui.theme.LiveRed
@@ -70,23 +75,40 @@ fun DrawerScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // IPTV carries its own title in the content, in gold, the way the approved
+    // renders do; the shared white header above it would be a second title.
+    val sharedHeader = title != "IPTV" || detail != null
     Column(modifier.background(BackdropBase).padding(horizontal = 48.dp, vertical = 28.dp)) {
-        Row(Modifier.fillMaxWidth().height(72.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                if (detail != null) "تفاصيل المباراة" else title,
-                color = TextPrimary, fontSize = 40.sp, fontWeight = FontWeight.ExtraBold,
-            )
-            Spacer(Modifier.weight(1f))
-            Box(
-                Modifier.clip(RoundedCornerShape(14.dp)).background(NavyCardAlt)
-                    .clickable { onBack() }.padding(horizontal = 28.dp, vertical = 14.dp),
-            ) { Text("رجوع", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+        if (sharedHeader) {
+            Row(Modifier.fillMaxWidth().height(72.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (detail != null) "تفاصيل المباراة" else title,
+                    color = TextPrimary, fontSize = 40.sp, fontWeight = FontWeight.ExtraBold,
+                )
+                Spacer(Modifier.weight(1f))
+                // A remote has to show where it is: this is a focusable button
+                // with the launcher's gold ring, not a bare clickable box.
+                FocusableBox(
+                    modifier = Modifier.height(56.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    background = NavyCardAlt,
+                    onClick = onBack,
+                ) {
+                    Box(
+                        Modifier.fillMaxHeight().padding(horizontal = 28.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Text("رجوع", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+                }
+            }
+            Spacer(Modifier.height(20.dp))
         }
-        Spacer(Modifier.height(20.dp))
         when {
             detail != null -> MatchDetail(detail)
             title == "كل المباريات" -> AllMatches(matches, onOpenMatch)
-            title == "IPTV" -> Channels(matches)
+            title == "IPTV" -> com.uobidah.madridlauncher.iptv.IptvScreen(
+                onBack = onBack,
+                modifier = Modifier.fillMaxSize(),
+            )
             else -> EmptyState(title)
         }
     }
@@ -118,8 +140,12 @@ private fun AllMatches(matches: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
 
 @Composable
 private fun MatchRow(m: MatchInfo, onClick: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
     Row(
         Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(14.dp)).background(NavyCard)
+            .then(if (focused) Modifier.border(2.dp, Gold, RoundedCornerShape(14.dp)) else Modifier)
+            .onFocusChanged { focused = it.isFocused }
+            .focusable()
             .clickable { onClick() }.padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -233,6 +259,11 @@ private fun Team(name: String, crest: String?, scorers: List<Scorer>, modifier: 
     }
 }
 
+/**
+ * Superseded by com.uobidah.madridlauncher.iptv.IptvScreen: a channel list read
+ * from the match feed is not IPTV. Kept out of the tree's way rather than
+ * deleted, so the launcher lane can drop it in its own commit.
+ */
 @Composable
 private fun Channels(matches: List<MatchInfo>) {
     val now = Instant.now()

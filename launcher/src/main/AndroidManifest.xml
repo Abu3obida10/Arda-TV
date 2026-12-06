@@ -53,5 +53,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- IPTV playback. A separate activity so the stream fills the whole
+             window instead of sitting inside the letterboxed 1920x1080 design
+             surface, and so back leaves the stream without touching the launcher. -->
+        <activity
+            android:name=".iptv.IptvPlayerActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:screenOrientation="sensorLandscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
+            android:theme="@style/Theme.MadridLauncher" />
+
     </application>
 </manifest>
