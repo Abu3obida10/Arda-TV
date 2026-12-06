@@ -33,12 +33,18 @@ object StartupGuard {
     @Volatile var firstDraw = false
     @Volatile var firstBind = false
 
+    /**
+     * Records one startup step. Called from the boot path and from the draw listener, so it is not allowed to throw:
+     * a logger that fails is a missing line, never a dead app.
+     */
     @Synchronized
     fun step(a: Activity?, name: String) {
-        val line = "+" + (System.currentTimeMillis() - t0) + "ms " + name
-        steps.add(line)
-        Log.i("ArdaTV", "startup $line")
-        if (a != null) runCatching { File(a.applicationContext.filesDir, LOG).appendText(line + "\n", Charsets.UTF_8) }
+        runCatching {
+            val line = "+" + (System.currentTimeMillis() - t0) + "ms " + name
+            steps.add(line)
+            Log.i("ArdaTV", "startup $line")
+            if (a != null) runCatching { File(a.applicationContext.filesDir, LOG).appendText(line + "\n", Charsets.UTF_8) }
+        }
     }
 
     @Synchronized
@@ -116,8 +122,18 @@ object StartupGuard {
         }
     }
 
-    /** Call right after setContentView. */
+    /**
+     * Call right after setContentView.
+     *
+     * Everything here is diagnostic, so nothing here is allowed to take the app down: a guard that crashes the app it
+     * was watching is worse than no guard. Each step below that can throw is wrapped, and a failure is recorded as a
+     * fault and then stepped over.
+     */
     fun watch(a: Activity, wrap: FrameLayout) {
+        runCatching { watchOrThrow(a, wrap) }.onFailure { fault(a, "watch", it) }
+    }
+
+    private fun watchOrThrow(a: Activity, wrap: FrameLayout) {
         val observer = wrap.viewTreeObserver
         val listener = object : ViewTreeObserver.OnDrawListener {
             override fun onDraw() {
@@ -143,16 +159,22 @@ object StartupGuard {
                 }
             }
         }
-        observer.addOnDrawListener(listener)
+        runCatching { observer.addOnDrawListener(listener) }.onFailure { fault(a, "addOnDrawListener", it) }
         Handler(Looper.getMainLooper()).postDelayed({
-            if (a.isFinishing) return@postDelayed
-            isFlat(a) { flat ->
-                step(a, "check flat=$flat firstBind=$firstBind")
-                if (flat == true || !firstBind) {
-                    fault(a, if (flat == true) "flat-window" else "no-first-bind", null)
-                    overlay(a, wrap)
+            // The check runs three seconds after the window is up, on whatever state the app is in by then. It reads the
+            // window, and a window that is gone is a fact to record, not an exception to die of.
+            runCatching {
+                if (a.isFinishing) return@postDelayed
+                isFlat(a) { flat ->
+                    runCatching {
+                        step(a, "check flat=$flat firstBind=$firstBind")
+                        if (flat == true || !firstBind) {
+                            fault(a, if (flat == true) "flat-window" else "no-first-bind", null)
+                            overlay(a, wrap)
+                        }
+                    }.onFailure { fault(a, "flat-check", it) }
                 }
-            }
+            }.onFailure { fault(a, "flat-check", it) }
         }, 3000)
     }
 }
