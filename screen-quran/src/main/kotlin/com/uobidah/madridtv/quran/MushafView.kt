@@ -11,7 +11,7 @@ import org.json.JSONObject
 
 /**
  * المصحف: القراءة نفسها، لا مشغّل ولا قائمة اختيار. النص العثماني مضغوط في أصول التطبيق
- * (`assets/quran/mushaf.json`)، فالشاشة تعمل بلا شبكة، وتُمرَّر بإصبع واحد على الهاتف وبالريموت على التلفاز.
+ * (`assets/quran/mushaf.json.gz`)، فالشاشة تعمل بلا شبكة، وتُمرَّر بإصبع واحد على الهاتف وبالريموت على التلفاز.
  *
  * The text is the Uthmani edition the app bundles, one surah after another, each verse closed by its number in
  * Arabic-Indic digits inside ornamental brackets. It is validated before it is shown: 114 surahs and 6236 verses, and a
@@ -47,11 +47,18 @@ class MushafView(context: Context) : FrameLayout(context) {
         }.apply { isDaemon = true }.start()
     }
 
-    private class Surah(val number: Int, val name: String, val ayahs: List<String>)
+    internal class Surah(val number: Int, val name: String, val ayahs: List<String>)
 
-    /** The bundled text, checked before it is trusted. A short or padded file is a failure, not a Quran. */
-    private fun load(): List<Surah> {
-        val raw = context.assets.open("quran/mushaf.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
+    /**
+     * The bundled text, checked before it is trusted. A short or padded file is a failure, not a Quran.
+     *
+     * The asset ships gzipped (`quran/mushaf.json.gz`, 270 KB on disk, 1.35 MB of JSON): it was opened as
+     * `quran/mushaf.json`, a name no file in the module carries, so every open threw FileNotFoundException and the reader
+     * drew its own error line instead of the text. Both names are read, gzip first, so a future plain copy still loads.
+     */
+    internal fun load(): List<Surah> {
+        val raw = assetsText("quran/mushaf.json.gz", gzip = true) ?: assetsText("quran/mushaf.json", gzip = false)
+            ?: throw java.io.FileNotFoundException("quran/mushaf.json.gz")
         val root = JSONObject(raw)
         val arr = root.getJSONArray("surahs")
         val out = ArrayList<Surah>(arr.length())
@@ -67,6 +74,14 @@ class MushafView(context: Context) : FrameLayout(context) {
         require(verses == 6236) { "عدد الآيات " + verses }
         return out
     }
+
+    /** One asset as text, or null when the module does not carry it. A missing asset is not an exception here. */
+    private fun assetsText(name: String, gzip: Boolean): String? = runCatching {
+        context.assets.open(name).use { stream ->
+            val read = if (gzip) java.util.zip.GZIPInputStream(stream) else stream
+            read.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        }
+    }.getOrNull()
 
     private fun draw(s: Surah) {
         heading("سورة " + s.name, 22f)
