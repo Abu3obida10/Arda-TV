@@ -120,7 +120,13 @@ internal class VerseBandView(context: Context) : FrameLayout(context) {
         val tv = fit.view.apply { setTextColor(s.ink) }
         // Placed in whole pixels, at the height it measured: a box rounded down from the units it was measured in would
         // be a pixel shorter than the text it holds, which is the one-pixel clip the 1280 render kept reporting.
-        addView(tv, LayoutParams(c.dp(textW), fit.px).apply {
+        // The box is never narrower than the widest line the layout actually produced. A wrapped line carries its
+        // trailing space in that width, and SLACK covers one space at VERSE_SP as a fixed number of design units: at a
+        // density where that space is wider, the last word sat six pixels past the box and the render read it as clipped
+        // text. Asking the layout for its own line widths removes the guess instead of adding a second one.
+        val laidOut = tv.layout?.let { l -> (0 until l.lineCount).maxOfOrNull { l.getLineWidth(it) } ?: 0f } ?: 0f
+        val boxPx = maxOf(c.dp(textW).toFloat(), kotlin.math.ceil(laidOut.toDouble()).toFloat()).toInt()
+        addView(tv, LayoutParams(boxPx, fit.px).apply {
             leftMargin = c.dp(16f)
             topMargin = c.dp(((height / d - fit.hDp) / 2f).coerceAtLeast(1f))
             gravity = Gravity.LEFT or Gravity.TOP

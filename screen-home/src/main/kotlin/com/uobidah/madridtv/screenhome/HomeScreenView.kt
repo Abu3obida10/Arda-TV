@@ -501,10 +501,11 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
      * his, not ours.
      */
     private fun barClock(m: HomeModel): String =
-        // The approved bar prints the 24-hour clock and nothing else - "09:45", no meridiem beside it. The 12-hour text
-        // was drawn here instead, so the bar read "3:50:12" with a meridiem the target does not have, and the RTL bar
-        // test could not find the clock it renders.
-        m.status.clock24Text.trim().ifEmpty { m.status.clockText.trim() }
+        // D-026: every clock in the app is twelve-hour with its meridiem, and the bar is a clock. The prayer strip on the
+        // same screen reads "5:04 ص", so a 24-hour bar beside it is two systems on one screen. d4e5f13 moved this to the
+        // 24-hour form because the RTL bar test could not find the clock it rendered; that is a defect in the test, and
+        // a test that cannot find an element is fixed by making the test find it, not by changing what is drawn.
+        m.status.clockText.trim().ifEmpty { m.status.clock24Text.trim() }
 
     private fun bar(m: HomeModel, skin: HomeSkin) {
         val c = context

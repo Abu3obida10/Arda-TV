@@ -131,8 +131,8 @@ abstract class HomeRenderBase {
      * D-019 as narrowed the same day, and D-022: the home is one numeral system and it is Latin. The clock, the score,
      * the date block, the hijri line, a card pill's time, the countdown AND the prayer time in the strip and in the
      * prayer panel all read Latin. Two systems on one screen is the mixing he saw and rejected; a television watched
-     * from three metres is also clearer in Latin. The dedicated prayer screen owns the Arabic-Indic digits, and its
-     * side of the rule is asserted there.
+     * from three metres is also clearer in Latin. D-022 is one numeral system for the whole app and it is Latin, so the
+     * dedicated prayer screen reads Latin too: no screen keeps a side of the rule that owns Arabic-Indic digits.
      *
      * This test asserts the ruling that stands, at the same strength as the one it replaces, in the direction the
      * ruling now points: a prayer time must still be drawn, the date block and the hijri line must still be drawn,
@@ -796,11 +796,9 @@ abstract class HomeRenderBase {
             v.tickCountdown(m.copy(status = m.status.copy(clockText = if (tag == "fajr") "3:50:13 ص" else "10:00:01 ص", clock24Text = if (tag == "fajr") "03:50:13" else "10:00:01"), prayer = prayer.copy(cells = cells, nextName = nm, countdown = hms.dropLast(1) + "9")))
             assertEquals(before, v.stage.childCount)
             fun texts(x: View, o: MutableList<String> = ArrayList()): List<String> { if (x is TextView) o.add(x.text.toString()); if (x is ViewGroup) for (i in 0 until x.childCount) texts(x.getChildAt(i), o); return o }
-            // The approved bar prints the 24-hour clock and nothing else (d4e5f13: "the bar prints the 24-hour clock the
-            // approved bar carries, not the 12-hour text with a meridiem"). This assertion still expected the twelve-hour
-            // form, so the test was red on the branch it was written on while the bar was right: after a tick the digits
-            // are "03:50:13".
-            assertTrue("clock ticked", texts(v).contains(if (tag == "fajr") "03:50:13" else "10:00:01"))
+            // D-026 supersedes d4e5f13: every clock in the app is twelve-hour with its meridiem, the bar included, so
+            // after a tick the digits are "3:50:13" and not the 24-hour "03:50:13".
+            assertTrue("clock ticked", texts(v).contains(if (tag == "fajr") "3:50:13" else "10:00:01"))
             // D-019 (2026-12-06) supersedes the Arabic-Indic countdown this side still expected: a countdown is a clock,
             // not a prayer time, so it is Latin like the clock beside it and a tick must not write the other form back.
             val wantCd = hms.dropLast(1) + "9"
