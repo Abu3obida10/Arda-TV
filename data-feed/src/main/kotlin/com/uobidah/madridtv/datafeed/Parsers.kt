@@ -95,6 +95,21 @@ object FeedParsers {
         return rows.filter { if (seen.add(key(it))) true else { issues.add(ParseIssue(what, "duplicate match_key ${key(it)} ignored (first kept)")); false } }
     }
 
+    /**
+     * A club id as match_live states it. Two shapes are published or announced for the same fact: a bare number
+     * ("101745", what the file carries today) and the prefixed form ("ys:101745", what the writer will publish), and
+     * the alias names home_id/away_id. Read as an id, never as a number, so neither shape is a guess.
+     */
+    private fun idOf(o: Obj, vararg names: String): String? {
+        for (n in names) {
+            // The number shape first: that is what the file carries today, and reading it as a string would report a
+            // type issue on every row. The prefixed form is read when it arrives.
+            val id = o.int(n)?.toString()?.removePrefix("ys:")?.trim() ?: continue
+            if (id.isNotEmpty()) return id
+        }
+        return null
+    }
+
     // ---- match_live.json ----
     fun matchLive(text: String): Parsed<List<LiveMatch>> {
         val issues = ArrayList<ParseIssue>()
@@ -115,7 +130,7 @@ object FeedParsers {
                 channelDisputed = o.objs("channel_disputed")?.map { DisputedChannel(it.str("channel"), it.str("source"), it.str("role")) },
                 opponentConflict = o.obj("opponent_conflict")?.let { OpponentConflict(it.str("value_used"), it.str("conflicting_value"), it.str("conflicting_source"), it.str("resolution")) },
                 state = o.str("state"), kickoffState = o.str("kickoff_state"), statusNote = o.str("status_note"), note = o.str("note"),
-                ysHomeTeamId = o.int("ys_home_team_id"), ysAwayTeamId = o.int("ys_away_team_id"), readAtUtcMs = o.time("read_at_utc"), sourceUrl = o.str("source_url"),
+                ysHomeTeamId = idOf(o, "ys_home_team_id", "home_id"), ysAwayTeamId = idOf(o, "ys_away_team_id", "away_id"), readAtUtcMs = o.time("read_at_utc"), sourceUrl = o.str("source_url"),
             )
         }
         return Parsed(dedupe(out, { it.matchKey }, issues, "$.rows"), issues)
@@ -138,8 +153,8 @@ object FeedParsers {
                 confidenceScore = o.obj("confidence")?.str("score"), confidenceBaseline = o.obj("confidence")?.str("baseline"),
                 coveredBy = o.obj("covered_by")?.let { c -> c.entries().mapNotNull { (k, x) -> (x as? JsonStr)?.let { k to it.value } }.toMap() } ?: emptyMap(),
                 heldEvents = o.int("held_events"), lastEventSeq = o.int("last_event_seq"), stale = o.bool("stale"),
-                events = (o.objs("events") ?: emptyList()).mapNotNull { e ->
-                    val type = e.str("type") ?: run { e.drop("event without type"); return@mapNotNull null }
+                events = (o.objs("events") ?: emptyList()).mapNotNull event@{ e ->
+                    val type = e.str("type") ?: run { e.drop("event without type"); return@event null }
                     TickEvent(
                         seq = e.int("seq"), type = type, minute = e.int("minute"),
                         side = when (e.str("team")) { "home" -> RawSide.Home; "away" -> RawSide.Away; else -> RawSide.Unknown },
@@ -181,9 +196,9 @@ object FeedParsers {
         val rows = r.objs("matches") ?: run { issues.add(ParseIssue("$.matches", "missing")); return Parsed(null, issues) }
         val out = rows.mapNotNull { o ->
             val key = o.str("match_key") ?: run { o.drop("missing match_key"); return@mapNotNull null }
-            val stats = (o.objs("stats") ?: emptyList()).mapNotNull { s ->
+            val stats = (o.objs("stats") ?: emptyList()).mapNotNull stat@{ s ->
                 val k = s.str("key"); val h = s.stat("home"); val a = s.stat("away")
-                if (k == null || h == null || a == null) { s.drop("stat without key, home or away"); return@mapNotNull null }
+                if (k == null || h == null || a == null) { s.drop("stat without key, home or away"); return@stat null }
                 RawStatRow(
                     key = k, labelAr = s.str("label_ar"), core = s.bool("core"), status = s.str("status"), home = h, away = a,
                     valueFrom = s.str("value_from"), disagreement = s.bool("disagreement"),

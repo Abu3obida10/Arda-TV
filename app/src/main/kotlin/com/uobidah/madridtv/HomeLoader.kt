@@ -109,7 +109,17 @@ class HomeLoader(
             is DataResult.Failure -> read.fallback?.value ?: return null
         }
         val byKey = fresh.associateBy { it.matchKey }
-        val merged = heldCards.map { c -> byKey[c.matchKey]?.let { c.copy(live = it) } ?: c }
+        // The live file writes match_key in a different shape from this one and shares no key with it, so the identity
+        // is the join: the date the card is filed under and the two club ids. The string key stays first.
+        val byIdentity = fresh.mapNotNull { l ->
+            com.uobidah.madridtv.contracts.FixtureIdentity.ofLive(l.date, l.ysHomeTeamId, l.ysAwayTeamId)?.let { it to l }
+        }.toMap()
+        val merged = heldCards.map { c ->
+            val live = byKey[c.matchKey] ?: byIdentity[
+                com.uobidah.madridtv.contracts.FixtureIdentity.ofKey(c.matchKey, c.matchKey.substringBefore('|'))
+            ]
+            live?.let { c.copy(live = it) } ?: c
+        }
         val next = input.copy(nowMs = nowMs, matches = MatchDays.of(DataResult.Ok(merged), zone))
         heldCards = merged
         lastInput = next

@@ -2,6 +2,7 @@ package com.uobidah.madridtv.datafeed
 
 import com.uobidah.madridtv.contracts.BroadcastRow
 import com.uobidah.madridtv.contracts.ChannelPair
+import com.uobidah.madridtv.contracts.FixtureIdentity
 import com.uobidah.madridtv.contracts.CommentatorState
 import com.uobidah.madridtv.contracts.Goal
 import com.uobidah.madridtv.contracts.GoalState
@@ -64,8 +65,8 @@ object BroadcastParser {
                     .let { "%02d:%02d".format(it.hour, it.minute) }
             } else ""
             if (!seen.add(key)) { o.drop("duplicate match_key, first kept"); return@mapNotNull null }
-            val pairs = (o.objs("pairs") ?: emptyList()).mapNotNull { p ->
-                val ch = p.str("channel") ?: run { p.drop("pair without channel"); return@mapNotNull null }
+            val pairs = (o.objs("pairs") ?: emptyList()).mapNotNull pair@{ p ->
+                val ch = p.str("channel") ?: run { p.drop("pair without channel"); return@pair null }
                 val set = (p.strings("origin_set") ?: emptyList()).mapNotNull { origin(it) }.toSet()
                 ChannelPair(ch, p.str("commentator"), p.str("platform"), origin(p.str("origin")), set, p.str("source_label"), p.strings("sources")?.size ?: 0)
             }
@@ -112,10 +113,10 @@ object ScorersParser {
             if (key == null || date == null || ko == null || comp == null || h == null || a == null) { o.drop("needs match_key, date, kickoff_utc, competition, home_name_ar, away_name_ar"); return@mapNotNull null }
             if (!seen.add(key)) { o.drop("duplicate match_key, first kept"); return@mapNotNull null }
             val score = o.arr("final_score")?.map { (it as? JsonNum)?.toIntOrNull() }
-            val goals = (o.objs("scorers") ?: emptyList()).mapNotNull { g ->
+            val goals = (o.objs("scorers") ?: emptyList()).mapNotNull goal@{ g ->
                 val name = g.str("player_name_ar"); val minute = g.int("minute")
                 val side = when (g.str("side")) { "home" -> Side.HOME; "away" -> Side.AWAY; else -> Side.UNKNOWN }
-                if (name == null || minute == null) { g.drop("goal without scorer name or minute"); return@mapNotNull null }
+                if (name == null || minute == null) { g.drop("goal without scorer name or minute"); return@goal null }
                 val type = g.str("type")
                 val state = when { type == "disallowed" -> GoalState.CANCELLED; g.bool("unverified") == true -> GoalState.UNCONFIRMED; else -> GoalState.CONFIRMED }
                 Goal(name, side, minute, g.int("added"), type ?: "unknown", null, null, state)
@@ -138,6 +139,11 @@ object CardJoin {
      */
     fun cards(rows: List<BroadcastRow>, live: List<LiveScore>, scorers: List<ScorerMatch>, ticks: LiveTicks?, tickEvents: Map<String, List<LiveTickEvent>>, nowMs: Long, liveLaneFresh: Boolean = false, center: MatchCenter = MatchCenter()): List<MatchCard> {
         val liveBy = live.associateBy { it.matchKey }
+        // The two files write match_key differently and share no key at all, so the identity is the join: the date and
+        // the two club ids. The string key stays first, for a feed that ever goes back to one shape.
+        val liveByIdentity = live.mapNotNull { l ->
+            FixtureIdentity.ofLive(l.date, l.ysHomeTeamId, l.ysAwayTeamId)?.let { it to l }
+        }.toMap()
         val tickBy = ticks?.takeIf { !it.paused }?.matches.orEmpty()
         val scBy = scorers.associateBy { it.matchKey }
         return rows.map { r ->
@@ -153,7 +159,10 @@ object CardJoin {
                 homeYsId = center.teamIds[r.matchKey]?.home, awayYsId = center.teamIds[r.matchKey]?.away,
                 homeCrest = r.homeCrest, awayCrest = r.awayCrest,
                 statusAr = r.statusAr, stateDefault = r.stateDefault,
-                live = fresherOf(liveBy[r.matchKey], tickBy[r.matchKey], liveLaneFresh), goals = withFaces(goals, center.goals[r.matchKey]), pairs = r.pairs,
+                live = fresherOf(
+                    liveBy[r.matchKey] ?: liveByIdentity[FixtureIdentity.ofKey(r.matchKey, r.date)],
+                    tickBy[r.matchKey], liveLaneFresh
+                ), goals = withFaces(goals, center.goals[r.matchKey]), pairs = r.pairs,
                 commentatorState = r.commentatorState.shownAt(r.kickoffUtcMs, nowMs), commentatorNote = r.commentatorNote, sourceStatus = r.status,
             )
         }.sortedWith(compareBy({ it.kickoffUtcMs }, { it.matchKey }))

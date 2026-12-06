@@ -106,8 +106,40 @@ data class LiveScore(
     val minuteStale: Boolean = false,
     /** The status word as the source printed it ("postponed", "delayed"), kept beside the enum because the enum
      *  folds both into UNKNOWN and the card has to tell a postponed match from one waiting for its kickoff. */
-    val statusRaw: String? = null
+    val statusRaw: String? = null,
+    /**
+     * The ysscores club ids the live row names, when it names them. This is the identity two published files can be
+     * joined on: their match_key strings are written in different shapes and share no key at all, while (date, home,
+     * away) is the same fact in both.
+     */
+    val ysHomeTeamId: String? = null,
+    val ysAwayTeamId: String? = null
 )
+
+/**
+ * A fixture's identity as both published files can state it: the date and the two ysscores club ids. Never a name and
+ * never a match_key string - the two files write those differently, and a join on either is a guess.
+ */
+data class FixtureIdentity(val date: String, val homeId: String, val awayId: String) {
+    companion object {
+        /** The identity a match_key states, when it states one: `2026-11-29|01:30|ys:867280|ys:1427963`. */
+        fun ofKey(matchKey: String?, date: String?): FixtureIdentity? {
+            if (matchKey == null || date == null) return null
+            val parts = matchKey.split('|')
+            if (parts.size < 4) return null
+            val home = parts[2].removePrefix("ys:").takeIf { parts[2].startsWith("ys:") && it.isNotEmpty() } ?: return null
+            val away = parts[3].removePrefix("ys:").takeIf { parts[3].startsWith("ys:") && it.isNotEmpty() } ?: return null
+            return FixtureIdentity(date, home, away)
+        }
+
+        /** The identity a live row states, when it names both clubs. */
+        fun ofLive(date: String?, homeId: String?, awayId: String?): FixtureIdentity? {
+            if (date == null || homeId == null || awayId == null) return null
+            if (homeId.isEmpty() || awayId.isEmpty()) return null
+            return FixtureIdentity(date, homeId, awayId)
+        }
+    }
+}
 
 /** ys_cards.json rows[].channels[]. */
 data class YsChannel(val channel: String, val commentator: String?)
