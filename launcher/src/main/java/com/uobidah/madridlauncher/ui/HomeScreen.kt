@@ -188,6 +188,11 @@ private fun MatchInfo.toCardUi(): MatchCardUi {
         } else {
             MatchJson.kickoffLabel(this)
         },
+        // Every card carries its date and time; a started match draws the two
+        // score digits separately so each side can be one or two digits wide.
+        whenLabel = MatchJson.matchWhenLabel(this),
+        homeScore = if (started) scoreHome?.toString() else null,
+        awayScore = if (started) scoreAway?.toString() else null,
         // One spelling everywhere: the Arabic name when player_names_ar has one,
         // the feed's own otherwise.
         homeScorers = scorersHome.map { s ->
@@ -299,7 +304,9 @@ fun HomeScreen(
         val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 700
         val cards = when {
             slots != null -> slots.map { sl -> sl.match?.toCardUi() ?: emptyClubCard(sl.clubName) }
-            feedMatches.isEmpty() -> placeholderMatches
+            // No feed: the three followed clubs keep their cards, each in its
+            // own explicit empty state. Never an invented name or score.
+            feedMatches.isEmpty() -> followedClubsEmpty
             else -> feedMatches.map { it.toCardUi() }
         }
         // A card tap opens the same detail screen the drawer list opens, so the
@@ -472,6 +479,13 @@ fun HomeScreen(
 // Placeholder content. Nothing below is wired to a data source yet; each list
 // is exactly what the wiring phase will replace.
 // ---------------------------------------------------------------------------
+
+/** The three followed clubs with nothing in the feed. */
+private val followedClubsEmpty = listOf(
+    emptyClubCard("الأهلي"),
+    emptyClubCard("مانشستر يونايتد"),
+    emptyClubCard("ريال مدريد"),
+)
 
 private val placeholderMatches = listOf(
     MatchCardUi(

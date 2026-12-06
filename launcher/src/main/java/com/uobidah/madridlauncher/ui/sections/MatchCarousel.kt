@@ -72,6 +72,11 @@ data class MatchCardUi(
     val awayCrest: String? = null,
     /** Feed key, so a tap on the card can open the real match. */
     val key: String = "",
+    /** Kickoff date and time line, e.g. "الأربعاء 2 ديسمبر · 22:00". */
+    val whenLabel: String = "",
+    /** Set only once the match has started; the two digits are drawn from these. */
+    val homeScore: String? = null,
+    val awayScore: String? = null,
 )
 
 @Composable
@@ -211,7 +216,7 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
                 textAlign = TextAlign.End,
             )
             // The approved render puts the state at the top of the card, above
-            // the crests, centred.
+            // the crests, centred, with the date and time under it.
             Text(
                 match.stateLabel,
                 color = if (match.isLive) LiveRedCard else TextPrimary,
@@ -220,23 +225,26 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(8.dp))
-            // The approved render stacks them: the two teams with their crests
-            // and scorers, then the score on its own line, centred under them.
-            Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.Bottom) {
-                TeamColumn(match.homeName, match.homeCrest, match.homeScorers, Modifier.weight(1f))
-                Spacer(Modifier.weight(0.9f))
-                TeamColumn(match.awayName, match.awayCrest, match.awayScorers, Modifier.weight(1f))
+            if (match.whenLabel.isNotBlank()) {
+                Text(
+                    match.whenLabel,
+                    color = TextSecondary,
+                    fontSize = 15.sp,
+                    modifier = Modifier.fillMaxWidth(),
+                    textAlign = TextAlign.Center,
+                )
             }
-            Text(
-                text = match.score,
-                color = TextPrimary,
-                fontSize = 96.sp,
-                fontWeight = FontWeight.ExtraBold,
-                textAlign = TextAlign.Center,
-                style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            )
+            Spacer(Modifier.height(6.dp))
+            // Approved layout: the crests hold the card's two sides and never
+            // move, the score owns the middle at one-digit and two-digit size,
+            // and the scorers run as a column under each crest.
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                Row(Modifier.fillMaxWidth()) {
+                    TeamSide(match.homeName, match.homeCrest, match.homeScorers, Modifier.weight(1f))
+                    ScoreBand(match, Modifier.width(296.dp))
+                    TeamSide(match.awayName, match.awayCrest, match.awayScorers, Modifier.weight(1f))
+                }
+            }
         }
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
@@ -251,40 +259,93 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * The middle of the card. A started match draws two score digits either side of
+ * a dash; a match that has not started draws its kickoff time in the same band.
+ * Both sides are the same width, so a one-digit score sits big and centred and a
+ * two-digit one fits without pushing the crests outward.
+ */
 @Composable
-private fun TeamColumn(name: String, crestUrl: String?, scorers: List<String>, modifier: Modifier = Modifier) {
+private fun ScoreBand(match: MatchCardUi, modifier: Modifier = Modifier) {
+    val home = match.homeScore
+    val away = match.awayScore
+    Box(modifier.padding(top = 6.dp), contentAlignment = Alignment.TopCenter) {
+        if (home != null && away != null) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ScoreDigit(home, Modifier.weight(1f))
+                Text(
+                    "–",
+                    color = TextSecondary,
+                    fontSize = 40.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                ScoreDigit(away, Modifier.weight(1f))
+            }
+        } else {
+            Text(
+                match.score,
+                color = TextPrimary,
+                fontSize = 58.sp,
+                lineHeight = 62.sp,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+/** Measured off the approved render: the score digits stand 78 px tall. */
+@Composable
+private fun ScoreDigit(value: String, modifier: Modifier = Modifier) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Text(
+            value,
+            color = TextPrimary,
+            fontSize = 108.sp,
+            lineHeight = 114.sp,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 1,
+            softWrap = false,
+            textAlign = TextAlign.Center,
+            style = androidx.compose.ui.text.TextStyle(
+                textDirection = TextDirection.Ltr,
+                fontFeatureSettings = "tnum",
+            ),
+        )
+    }
+}
+
+@Composable
+private fun TeamSide(name: String, crestUrl: String?, scorers: List<String>, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         // Measured on image-f3d0b3e9.jpg: the crest band is y213..335, 123px tall.
         CrestImage(crestUrl, com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.cards.crest_px", 123f), name)
         Spacer(Modifier.height(6.dp))
-        Text(name, color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-        // Goals ladder: 2-3 scorers go one per row, 4+ go two per row.
-        if (scorers.size >= 4) {
-            scorers.chunked(2).forEach { pair ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    pair.forEach { scorer ->
-                        Text(
-                            scorer,
-                            color = TextPrimary.copy(alpha = 0.85f),
-                            fontSize = 14.sp,
-                            maxLines = 2,
-                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                    }
-                }
-            }
-        } else {
-            scorers.forEach { scorer ->
-                Text(
-                    scorer,
-                    color = TextPrimary.copy(alpha = 0.85f),
-                    fontSize = 14.sp,
-                    maxLines = 2,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+        Text(
+            name,
+            color = TextPrimary,
+            fontSize = 17.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        // Goals ladder: one name per line, as the approved render shows them.
+        scorers.forEach { scorer ->
+            Text(
+                scorer,
+                color = TextPrimary.copy(alpha = 0.85f),
+                fontSize = 14.sp,
+                maxLines = 1,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
@@ -305,44 +366,5 @@ private fun CrestImage(url: String?, size: androidx.compose.ui.unit.Dp, name: St
         com.uobidah.madridlauncher.ui.screens.NeutralCrest(name, size)
     } else {
         Box(Modifier.size(size))
-    }
-}
-
-@Composable
-private fun StateBadge(label: String, isLive: Boolean) {
-    Row(
-        modifier = Modifier
-            .clip(RoundedCornerShape(50))
-            .background(if (isLive) Gold else Color.Black.copy(alpha = 0.35f))
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (isLive) {
-            Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFFC1121F)))
-            Spacer(Modifier.width(6.dp))
-        }
-        Text(
-            text = label,
-            color = if (isLive) NavyDeep else TextPrimary,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
-        )
-    }
-}
-
-@Composable
-private fun TeamBlock(name: String, scorers: List<String>, modifier: Modifier = Modifier) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.92f)),
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(name, color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold)
-        scorers.take(2).forEach { scorer ->
-            Text(scorer, color = TextPrimary.copy(alpha = 0.8f), fontSize = 11.sp)
-        }
     }
 }

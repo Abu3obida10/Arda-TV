@@ -218,6 +218,25 @@ object MatchJson {
     fun kickoffLabel(info: MatchInfo): String =
         info.kickoff.atZone(CairoZone).format(KickoffFormat)
 
+    private val ArabicWeekdays = arrayOf(
+        "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد",
+    )
+    private val ArabicMonths = arrayOf(
+        "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+    )
+
+    /**
+     * The card's date-and-time line: "الأربعاء 2 ديسمبر · 22:00", Cairo wall
+     * clock, Latin digits. Every match card carries it, whatever its state.
+     */
+    fun matchWhenLabel(info: MatchInfo): String {
+        val z = info.kickoff.atZone(CairoZone)
+        val weekday = ArabicWeekdays[z.dayOfWeek.value - 1]
+        val month = ArabicMonths[z.monthValue - 1]
+        return "$weekday ${z.dayOfMonth} $month \u00B7 ${z.format(KickoffFormat)}"
+    }
+
     /**
      * Resolve the moment to show. Returns null when the island should stay away.
      * A not-started match never shows a score: it shows the kickoff time.
