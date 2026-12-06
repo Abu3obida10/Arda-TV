@@ -101,7 +101,8 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
 
     LaunchedEffect(Unit) {
         while (true) {
-            news = NewsRepository.fetch() ?: emptyList()
+            // A failed refresh keeps the headlines already on screen.
+            news = NewsRepository.fetch()?.takeIf { it.isNotEmpty() } ?: news
             // The feed is rebuilt every 15 minutes upstream, so read it on
             // open and then often enough to catch a rebuild without polling
             // hard on a 1 GB box.
@@ -245,12 +246,15 @@ fun HomeScreen(
     }
     var verseIndex by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(30_000); verseIndex = (verseIndex + 1) % verses.size } }
-    var newsIndex by remember { mutableStateOf(0) }
+    // The feed refreshes in the background; the ticker keeps its place. A
+    // refresh that drops the headline on screen moves on to the next one
+    // rather than rewinding to the first.
+    var newsIndex by remember { mutableStateOf(com.uobidah.madridlauncher.data.TickerPosition.current(news)) }
     LaunchedEffect(news) {
-        newsIndex = 0
+        newsIndex = com.uobidah.madridlauncher.data.TickerPosition.afterRefresh(news)
         while (news.size > 1) {
             delay(10_000)
-            newsIndex = (newsIndex + 1) % news.size
+            newsIndex = com.uobidah.madridlauncher.data.TickerPosition.next(news)
         }
     }
     val prayerList = remember(prayerDay, prayerNext.name) {
