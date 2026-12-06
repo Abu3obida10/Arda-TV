@@ -63,6 +63,21 @@ class TvHomeTest {
     }
 
     @Test
+    fun tvMatchDetail() = render("tv-1920-detail") {
+        com.uobidah.madridlauncher.ui.theme.Tokens.install(
+            java.io.File("/downloads/madrid-launcher/design/tokens.json").readText()
+        )
+        val raw = java.io.File("/downloads/match_stats.json").readText()
+        // A finished match whose stats and head-to-head rows exist in the feed,
+        // so the screen is rendered with real data rather than empty states.
+        val match = real.firstOrNull {
+            it.status == "finished" &&
+                com.uobidah.madridlauncher.data.StatsBook.parse(raw, com.uobidah.madridlauncher.data.StatsBook.key(it)).isNotEmpty()
+        } ?: real.first()
+        com.uobidah.madridlauncher.ui.screens.MatchDetailScreen(match)
+    }
+
+    @Test
     fun tvHomeEmpty() = render("tv-1920-home-empty") {
         HomeScreen(apps = demoApps, mode = LauncherMode.REPLACEMENT_HOME)
     }
