@@ -69,12 +69,25 @@ jobs:
           echo "sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           echo "branch=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
 
-      - name: assemble the debug apk
+      # The release variant is the one he installs: R8 shrinks it to about 8 MB and one dex. The debug variant is
+      # the same code unshrunk, about 12 MB and fifteen dex files, so it is only a fallback for the day the alpha
+      # key is missing. The build script refuses to produce an unsigned release APK, so without the key this must
+      # fall back rather than fail.
+      - name: assemble the apk
+        id: assemble
         env:
           ARDA_STORE_PASSWORD: ${{ secrets.ARDA_STORE_PASSWORD }}
           ARDA_KEY_PASSWORD: ${{ secrets.ARDA_KEY_PASSWORD }}
           ARDA_KEY_ALIAS: ${{ secrets.ARDA_KEY_ALIAS }}
-        run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
+        run: |
+          if [ -n "$ARDA_KEYSTORE" ]; then
+            ./gradlew --no-daemon --stacktrace :app:assembleRelease
+            echo "variant=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::no alpha keystore secret: building the debug variant, which is not the apk he installs"
+            ./gradlew --no-daemon --stacktrace :app:assembleDebug
+            echo "variant=debug" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: say which commit this apk is
         run: |
@@ -88,7 +101,7 @@ jobs:
 
       - name: say which signature the apk carries
         run: |
-          apk=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          apk=$(ls app/build/outputs/apk/*/*.apk | head -1)
           echo "apk: $apk"
           if [ -n "$ARDA_KEYSTORE" ]; then
             echo "signed with the alpha key: this installs over the copy already on the TV."
@@ -101,8 +114,8 @@ jobs:
       - name: hand over the apk
         uses: actions/upload-artifact@v4
         with:
-          name: arda-tv-${{ steps.version.outputs.name }}-${{ steps.version.outputs.sha }}-${{ steps.version.outputs.branch }}
-          path: app/build/outputs/apk/debug/*.apk
+          name: arda-tv-${{ steps.version.outputs.name }}-vc${{ steps.version.outputs.code }}-${{ steps.version.outputs.sha }}-${{ steps.version.outputs.branch }}-${{ steps.assemble.outputs.variant }}
+          path: app/build/outputs/apk/*/*.apk
           if-no-files-found: error
           retention-days: 30
 
