@@ -93,6 +93,30 @@ class ChannelsScreen internal constructor(context: Context) : FrameLayout(contex
         apply(startQuery)
     }
 
+    /**
+     * Binds the list to a match's own channel names and answers with the channel that carries it, or null when his
+     * playlist carries none of them. Either way the list stays on screen filtered by that name, so a miss is a search
+     * he can widen with the keyboard instead of a dead end.
+     */
+    fun bindForMatch(channels: List<IptvChannel>, sourceLabel: String, names: List<String>): IptvChannel? {
+        index = ChannelIndex(channels)
+        title.text = if (sourceLabel.isBlank()) Text.CHANNELS_TITLE else Text.CHANNELS_TITLE + " · " + sourceLabel
+        val keys = names.map { ArabicKey.of(it) }.filter { it.isNotEmpty() }
+        val hit = channels.firstOrNull { c ->
+            val n = ArabicKey.of(c.name)
+            keys.any { k -> n.contains(k) || k.contains(n) }
+        }
+        if (hit == null) {
+            status.text = names.firstOrNull()?.let { Text.CHANNEL_NOT_IN_SUBSCRIPTION + " · " + it }
+                ?: Text.CHANNEL_NOT_IN_SUBSCRIPTION
+            apply(names.firstOrNull() ?: "")
+        } else {
+            status.text = Text.channelsReady(channels.size, index.groups.size)
+            apply(hit.name)
+        }
+        return hit
+    }
+
     /** The source could not be read: one sentence that says so, and the screen stays usable. */
     fun bindFailed(line: String) {
         index = ChannelIndex(emptyList())
