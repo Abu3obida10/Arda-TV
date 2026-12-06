@@ -226,12 +226,12 @@ class HomeLoader(
             matches = MatchDays.of(readCards, zone),
             prayer = prayer ?: DataResult.Failure(FailureReason.OFFLINE, "read did not finish"),
             weather = weather ?: DataResult.Failure(FailureReason.OFFLINE, "read did not finish"),
-            ayah = ayah?.ayahFor(nowMs),
-            headlines = headlines(),
-            newsBand = newsBand(),
+            ayah = part("home-ayah", null) { ayah?.ayahFor(nowMs) },
+            headlines = part("home-headlines", emptyList<TickerItem>()) { headlines() },
+            newsBand = part("home-news-band", com.uobidah.madridtv.screenhome.NewsBand()) { newsBand() },
             radio = null,
-            favouriteFixtures = fixtures(favFeed ?: DataResult.Failure(FailureReason.OFFLINE, "read did not finish")),
-            dock = dock(),
+            favouriteFixtures = part("home-fixtures", emptyList<FavFixture>()) { fixtures(favFeed ?: DataResult.Failure(FailureReason.OFFLINE, "read did not finish")) },
+            dock = part("home-dock", emptyList<DockTile>()) { dock() },
             placeName = PLACE
         )
         val controller = IslandController({ nowMs }, zone)
@@ -256,6 +256,18 @@ class HomeLoader(
         is DataResult.Ok -> value
         is DataResult.Failure -> fallback?.value
     }
+
+    /**
+     * One host-supplied part of the model, or its absent value. These are read after the two reads have joined, on
+     * whatever thread called the load - the app's own refresh thread - and each one reaches out of the loader: the
+     * launcher's app list, the news strip, the verse, the favourites file. A throw in one of them was a throw out of the
+     * loader on that thread, and a throw that leaves a thread uncaught is the process dying on Android. One band that
+     * does not arrive is a band, and it is reported like the reads are.
+     */
+    private fun <T> part(name: String, absent: T, read: () -> T): T =
+        runCatching { read() }
+            .onFailure { e -> onFault?.invoke(name, e, "the " + name.removePrefix("home-") + " part of the model threw") }
+            .getOrDefault(absent)
 
     private companion object {
         /** The village the times and the weather are for. */
