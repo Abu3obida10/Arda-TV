@@ -794,10 +794,13 @@ abstract class HomeRenderBase {
             v.tickCountdown(m.copy(status = m.status.copy(clockText = if (tag == "fajr") "3:50:13 ص" else "10:00:01 ص", clock24Text = if (tag == "fajr") "03:50:13" else "10:00:01"), prayer = prayer.copy(cells = cells, nextName = nm, countdown = hms.dropLast(1) + "9")))
             assertEquals(before, v.stage.childCount)
             fun texts(x: View, o: MutableList<String> = ArrayList()): List<String> { if (x is TextView) o.add(x.text.toString()); if (x is ViewGroup) for (i in 0 until x.childCount) texts(x.getChildAt(i), o); return o }
-            // The bar draws the 24-hour text the approved bar carries, so after a tick the digits are "03:50:13".
+            // The approved bar prints the 24-hour clock and nothing else (d4e5f13: "the bar prints the 24-hour clock the
+            // approved bar carries, not the 12-hour text with a meridiem"). This assertion still expected the twelve-hour
+            // form, so the test was red on the branch it was written on while the bar was right: after a tick the digits
+            // are "03:50:13".
             assertTrue("clock ticked", texts(v).contains(if (tag == "fajr") "03:50:13" else "10:00:01"))
-            // D-019: the countdown is a clock, not a prayer time, so it is Latin like the clock beside it. A tick must
-            // not write the Arabic-Indic form back.
+            // D-019 (2026-12-06) supersedes the Arabic-Indic countdown this side still expected: a countdown is a clock,
+            // not a prayer time, so it is Latin like the clock beside it and a tick must not write the other form back.
             val wantCd = hms.dropLast(1) + "9"
             assertEquals("countdown ticked", wantCd, v.countdownShown())
         }
