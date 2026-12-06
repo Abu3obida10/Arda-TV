@@ -44,7 +44,16 @@ interface DockSource { fun tiles(): List<DockTile> }
  * club; [fotmobId] is the second. There is deliberately no name here: five entries of the crest file are called الأهلي,
  * and a lookup that falls back to a name is how the Saudi crest lands on his Egyptian card.
  */
-data class CrestKeys(val slug: String?, val fotmobId: String?, val ysId: String?)
+data class CrestKeys(
+    val slug: String?,
+    val fotmobId: String?,
+    val ysId: String?,
+    /**
+     * The crest the publisher put on this fixture's own row. Asked first, because it is a statement about the row
+     * itself rather than an inference from a club's identity: the row that carried the match also carried its picture.
+     */
+    val crestUrl: String? = null
+)
 
 /** A crest as a drawable for a team key, or null when there is none. Called on the main thread: serve from a cache. */
 interface CrestArt {
@@ -61,7 +70,12 @@ interface CrestArt {
      * A card's crest, joined on the published ids. No id, no crest - a card that looks unfinished is better than a card
      * wearing another club's badge.
      */
-    fun crestForCard(keys: CrestKeys): Drawable? = keysFor(keys).firstNotNullOfOrNull { crest(it) }
+    /** The row's own picture first, then the published ids. No id and no URL, no crest. */
+    fun crestForCard(keys: CrestKeys): Drawable? =
+        crestOfUrl(keys.crestUrl) ?: keysFor(keys).firstNotNullOfOrNull { crest(it) }
+
+    /** A crest the publisher published on a row, by URL. Null while it is not in the cache. */
+    fun crestOfUrl(url: String?): Drawable? = null
 
     companion object { const val YS_PREFIX = "ys:"; const val FOTMOB_PREFIX = "fotmob:" }
 }

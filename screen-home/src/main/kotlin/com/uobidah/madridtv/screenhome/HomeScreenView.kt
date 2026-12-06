@@ -177,8 +177,8 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
             val card = m.cards.getOrNull(i) ?: return@forEachIndexed
             v.bind(
                 card, skin,
-                crestOf(CrestKeys(card.clubSlug, card.clubFotmobId, card.clubYsId)),
-                crestOf(CrestKeys(card.oppSlug, card.oppFotmobId, card.oppYsId)),
+                crestOf(CrestKeys(card.clubSlug, card.clubFotmobId, card.clubYsId, card.clubCrestUrl)),
+                crestOf(CrestKeys(card.oppSlug, card.oppFotmobId, card.oppYsId, card.oppCrestUrl)),
                 lastCardW, lastCardH
             )
         }
@@ -241,8 +241,8 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
                 val v = MatchCardView(context)
                 v.bind(
                     card, skin,
-                    crestOf(CrestKeys(card.clubSlug, card.clubFotmobId, card.clubYsId)),
-                    crestOf(CrestKeys(card.oppSlug, card.oppFotmobId, card.oppYsId)),
+                    crestOf(CrestKeys(card.clubSlug, card.clubFotmobId, card.clubYsId, card.clubCrestUrl)),
+                    crestOf(CrestKeys(card.oppSlug, card.oppFotmobId, card.oppYsId, card.oppCrestUrl)),
                     cw, ch
                 )
                 v.setOnClickListener { onOpenCard?.invoke(card) }

@@ -190,7 +190,7 @@ class MatchesFirstHomeView(context: Context) : AltHomeView(context) {
         var cardRight = edgeR
         m.cards.take(3).forEachIndexed { i, card ->
             val v = MatchCardView(context)
-            v.bind(card, s, crestOf(CrestKeys(card.clubSlug, card.clubFotmobId, card.clubYsId)), crestOf(CrestKeys(card.oppSlug, card.oppFotmobId, card.oppYsId)), cw, 380f)
+            v.bind(card, s, crestOf(CrestKeys(card.clubSlug, card.clubFotmobId, card.clubYsId, card.clubCrestUrl)), crestOf(CrestKeys(card.oppSlug, card.oppFotmobId, card.oppYsId, card.oppCrestUrl)), cw, 380f)
             HV.put(stage, v, cardRight - cw, 72f, cw, 380f); cardViews.add(v)
             cardRight -= cw + (row.gaps.getOrNull(i) ?: 0)
         }
@@ -293,7 +293,7 @@ class HeroHomeView(context: Context) : AltHomeView(context) {
         val hero = lead(m)
         if (hero != null) {
             val v = MatchCardView(context)
-            v.bind(hero, s, crestOf(CrestKeys(hero.clubSlug, hero.clubFotmobId, hero.clubYsId)), crestOf(CrestKeys(hero.oppSlug, hero.oppFotmobId, hero.oppYsId)), heroW, 346f)
+            v.bind(hero, s, crestOf(CrestKeys(hero.clubSlug, hero.clubFotmobId, hero.clubYsId, hero.clubCrestUrl)), crestOf(CrestKeys(hero.oppSlug, hero.oppFotmobId, hero.oppYsId, hero.oppCrestUrl)), heroW, 346f)
             HV.put(stage, v, heroX, 72f, heroW, 346f); cardViews.add(v)
         }
         val others = m.cards.filter { it !== hero }.take(3)
@@ -305,7 +305,7 @@ class HeroHomeView(context: Context) : AltHomeView(context) {
     }
 
     private fun crestView(card: CardModel, club: Boolean): View? {
-        val d = (if (club) crestOf(CrestKeys(card.clubSlug, card.clubFotmobId, card.clubYsId)) else crestOf(CrestKeys(card.oppSlug, card.oppFotmobId, card.oppYsId))) ?: return null
+        val d = (if (club) crestOf(CrestKeys(card.clubSlug, card.clubFotmobId, card.clubYsId, card.clubCrestUrl)) else crestOf(CrestKeys(card.oppSlug, card.oppFotmobId, card.oppYsId, card.oppCrestUrl))) ?: return null
         return ImageView(context).apply { setImageDrawable(d); scaleType = ImageView.ScaleType.FIT_CENTER }
     }
 

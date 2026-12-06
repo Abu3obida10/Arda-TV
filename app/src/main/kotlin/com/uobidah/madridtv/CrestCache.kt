@@ -114,13 +114,14 @@ class CrestCache(
      * The crest for a club, by the published ids and nothing else. The slug on [CrestKeys] is carried but never asked:
      * it is a name, and this file is not joined on names.
      */
-    fun crestOf(keys: CrestKeys): Drawable? = keysFor(keys).firstNotNullOfOrNull { crest(it) }
+    fun crestOf(keys: CrestKeys): Drawable? =
+        crestOfUrl(keys.crestUrl) ?: keysFor(keys).firstNotNullOfOrNull { crest(it) }
 
     /**
      * Main thread. The crest the publisher published on this fixture's own row, or null while it is not in the cache.
      * The caller falls back to [crestOf] and then to its own monogram; this never guesses one for another club.
      */
-    fun crestOfUrl(url: String?): Drawable? {
+    override fun crestOfUrl(url: String?): Drawable? {
         if (url == null) return null
         return synchronized(byUrl) { byUrl[url] }?.let { BitmapDrawable(resources, it) }
     }
