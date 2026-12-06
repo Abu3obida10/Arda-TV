@@ -75,7 +75,7 @@ class MatchAlertRulesTest {
     }
 
     private fun alerts(settings: Settings = settings(), favourites: Set<String> = emptySet()) =
-        MatchAlerts(context, settings) { favourites }
+        MatchAlerts(context, settings, favouriteSlugs = { favourites })
 
     private fun posted(): List<android.app.Notification> {
         val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

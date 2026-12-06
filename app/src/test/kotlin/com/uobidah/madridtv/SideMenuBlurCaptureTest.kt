@@ -31,6 +31,8 @@ class SideMenuBlurCaptureTest {
         override fun openAllMatches() {}
         override fun openQuran() {}
         override fun openPlayer() {}
+        override fun openIptv() {}
+        override fun openChannels() {}
     }
 
     @Test
