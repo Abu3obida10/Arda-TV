@@ -13,9 +13,11 @@
 # to be uninstalled first.
 name: build apk
 
+# One branch ships: `release`. Any other branch would put an APK in his hands that nobody chose, so the build only
+# runs there. `workflow_dispatch` stays for a deliberate build by hand, and it builds whatever ref it is given.
 on:
   push:
-    branches: ['**']
+    branches: [release]
   workflow_dispatch:
 
 # The runner only reads this repository; the token it gets can do nothing else.
@@ -65,6 +67,7 @@ jobs:
           echo "name=${name:-unknown}" >> "$GITHUB_OUTPUT"
           echo "code=${code:-0}" >> "$GITHUB_OUTPUT"
           echo "sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+          echo "branch=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: assemble the debug apk
         env:
@@ -72,6 +75,16 @@ jobs:
           ARDA_KEY_PASSWORD: ${{ secrets.ARDA_KEY_PASSWORD }}
           ARDA_KEY_ALIAS: ${{ secrets.ARDA_KEY_ALIAS }}
         run: ./gradlew --no-daemon --stacktrace :app:assembleDebug
+
+      - name: say which commit this apk is
+        run: |
+          echo "### arda-tv ${{ steps.version.outputs.name }} (versionCode ${{ steps.version.outputs.code }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| built from | value |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          echo "| branch | \`${{ steps.version.outputs.branch }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| commit | \`${{ github.sha }}\` |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| versionCode | ${{ steps.version.outputs.code }} |" >> "$GITHUB_STEP_SUMMARY"
 
       - name: say which signature the apk carries
         run: |
@@ -88,7 +101,7 @@ jobs:
       - name: hand over the apk
         uses: actions/upload-artifact@v4
         with:
-          name: arda-tv-${{ steps.version.outputs.name }}-${{ steps.version.outputs.sha }}
+          name: arda-tv-${{ steps.version.outputs.name }}-${{ steps.version.outputs.sha }}-${{ steps.version.outputs.branch }}
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30
