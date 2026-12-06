@@ -103,7 +103,7 @@ fun DrawerScreen(
             Spacer(Modifier.height(20.dp))
         }
         when {
-            detail != null -> MatchDetail(detail)
+            detail != null -> com.uobidah.madridlauncher.ui.screens.MatchDetailScreen(detail)
             title == "كل المباريات" -> AllMatches(matches, onOpenMatch)
             title == "IPTV" -> com.uobidah.madridlauncher.iptv.IptvScreen(
                 onBack = onBack,

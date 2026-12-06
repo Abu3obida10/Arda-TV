@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -95,60 +96,53 @@ fun IptvScreen(onBack: () -> Unit = {}, modifier: Modifier = Modifier) {
     var group by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<ParseFailure?>(null) }
-    var fetchError by remember { mutableStateOf<PlaylistFetcher.Result.Err?>(null) }
+    var loadError by remember { mutableStateOf<String?>(null) }
     var showDialog by remember { mutableStateOf(false) }
     var restored by remember { mutableStateOf(false) }
 
-    suspend fun parseAndStore(s: PlaylistSource, text: String, finalRef: String) {
-        val parsed = withContext(Dispatchers.Default) { M3uParser.parse(text, finalRef) }
-        when (parsed) {
-            is ParseResult.Failure -> {
-                failure = parsed.failure
-                loading = false
-            }
-            is ParseResult.Success -> {
-                val now = System.currentTimeMillis()
-                val previous = source?.id
-                val updated = s.copy(
-                    channelCount = parsed.playlist.count,
-                    lastRefreshAt = now,
-                    lastError = null,
-                )
-                withContext(Dispatchers.IO) {
-                    store.saveChannels(updated.id, parsed.playlist)
-                    if (previous != null && previous != updated.id) store.delete(previous)
-                    store.save(listOf(updated))
-                }
-                source = updated
-                playlist = parsed.playlist
-                group = null
-                failure = null
-                fetchError = null
-                loading = false
-            }
+    suspend fun storePlaylist(s: PlaylistSource, parsed: Playlist) {
+        val now = System.currentTimeMillis()
+        val previous = source?.id
+        val updated = s.copy(channelCount = parsed.count, lastRefreshAt = now, lastError = null)
+        withContext(Dispatchers.IO) {
+            store.saveChannels(updated.id, parsed)
+            if (previous != null && previous != updated.id) store.delete(previous)
+            store.save(listOf(updated))
         }
+        source = updated
+        playlist = parsed
+        group = null
+        failure = null
+        loadError = null
+        loading = false
     }
 
     fun loadFrom(s: PlaylistSource) {
         loading = true
         failure = null
-        fetchError = null
+        loadError = null
         scope.launch {
-            val result = withContext(Dispatchers.IO) {
+            val loaded = withContext(Dispatchers.IO) {
                 if (s.kind == PlaylistSource.Kind.FILE) {
-                    PlaylistFetcher.readFile(context, android.net.Uri.parse(s.ref))
+                    PlaylistFetcher.loadFile(context, android.net.Uri.parse(s.ref))
                 } else {
-                    PlaylistFetcher.fetch(s.ref)
+                    PlaylistFetcher.loadUrl(s.ref)
                 }
             }
-            when (result) {
-                is PlaylistFetcher.Result.Err -> {
-                    fetchError = result
+            when (loaded) {
+                is PlaylistFetcher.Loaded.Failed -> {
+                    loadError = loaded.message
                     loading = false
-                    withContext(Dispatchers.IO) { store.save(listOf(s.copy(lastError = result.message))) }
-                    source = s.copy(lastError = result.message)
+                    withContext(Dispatchers.IO) { store.save(listOf(s.copy(lastError = loaded.message))) }
+                    source = s.copy(lastError = loaded.message)
                 }
-                is PlaylistFetcher.Result.Ok -> parseAndStore(s, result.text, result.finalUrl)
+                is PlaylistFetcher.Loaded.Parsed -> when (val result = loaded.result) {
+                    is ParseResult.Failure -> {
+                        failure = result.failure
+                        loading = false
+                    }
+                    is ParseResult.Success -> storePlaylist(s, result.playlist)
+                }
             }
         }
     }
@@ -204,11 +198,10 @@ fun IptvScreen(onBack: () -> Unit = {}, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize()) {
         Header(
             hasSource = source != null,
-            showStatus = source != null || loading || failure != null || fetchError != null,
+            showStatus = source != null || loading || failure != null || loadError != null,
             statusLines = when {
                 loading -> listOf("بيتم تحميل القائمة…")
-                fetchError != null -> listOf("مفيش قائمة محمّلة · ${fetchError!!.message}")
-                failure != null -> listOf("مفيش قائمة محمّلة · ${failure!!.message()}")
+                loadError != null || failure != null -> listOf("مفيش قائمة محمّلة")
                 playlist != null -> {
                     val lines = mutableListOf(
                         countLabel(playlist!!.count, "قناة واحدة", "قناتين", "قنوات", "قناة") + " · " +
@@ -236,7 +229,7 @@ fun IptvScreen(onBack: () -> Unit = {}, modifier: Modifier = Modifier) {
                     playlist = null
                     group = null
                     failure = null
-                    fetchError = null
+                    loadError = null
                 }
             },
             onBack = onBack,
@@ -245,16 +238,14 @@ fun IptvScreen(onBack: () -> Unit = {}, modifier: Modifier = Modifier) {
 
         when {
             loading -> LoadingState()
-            fetchError != null -> ErrorState(
-                title = "مش عارف أجيب القائمة",
-                message = fetchError!!.message,
-                detail = fetchError!!.detail,
+            loadError != null -> ErrorState(
+                title = "مش قادر أقرأ القائمة",
+                message = loadError!!,
                 onRetry = { source?.let { loadFrom(it) } ?: run { showDialog = true } },
             )
             failure != null -> ErrorState(
-                title = "مش عارف أقرا القائمة",
+                title = "مش قادر أقرأ القائمة",
                 message = failure!!.message(),
-                detail = failure!!.detail,
                 onRetry = { source?.let { loadFrom(it) } ?: run { showDialog = true } },
             )
             playlist == null -> EmptyState(
@@ -295,8 +286,12 @@ private fun Header(
     onBack: () -> Unit,
 ) {
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("IPTV", color = Gold, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+        Row(Modifier.fillMaxWidth().height(70.dp), verticalAlignment = Alignment.CenterVertically) {
+            // The system face, because the Arabic face draws the Latin V like a P.
+            Text(
+                "IPTV", color = Gold, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold,
+                fontFamily = FontFamily.SansSerif,
+            )
             Spacer(Modifier.weight(1f))
             if (hasSource) {
                 PillButton("إضافة قائمة") { onAdd() }
@@ -321,7 +316,7 @@ private fun Header(
                     Text(
                         line,
                         color = TextSecondary,
-                        fontSize = if (index == 0) 20.sp else 18.sp,
+                        fontSize = if (index == 0) 21.sp else 19.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -344,24 +339,24 @@ private fun countLabel(n: Int, one: String, two: String, few: String, many: Stri
 @Composable
 private fun EmptyState(onAddUrl: () -> Unit, onPickFile: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(1100.dp)) {
-            Text("مفيش قائمة قنوات لسه", color = Gold, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold)
-            Spacer(Modifier.height(14.dp))
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(1520.dp)) {
+            Text("مفيش قائمة قنوات لسه", color = Gold, fontSize = 46.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.height(16.dp))
             Text(
-                "ضيف رابط M3U أو M3U8 من مزودك، أو اختار ملف من الجهاز. " +
+                "ضيف رابط قائمة من مزودك، أو اختار ملف من الجهاز. " +
                     "بعد ما القائمة تتحمّل، كل قناة بتتفتح على طول والشاشة كلها بتشغلها.",
-                color = TextSecondary, fontSize = 24.sp, textAlign = TextAlign.Center,
+                color = TextSecondary, fontSize = 26.sp, textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(28.dp))
+            Spacer(Modifier.height(30.dp))
             Row {
                 PillButton("ضيف رابط", primary = true, onClick = onAddUrl)
-                Spacer(Modifier.width(14.dp))
+                Spacer(Modifier.width(16.dp))
                 PillButton("اختار ملف", onClick = onPickFile)
             }
-            Spacer(Modifier.height(26.dp))
+            Spacer(Modifier.height(28.dp))
             Text(
-                "بيتقبل: m3u و m3u8 · روابط Xtream اللي فيها get.php · قوائم بأسماء أو بروابط لوحدها",
-                color = TextSecondary, fontSize = 20.sp, textAlign = TextAlign.Center,
+                "بيتقبل ملفات m3u و m3u8، وروابط المزودين، وقوائم بأسماء أو بروابط لوحدها",
+                color = TextSecondary, fontSize = 21.sp, textAlign = TextAlign.Center,
             )
         }
     }
@@ -371,34 +366,31 @@ private fun EmptyState(onAddUrl: () -> Unit, onPickFile: () -> Unit) {
 private fun LoadingState() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            CircularProgressIndicator(color = Gold, strokeWidth = 4.dp, modifier = Modifier.size(52.dp))
-            Spacer(Modifier.height(18.dp))
-            Text("بيتم تحميل القائمة…", color = TextPrimary, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            Text("لو الرابط مش شغال، الرسالة هتظهر هنا على طول", color = TextSecondary, fontSize = 20.sp)
+            CircularProgressIndicator(color = Gold, strokeWidth = 4.dp, modifier = Modifier.size(56.dp))
+            Spacer(Modifier.height(20.dp))
+            Text("بيتم تحميل القائمة…", color = TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Text("لو الرابط مش شغال، الرسالة هتظهر هنا على طول", color = TextSecondary, fontSize = 21.sp)
         }
     }
 }
 
+/**
+ * One message, in Arabic, with a retry. The technical reason stays in the code:
+ * nothing in English and nothing raw from an exception ever reaches the screen.
+ */
 @Composable
-private fun ErrorState(title: String, message: String, detail: String, onRetry: () -> Unit) {
+private fun ErrorState(title: String, message: String, onRetry: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.width(1200.dp).clip(RoundedCornerShape(18.dp)).background(NavyCard)
-                .padding(horizontal = 40.dp, vertical = 32.dp),
+            modifier = Modifier.width(1520.dp).clip(RoundedCornerShape(18.dp)).background(NavyCard)
+                .padding(horizontal = 48.dp, vertical = 40.dp),
         ) {
-            Text(title, color = LiveRed, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold)
-            Spacer(Modifier.height(12.dp))
-            Text(message, color = TextPrimary, fontSize = 26.sp, textAlign = TextAlign.Center)
-            if (detail.isNotBlank()) {
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    detail, color = TextSecondary, fontSize = 19.sp, maxLines = 3,
-                    overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-                )
-            }
-            Spacer(Modifier.height(22.dp))
+            Text(title, color = LiveRed, fontSize = 42.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.height(16.dp))
+            Text(message, color = TextPrimary, fontSize = 28.sp, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(28.dp))
             PillButton("حاول تاني", primary = true, onClick = onRetry)
         }
     }
@@ -416,7 +408,7 @@ private fun LoadedState(
     }
     Row(Modifier.fillMaxSize()) {
         // Group rail on the reading side of the screen, like the drawer.
-        Column(Modifier.width(360.dp).fillMaxHeight()) {
+        Column(Modifier.width(380.dp).fillMaxHeight()) {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(RowGap),
                 contentPadding = PaddingValues(bottom = 28.dp),
@@ -431,7 +423,7 @@ private fun LoadedState(
         Column(Modifier.weight(1f).fillMaxHeight()) {
             if (shown.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("المجموعة دي فاضية", color = TextSecondary, fontSize = 24.sp)
+                    Text("المجموعة دي فاضية", color = TextSecondary, fontSize = 26.sp)
                 }
             } else {
                 LazyColumn(
@@ -452,22 +444,22 @@ private fun LoadedState(
 @Composable
 private fun GroupRow(name: String, count: Int, selected: Boolean, onClick: () -> Unit) {
     FocusableBox(
-        modifier = Modifier.fillMaxWidth().height(62.dp),
+        modifier = Modifier.fillMaxWidth().height(66.dp),
         shape = RoundedCornerShape(14.dp),
         background = if (selected) NavyCardAlt else NavyCard,
         borderColor = NavyBorder,
         onClick = onClick,
     ) {
         Row(
-            Modifier.fillMaxSize().padding(horizontal = 16.dp),
+            Modifier.fillMaxSize().padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                name, color = TextPrimary, fontSize = 22.sp,
+                name, color = TextPrimary, fontSize = 24.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
-            Text("$count", color = TextSecondary, fontSize = 19.sp)
+            Text("$count", color = TextSecondary, fontSize = 20.sp)
         }
     }
 }
@@ -479,39 +471,39 @@ private fun GroupRow(name: String, count: Int, selected: Boolean, onClick: () ->
 @Composable
 private fun ChannelRow(channel: Channel, onClick: () -> Unit) {
     FocusableBox(
-        modifier = Modifier.fillMaxWidth().height(92.dp),
+        modifier = Modifier.fillMaxWidth().height(96.dp),
         shape = RoundedCornerShape(14.dp),
         background = NavyCard,
         onClick = onClick,
     ) {
         Row(
-            Modifier.fillMaxSize().padding(horizontal = 20.dp),
+            Modifier.fillMaxSize().padding(horizontal = 22.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ChannelLogo(channel.logoUrl, 58.dp, channel.name)
+            ChannelLogo(channel.logoUrl, 62.dp, channel.name)
             Spacer(Modifier.width(16.dp))
             // The number column keeps its width whether or not this channel has
             // a number, so every name starts at the same x down the list.
-            Box(Modifier.width(56.dp)) {
+            Box(Modifier.width(60.dp)) {
                 val no = channel.channelNo
                 if (no != null) {
-                    Text(no, color = TextSecondary, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(no, color = TextSecondary, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        channel.name, color = TextPrimary, fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                        channel.name, color = TextPrimary, fontSize = 27.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     Spacer(Modifier.width(10.dp))
-                    Text("تشغيل", color = Gold, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                    Text("تشغيل", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    channel.group, color = TextSecondary, fontSize = 19.sp,
+                    channel.group, color = TextSecondary, fontSize = 20.sp,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -521,15 +513,13 @@ private fun ChannelRow(channel: Channel, onClick: () -> Unit) {
 
 /**
  * tvg-logo when there is one, the launcher's neutral disc when there is not.
- * The disc stays underneath in both cases, so a row never flickers from disc to
- * logo once the image arrives.
+ * The disc is the placeholder, not a background: once the logo is there it goes,
+ * so a transparent crest never shows a letter and a ring behind it.
  */
 @Composable
 private fun ChannelLogo(url: String?, size: Dp, name: String) {
     var bmp by remember(url) { mutableStateOf<Bitmap?>(null) }
     LaunchedEffect(url) { if (url != null) bmp = RemoteImages.load(url) }
-    // The disc is the placeholder, not a background: once the logo is there it
-    // goes, so a transparent crest never shows a letter and a ring behind it.
     Box(Modifier.size(size), contentAlignment = Alignment.Center) {
         val b = bmp
         if (b != null) {
@@ -543,18 +533,18 @@ private fun ChannelLogo(url: String?, size: Dp, name: String) {
 @Composable
 private fun PillButton(label: String, primary: Boolean = false, onClick: () -> Unit) {
     FocusableBox(
-        modifier = Modifier.height(58.dp),
+        modifier = Modifier.height(64.dp),
         shape = RoundedCornerShape(14.dp),
         background = if (primary) Gold else NavyCardAlt,
         borderColor = if (primary) Gold else NavyBorder,
         focusBorderColor = if (primary) TextPrimary else Gold,
         onClick = onClick,
     ) {
-        Box(Modifier.fillMaxHeight().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxHeight().padding(horizontal = 30.dp), contentAlignment = Alignment.Center) {
             Text(
                 label,
                 color = if (primary) NavyDeep else TextPrimary,
-                fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                fontSize = 24.sp, fontWeight = FontWeight.Bold,
             )
         }
     }
@@ -565,35 +555,35 @@ private fun AddUrlDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var url by remember { mutableStateOf("") }
     Dialog(onDismissRequest = onDismiss) {
         Column(
-            Modifier.width(1080.dp).clip(RoundedCornerShape(20.dp)).background(NavyCard)
-                .padding(horizontal = 36.dp, vertical = 30.dp),
+            Modifier.width(1200.dp).clip(RoundedCornerShape(20.dp)).background(NavyCard)
+                .padding(horizontal = 40.dp, vertical = 34.dp),
         ) {
-            Text("ضيف قائمة IPTV", color = Gold, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
-            Spacer(Modifier.height(8.dp))
+            Text("ضيف قائمة IPTV", color = Gold, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.height(10.dp))
             Text(
-                "حط رابط القائمة من مزودك. لو المزود بيدي رابط get.php، هو اللي بيتحط هنا.",
-                color = TextSecondary, fontSize = 21.sp,
+                "حط رابط القائمة من مزودك، أو اختار ملف من الجهاز.",
+                color = TextSecondary, fontSize = 22.sp,
             )
-            Spacer(Modifier.height(18.dp))
+            Spacer(Modifier.height(20.dp))
             Box(
-                Modifier.fillMaxWidth().height(76.dp).clip(RoundedCornerShape(12.dp)).background(NavyDeep)
-                    .padding(horizontal = 18.dp),
+                Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(12.dp)).background(NavyDeep)
+                    .padding(horizontal = 20.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 BasicTextField(
                     value = url,
                     onValueChange = { url = it },
                     singleLine = true,
-                    textStyle = TextStyle(color = TextPrimary, fontSize = 24.sp, fontFamily = Tajawal),
+                    textStyle = TextStyle(color = TextPrimary, fontSize = 26.sp, fontFamily = Tajawal),
                     cursorBrush = SolidColor(Gold),
                     modifier = Modifier.fillMaxWidth(),
                     decorationBox = { inner ->
-                        if (url.isEmpty()) Text("http://…/playlist.m3u8", color = TextSecondary, fontSize = 24.sp)
+                        if (url.isEmpty()) Text("http://…/playlist.m3u8", color = TextSecondary, fontSize = 26.sp)
                         inner()
                     },
                 )
             }
-            Spacer(Modifier.height(22.dp))
+            Spacer(Modifier.height(24.dp))
             Row {
                 PillButton("إضافة", primary = true) { onConfirm(url) }
                 Spacer(Modifier.width(RowGap))

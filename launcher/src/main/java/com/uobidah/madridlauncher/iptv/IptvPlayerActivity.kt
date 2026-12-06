@@ -163,7 +163,8 @@ class IptvPlayerActivity : ComponentActivity() {
                 "الملف اللي على الرابط مش بث مفهوم"
             else -> "البث اتقطع"
         }
-        return "$reason\n(${error.errorCodeName})"
+        // The code stays in the code: the screen shows Arabic only.
+        return reason
     }
 }
 

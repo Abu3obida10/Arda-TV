@@ -35,6 +35,8 @@ data class MatchInfo(
     val scoreHome: Int? = null,
     val scoreAway: Int? = null,
     val minute: Int? = null,
+    val stadium: String? = null,
+    val referee: String? = null,
 )
 
 data class Goal(
@@ -146,6 +148,8 @@ object MatchJson {
             competition = m.optString("competition_ar").takeIf { it.isNotBlank() },
             channel = cleanChannel(m.optString("channel_ar")),
             commentator = cleanCommentator(m.optString("commentator_ar"), m.optString("channel_ar")),
+            stadium = m.optString("stadium_ar").takeIf { it.isNotBlank() && it != "null" },
+            referee = m.optString("referee_ar").takeIf { it.isNotBlank() && it != "null" },
             kickoff = Instant.parse(m.getString("kickoff_utc")),
             scorersHome = parseScorers(scorers?.optJSONArray("home")),
             scorersAway = parseScorers(scorers?.optJSONArray("away")),

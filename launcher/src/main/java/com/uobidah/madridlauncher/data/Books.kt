@@ -26,7 +26,24 @@ object CrestBook {
     val size: Int get() = byYs.size
 }
 
-data class StatRow(val label: String, val home: String, val away: String, val homeShare: Float)
+data class StatRow(
+    val label: String,
+    val home: String,
+    val away: String,
+    val homeShare: Float,
+    /** True when this row exists in the approved 14-row design table. */
+    val core: Boolean = true,
+)
+
+/** One past meeting between the two sides, straight from the feed. */
+data class H2hMeeting(
+    val dateUtc: String?,
+    val competition: String?,
+    val home: String?,
+    val away: String?,
+    val homeGoals: Int?,
+    val awayGoals: Int?,
+)
 
 /**
  * match_stats.json is 3.2 MB, so nothing from it is held globally. When a detail
@@ -35,7 +52,32 @@ data class StatRow(val label: String, val home: String, val away: String, val ho
  */
 object StatsBook {
     private const val URL = "https://madrid-live.mostafahassan1582000.workers.dev/v1/file/match_stats.json"
-    private val SHOW = listOf("possession", "shots", "shots_on_target", "corners", "fouls", "yellow_cards", "red_cards", "offsides")
+    /**
+     * Every stat the feed publishes, in the order the approved screen shows them.
+     * [core] = the row exists in the approved design's 14-row table; the rest are
+     * real feed rows the owner asked to keep ("عايز كل التفاصيل"), shown in an
+     * "أرقام إضافية" group instead of being dropped.
+     */
+    private val SHOW: List<Triple<String, Boolean, Int>> = listOf(
+        Triple("possession", true, 0),
+        Triple("shots", true, 1),
+        Triple("shots_on_target", true, 2),
+        Triple("shots_off_target", true, 3),
+        Triple("blocked_shots", true, 4),
+        Triple("passes", true, 5),
+        Triple("accurate_passes", true, 6),
+        Triple("fouls", true, 7),
+        Triple("keeper_saves", true, 8),
+        Triple("yellow_cards", true, 9),
+        Triple("red_cards", true, 10),
+        Triple("corners", false, 11),
+        Triple("offsides", false, 12),
+        Triple("tackles", false, 13),
+        Triple("interceptions", false, 14),
+        Triple("clearances", false, 15),
+        Triple("xg", false, 16),
+        Triple("pass_accuracy", false, 17),
+    )
     private val memory = android.util.LruCache<String, List<StatRow>>(8)
     @Volatile var cacheDir: java.io.File? = null
     /** Tests only: serve this text instead of the network. */
@@ -82,16 +124,47 @@ object StatsBook {
             val rows = ArrayList<Pair<Int, StatRow>>()
             for (j in 0 until stats.length()) {
                 val s = stats.optJSONObject(j) ?: continue
-                val idx = SHOW.indexOf(s.optString("key"))
-                if (idx < 0 || s.isNull("home") || s.isNull("away")) continue
+                val spec = SHOW.firstOrNull { it.first == s.optString("key") } ?: continue
+                if (s.isNull("home") || s.isNull("away")) continue
                 val h = s.opt("home").toString().removeSuffix("%").toDoubleOrNull() ?: continue
                 val a = s.opt("away").toString().removeSuffix("%").toDoubleOrNull() ?: continue
-                val pct = s.optString("key") == "possession"
+                val pct = s.optString("key") in setOf("possession", "pass_accuracy")
                 val total = h + a
-                rows += idx to StatRow(s.optString("label_ar"), fmt(h) + if (pct) "%" else "", fmt(a) + if (pct) "%" else "",
-                    if (total > 0) (h / total).toFloat() else 0.5f)
+                rows += spec.third to StatRow(
+                    s.optString("label_ar"), fmt(h) + if (pct) "%" else "", fmt(a) + if (pct) "%" else "",
+                    if (total > 0) (h / total).toFloat() else 0.5f, spec.second,
+                )
             }
             return rows.sortedBy { it.first }.map { it.second }
+        }
+        return emptyList()
+    }
+
+    /** The meetings block of the same file, for the head-to-head card. */
+    suspend fun loadH2h(m: MatchInfo): List<H2hMeeting> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val raw = rawOverride ?: download() ?: return@withContext emptyList()
+        parseH2h(raw, key(m))
+    }
+
+    fun parseH2h(raw: String, key: String): List<H2hMeeting> {
+        val arr = JSONObject(raw).optJSONArray("matches") ?: return emptyList()
+        for (i in 0 until arr.length()) {
+            val m = arr.optJSONObject(i) ?: continue
+            if (m.optString("match_key") != key) continue
+            val meetings = m.optJSONObject("h2h")?.optJSONArray("meetings") ?: return emptyList()
+            val out = ArrayList<H2hMeeting>(meetings.length())
+            for (j in 0 until meetings.length()) {
+                val o = meetings.optJSONObject(j) ?: continue
+                out += H2hMeeting(
+                    dateUtc = o.optString("dateUtc").takeIf { it.isNotBlank() },
+                    competition = o.optString("competition").takeIf { it.isNotBlank() },
+                    home = o.optString("home").takeIf { it.isNotBlank() },
+                    away = o.optString("away").takeIf { it.isNotBlank() },
+                    homeGoals = if (o.isNull("homeGoals")) null else o.optInt("homeGoals"),
+                    awayGoals = if (o.isNull("awayGoals")) null else o.optInt("awayGoals"),
+                )
+            }
+            return out
         }
         return emptyList()
     }

@@ -282,4 +282,63 @@ class M3uParserTest {
         )
         assertEquals(3, p.count)
     }
+
+    // ------------------------------------------------ streaming entry point
+
+    private fun readerOf(text: String) = java.io.BufferedReader(java.io.StringReader(text))
+
+    @Test
+    fun streamingReaderGivesTheSameResultAsTheStringPath() {
+        val text = """
+            #EXTM3U
+            #EXTINF:-1 tvg-logo="http://cdn/a.png" group-title="رياضة",الأهلي
+            http://h.example/a.m3u8
+            #EXTINF:-1 group-title="أخبار",قناة خبر
+            http://h.example/b.m3u8
+        """.trimIndent()
+        val fromString = ok(text)
+        val fromReader = M3uParser.parse(readerOf(text))
+        if (fromReader is ParseResult.Failure) throw AssertionError("reader path failed: ${fromReader.failure.kind}")
+        val p = (fromReader as ParseResult.Success).playlist
+        assertEquals(fromString.count, p.count)
+        assertEquals(fromString.groups.map { it.name }, p.groups.map { it.name })
+        assertEquals("http://cdn/a.png", p.channels[0].logoUrl)
+    }
+
+    @Test
+    fun streamingReaderHandlesFiftyThousandChannels() {
+        val sb = StringBuilder("#EXTM3U\n")
+        repeat(50_000) { i ->
+            sb.append("#EXTINF:-1 group-title=\"مجموعة ").append(i % 50).append("\",قناة ").append(i).append("\n")
+            sb.append("http://h.example/live/").append(i).append(".m3u8\n")
+        }
+        val r = M3uParser.parse(readerOf(sb.toString()))
+        if (r is ParseResult.Failure) throw AssertionError("failed: ${r.failure.kind}")
+        val p = (r as ParseResult.Success).playlist
+        assertEquals(50_000, p.count)
+        assertEquals(50, p.groups.size)
+    }
+
+    @Test
+    fun streamingReaderDetectsJsonAndHls() {
+        val json = M3uParser.parse(readerOf("""
+            [{"title":"One","url":"http://p.example/1.m3u8"}]
+        """.trimIndent()))
+        assertEquals(PlaylistFormat.XTREAM_JSON, (json as ParseResult.Success).playlist.format)
+
+        val hls = M3uParser.parse(readerOf("#EXTM3U\n#EXT-X-TARGETDURATION:6\nsegment0.ts\n"), "http://h.example/live/bein.m3u8")
+        assertEquals(PlaylistFormat.HLS_SINGLE, (hls as ParseResult.Success).playlist.format)
+    }
+
+    @Test
+    fun aLargeChannelCountIsNotAFileSizeLimit() {
+        // 200k channels: the ceiling is on channels held in memory, and this is
+        // well under it, so a list of this size must simply work.
+        val sb = StringBuilder("#EXTM3U\n")
+        repeat(20_000) { i ->
+            sb.append("#EXTINF:-1,قناة ").append(i).append("\nhttp://h.example/").append(i).append(".m3u8\n")
+        }
+        val r = M3uParser.parse(readerOf(sb.toString()))
+        assertEquals(20_000, (r as ParseResult.Success).playlist.count)
+    }
 }

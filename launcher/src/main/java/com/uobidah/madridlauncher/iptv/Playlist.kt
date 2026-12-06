@@ -67,14 +67,13 @@ data class ParseFailure(val kind: ParseErrorKind, val detail: String = "") {
     fun message(): String = when (kind) {
         ParseErrorKind.EMPTY -> "الملف أو الرابط فاضي"
         ParseErrorKind.NOT_A_PLAYLIST ->
-            "المحتوى ده مش قائمة قنوات: مفيش فيه #EXTM3U ولا أي رابط بث"
+            "المحتوى ده مش قائمة قنوات — مفيش فيه روابط بث"
         ParseErrorKind.NO_CHANNELS ->
             "مفيش قناة واحدة فيها رابط بث في القائمة"
         ParseErrorKind.JSON_WITHOUT_URLS ->
-            "ده كتالوج Xtream مش قائمة تشغيل: فيه أسماء قنوات من غير روابط بث. " +
-                "استخدم رابط get.php اللي فيه type=m3u_plus"
-        ParseErrorKind.MALFORMED_JSON -> "الرد JSON بس مش مقروء"
-        ParseErrorKind.TOO_LARGE -> "الملف أكبر من الحد المسموح"
+            "ده كتالوج قنوات من غير روابط بث — استخدم رابط get.php من مزودك"
+        ParseErrorKind.MALFORMED_JSON -> "الرد من السيرفر مش مفهوم"
+        ParseErrorKind.TOO_LARGE -> "الملف أكبر من أي حد معقول — اتأكد إنه قائمة قنوات"
     }
 }
 

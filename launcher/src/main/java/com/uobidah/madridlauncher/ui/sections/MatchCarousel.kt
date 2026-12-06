@@ -248,7 +248,8 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
 @Composable
 private fun TeamColumn(name: String, crestUrl: String?, scorers: List<String>, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        CrestImage(crestUrl, 62.dp, name)
+        // Measured on image-f3d0b3e9.jpg: the crest band is y213..335, 123px tall.
+        CrestImage(crestUrl, com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.cards.crest_px", 123f), name)
         Spacer(Modifier.height(6.dp))
         Text(name, color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         // Goals ladder: 2-3 scorers go one per row, 4+ go two per row.

@@ -1,5 +1,7 @@
 package com.uobidah.madridlauncher.iptv
 
+import java.io.BufferedReader
+
 /**
  * Reads a provider's channel list.
  *
@@ -7,6 +9,12 @@ package com.uobidah.madridlauncher.iptv
  * quoted and unquoted attributes, #EXTGRP instead of group-title, player
  * option lines between an entry and its URL, bare URL lists with no #EXTINF at
  * all, an HLS media manifest pasted in by mistake, and Xtream's JSON catalogs.
+ *
+ * Two entry points, one rule set:
+ *  - [parse] over a String, for tests and small in-memory cases;
+ *  - [parse] over a [BufferedReader], which is what the app uses: a real
+ *    provider list is read line by line and never held in memory as text, so a
+ *    1 GB box can open a 200 MB playlist.
  *
  * Pure Kotlin on purpose: no Android types, so the whole parser runs under a
  * plain JVM test.
@@ -24,8 +32,18 @@ object M3uParser {
     /** Lines that mean "this file is one HLS stream, not a channel list". */
     private val HLS_MARKERS = listOf("#EXT-X-TARGETDURATION", "#EXT-X-STREAM-INF", "#EXT-X-MEDIA-SEQUENCE")
 
-    /** Hard ceiling so a 1 GB box never tries to hold an absurd list in memory. */
+    /**
+     * A ceiling on channels held in memory, not on the file. Measured at about
+     * 335 bytes per channel, 200k is roughly 67 MB: well above any real provider
+     * list, and still something a 1 GB box can hold. Over it, the list loads the
+     * first 200k and warns in Arabic rather than failing.
+     */
     const val MAX_CHANNELS: Int = 200_000
+
+    /** JSON has to be held whole; this is the ceiling for that one case. */
+    const val MAX_JSON_CHARS: Int = 64 * 1024 * 1024
+
+    // ------------------------------------------------------------ entry points
 
     /**
      * @param sourceUrl the URL the text came from, if any. Only used to name a
@@ -34,31 +52,40 @@ object M3uParser {
     fun parse(text: String, sourceUrl: String? = null): ParseResult {
         val body = text.removePrefix("\uFEFF")
         if (body.isBlank()) return ParseResult.Failure(ParseFailure(ParseErrorKind.EMPTY))
-        if (body.length > MAX_PLAYLIST_CHARS) {
-            return ParseResult.Failure(
-                ParseFailure(ParseErrorKind.TOO_LARGE, "${body.length} chars > $MAX_PLAYLIST_CHARS"),
-            )
-        }
-
         val head = body.trimStart()
         if (head.startsWith("{") || head.startsWith("[")) return parseJson(body)
+        return parseLines(body.lineSequence(), sourceUrl)
+    }
 
-        if (HLS_MARKERS.any { body.contains(it) }) {
-            val url = sourceUrl?.trim().orEmpty()
-            if (url.isEmpty()) {
-                return ParseResult.Failure(
-                    ParseFailure(ParseErrorKind.NOT_A_PLAYLIST, "HLS media manifest, no source URL"),
-                )
+    /**
+     * The streaming path. Reads one line at a time and keeps only the channels,
+     * never the playlist text.
+     */
+    fun parse(reader: BufferedReader, sourceUrl: String? = null): ParseResult {
+        val it = reader.lineSequence().iterator()
+        var first: String? = null
+        while (it.hasNext()) {
+            val line = it.next()
+            if (line.isNotBlank()) { first = line.removePrefix("\uFEFF").trim(); break }
+        }
+        if (first == null) return ParseResult.Failure(ParseFailure(ParseErrorKind.EMPTY))
+
+        if (first.startsWith("{") || first.startsWith("[")) {
+            val sb = StringBuilder(4096)
+            sb.append(first)
+            var chars = first.length
+            while (it.hasNext()) {
+                val line = it.next()
+                chars += line.length + 1
+                if (chars > MAX_JSON_CHARS) {
+                    return ParseResult.Failure(ParseFailure(ParseErrorKind.TOO_LARGE, "json over $MAX_JSON_CHARS chars"))
+                }
+                sb.append('\n').append(line)
             }
-            return ParseResult.Success(
-                Playlist(
-                    format = PlaylistFormat.HLS_SINGLE,
-                    groups = listOf(ChannelGroup(UNGROUPED, listOf(Channel(name = nameFromUrl(url), url = url, group = UNGROUPED)))),
-                ),
-            )
+            return parseJson(sb.toString())
         }
 
-        return parseM3u(body)
+        return parseLines(sequenceOf(first) + it.asSequence(), sourceUrl)
     }
 
     // ------------------------------------------------------------------ M3U
@@ -71,33 +98,36 @@ object M3uParser {
         val group: String?,
     )
 
-    private fun parseM3u(body: String): ParseResult {
+    private fun parseLines(lines: Sequence<String>, sourceUrl: String?): ParseResult {
         val groups = LinkedHashMap<String, MutableList<Channel>>()
         val seenUrls = HashSet<String>()
         val warnings = ArrayList<String>()
         var pending: Entry? = null
         var pendingGroup: String? = null
         var sawExtInf = false
+        var sawHlsMarker = false
         var droppedNoUrl = 0
         var duplicates = 0
         var total = 0
+        var capped = false
 
         fun emit(url: String, entry: Entry?) {
-            if (seenUrls.contains(url)) { duplicates++; return }
-            if (total >= MAX_CHANNELS) return
-            seenUrls.add(url)
+            if (!seenUrls.add(url)) { duplicates++; return }
+            if (total >= MAX_CHANNELS) { capped = true; return }
             total++
             val group = entry?.group?.takeIf { it.isNotBlank() }
                 ?: pendingGroup?.takeIf { it.isNotBlank() }
                 ?: UNGROUPED
             val name = entry?.name?.takeIf { it.isNotBlank() } ?: nameFromUrl(url)
             groups.getOrPut(group) { ArrayList() }.add(
-                Channel(name = name, url = url, group = group, logoUrl = entry?.logo,
-                    tvgId = entry?.tvgId, channelNo = entry?.chno),
+                Channel(
+                    name = name, url = url, group = group, logoUrl = entry?.logo,
+                    tvgId = entry?.tvgId, channelNo = entry?.chno,
+                ),
             )
         }
 
-        for (raw in body.lineSequence()) {
+        for (raw in lines) {
             val line = raw.trim()
             if (line.isEmpty()) continue
             if (line.startsWith("#")) {
@@ -110,7 +140,8 @@ object M3uParser {
                         pendingGroup = null
                     }
                     upper.startsWith("#EXTGRP:") -> pendingGroup = line.substringAfter(':').trim()
-                    // #EXTM3U, #EXTVLCOPT, #KODIPROP, #EXT-X-*: nothing to read.
+                    upper.startsWith("#EXT-X-") -> sawHlsMarker = true
+                    // #EXTM3U, #EXTVLCOPT, #KODIPROP: nothing to read.
                     else -> Unit
                 }
                 continue
@@ -122,6 +153,23 @@ object M3uParser {
         }
         if (pending != null) droppedNoUrl++
 
+        // A media manifest is one stream, not a list. Saying so is the
+        // difference between an error the owner can act on and an empty screen.
+        if (groups.isEmpty() && sawHlsMarker) {
+            val url = sourceUrl?.trim().orEmpty()
+            if (url.isEmpty()) {
+                return ParseResult.Failure(ParseFailure(ParseErrorKind.NOT_A_PLAYLIST, "HLS media manifest"))
+            }
+            return ParseResult.Success(
+                Playlist(
+                    format = PlaylistFormat.HLS_SINGLE,
+                    groups = listOf(
+                        ChannelGroup(UNGROUPED, listOf(Channel(name = nameFromUrl(url), url = url, group = UNGROUPED))),
+                    ),
+                ),
+            )
+        }
+
         if (groups.isEmpty()) {
             return ParseResult.Failure(
                 ParseFailure(
@@ -131,9 +179,9 @@ object M3uParser {
             )
         }
 
-        if (droppedNoUrl > 0) warnings.add("$droppedNoUrl قناة في القائمة من غير رابط بث، اتشالت")
+        if (droppedNoUrl > 0) warnings.add("$droppedNoUrl قناة من غير رابط بث اتشالت")
         if (duplicates > 0) warnings.add("$duplicates قناة مكررة اتشالت")
-        if (total >= MAX_CHANNELS) warnings.add("القائمة أكبر من الحد، اتحمّل أول $MAX_CHANNELS قناة")
+        if (capped) warnings.add("القائمة أطول من الحد، اتحمّل أول $MAX_CHANNELS قناة")
 
         val ordered = groups.map { (name, list) -> ChannelGroup(name, list) }
         val format = if (sawExtInf) PlaylistFormat.M3U else PlaylistFormat.BARE_URLS
@@ -218,24 +266,21 @@ object M3uParser {
         }
 
         if (entries.isEmpty()) {
-            return ParseResult.Failure(
-                ParseFailure(ParseErrorKind.NO_CHANNELS, "JSON held no channel array"),
-            )
+            return ParseResult.Failure(ParseFailure(ParseErrorKind.NO_CHANNELS, "JSON held no channel array"))
         }
 
         val groups = LinkedHashMap<String, MutableList<Channel>>()
         val seen = HashSet<String>()
-        var withUrl = 0
         var noUrl = 0
         var total = 0
+        var capped = false
 
         for (e in entries) {
             val url = e.text("url", "stream_url", "stream_uri", "direct_source", "stream", "link")?.trim()
             if (url.isNullOrBlank()) { noUrl++; continue }
             if (!seen.add(url)) continue
-            if (total >= MAX_CHANNELS) break
+            if (total >= MAX_CHANNELS) { capped = true; break }
             total++
-            withUrl++
             val group = e.text("group-title", "group", "category_name")
                 ?: e.text("category_id")?.let { categoryNames[it] }
                 ?: UNGROUPED
@@ -252,7 +297,7 @@ object M3uParser {
             )
         }
 
-        if (withUrl == 0) {
+        if (total == 0) {
             // A real Xtream player_api response is a catalog: names and logos,
             // no stream URLs. Saying so is the difference between a dead end
             // and a fix the owner can act on.
@@ -262,7 +307,8 @@ object M3uParser {
         }
 
         val warnings = ArrayList<String>()
-        if (noUrl > 0) warnings.add("$noUrl قناة في الكتالوج من غير رابط بث، اتشالت")
+        if (noUrl > 0) warnings.add("$noUrl قناة في الكتالوج من غير رابط بث اتشالت")
+        if (capped) warnings.add("الكتالوج أطول من الحد، اتحمّل أول $MAX_CHANNELS قناة")
         return ParseResult.Success(
             Playlist(
                 format = PlaylistFormat.XTREAM_JSON,
