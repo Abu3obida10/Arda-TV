@@ -208,7 +208,12 @@ class HomeLoader(
             // rather than swallowed here.
             if (days.isNotEmpty()) runCatching { onPrayerTimes?.invoke(days) }
                 .onFailure { e -> onFault?.invoke("home-prayer-handover", e, "the alarm side threw planning " + days.keys) }
-            weather = sky.weather()
+            // The weather is the last read on this thread and it was the only one of the three left bare: a seam or a
+            // parser that threw here took the thread with it, and a throw that leaves a thread uncaught is the process
+            // dying on Android. It is a read that failed, reported the same way the two above it are.
+            weather = runCatching { sky.weather() }
+                .onFailure { e -> onFault?.invoke("home-weather", e, "the weather read threw") }
+                .getOrNull()
         }, "home-sky")
         matchesThread.start(); skyThread.start()
         matchesThread.join(20_000); skyThread.join(20_000)
