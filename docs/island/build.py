@@ -69,6 +69,27 @@ def a(state):
     if state == "live":
         w = 265
         body = (f"{dot()}{minute('٧٦′')}{sep()}{img(RM,32)}{score(26)}{img(RS,32)}")
+    elif state in ("goal100", "goal_noassist"):
+        # Two variants the user is choosing between.
+        # goal100: same content, 100px capsule, 64px faces (a face that reads at 3m).
+        # goal_noassist: 70px, goal alone, because the assist is single-source kooora.
+        h = 100 if state == "goal100" else 70
+        fpx = 64 if state == "goal100" else 46
+        w = "auto"
+        body = (f"{dot()}{minute('٧٦′')}{sep()}"
+                f'<span style="font-size:21px;font-weight:800;color:{GOLD}">هدف ريال مدريد</span>{sep()}'
+                f'<span style="display:flex;align-items:center;gap:9px">{face("vini",fpx)}'
+                f'<span style="font-size:20px;font-weight:700;color:{TXT}">فينيسيوس جونيور</span></span>')
+        if state == "goal100":
+            body += (f'{sep()}<span style="font-size:17px;color:{SUB}">صناعة:</span>'
+                     f'<span style="display:flex;align-items:center;gap:9px">{face("guler",fpx)}'
+                     f'<span style="font-size:19px;font-weight:600;color:{SUB}">أردا غولر</span></span>')
+        gap = 6 if state == "goal100" else 8
+        pad = 14 if state == "goal100" else 16
+        rad = h // 2
+        return (f'<div class="isl" style="display:flex;align-items:center;gap:{gap}px;height:{h}px;width:auto;'
+                f'padding:0 {pad}px;border-radius:{rad}px;background:{SURF};'
+                f'box-shadow:0 16px 38px rgba(0,0,0,.6)">{body}</div>')
     elif state == "goal":
         # Real fixture 2026-12-02, Real Sociedad 0-4 Real Madrid:
         # 76' Vinicius Junior, assist Arda Guler.
@@ -213,6 +234,8 @@ STATES = [("live", "مباشر · مصغّر"), ("goal", "هدف"), ("sub", "ت�
 def home_page(key, state="goal"):
     isl = BUILDERS[key](state)
     top = {"A": 17, "B": 0, "C": 0}[key]
+    if state == "goal100":
+        top = 10
     edge = {"A": RIGHT_EDGE, "B": 660, "C": RIGHT_EDGE}[key]
     side = "right" if key in ("A", "C") else "left"
     offset = (1920 - edge) if side == "right" else edge
