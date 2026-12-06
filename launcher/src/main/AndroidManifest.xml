@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Live match ticks and team crests come from the owner's Worker endpoints. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <!-- Needed to list every installed app in the launcher grid. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 

@@ -39,19 +39,19 @@ MATCH = {
     "away": {"name": "ريال مدريد", "crest": RM},
     "score": "0 — 4",
     "score_ht": "0 — 0",
-    "goal": {"minute": "٧٦′", "team": "ريال مدريد", "scorer": "فينيسيوس جونيور",
+    "goal": {"minute": "76′", "team": "ريال مدريد", "scorer": "فينيسيوس جونيور",
              "scorer_face": "vini", "assist": "أردا غولر", "assist_face": "guler"},
-    "sub": {"minute": "٨٣′", "team": "ريال مدريد", "on": "كارلوس إسبي", "on_face": "espi",
+    "sub": {"minute": "83′", "team": "ريال مدريد", "on": "كارلوس إسبي", "on_face": "espi",
             "off": "كيليان مبابي", "off_face": "mbappe"},
     "scorers": [
-        {"name": "إدواردو كامافينجا", "face": "camavinga", "minute": "٥١′"},
-        {"name": "أنطونيو روديغر", "face": "rudiger", "minute": "٦٥′"},
-        {"name": "أردا غولر", "face": "guler", "minute": "٧١′"},
-        {"name": "فينيسيوس جونيور", "face": "vini", "minute": "٧٦′"},
+        {"name": "إدواردو كامافينجا", "face": "camavinga", "minute": "51′"},
+        {"name": "أنطونيو روديغر", "face": "rudiger", "minute": "65′"},
+        {"name": "أردا غولر", "face": "guler", "minute": "71′"},
+        {"name": "فينيسيوس جونيور", "face": "vini", "minute": "76′"},
     ],
-    "yellow": {"minute": "٩٠′", "team": "ريال مدريد", "player": "أوريليان تشواميني", "face": "tchouameni"},
-    "red": {"minute": "٥٣′", "team": "ألباسيتي", "player": "داني برنابيو", "face": "bernabeu"},
-    "pre": "تبدأ بعد ١٥ دقيقة",
+    "yellow": {"minute": "90′", "team": "ريال مدريد", "player": "أوريليان تشواميني", "face": "tchouameni"},
+    "red": {"minute": "53′", "team": "ألباسيتي", "player": "داني برنابيو", "face": "bernabeu"},
+    "pre": "تبدأ بعد 15 دقيقة",
 }
 
 BASE_CSS = """
@@ -92,15 +92,11 @@ def face(name, px):
             f'object-fit:cover;display:block">')
 
 
-AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+AR_DIGITS = str.maketrans("0123456789", "0123456789")
 
 
-def ar(text):
-    """Digits are Arabic-Indic everywhere in the island, score included (owner rule)."""
-    return str(text).translate(AR_DIGITS)
 
-
-SCORE_SCALE = 1.7          # 34->58, 32->54, 28->48, 25->42
+SCORE_SCALE = 1.0          # Latin digits: the design sizes are back (34/32/28/25)
 
 
 def score(size, text=None, weight=700):
@@ -108,7 +104,7 @@ def score(size, text=None, weight=700):
     """The score in Arabic-Indic digits. Bidi flips two Arabic-Indic numbers either
     side of a dash even inside dir=ltr, so each number is its own span in a flex row:
     DOM order is then visual order, and the away digit stays on the right."""
-    t = ar(text or MATCH["score"])
+    t = text or MATCH["score"]
     parts = [p.strip() for p in t.replace("\u2013", "\u2014").split("\u2014")]
     inner = '<span style="margin:0 .16em">\u2014</span>'.join(f"<span>{p}</span>" for p in parts)
     return (f'<span class="num" dir="ltr" style="display:inline-flex;align-items:center;'
@@ -138,8 +134,8 @@ if os.environ.get("SCEN") == "42":
     # Sociedad scorers are real squad members (feed lineup), minutes invented for the layout test.
     MATCH["score"] = "2 — 4"
     MATCH["scorers_home"] = [
-        {"name": "ميكيل أويارزابال", "face": "oyarzabal", "minute": "٤١′"},
-        {"name": "تاكيفوسا كوبو", "face": "kubo", "minute": "٨٣′"}]
+        {"name": "ميكيل أويارزابال", "face": "oyarzabal", "minute": "41′"},
+        {"name": "تاكيفوسا كوبو", "face": "kubo", "minute": "83′"}]
 
 
 def a(state, h=100):
@@ -319,7 +315,7 @@ def c(state, h=100):
                 f'{img(MATCH["away"]["crest"], 38)}<span style="font-size:18px;color:{TXT};font-weight:600">{b_["on"]} دخل</span>'
                 f'<span style="font-size:17px;color:{SUB}">· {b_["off"]} خرج</span>'),
         "start": (f'{dot(9)}<span style="font-size:19px;font-weight:800;color:{TXT}">انطلاق</span>'
-                  f'<span class="num" style="font-size:19px;color:{SUB};margin-right:auto">٠′</span>',
+                  f'<span class="num" style="font-size:19px;color:{SUB};margin-right:auto">0′</span>',
                   f'{img(MATCH["away"]["crest"], 38)}{img(MATCH["home"]["crest"], 38)}'
                   f'<span style="font-size:17px;color:{TXT}">{MATCH["away"]["name"]} × {MATCH["home"]["name"]}</span>'),
         "ht": (f'<span style="font-size:19px;font-weight:700;color:{SUB}">نهاية الشوط الأول</span>',
@@ -359,7 +355,7 @@ def home_page(key, state="goal", h=100):
     else:
         wrap = f'<div style="position:absolute;{side}:{offset}px;top:{top}px">{isl}</div>'
     return f"""<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>{BASE_CSS}</style></head><body>
-    <img src="file://{D}/backdrop-v12.png" style="position:absolute;left:0;top:0;width:1920px;height:1080px">
+    <img src="file://{D}/backdrop-v13.png" style="position:absolute;left:0;top:0;width:1920px;height:1080px">
     {wrap}
     </body></html>"""
 
@@ -387,12 +383,12 @@ def states_page(key, h=100):
     </div>
     <div style="position:absolute;left:60px;top:56px;width:560px;text-align:left">
       <div class="num" style="font-size:20px;color:{GOLD};letter-spacing:1px">CONCEPT A · {h}px</div>
-      <div style="font-size:18px;color:{SUB};margin-top:10px;line-height:1.65">الحالات التسع مرسومة بالحجم الحقيقي ١:١ على ١٩٢٠×١٠٨٠ — لا تصغير ولا تكبير.</div>
+      <div style="font-size:18px;color:{SUB};margin-top:10px;line-height:1.65">الحالات التسع مرسومة بالحجم الحقيقي 1:1 على 1920×1080 — لا تصغير ولا تكبير.</div>
     </div>
     <div style="position:absolute;left:0;right:0;top:218px;height:2px;background:#16202F"></div>
     {''.join(cells)}
     <div style="position:absolute;left:60px;right:60px;bottom:52px;border-top:2px solid #16202F;padding-top:20px">
-      <div style="font-size:19px;color:{SUB}">الألوان والخطوط من الشاشة المعتمدة v9 · لا إطار حول الشارة · لا شيء أصغر من ١٤px · شعارات وصور حقيقية فقط</div>
+      <div style="font-size:19px;color:{SUB}">الألوان والخطوط من الشاشة المعتمدة v9 · لا إطار حول الشارة · لا شيء أصغر من 14px · شعارات وصور حقيقية فقط</div>
     </div>
     </body></html>"""
 
@@ -417,7 +413,7 @@ def render(html_path, png_path, tries=4):
     import numpy as np
     import numpy as np
     from PIL import Image
-    base = np.asarray(Image.open(D + "/backdrop-v12.png").convert("RGB")).astype(int)[900:1080, :]
+    base = np.asarray(Image.open(D + "/backdrop-v13.png").convert("RGB")).astype(int)[900:1080, :]
     for _ in range(tries):
         cmd = ["google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu",
                "--hide-scrollbars", "--force-device-scale-factor=1",

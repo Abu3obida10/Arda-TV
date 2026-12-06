@@ -1,0 +1,183 @@
+package com.uobidah.madridlauncher.data
+
+import android.content.Context
+import android.util.Log
+import java.io.File
+import java.time.Duration
+import java.time.Instant
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/** Counters the owner asked for: how often the feed answers 200 vs 304. */
+data class FeedHealth(
+    val requests: Int = 0,
+    val notModified: Int = 0,
+    val ok: Int = 0,
+    val failures: Int = 0,
+    val consecutiveFailures: Int = 0,
+    val lastError: String? = null,
+    val lastSuccessAt: Instant? = null,
+    val tickAgeSeconds: Long? = null,
+    val seededFromCache: Boolean = false,
+) {
+    val conditionalShare: Float
+        get() = if (requests == 0) 0f else notModified.toFloat() / requests
+}
+
+/**
+ * One repository, one StateFlow. Composition never triggers a request: the
+ * polling loop below owns every fetch, the UI only reads the latest state.
+ *
+ * Endpoints (owner's decision, 2026-12-06):
+ *  - /live_ticks.json            root path; updates with kickoff. The /v1/file/
+ *                                copy is a stale cache and is never used.
+ *  - /v1/file/match_center.json  schedule, names, scorers, channel, crest ids.
+ *  - /v1/file/match_live.json    deprecated; not touched.
+ */
+class MatchRepository(private val appContext: Context) {
+
+    companion object {
+        const val BASE = "https://madrid-live.mostafahassan1582000.workers.dev"
+        const val LIVE_TICKS_URL = "$BASE/live_ticks.json"
+        const val MATCH_CENTER_URL = "$BASE/v1/file/match_center.json"
+
+        const val LIVE_INTERVAL_MS = 20_000L
+        const val IDLE_INTERVAL_MS = 600_000L
+        const val MAX_BACKOFF_MS = 300_000L
+        const val CENTER_INTERVAL_MS = 30 * 60_000L
+        const val WINDOW_BEFORE_MIN = 30L
+        const val WINDOW_AFTER_MIN = 160L
+        private const val CLUB = "ريال مدريد"
+        private const val TAG = "MatchRepository"
+    }
+
+    private val feed = MatchFeed(File(appContext.cacheDir, "matchfeed"))
+
+    private val _island = MutableStateFlow<IslandState?>(null)
+    val island: StateFlow<IslandState?> = _island
+
+    private val _health = MutableStateFlow(FeedHealth())
+    val health: StateFlow<FeedHealth> = _health
+
+    private var job: Job? = null
+    private var info: MatchInfo? = null
+    private var tick: LiveTick? = null
+    private var lastCenterAt = 0L
+    private var seenGoalSeq = -1
+
+    fun start(scope: CoroutineScope) {
+        if (job?.isActive == true) return
+        job = scope.launch(Dispatchers.IO) {
+            seedFromCache()
+            var failures = 0
+            while (isActive) {
+                val nowMs = System.currentTimeMillis()
+                if (info == null || nowMs - lastCenterAt > CENTER_INTERVAL_MS) refreshCenter()
+                val ok = refreshTicks()
+                failures = if (ok) 0 else failures + 1
+                publish(Instant.now())
+                val base = if (inWindow(Instant.now())) LIVE_INTERVAL_MS else IDLE_INTERVAL_MS
+                val wait = if (failures >= 3) {
+                    minOf(MAX_BACKOFF_MS, LIVE_INTERVAL_MS shl (failures - 3))
+                } else base
+                delay(wait)
+            }
+        }
+    }
+
+    fun stop() {
+        job?.cancel()
+        job = null
+    }
+
+    private fun inWindow(match: MatchInfo, now: Instant): Boolean {
+        val before = Duration.between(now, match.kickoff).toMinutes()
+        val after = Duration.between(match.kickoff, now).toMinutes()
+        return before <= WINDOW_BEFORE_MIN && after <= WINDOW_AFTER_MIN
+    }
+
+    private fun inWindow(now: Instant): Boolean = info?.let { inWindow(it, now) } ?: false
+
+    private fun seedFromCache() {
+        val centerRaw = feed.cached("match_center")
+        val ticksRaw = feed.cached("live_ticks")
+        if (centerRaw != null) {
+            info = pickMatch(runCatching { MatchJson.matchList(centerRaw) }.getOrDefault(emptyList()), Instant.now())
+            lastCenterAt = 0L
+        }
+        if (ticksRaw != null && info != null) {
+            tick = runCatching { MatchJson.liveTick(ticksRaw, info!!.key) }.getOrNull()
+        }
+        _health.value = _health.value.copy(seededFromCache = centerRaw != null)
+        publish(Instant.now())
+    }
+
+    private fun refreshCenter(): Boolean {
+        val res = feed.fetch(MATCH_CENTER_URL, "match_center", feed.etag("match_center"))
+        countRequest(res)
+        val body = res.body ?: feed.cached("match_center") ?: return false
+        val list = runCatching { MatchJson.matchList(body) }.getOrElse {
+            Log.w(TAG, "match_center parse failed: ${it.message}")
+            return false
+        }
+        val picked = pickMatch(list, Instant.now())
+        if (picked != null) info = picked
+        lastCenterAt = System.currentTimeMillis()
+        return res.error == null
+    }
+
+    private fun refreshTicks(): Boolean {
+        val res = feed.fetch(LIVE_TICKS_URL, "live_ticks", feed.etag("live_ticks"))
+        countRequest(res)
+        val body = res.body ?: if (res.notModified) feed.cached("live_ticks") else null
+        if (body != null && info != null) {
+            runCatching { MatchJson.liveTick(body, info!!.key) }.getOrNull()?.let { tick = it }
+        }
+        return res.error == null
+    }
+
+    private fun countRequest(res: MatchFeed.Response) {
+        val h = _health.value
+        _health.value = h.copy(
+            requests = h.requests + 1,
+            notModified = h.notModified + if (res.notModified) 1 else 0,
+            ok = h.ok + if (res.error == null && !res.notModified) 1 else 0,
+            failures = h.failures + if (res.error != null) 1 else 0,
+            consecutiveFailures = if (res.error == null) 0 else h.consecutiveFailures + 1,
+            lastError = res.error ?: h.lastError,
+            lastSuccessAt = if (res.error == null) Instant.now() else h.lastSuccessAt,
+        )
+    }
+
+    private fun publish(now: Instant) {
+        val match = info
+        val t = tick
+        if (match != null && t != null) {
+            val freshGoal = t.goals.filter { it.seq > seenGoalSeq }
+            val newest = freshGoal.maxByOrNull { it.seq }
+            if (newest != null && seenGoalSeq >= 0) {
+                _island.value = IslandState.GoalMoment(match, t, newest)
+                seenGoalSeq = newest.seq
+                return
+            }
+            seenGoalSeq = maxOf(seenGoalSeq, t.goals.maxOfOrNull { it.seq } ?: -1)
+        }
+        _island.value = MatchJson.resolve(match, t, now)
+        _health.value = _health.value.copy(
+            tickAgeSeconds = t?.generatedUtc?.let { Duration.between(it, now).seconds },
+        )
+    }
+
+    /** Live first, then the nearest upcoming Madrid match. */
+    private fun pickMatch(list: List<MatchInfo>, now: Instant): MatchInfo? {
+        val madrid = list.filter { it.home.name == CLUB || it.away.name == CLUB }
+        madrid.firstOrNull { inWindow(it, now) }?.let { return it }
+        return madrid.filter { it.kickoff.isAfter(now) }.minByOrNull { it.kickoff }
+    }
+}
