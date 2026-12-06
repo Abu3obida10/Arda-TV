@@ -38,8 +38,12 @@ data class AdhkarWindow(val kind: AdhkarKind, val date: LocalDate, val start: In
 }
 
 interface AdhkarShownLog {
+    /** Opened or dismissed: never shown again. */
     fun done(key: String): Boolean
     fun mark(key: String)
+    /** Put on screen at least once, whether or not it was acted on. A window that was never on screen is a missed one. */
+    fun seen(key: String): Boolean
+    fun markSeen(key: String)
 }
 
 /**
@@ -86,4 +90,26 @@ object AdhkarReminder {
             .filter { now >= it.start && now < it.end && !log.done(it.key) }
             .minByOrNull { it.end }
     }
+
+    /**
+     * Reminders that ended while the launcher was not showing them (another app, the player, the TV off): ended no more
+     * than [MISSED_LOOKBACK] ago, never on screen, not acted on. A launcher reminder only fires while the launcher is the
+     * thing on screen; this is how the gap is made visible on the next launch instead of passing silently.
+     */
+    fun missed(
+        now: Instant,
+        zone: ZoneId,
+        days: Map<LocalDate, PrayerTimes>,
+        settings: AdhkarSettings,
+        log: AdhkarShownLog,
+    ): List<AdhkarWindow> {
+        if (!settings.enabled) return emptyList()
+        val today = now.atZone(zone).toLocalDate()
+        return listOf(today.minusDays(1), today)
+            .flatMap { d -> days[d]?.let { windows(d, it, zone, settings) } ?: emptyList() }
+            .filter { it.end <= now && now.isBefore(it.end.plus(MISSED_LOOKBACK)) && !log.done(it.key) && !log.seen(it.key) }
+            .sortedBy { it.start }
+    }
+
+    val MISSED_LOOKBACK: Duration = Duration.ofHours(6)
 }

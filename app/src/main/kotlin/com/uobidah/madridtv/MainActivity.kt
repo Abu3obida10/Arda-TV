@@ -126,6 +126,13 @@ class MainActivity : Activity() {
     /** The one player instance. It lives above the router's container so a corner tile outlives the screen that opened it. */
     private lateinit var player: LauncherPlayer
 
+    /** The adhkar reminder card: driven by [clockTick], state in its own prefs, opens the Hisn screen on press. */
+    private val adhkar: com.uobidah.madridtv.adhkarui.AdhkarController by lazy {
+        com.uobidah.madridtv.adhkarui.AdhkarController(
+            this, com.uobidah.madridtv.adhkarui.AdhkarPrefs(this), { zone }, { PrayerAlarmStore(this).times() }, { go(Dest.HISN) }
+        )
+    }
+
     /**
      * The bar's clock, once a second. The minute-long refresh redraws the home; this only moves the time, so the seconds
      * run on the TV instead of standing still between refreshes.
@@ -133,6 +140,8 @@ class MainActivity : Activity() {
     private val clockTick = object : Runnable {
         override fun run() {
             loader.tick(System.currentTimeMillis())?.let { m -> home?.tick(m) }
+            // The adhkar card shows on the home only; elsewhere it steps aside and comes back with the home if still due.
+            if (router.current == Dest.HOME) adhkar.tick(System.currentTimeMillis()) else adhkar.suspend()
             ui.postDelayed(this, CLOCK_MS)
         }
     }
@@ -218,6 +227,7 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         // A tuned input is drawn inside our window, so BACK has to dismiss it before it goes anywhere else.
+        if (adhkar.back()) return
         val tune = tvTune
         if (tune != null && tune.showing) { tune.dismiss(); tvHost.visibility = View.GONE; return }
         // A corner tile is the thing on screen over the home, so BACK closes it before anything else moves. It sits after
@@ -371,6 +381,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (::inputs.isInitialized) refreshInputs()
+        // A reminder only fires while the launcher is on screen: say once on return that one was missed.
+        adhkar.onLaunch(System.currentTimeMillis())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -609,6 +621,7 @@ class MainActivity : Activity() {
         setContentView(wrap)
         wrap.addView(menu, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         wrap.addView(tvHost, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        wrap.addView(adhkar.view, adhkar.view.params())
         StartupGuard.step(this, "router created")
         go(Dest.HOME)
         // The first frame is the real home with nothing in it yet: content, not a blank window, so the guard is satisfied

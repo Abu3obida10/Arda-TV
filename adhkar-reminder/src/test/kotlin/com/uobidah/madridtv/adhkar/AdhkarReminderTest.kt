@@ -18,8 +18,11 @@ class AdhkarReminderTest {
     private val s = AdhkarSettings()
     private class Log : AdhkarShownLog {
         val set = HashSet<String>()
+        val seenSet = HashSet<String>()
         override fun done(key: String) = key in set
         override fun mark(key: String) { set += key }
+        override fun seen(key: String) = key in seenSet
+        override fun markSeen(key: String) { seenSet += key }
     }
     private fun at(day: LocalDate, h: Int, m: Int, sec: Int = 0): Instant = day.atTime(h, m, sec).atZone(zone).toInstant()
     private fun due(i: Instant, st: AdhkarSettings = s, log: AdhkarShownLog = Log(), map: Map<LocalDate, PrayerTimes> = days) =
@@ -118,5 +121,27 @@ class AdhkarReminderTest {
     @Test fun outOfRangeSettingsAreClamped() {
         val c = AdhkarSettings(morningAfterFajrMin = -5, eveningBeforeMaghribMin = 9999).clamped()
         assertEquals(0, c.morningAfterFajrMin); assertEquals(180, c.eveningBeforeMaghribMin)
+    }
+
+    private fun missed(i: Instant, log: AdhkarShownLog = Log()) = AdhkarReminder.missed(i, zone, days, s, log)
+
+    @Test fun missedReminderIsReportedAfterItsWindowEndedWhileElsewhere() {
+        assertEquals(emptyList(), missed(at(d, 6, 48, 59)))                 // window still open: due(), not missed
+        assertEquals(listOf("2026-12-04|MORNING"), missed(at(d, 6, 49)).map { it.key })
+        assertEquals(listOf("2026-12-04|MORNING"), missed(at(d, 12, 48)).map { it.key })
+        assertEquals(emptyList(), missed(at(d, 12, 50)))                    // older than six hours: stale, say nothing
+    }
+
+    @Test fun seenOrDoneIsNeverReportedMissed() {
+        val log = Log(); log.markSeen("2026-12-04|MORNING")
+        assertEquals(emptyList(), missed(at(d, 7, 30), log))
+        val log2 = Log(); log2.mark("2026-12-04|MORNING")
+        assertEquals(emptyList(), missed(at(d, 7, 30), log2))
+    }
+
+    @Test fun missedEveningIsReportedUntilSixHoursAfterItsEndAndNotAcrossMidnight() {
+        assertEquals(listOf("2026-12-04|EVENING"), missed(at(d, 22, 59)).map { it.key })
+        assertEquals(emptyList(), missed(at(d, 23, 0)))
+        assertEquals(emptyList(), missed(at(d.plusDays(1), 0, 30)))
     }
 }

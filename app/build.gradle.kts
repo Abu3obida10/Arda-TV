@@ -104,6 +104,7 @@ dependencies {
     implementation(project(":screen-quran"))
     implementation(project(":iptv-subscription"))
     implementation(project(":island"))
+    implementation(project(":adhkar-ui"))
     implementation(project(":data-prayer-weather"))
     implementation(project(":screen-settings"))
     implementation(project(":screen-allmatches"))
