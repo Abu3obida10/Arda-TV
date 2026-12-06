@@ -544,7 +544,7 @@ private fun PillButton(label: String, primary: Boolean = false, onClick: () -> U
             Text(
                 label,
                 color = if (primary) NavyDeep else TextPrimary,
-                fontSize = 24.sp, fontWeight = FontWeight.Bold,
+                fontSize = 24.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold,
             )
         }
     }
@@ -558,11 +558,14 @@ private fun AddUrlDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
             Modifier.width(1200.dp).clip(RoundedCornerShape(20.dp)).background(NavyCard)
                 .padding(horizontal = 40.dp, vertical = 34.dp),
         ) {
-            Text("ضيف قائمة IPTV", color = Gold, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold)
+            Text(
+                "ضيف قائمة IPTV", color = Gold, fontSize = 36.sp, lineHeight = 48.sp,
+                fontWeight = FontWeight.ExtraBold,
+            )
             Spacer(Modifier.height(10.dp))
             Text(
                 "حط رابط القائمة من مزودك، أو اختار ملف من الجهاز.",
-                color = TextSecondary, fontSize = 22.sp,
+                color = TextSecondary, fontSize = 22.sp, lineHeight = 32.sp,
             )
             Spacer(Modifier.height(20.dp))
             Box(
@@ -574,7 +577,10 @@ private fun AddUrlDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
                     value = url,
                     onValueChange = { url = it },
                     singleLine = true,
-                    textStyle = TextStyle(color = TextPrimary, fontSize = 26.sp, fontFamily = Tajawal),
+                    textStyle = TextStyle(
+                        color = TextPrimary, fontSize = 26.sp, lineHeight = 36.sp,
+                        fontFamily = Tajawal,
+                    ),
                     cursorBrush = SolidColor(Gold),
                     modifier = Modifier.fillMaxWidth(),
                     decorationBox = { inner ->
