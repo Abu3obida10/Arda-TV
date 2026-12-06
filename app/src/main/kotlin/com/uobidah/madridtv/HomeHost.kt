@@ -90,6 +90,8 @@ class HomeHost(
         home.onSettings = { host.openSettings() }
         home.onMenu = { host.openMenu() }
         home.onRadio = { host.openRadio() }
+        // A card is a control: it takes focus, so its press has to open the match it draws.
+        home.onOpenCard = { card -> host.openMatch(card.matchKey) }
         // An input chip is drawn only for a port this device can switch to. A port it cannot honour is not declared:
         // a chip that presses and changes nothing is worse than no chip, and the home must not claim a control the set
         // cannot keep. A port the TV cannot answer for at all is still offered - that press reports its own failure.

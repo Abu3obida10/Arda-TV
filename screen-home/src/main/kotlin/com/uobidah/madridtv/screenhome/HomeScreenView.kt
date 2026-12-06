@@ -73,6 +73,8 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
      * open, and then the slot takes no focus: a control that does nothing is worse than a place that invites nothing.
      */
     var onEmptySlot: (() -> Unit)? = null
+    /** A card press opens the match it draws. Without it the card takes focus and its press does nothing. */
+    var onOpenCard: ((CardModel) -> Unit)? = null
     /** Each bar control is drawn only when the host gives it a handler: no control is drawn that does nothing. Set before or after bind. */
     var onSearch: (() -> Unit)? = null
         set(v) { field = v; build() }
@@ -243,6 +245,7 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
                     crestOf(CrestKeys(card.oppSlug, card.oppFotmobId, card.oppYsId)),
                     cw, ch
                 )
+                v.setOnClickListener { onOpenCard?.invoke(card) }
                 HV.put(stage, v, edgeR - cw - i * (cw + 15f), cardsTop, cw, ch)
                 cardViews.add(v)
             } else {
