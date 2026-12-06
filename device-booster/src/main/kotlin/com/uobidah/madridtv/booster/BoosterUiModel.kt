@@ -4,7 +4,7 @@ package com.uobidah.madridtv.booster
 data class UiRow(val title: String, val status: String, val closed: Boolean)
 
 data class UiNumbers(
-    /** null = الرقم غير متاح، والشاشة تكتب "غير متاح" مش صفر. */
+    /** null = الرقم غير متاح، والشاشة تكتب "الرقم غير متاح" مش صفر. */
     val freedMb: String?,
     val availBeforeMb: String?,
     val availAfterMb: String?,
