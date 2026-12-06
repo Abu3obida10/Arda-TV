@@ -67,6 +67,12 @@ data class BroadcastRow(
      */
     val homeCrest: String? = null,
     val awayCrest: String? = null,
+    /**
+     * The publisher's own Arabic sentence about the row's channel sourcing ("الموعد مؤكد من مصدرين", "لم يُعلن بعد") and
+     * its default state for a fixture the live lane does not carry. Printed as published; never derived in the app.
+     */
+    val statusAr: String? = null,
+    val stateDefault: String? = null,
     val pairs: List<ChannelPair>
 ) {
     /** Every name this side is known by (join input). Computed, not a field. */

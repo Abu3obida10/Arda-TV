@@ -61,6 +61,8 @@ object BroadcastParser {
                 // Only an https URL is a crest; anything else on the row is not a picture and is read as absent.
                 homeCrest = o.str("home_crest")?.takeIf { it.startsWith("https://") },
                 awayCrest = o.str("away_crest")?.takeIf { it.startsWith("https://") },
+                statusAr = o.str("status_ar")?.takeIf { it.isNotBlank() },
+                stateDefault = o.str("state_default")?.takeIf { it.isNotBlank() },
                 pairs = pairs,
             )
         }
@@ -126,6 +128,7 @@ object CardJoin {
                 homeFotmobId = r.fotmobHomeId, awayFotmobId = r.fotmobAwayId,
                 homeYsId = center.teamIds[r.matchKey]?.home, awayYsId = center.teamIds[r.matchKey]?.away,
                 homeCrest = r.homeCrest, awayCrest = r.awayCrest,
+                statusAr = r.statusAr, stateDefault = r.stateDefault,
                 live = fresherOf(liveBy[r.matchKey], tickBy[r.matchKey], liveLaneFresh), goals = withFaces(goals, center.goals[r.matchKey]), pairs = r.pairs,
                 commentatorState = r.commentatorState.shownAt(r.kickoffUtcMs, nowMs), commentatorNote = r.commentatorNote, sourceStatus = r.status,
             )

@@ -36,7 +36,13 @@ data class MatchCard(
      * badge; the id join is the fallback for the rows that carry none. Null when the row has none.
      */
     val homeCrest: String? = null,
-    val awayCrest: String? = null
+    val awayCrest: String? = null,
+    /**
+     * What the publisher says about this row itself, printed as published: the Arabic line about how well the kickoff is
+     * sourced, and the default state for a fixture the live lane has no row for. Both null when the row carries none.
+     */
+    val statusAr: String? = null,
+    val stateDefault: String? = null
 )
 
 /** All cards of one local calendar day. date is yyyy-MM-dd in the caller's time zone. */
