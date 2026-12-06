@@ -40,9 +40,29 @@ object BroadcastParser {
             val home = o.str("home"); val away = o.str("away"); // match_channels "status" (confirmed / single-source / no-source / conflict) describes the CHANNEL pairs' sources. It says nothing about the kickoff.
             // BroadcastRow.status carries it; read it as "channel source status". Kickoff agreement exists only for favourites (FavoriteState).
             val status = o.str("status"); val cs = o.str("commentator_state")
-            if (key == null || date == null || gmt == null || ko == null || home == null || away == null || status == null || cs == null) {
-                o.drop("needs match_key, date, kickoff_gmt, kickoff_utc, home, away, status, commentator_state"); return@mapNotNull null
+            // A match is its two clubs, its day and its kickoff. The commentator's state, the publisher's channel source
+            // status and the kickoff's display string are details about the broadcast: a row missing one of them is
+            // still a match, and dropping the whole row for them hid 17 of the 67 rows published for 2026-12-06. They
+            // are left empty and never invented - an empty status is not "finished".
+            // kickoff_gmt and kickoff_utc say the same instant in two forms, so either one carries the row. Measured on
+            // the published file: of the 367 rows carrying both, 365 have kickoff_gmt exactly equal to the UTC clock of
+            // kickoff_utc. So the missing one is computed from the other, and a row carrying neither keeps 0, which
+            // every reader already treats as "kickoff not known".
+            if (key == null || date == null || home == null || away == null) {
+                o.drop("needs match_key, date, home, away"); return@mapNotNull null
             }
+            val koResolved = ko ?: gmt?.let { g ->
+                val parts = g.split(":")
+                val h = parts.getOrNull(0)?.toIntOrNull()
+                val m = parts.getOrNull(1)?.toIntOrNull() ?: 0
+                if (h == null) null else runCatching {
+                    java.time.LocalDate.parse(date).atTime(h, m).toInstant(java.time.ZoneOffset.UTC).toEpochMilli()
+                }.getOrNull()
+            } ?: 0L
+            val gmtResolved = gmt ?: if (koResolved > 0) {
+                java.time.Instant.ofEpochMilli(koResolved).atZone(java.time.ZoneOffset.UTC).toLocalTime()
+                    .let { "%02d:%02d".format(it.hour, it.minute) }
+            } else ""
             if (!seen.add(key)) { o.drop("duplicate match_key, first kept"); return@mapNotNull null }
             val pairs = (o.objs("pairs") ?: emptyList()).mapNotNull { p ->
                 val ch = p.str("channel") ?: run { p.drop("pair without channel"); return@mapNotNull null }
@@ -50,7 +70,7 @@ object BroadcastParser {
                 ChannelPair(ch, p.str("commentator"), p.str("platform"), origin(p.str("origin")), set, p.str("source_label"), p.strings("sources")?.size ?: 0)
             }
             BroadcastRow(
-                matchKey = key, date = date, kickoffGmt = gmt, kickoffUtcMs = ko, competitionAr = o.str("competition"), roundAr = o.str("round_ar"),
+                matchKey = key, date = date, kickoffGmt = gmtResolved, kickoffUtcMs = koResolved, competitionAr = o.str("competition"), roundAr = o.str("round_ar"),
                 home = home, away = away, homeEn = o.str("home_en"), awayEn = o.str("away_en"), // A row can carry an empty home_name_ar / away_name_ar while "home" / "away" hold the club name. Leaving the
                 // Arabic name blank makes every reader fall back to "الفريق" / "الضيف" on a match it could name, so the
                 // row's own "home" / "away" fills the gap. A present home_name_ar always wins.
@@ -60,7 +80,7 @@ object BroadcastParser {
                 homeAliases = o.strings("home_aliases") ?: emptyList(), awayAliases = o.strings("away_aliases") ?: emptyList(),
                 fotmobMatchId = o.str("fotmob_match_id"), fotmobHomeId = o.str("fotmob_home_id"), fotmobAwayId = o.str("fotmob_away_id"),
                 filgoalId = o.str("filgoal_id"), ysMatchId = o.str("ys_match_id"), ysChampionshipId = o.str("ys_championship_id"),
-                status = status, commentatorState = commentatorState(cs, pairs.any { it.commentator != null }), commentatorNote = o.str("commentator_note"),
+                status = status ?: "", commentatorState = commentatorState(cs, pairs.any { it.commentator != null }), commentatorNote = o.str("commentator_note"),
                 venueAr = o.str("venue_ar"), refereeAr = o.str("referee_ar"),
                 // Only an https URL is a crest; anything else on the row is not a picture and is read as absent.
                 homeCrest = o.str("home_crest")?.takeIf { it.startsWith("https://") },
