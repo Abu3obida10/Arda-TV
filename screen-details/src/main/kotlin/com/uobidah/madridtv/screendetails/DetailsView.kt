@@ -370,6 +370,10 @@ class DetailsView(context: Context) : FrameLayout(context) {
         // name set small is better than a name broken in two. This is the one place on the page where an unbreakable
         // string is more than one word, so it gets its own floor rather than the token floor.
         fun clubName(n: String): TextView = text(n, nameSp, Palette.textPrimary, bold = true, center = true).also {
+            // One line is the promise the crest beside it is sized for, and setting maxLines alone does not keep it: the
+            // kit's measure raises a single-line view to two lines when the floor still overflows. Saying it to the
+            // measure is what makes the line a line; the floor below is what makes it fit at every window.
+            (it as com.uobidah.madridtv.designkit.ArdaText).wantedLines = 1
             it.maxLines = 1
             Txt.fit(it, floorSp = CLUB_NAME_FLOOR)
         }
