@@ -22,7 +22,7 @@ INTER = "file://" + A + "/Inter.ttf"
 
 GOLD, TXT, SUB = "#DFBC5F", "#F2F6FB", "#9FB0C4"
 # Island material (user decision 12:25): translucent over a background blur, no solid block, no shadow.
-TINT, BLUR_PX = "rgba(19,30,48,.55)", 24
+TINT, BLUR_PX = "rgba(19,30,48,.55)", 12
 SURF = f"{TINT};backdrop-filter:blur({BLUR_PX}px) saturate(1.15);-webkit-backdrop-filter:blur({BLUR_PX}px) saturate(1.15)"
 RIGHT_EDGE = 1090
 BAND_L, BAND_R = 404, 1122          # free band in the top bar: after the HDMI icons, before the date line
