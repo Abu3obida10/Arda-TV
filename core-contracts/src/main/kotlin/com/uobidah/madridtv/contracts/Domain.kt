@@ -38,6 +38,11 @@ data class MatchCard(
     val homeCrest: String? = null,
     val awayCrest: String? = null,
     /**
+     * What the publisher says about this match's channel. On the match, not on a channel row: a match with no channel
+     * and a match whose channel is announced are different facts, and [ChannelState.NONE] is the first of them.
+     */
+    val channelState: ChannelState = ChannelState.NONE,
+    /**
      * What the publisher says about this row itself, printed as published: the Arabic line about how well the kickoff is
      * sourced, and the default state for a fixture the live lane has no row for. Both null when the row carries none.
      */
