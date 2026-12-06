@@ -44,6 +44,9 @@ class FeedUrls(
 class FeedRepository(private val fetcher: RawFetcher, private val clock: Clock, private val urls: FeedUrls = FeedUrls()) {
     private class Entry(val value: Any, val fetchedMs: Long, val sourceMs: Long?)
     private val cache = HashMap<String, Entry>()
+    /** The one thread a stale stats copy is refreshed on, so two pages open at once cost one download. */
+    private val statsRefresh = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "match-stats-refresh").apply { isDaemon = true } }
+    @Volatile private var statsRefreshing = false
     private val issues = HashMap<String, List<ParseIssue>>()
     private val used = HashMap<String, Int>()
 
@@ -121,11 +124,45 @@ class FeedRepository(private val fetcher: RawFetcher, private val clock: Clock, 
             updated = { feedRef?.updatedAtUtcMs ?: feedRef?.generatedUtcMs })
     }
 
+    /**
+     * match_stats.json. The file is 2.9 MB and every details page needs it, so a copy already on hand is served at once
+     * and the refresh runs behind it: the page is drawn from the copy it has instead of waiting on a download it has
+     * already paid for. Only the first read of a session blocks.
+     */
     fun matchStats(): DataResult<Map<String, MatchStatsEntry>> {
+        val now = clock.nowMs()
+        val cached = synchronized(this) { cache[STATS_FILE] }
+        if (cached != null) {
+            val age = (now - cached.fetchedMs).coerceAtLeast(0)
+            if (age > STATS_TTL_MS) refreshStatsBehind()
+            @Suppress("UNCHECKED_CAST")
+            return DataResult.Ok(cached.value as Map<String, MatchStatsEntry>, servedFromCache = true, sourceUpdatedMs = cached.sourceMs, ageMs = age)
+        }
+        return loadStats()
+    }
+
+    /** One refresh at a time, behind the copy already served. A failure leaves that copy in place. */
+    private fun refreshStatsBehind() {
+        synchronized(this) {
+            if (statsRefreshing) return
+            statsRefreshing = true
+        }
+        statsRefresh.execute {
+            try { loadStats() } catch (t: Throwable) { /* the copy on hand stays */ } finally { statsRefreshing = false }
+        }
+    }
+
+    private fun loadStats(): DataResult<Map<String, MatchStatsEntry>> {
         var ts: Long? = null
-        return load<Map<String, MatchStatsEntry>>("match_stats.json",
+        return load<Map<String, MatchStatsEntry>>(STATS_FILE,
             { t -> FeedParsers.matchStats(t).let { p -> ts = p.value?.updatedAtUtcMs; Parsed(p.value?.let { Mapping.statsEntries(it) }, p.issues) } },
             updated = { ts })
+    }
+
+    private companion object {
+        const val STATS_FILE = "match_stats.json"
+        /** How long a copy is served without asking again: the file moves a few times an hour, not every second. */
+        const val STATS_TTL_MS = 5 * 60_000L
     }
 
     /** ys_lineups.json. Join a row to a match on LineupRow.id = ys_match_id. A side is null until the file has a confirmed lineup for it. */
