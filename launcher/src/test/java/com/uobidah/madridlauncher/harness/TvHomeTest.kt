@@ -82,6 +82,32 @@ class TvHomeTest {
         HomeScreen(apps = demoApps, mode = LauncherMode.REPLACEMENT_HOME)
     }
 
+    /** Fills the panel on any aspect: 16:9, 4:3, 21:9 and a 4K surface. */
+    @Test
+    fun tvHomeFillsEveryAspect() {
+        compose.setContent {
+            MadridLauncherTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    HomeScreen(apps = demoApps, mode = LauncherMode.REPLACEMENT_HOME)
+                }
+            }
+        }
+        compose.waitForIdle()
+        shadowOf(Looper.getMainLooper()).idle()
+        val sizes = listOf(
+            "tv-fill-16x9" to (1920 to 1080),
+            "tv-fill-4x3" to (1440 to 1080),
+            "tv-fill-21x9" to (2520 to 1080),
+            "tv-fill-4k" to (3840 to 2160),
+        )
+        for ((name, size) in sizes) {
+            val bitmap = RenderHarness.capture(compose.activity.window.decorView, size.first, size.second)
+            RenderHarness.assertRendered(bitmap, name)
+            val file = RenderHarness.save(bitmap, name)
+            println("HARNESS fill: ${file.absolutePath} ${bitmap.width}x${bitmap.height}")
+        }
+    }
+
     private fun render(name: String, content: @Composable () -> Unit) {
         compose.setContent {
             MadridLauncherTheme {

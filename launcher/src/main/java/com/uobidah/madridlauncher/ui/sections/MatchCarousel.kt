@@ -102,7 +102,13 @@ fun MatchCarousel(
     }
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val gaps = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.cards.gap", 17f) * (minOf(matches.size, 3) - 1).coerceAtLeast(0)
-        val perCard = ((maxWidth - gaps) / minOf(matches.size, 3).coerceAtLeast(1)).coerceAtMost(598.dp)
+        // 598 is the design card width at the 1836 canvas the approved 16:9
+        // render uses. The cap scales with the canvas so a wider panel is
+        // actually used instead of leaving empty bands at the sides, while the
+        // 16:9 picture stays exactly as approved.
+        val widthScale = maxWidth.value / 1836f
+        val perCard = ((maxWidth - gaps) / minOf(matches.size, 3).coerceAtLeast(1))
+            .coerceAtMost(598.dp * widthScale)
         // The slot on a 1080 screen is taller than the design card. Rather than
         // leaving one wide empty band under the row, the card grows to fill the
         // slot less a 40px gap at each edge, and the gap then matches the space

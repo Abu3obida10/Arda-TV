@@ -395,8 +395,12 @@ fun HomeScreen(
                 Row(Modifier.fillMaxWidth().height(rowH), horizontalArrangement = Arrangement.spacedBy(rowGap)) {
                     // RTL row: the first child sits on the right, so prayer goes
                     // first (reference x818..1874) and weather second (x44..800).
-                    prayerPanel(Modifier.width(prayerW).fillMaxHeight())
-                    weatherPanel(Modifier.width(weatherW).fillMaxHeight())
+                    // Widths are proportional, not fixed: 1058 and 758 of 1834
+                    // in the approved 16:9 render, and the same ratio on any
+                    // other aspect so the row always fits the canvas exactly.
+                    val rowTotal = prayerW + weatherW
+                    prayerPanel(Modifier.weight(prayerW / rowTotal).fillMaxHeight())
+                    weatherPanel(Modifier.weight(weatherW / rowTotal).fillMaxHeight())
                 }
                 Spacer(Modifier.height(appsTopGap))
                 QuickActions(actions = quickActions, onAction = onQuick, modifier = Modifier.fillMaxWidth())
