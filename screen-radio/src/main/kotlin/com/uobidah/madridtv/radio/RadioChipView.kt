@@ -164,10 +164,14 @@ class RadioChipView(context: Context, val controller: RadioController) : View(co
             textSize = px(LABEL_SP)
             color = if (playing) Palette.textPrimary else Palette.textSecondary
         }
-        val layout = StaticLayout.Builder.obtain(label, 0, label.length, paint, boxPx)
+        // One line, cut at the box with an ellipsis: the chip's height is the layout's own row and a second line used to
+        // be drawn below it, half outside the chip.
+        val oneLine = android.text.TextUtils.ellipsize(label, paint, boxPx.toFloat(), android.text.TextUtils.TruncateAt.END).toString()
+        val layout = StaticLayout.Builder.obtain(oneLine, 0, oneLine.length, paint, boxPx)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
             .setTextDirection(TextDirectionHeuristics.RTL)
             .setIncludePad(true)
+            .setMaxLines(1)
             .build()
         canvas.save()
         canvas.translate(px(8f), (h - layout.height) / 2f)
