@@ -128,24 +128,26 @@ abstract class HomeRenderBase {
      * string in Latin digits, so those take the home's own digits path; this holds that split in place.
      */
     /**
-     * D-019 (2026-12-06): a prayer time is the only value on this home drawn in Arabic-Indic. The date block, the hijri
-     * line, the clock and the card pill are Latin. The date block is Latin because the details screen already draws its
-     * date in Latin, and a bar that disagrees with the page under it reads as a bug, not as a decision; and because a
-     * television watched from three metres is clearer in Latin.
+     * D-019 as narrowed the same day, and D-022: the home is one numeral system and it is Latin. The clock, the score,
+     * the date block, the hijri line, a card pill's time, the countdown AND the prayer time in the strip and in the
+     * prayer panel all read Latin. Two systems on one screen is the mixing he saw and rejected; a television watched
+     * from three metres is also clearer in Latin. The dedicated prayer screen owns the Arabic-Indic digits, and its
+     * side of the rule is asserted there.
      *
-     * The ruling replaced the earlier one, which kept the date block and the hijri line Arabic-Indic too. This test
-     * asserts the ruling that stands, at the same strength: nothing here was loosened or re-baselined.
+     * This test asserts the ruling that stands, at the same strength as the one it replaces, in the direction the
+     * ruling now points: a prayer time must still be drawn, the date block and the hijri line must still be drawn,
+     * the clock must still be drawn, and no string on the home may carry an Arabic-Indic digit. Nothing here was
+     * loosened, dropped or re-baselined.
      */
-    @Test fun thePrayerTimesAreArabicIndicWhileTheDateClockAndPillAreLatin() {
+    @Test fun homeUsesLatinDigitsAcrossMatchTimesAndPrayerStrip() {
         val all = texts(build(HomeStyle.ROYAL, true))
         fun hasArabic(s: String) = s.any { it in '\u0660'..'\u0669' }
-        assertTrue("a prayer time is drawn in the bar's own digits: " + all, all.any { hasArabic(it) && it.contains(":") })
-        assertTrue("the date block is drawn and is Latin: " + all, all.any { it.contains("ديسمبر") && !hasArabic(it) })
-        assertTrue("the hijri line too: " + all, all.any { it.contains("جمادى") && !hasArabic(it) })
+        assertTrue("a prayer time is drawn in the bar: " + all, all.any { it.contains(":") && it.any { c -> c in '0'..'9' } })
+        assertTrue("the date block is drawn: " + all, all.any { it.contains("ديسمبر") })
+        assertTrue("the hijri line too: " + all, all.any { it.contains("جمادى") })
         val clock = all.filter { it.matches(Regex("[0-9]{1,2}:[0-9]{2}:[0-9]{2}")) }
-        assertTrue("the clock is drawn and stays Latin: " + all, clock.isNotEmpty())
-        assertTrue("no Arabic-Indic digit in the clock", clock.none { hasArabic(it) })
-        assertTrue("no Arabic-Indic digit outside a prayer time", all.filter { hasArabic(it) }.all { it.contains(":") })
+        assertTrue("the clock is drawn and is Latin: " + all, clock.isNotEmpty())
+        assertTrue("no Arabic-Indic digit anywhere on the home: " + all.filter { hasArabic(it) }, all.none { hasArabic(it) })
     }
 
     /**

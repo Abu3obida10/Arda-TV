@@ -34,6 +34,23 @@ jobs:
       - name: gradle cache
         uses: gradle/actions/setup-gradle@v4
 
-      # Every module's unit-test sources, compiled and not run. `:app` is included: it is the module that broke.
-      - name: compile the unit tests of every module, do not run them
-        run: ./gradlew --no-daemon --stacktrace compileDebugUnitTestKotlin
+      # Compiling alone told us "green" while a test that asserts a ruling we had just retired sat in the tree and
+      # failed. A gate that cannot fail is worse than no gate, so the modules that carry the tests which actually go
+      # red run here, and every other module's tests still have to compile.
+      - name: run the tests of the modules that carry the failing ones, compile the rest
+        run: >
+          ./gradlew --no-daemon --stacktrace
+          :screen-home:testDebugUnitTest
+          :data-feed:testDebugUnitTest
+          :browser-player:testDebugUnitTest
+          :screen-quran:testDebugUnitTest
+          compileDebugUnitTestKotlin
+
+      - name: hand over the test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports-${{ github.sha }}
+          path: '**/build/reports/tests/**'
+          if-no-files-found: ignore
+          retention-days: 7
