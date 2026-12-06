@@ -10,6 +10,28 @@ import java.io.File
  */
 class MushafTextTest {
     private val gz = File("src/main/assets/quran/mushaf.json.gz")
+    /**
+     * The packaging can go either way: on this box AGP decompresses the asset (the APK entry is plain JSON), and a build
+     * that copies it with the suffix dropped leaves gzip bytes named `mushaf.json`. The loader decides on the magic
+     * bytes, so both bodies must read as the same text. This is the gzip-named-json case, on the real file.
+     */
+    @Test fun aGzipBodyNamedJsonStillReads() {
+        val bytes = gz.readBytes()
+        assertTrue("the fixture is not gzip", bytes[0] == 0x1f.toByte() && bytes[1] == 0x8b.toByte())
+        val t = MushafLoader.parse(MushafLoader.unpack(bytes))
+        assertEquals(114, t.surahs.size)
+        assertEquals(6236, t.verses)
+    }
+
+    /** The body the build actually ships: read from the merged asset, not from the source tree. */
+    @Test fun theMergedAssetTheBuildShipsReads() {
+        val merged = File("build/intermediates/assets/debug/mergeDebugAssets/quran/mushaf.json")
+        org.junit.Assume.assumeTrue("no merged asset on this build", merged.exists())
+        val t = MushafLoader.parse(MushafLoader.unpack(merged.readBytes()))
+        assertEquals(114, t.surahs.size)
+        assertEquals(6236, t.verses)
+    }
+
     private val text by lazy { MushafLoader.parse(MushafLoader.unpack(gz.readBytes())) }
 
     @Test fun theBundledFileIsTheWholeQuran() {
