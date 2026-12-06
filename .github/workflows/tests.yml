@@ -1,0 +1,46 @@
+# Runs the unit tests the build workflow only compiles.
+#
+# Why this file exists: build-apk.yml compiles every module's unit tests and never runs them, so a test that
+# fails - a focusable control with no handler, a clock the bar does not draw - turned nothing red. This runs a
+# named test class per module, one module per job, with forkEvery=1 so a Robolectric test cannot inherit the
+# state of the one before it.
+name: unit tests
+
+on:
+  push:
+    branches: [alpha26-base]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dead-controls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: run DeadControlsTest
+        run: |
+          cat > /tmp/fork.gradle <<'INIT'
+          allprojects {
+            tasks.withType(Test).configureEach { forkEvery = 1 }
+          }
+          INIT
+          ./gradlew --no-daemon --max-workers=1 --no-parallel -I /tmp/fork.gradle \
+            :app:testDebugUnitTest --tests 'com.uobidah.madridtv.DeadControlsTest'
+      - name: keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dead-controls-report
+          path: app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: ignore
