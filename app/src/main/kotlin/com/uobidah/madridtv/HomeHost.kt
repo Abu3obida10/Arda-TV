@@ -102,7 +102,13 @@ class HomeHost(
         home.onApp = { tile -> host.openApp(tile) }
         home.onAllApps = { host.openAllApps() }
         val model: HomeModel = loaded?.model ?: return
-        home.bind(model, HomeSkins.of(DEFAULT_HOME_STYLE)) { keys -> crests.crestForCard(keys) }
+        // The crest comes from the network through the cache, and this asks for it once per card inside the layout being
+        // built, on the main thread. A throw there used to be a throw out of bind: the home's whole frame, on the thread
+        // that draws it, so one bad crest answer closed the app. A club whose crest fails is a card without a badge, which
+        // is the same thing the home already draws for a club with no crest at all.
+        home.bind(model, HomeSkins.of(DEFAULT_HOME_STYLE)) { keys ->
+            runCatching { crests.crestForCard(keys) }.getOrNull()
+        }
         boundKeys = model.cards.map { it.matchKey }
         home.cardViews.forEachIndexed { i, v ->
             val key = model.cards.getOrNull(i)?.matchKey
