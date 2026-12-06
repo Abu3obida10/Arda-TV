@@ -44,3 +44,29 @@ jobs:
           name: dead-controls-report
           path: app/build/reports/tests/testDebugUnitTest
           if-no-files-found: ignore
+
+  screen-home:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: run the screen-home tests
+        run: |
+          cat > /tmp/fork.gradle <<'INIT'
+          allprojects {
+            tasks.withType(Test).configureEach { forkEvery = 1 }
+          }
+          INIT
+          ./gradlew --no-daemon --max-workers=1 --no-parallel -I /tmp/fork.gradle \
+            :screen-home:testDebugUnitTest
+      - name: keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-home-report
+          path: screen-home/build/reports/tests/testDebugUnitTest
+          if-no-files-found: ignore
