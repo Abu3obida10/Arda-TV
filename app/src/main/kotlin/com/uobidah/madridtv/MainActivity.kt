@@ -104,10 +104,13 @@ class MainActivity : Activity() {
         override fun crest(
             side: com.uobidah.madridtv.contracts.Side,
             header: com.uobidah.madridtv.screendetails.HeaderUi
-        ): Drawable? = if (side == com.uobidah.madridtv.contracts.Side.AWAY) {
-            crestCache.crestOf(com.uobidah.madridtv.screenhome.CrestKeys(header.awaySlug, header.awayFotmobId, header.awayYsId))
-        } else {
-            crestCache.crestOf(com.uobidah.madridtv.screenhome.CrestKeys(header.homeSlug, header.homeFotmobId, header.homeYsId))
+        ): Drawable? {
+            // The badge the publisher put on this fixture comes first; the id join is the fallback for rows that carry
+            // none, and a club with neither draws nothing rather than another club's crest.
+            val away = side == com.uobidah.madridtv.contracts.Side.AWAY
+            return crestCache.crestOfUrl(if (away) header.awayCrest else header.homeCrest)
+                ?: if (away) crestCache.crestOf(com.uobidah.madridtv.screenhome.CrestKeys(header.awaySlug, header.awayFotmobId, header.awayYsId))
+                else crestCache.crestOf(com.uobidah.madridtv.screenhome.CrestKeys(header.homeSlug, header.homeFotmobId, header.homeYsId))
         }
 
         override fun playerPhoto(playerId: String?, playerName: String, imageUrl: String): Drawable? = crestCache.photo(imageUrl)

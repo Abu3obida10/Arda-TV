@@ -56,6 +56,9 @@ data class HeaderUi(
      */
     val homeYsId: String? = null,
     val awayYsId: String? = null,
+    /** The crest URL published on the fixture's own row: drawn before the id join, null when the row has none. */
+    val homeCrest: String? = null,
+    val awayCrest: String? = null,
     /**
      * "channel - commentator" as the feed published it, one line each, repeats merged. Empty when the feed published
      * nothing: the block is then absent, not blank, and no word of ours stands in for a channel.
@@ -358,6 +361,7 @@ object DetailsModel {
             homeFotmobId = card.homeFotmobId, awayFotmobId = card.awayFotmobId,
             infoLines = infoLines(d, card),
             homeYsId = card.homeYsId, awayYsId = card.awayYsId,
+            homeCrest = card.homeCrest, awayCrest = card.awayCrest,
             broadcast = card.pairs.mapNotNull { p ->
                 val ch = p.channel.trim()
                 if (ch.isEmpty()) null else p.commentator?.trim()?.takeIf { it.isNotEmpty() }?.let { "$ch - $it" } ?: ch
