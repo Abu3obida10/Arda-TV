@@ -112,7 +112,17 @@ def pill(body, h, w="auto", pad=None, gap=None):
 
 
 # ---------------------------------------------------------------- A: the thread
-SHORT = {"إدواردو كامافينجا": "كامافينجا", "أنطونيو روديغر": "روديغر", "أردا غولر": "غولر", "فينيسيوس جونيور": "فينيسيوس"}
+SHORT = {"ميكيل أويارزابال": "أويارزابال", "تاكيفوسا كوبو": "كوبو", "إدواردو كامافينجا": "كامافينجا", "أنطونيو روديغر": "روديغر", "أردا غولر": "غولر", "فينيسيوس جونيور": "فينيسيوس"}
+
+
+import os
+if os.environ.get("SCEN") == "42":
+    # TEST SCENARIO, not a real match: Real Sociedad 2-4 Real Madrid. Madrid scorers are the real four;
+    # Sociedad scorers are real squad members (feed lineup), minutes invented for the layout test.
+    MATCH["score"] = "2 — 4"
+    MATCH["scorers_home"] = [
+        {"name": "ميكيل أويارزابال", "face": "oyarzabal", "minute": "٤١′"},
+        {"name": "تاكيفوسا كوبو", "face": "kubo", "minute": "٨٣′"}]
 
 
 def a(state, h=100):
@@ -167,7 +177,7 @@ def a(state, h=100):
 
         def col(team, scorers, digit):
             n = len(scorers)
-            per = 2 if n <= 4 else 3          # two in the row, two below; three in the row past four
+            per = 1 if n <= 3 else 2          # user rule: 2-3 scorers one per row, 4+ two per row
             inner = "".join(cell(x) for x in scorers)
             grid = (f'<div style="display:grid;grid-template-columns:repeat({per},auto);'
                     f'column-gap:18px;row-gap:4px">{inner}</div>') if n else ""
@@ -182,7 +192,7 @@ def a(state, h=100):
         return (f'<div class="isl" style="display:flex;align-items:flex-start;gap:36px;'
                 f'padding:12px 24px;border-radius:40px;background:{SURF};'
                 f'">'
-                f'{away_col}{home_col}</div>')
+                f'{away_col}<div style="width:2px;align-self:stretch;background:#2B3B55"></div>{home_col}</div>')
     elif state == "summary1":
         sc = MATCH["scorers"]
         entries = "".join(
@@ -332,7 +342,7 @@ def home_page(key, state="goal", h=100):
     else:
         wrap = f'<div style="position:absolute;{side}:{offset}px;top:{top}px">{isl}</div>'
     return f"""<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>{BASE_CSS}</style></head><body>
-    <img src="file://{D}/backdrop-v10.png" style="position:absolute;left:0;top:0;width:1920px;height:1080px">
+    <img src="file://{D}/backdrop-v11.png" style="position:absolute;left:0;top:0;width:1920px;height:1080px">
     {wrap}
     </body></html>"""
 
@@ -390,7 +400,7 @@ def render(html_path, png_path, tries=4):
     import numpy as np
     import numpy as np
     from PIL import Image
-    base = np.asarray(Image.open(D + "/backdrop-v10.png").convert("RGB")).astype(int)[900:1080, :]
+    base = np.asarray(Image.open(D + "/backdrop-v11.png").convert("RGB")).astype(int)[900:1080, :]
     for _ in range(tries):
         cmd = ["google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu",
                "--hide-scrollbars", "--force-device-scale-factor=1",
