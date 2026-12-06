@@ -9,6 +9,11 @@ val NavyCard = Color(0xFF101731)
 val NavyCardAlt = Color(0xFF16203F)
 val NavyBorder = Color(0xFF2A3358)
 
+// Screen backdrop, sampled from the approved design render (backdrop-v13.png):
+// a flat base with a soft glow in the top-right. Both are exact pixel values.
+val BackdropBase = Color(0xFF070C17)   // (7,12,23)
+val BackdropGlow = Color(0xFF11233E)   // (17,35,62) at the glow peak
+
 // Accent.
 val Gold = Color(0xFFF2B01E)
 val GoldSoft = Color(0xFFFFD35C)

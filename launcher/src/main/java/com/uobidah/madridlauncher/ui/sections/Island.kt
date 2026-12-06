@@ -57,7 +57,7 @@ import kotlinx.coroutines.delay
 // blur what is behind it on API 30 (RenderEffect is 31+), so until the snapshot
 // blur lands the surface uses the spec documented 85% fallback so the capsule
 // still reads as a surface instead of invisible text.
-private val IslandSurface = Color(19, 30, 48).copy(alpha = 0.85f)
+private val IslandSurface = Color(19, 30, 48).copy(alpha = 0.55f)
 private val IslandDivider = Color(0xFF2B3B55)
 
 /**

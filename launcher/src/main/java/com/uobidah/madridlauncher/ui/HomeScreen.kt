@@ -21,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -40,7 +42,10 @@ import com.uobidah.madridlauncher.data.IslandState
 import com.uobidah.madridlauncher.data.MatchInfo
 import com.uobidah.madridlauncher.data.MatchJson
 import com.uobidah.madridlauncher.data.MatchRepository
+import com.uobidah.madridlauncher.data.PrayerTimes
 import com.uobidah.madridlauncher.data.RemoteImages
+import com.uobidah.madridlauncher.data.WeatherNow
+import com.uobidah.madridlauncher.data.WeatherRepository
 import com.uobidah.madridlauncher.ui.sections.IslandOverlay
 import com.uobidah.madridlauncher.ui.components.Sym
 import com.uobidah.madridlauncher.ui.sections.AppsOverlay
@@ -58,6 +63,8 @@ import com.uobidah.madridlauncher.ui.sections.TopBar
 import com.uobidah.madridlauncher.ui.sections.VerseBar
 import com.uobidah.madridlauncher.ui.sections.WeatherDayUi
 import com.uobidah.madridlauncher.ui.sections.WeatherPanel
+import com.uobidah.madridlauncher.ui.theme.BackdropBase
+import com.uobidah.madridlauncher.ui.theme.BackdropGlow
 import com.uobidah.madridlauncher.ui.theme.NavyDeep
 import com.uobidah.madridlauncher.ui.theme.NavyMid
 import com.uobidah.madridlauncher.ui.theme.TeamAmber
@@ -68,6 +75,8 @@ import com.uobidah.madridlauncher.ui.theme.TeamRed
 import com.uobidah.madridlauncher.ui.theme.TeamRedDark
 import com.uobidah.madridlauncher.ui.theme.TextSecondary
 import java.time.LocalDateTime
+import java.time.LocalTime
+import java.util.Locale
 import kotlinx.coroutines.delay
 
 /** Top-level states of the launcher shell, addressable so the harness can walk them. */
@@ -83,6 +92,14 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
     }
     val scope = rememberCoroutineScope()
     val island by repo.island.collectAsState()
+    var weather by remember { mutableStateOf<WeatherNow?>(null) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            weather = WeatherRepository.fetch() ?: weather
+            delay(15 * 60_000L)
+        }
+    }
     val matches by repo.matches.collectAsState()
     val health by repo.health.collectAsState()
 
@@ -103,6 +120,7 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
             else -> "متصل · تحديث حي"
         },
         lastUpdatedLabel = "آخر تحديث للمباريات " + (health.lastSuccessAt?.let { MatchJson.kickoffLabelOf(it) } ?: "—"),
+        weather = weather,
     )
 }
 
@@ -143,9 +161,24 @@ fun HomeScreen(
     feedMatches: List<MatchInfo> = emptyList(),
     connectionLabel: String = "لم تُربط الشبكة",
     lastUpdatedLabel: String = "آخر تحديث للمباريات —",
+    weather: WeatherNow? = null,
 ) {
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     var overlay by remember { mutableStateOf(initialOverlay) }
+
+    // Prayer times are computed on the device; method and coordinates were
+    // verified against the owner's current launcher (see PrayerTimes).
+    val prayerDay = remember(now.toLocalDate()) { PrayerTimes.forDate(now.toLocalDate()) }
+    val prayerNext = remember(now) { PrayerTimes.next(now) }
+    val prayerList = remember(prayerDay, prayerNext.name) {
+        listOf(
+            PrayerUi("الفجر", hhmm(prayerDay.fajr), prayerNext.name == "الفجر"),
+            PrayerUi("الظهر", hhmm(prayerDay.dhuhr), prayerNext.name == "الظهر"),
+            PrayerUi("العصر", hhmm(prayerDay.asr), prayerNext.name == "العصر"),
+            PrayerUi("المغرب", hhmm(prayerDay.maghrib), prayerNext.name == "المغرب"),
+            PrayerUi("العشاء", hhmm(prayerDay.isha), prayerNext.name == "العشاء"),
+        )
+    }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -157,15 +190,30 @@ fun HomeScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(NavyMid, NavyDeep))),
+            .drawBehind {
+                // Backdrop sampled from the approved design: a flat base
+                // (7,12,23) with a soft top-right glow peaking at (17,35,62).
+                drawRect(BackdropBase)
+                drawRect(
+                    brush = Brush.radialGradient(
+                        colorStops = arrayOf(
+                            0.00f to BackdropGlow,
+                            0.35f to BackdropGlow.copy(alpha = 0.60f),
+                            1.00f to Color.Transparent,
+                        ),
+                        center = Offset(size.width * 0.8125f, 0f),
+                        radius = size.width * 0.42f,
+                    ),
+                )
+            },
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp)) {
             TopBar(
                 now = now,
-                prayerName = "العصر",
-                prayerTime = "—:—",
-                remaining = "—:—",
-                progress = 0f,
+                prayerName = prayerNext.name,
+                prayerTime = hhmm(prayerNext.at.toLocalTime()),
+                remaining = hhmm(prayerNext.remaining),
+                progress = prayerNext.progress,
                 onMenuClick = {
                     overlay = if (overlay == Overlay.DRAWER) Overlay.NONE else Overlay.DRAWER
                 },
@@ -179,19 +227,19 @@ fun HomeScreen(
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth().height(132.dp)) {
                 PrayerStrip(
-                    prayers = placeholderPrayers,
-                    nextLabel = "—",
-                    remaining = "—:—",
-                    progress = 0f,
+                    prayers = prayerList,
+                    nextLabel = prayerNext.name,
+                    remaining = hhmm(prayerNext.remaining),
+                    progress = prayerNext.progress,
                     modifier = Modifier.weight(1.15f).fillMaxHeight(),
                 )
                 Spacer(Modifier.width(12.dp))
                 WeatherPanel(
                     city = "ساقولة - بني مزار",
-                    temperature = "—°",
-                    humidity = "—",
-                    wind = "—",
-                    days = placeholderDays,
+                    temperature = weather?.let { "${it.tempC}°" } ?: "—°",
+                    humidity = weather?.let { "${it.humidity}%" } ?: "—",
+                    wind = weather?.let { "${it.windKmh}" } ?: "—",
+                    days = weather?.days?.map { WeatherDayUi(it.first, "${it.second}°") } ?: placeholderDays,
                     modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
@@ -337,3 +385,7 @@ private val drawerItems = listOf(
     DrawerItemUi("كل المباريات", Sym.PlayArrow, Color(0xFFC1121F)),
     DrawerItemUi("تنظيف الذاكرة", Sym.Bolt, Color(0xFF3E4A6B)),
 )
+
+/** 24-hour H:MM, Latin digits only. */
+private fun hhmm(t: LocalTime): String =
+    String.format(Locale.US, "%02d:%02d", t.hour, t.minute)
