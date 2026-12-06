@@ -35,6 +35,7 @@ object Mapping {
                 minute = r.minuteText, scoreHome = r.scoreHome, scoreAway = r.scoreAway, stadiumAr = r.stadiumAr, refereeAr = r.refereeAr,
                 channelAr = r.channelAr, commentatorAr = r.commentatorAr, state = st, sourceUrl = r.sourceUrl, readAtMs = rd,
                 statusRaw = r.statusRaw,
+                ysHomeTeamId = r.ysHomeTeamId, ysAwayTeamId = r.ysAwayTeamId,
             )
         }
         return Mapped(out, issues)

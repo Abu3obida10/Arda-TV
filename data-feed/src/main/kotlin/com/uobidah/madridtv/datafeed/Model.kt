@@ -34,8 +34,8 @@ data class LiveMatch(
     val kickoffState: String?,
     val statusNote: String?,
     val note: String?,
-    val ysHomeTeamId: Int?,
-    val ysAwayTeamId: Int?,
+    val ysHomeTeamId: String?,
+    val ysAwayTeamId: String?,
     val readAtUtcMs: Long?,
     val sourceUrl: String?,
 )
