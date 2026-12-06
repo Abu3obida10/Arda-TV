@@ -118,11 +118,20 @@ object StartupGuard {
 
     /** Call right after setContentView. */
     fun watch(a: Activity, wrap: FrameLayout) {
-        wrap.viewTreeObserver.addOnDrawListener(object : ViewTreeObserver.OnDrawListener {
+        val observer = wrap.viewTreeObserver
+        val listener = object : ViewTreeObserver.OnDrawListener {
             override fun onDraw() {
-                if (!firstDraw) { firstDraw = true; step(a, "first draw") }
+                if (firstDraw) return
+                firstDraw = true
+                step(a, "first draw")
+                // Its one job is done. Left on the observer it is called on every frame for the life of the window, doing
+                // nothing, and it holds the activity it was made for behind it. The platform refuses
+                // removeOnDrawListener from inside onDraw itself ("Cannot call removeOnDrawListener inside of onDraw"),
+                // so the removal goes on the next pass of the view's queue.
+                wrap.post { observer.removeOnDrawListener(this) }
             }
-        })
+        }
+        observer.addOnDrawListener(listener)
         Handler(Looper.getMainLooper()).postDelayed({
             if (a.isFinishing) return@postDelayed
             isFlat(a) { flat ->
