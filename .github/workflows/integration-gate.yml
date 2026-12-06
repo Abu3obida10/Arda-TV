@@ -1,0 +1,39 @@
+# The branch the work happens on had no CI at all: build-apk.yml watches `release` only and tests.yml watches
+# `alpha26-base` only, so `integration` could carry a tree that does not compile and nothing would say so.
+#
+# What it does: compiles every module's unit tests on every push to `integration`. Compiling is not running, so this
+# cannot catch a test that fails at run time; it catches the thing that actually blocked a build: a module whose tests
+# do not compile, which is 22 modules nobody was checking.
+name: integration gate
+
+on:
+  push:
+    branches: [integration]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: jdk 17, which agp 8.5.2 needs
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      # Every module's unit-test sources, compiled and not run. `:app` is included: it is the module that broke.
+      - name: compile the unit tests of every module, do not run them
+        run: ./gradlew --no-daemon --stacktrace compileDebugUnitTestKotlin

@@ -358,10 +358,10 @@ class BrowserPlayerViewTest {
         val bar = v.controlBar() as PlayerChrome
         fun says(label: String) = bar.metaView.text.contains(label) || bar.paneLabelView.text.toString() == label
         assertTrue("the bar does not say which screen: '${bar.metaView.text}' / '${bar.paneLabelView.text}'",
-            says(ctx.getString(R.string.bp_screen_n, "\u0661")))
+            says(ctx.getString(R.string.bp_screen_n, "1")))
         v.swapPanes()
         assertTrue("the label did not follow the controls: '${bar.metaView.text}' / '${bar.paneLabelView.text}'",
-            says(ctx.getString(R.string.bp_screen_n, "\u0662")))
+            says(ctx.getString(R.string.bp_screen_n, "2")))
         v.setSplit(SplitMode.FULL); layout(v)
         assertFalse("one screen still carries a screen label", bar.metaView.text.contains("\u0627\u0644\u0634\u0627\u0634\u0629"))
         assertEquals(View.GONE, bar.paneLabelView.visibility)
