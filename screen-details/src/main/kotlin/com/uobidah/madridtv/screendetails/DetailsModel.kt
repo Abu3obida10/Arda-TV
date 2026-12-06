@@ -344,7 +344,12 @@ object DetailsModel {
             LiveStatus.NOT_STARTED -> Ar.NOT_STARTED
             LiveStatus.LIVE -> if (live.minuteStale) "${Ar.LIVE} ${Ar.MINUTE_STALE}" else live.minute?.takeIf { it.isNotBlank() }?.let { "${Ar.LIVE} $it" } ?: Ar.LIVE
             LiveStatus.FINISHED -> Ar.FINISHED
-            else -> null
+            // No live row for this fixture, which is most of the schedule: the publisher's own default state and its
+            // own sentence about the row are what the header has. A row that carries neither still prints nothing.
+            else -> when {
+                card.stateDefault == "not_started" -> Ar.NOT_STARTED
+                else -> card.statusAr?.trim()?.takeIf { it.isNotEmpty() }
+            }
         }
         val kickoff = (d?.kickoffUtcMs ?: card.kickoffUtcMs).takeIf { it > 0 }?.let { fmtTime(it, zone) }
         return HeaderUi(
