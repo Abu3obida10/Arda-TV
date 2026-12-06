@@ -176,6 +176,8 @@ private const val TICKER_MAX_HEADLINES = 24
             }
         }
         CardState.FINISHED -> HomeText.ENDED
+        // The word takes the time's place: a delayed match owns no number, so there is nothing to join with the dot.
+        CardState.DELAYED -> HomeText.DELAYED
         CardState.UPCOMING -> day?.let { statePill(it, kickoff) }
         CardState.NONE -> null
     }
@@ -327,7 +329,12 @@ private const val TICKER_MAX_HEADLINES = 24
         val clubName = clean(if (isHome) c.homeNameAr ?: l?.homeAr else c.awayNameAr ?: l?.awayAr) ?: fav.name
         val oppName = clean(if (isHome) c.awayNameAr ?: l?.awayAr else c.homeNameAr ?: l?.homeAr)
         val started = live || fin
-        val state = when { live -> CardState.LIVE; fin -> CardState.FINISHED; else -> CardState.UPCOMING }
+        val state = when {
+            live -> CardState.LIVE
+            fin -> CardState.FINISHED
+            c.live?.status == LiveStatus.DELAYED -> CardState.DELAYED
+            else -> CardState.UPCOMING
+        }
         return CardModel(
             matchKey = c.matchKey,
             clubName = clubName,

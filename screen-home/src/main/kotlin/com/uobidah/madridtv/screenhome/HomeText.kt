@@ -10,6 +10,8 @@ object HomeText {
     const val FULL_TIME = "انتهاء المباراة"
     /** The short word the corner pill uses when the match is over: the pill is a state, not a sentence. */
     const val ENDED = "انتهت"
+    /** A match the source has put off: the pill prints the state word in the time's place, never the old kickoff. */
+    const val DELAYED = "متأجل"
     /** The hijri year's own suffix, as his bar prints it: «١٤٤٨ هـ». */
     const val HIJRI_SUFFIX = "هـ"
     /** The Gregorian year's own suffix, as his bar prints it: «٢٠٢٦ م». */

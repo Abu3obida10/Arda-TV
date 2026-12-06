@@ -48,7 +48,7 @@ data class StatusModel(
     val clock24Text: String = ""
 )
 
-enum class CardState { LIVE, FINISHED, UPCOMING, NONE }
+enum class CardState { LIVE, FINISHED, UPCOMING, DELAYED, NONE }
 enum class SourceMark { SINGLE, CONFLICT }
 
 /** One scorer, with the minute as the feed prints it ("45+2"). A cancelled goal is kept and marked, never dropped. */
