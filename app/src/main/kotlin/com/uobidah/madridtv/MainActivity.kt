@@ -13,6 +13,7 @@ import com.uobidah.madridtv.datafeed.Clock
 import com.uobidah.madridtv.datafeed.FeedRepository
 import com.uobidah.madridtv.designkit.Palette
 import com.uobidah.madridtv.diag.Beat
+import com.uobidah.madridtv.diag.CrashCatcher
 import com.uobidah.madridtv.diag.StartupGuard
 import com.uobidah.madridtv.feed.HttpFetcher
 import com.uobidah.madridtv.hisn.HisnEntry
@@ -481,6 +482,21 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Installed before the first view exists, so a failure during startup is shown on the screen it happened on
+        // instead of closing the app: the owner has no adb and no logcat, and a black window tells him nothing.
+        CrashCatcher.install(this)
+        try {
+            boot(savedInstanceState)
+        } catch (t: Throwable) {
+            CrashCatcher.show(this, t)
+        }
+    }
+
+    /**
+     * Everything this screen builds at startup. Split out of [onCreate] so a throw anywhere in it can be drawn rather
+     * than taken as the end of the app; the order and the content of the steps are unchanged.
+     */
+    private fun boot(@Suppress("UNUSED_PARAMETER") savedInstanceState: Bundle?) {
         ThemeInstall.install()
         immersive()
         StartupGuard.step(this, "onCreate start")
