@@ -19,7 +19,9 @@ class AppCatalog(private val context: Context) {
             .map { ri ->
                 DockTile(
                     id = ri.activityInfo.packageName + "/" + ri.activityInfo.name,
-                    label = runCatching { ri.loadLabel(pm).toString().trim() }.getOrDefault(ri.activityInfo.packageName),
+                    label = runCatching { ri.loadLabel(pm).toString().trim() }
+                        .getOrNull()?.takeIf { it.isNotEmpty() }
+                        ?: packageLabel(ri.activityInfo.packageName),
                     iconRes = "",
                     icon = runCatching { ri.loadIcon(pm) }.getOrNull(),
                     pkg = ri.activityInfo.packageName,
@@ -35,5 +37,11 @@ class AppCatalog(private val context: Context) {
     /** The row: the first [max] launchable apps, in label order. */
     fun dock(max: Int = DOCK_MAX): List<DockTile> = apps().take(max)
 
-    companion object { const val DOCK_MAX = 5 }
+    companion object {
+        const val DOCK_MAX = 5
+
+        /** A package name is not a name a person reads. When the system has no label, its last segment stands in. */
+        internal fun packageLabel(pkg: String): String =
+            pkg.substringAfterLast('.').replace('_', ' ').trim().ifEmpty { pkg }
+    }
 }
