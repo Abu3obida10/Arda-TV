@@ -4,6 +4,7 @@ import com.uobidah.madridtv.contracts.DataResult
 import com.uobidah.madridtv.contracts.FailureReason
 import com.uobidah.madridtv.contracts.MatchCard
 import com.uobidah.madridtv.contracts.MatchDetails
+import com.uobidah.madridtv.contracts.LineupRow
 import com.uobidah.madridtv.contracts.MatchStatsEntry
 import com.uobidah.madridtv.contracts.StatsState
 import com.uobidah.madridtv.datafeed.FeedRepository
@@ -13,7 +14,7 @@ import com.uobidah.madridtv.datafeed.FeedRepository
  * the score, the venue and the referee, and match_stats.json adds the stats block and the previous meetings. Nothing
  * is invented: a field the published files do not carry is absent, and the page draws nothing in its place.
  *
- * The lineups are not published in a shape this app maps yet, so they are null and the page shows its own absent note.
+ * The lineups come from ys_lineups.json, joined on the ys match id the live row carries and never on the names.
  */
 class MatchDetailsLoader(private val repo: FeedRepository) {
 
@@ -25,7 +26,7 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
      * and every block in the state its own data puts it in: a match that has not kicked off says what it is waiting for
      * rather than showing a skeleton. The fetch below replaces it with the same page plus the stats when it lands.
      */
-    fun cardOnly(card: MatchCard): Loaded = Loaded(DataResult.Ok(detailsOf(card, null)), null)
+    fun cardOnly(card: MatchCard): Loaded = Loaded(DataResult.Ok(detailsOf(card, null, null)), null)
 
     fun load(card: MatchCard): Loaded {
         val stats = repo.matchStats()
@@ -37,7 +38,7 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
             is DataResult.Ok -> stats.sourceUpdatedMs
             is DataResult.Failure -> stats.fallback?.sourceUpdatedMs
         }
-        val details = detailsOf(card, entry)
+        val details = detailsOf(card, entry, lineupFor(card))
         // The card's own half of the page is never old: it is the copy the user just pressed. So the old-copy banner is
         // shown only when the stats part really came from the repository's last good read.
         val result: DataResult<MatchDetails> = when (stats) {
@@ -62,7 +63,7 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
     }
 
     /** One match, from the card and whatever of it the published files carry. Nothing is invented for a field they lack. */
-    private fun detailsOf(card: MatchCard, entry: MatchStatsEntry?): MatchDetails = MatchDetails(
+    private fun detailsOf(card: MatchCard, entry: MatchStatsEntry?, lineup: LineupRow?): MatchDetails = MatchDetails(
         matchKey = card.matchKey,
         kickoffUtcMs = card.kickoffUtcMs,
         venueAr = card.live?.stadiumAr,
@@ -70,8 +71,8 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
         scoreHome = card.live?.scoreHome,
         scoreAway = card.live?.scoreAway,
         goals = card.goals,
-        home = null,
-        away = null,
+        home = lineup?.home,
+        away = lineup?.away,
         studio = null,
         stats = entry?.stats ?: emptyList(),
         homeNameEn = null,
@@ -82,6 +83,20 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
         // has were taken before kickoff.
         statsState = entry?.state ?: StatsState.UNKNOWN
     )
+
+    /**
+     * The lineup file, joined the one way it can be joined: LineupRow.id is the ys match id, and the live row carries it.
+     * A match the live file does not carry has no id here, so it gets no lineup rather than another match's. A side the
+     * file has not confirmed is null and the page shows its own absent note, never an empty eleven.
+     */
+    private fun lineupFor(card: MatchCard): LineupRow? {
+        val ysId = card.live?.ysMatchId ?: return null
+        val rows = when (val feed = repo.lineups()) {
+            is DataResult.Ok -> feed.value.rows
+            is DataResult.Failure -> feed.fallback?.value?.rows ?: return null
+        }
+        return rows.firstOrNull { it.id == ysId }
+    }
 
     /**
      * The live lane: one read of the live file, merged onto the card the page was opened with, so the score and the minute
