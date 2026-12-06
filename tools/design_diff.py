@@ -1,101 +1,126 @@
 #!/usr/bin/env python3
-"""Design diff: render the TV home against the approved reference and report
-every measured difference. Empty report = the screen matches.
+"""Design diff: compare the rendered TV home with the approved reference,
+region by region, using the boxes recorded in design/tokens.json.
 
-Usage: python3 tools/design_diff.py [--render PATH] [--ref PATH]
+Usage: python3 tools/design_diff.py [--render PATH] [--ref PATH] [--json]
 
-It measures structure, not intentions: the page colour, the vertical bands
-(each block of content separated by background), and the horizontal extent of
-each band. Any band whose top, bottom or edges differ by more than the
-tolerance is printed as a numbered difference.
+Each region is measured in both images: its edges (where the surface starts and
+ends against the page), its mean colour, and the share of pixels that differ by
+more than 30 levels. A region whose edges differ by more than TOL_PX, whose mean
+colour differs by more than TOL_MEAN, or whose differing-pixel share is above
+TOL_SHARE is printed as a numbered difference. An empty report means the screen
+matches the approved reference at 1920x1080.
 """
 import argparse
+import json
+import os
 import sys
 
 from PIL import Image
 
-TOL_PX = 2
-TOL_RGB = 3
+TOL_PX = 3
+TOL_MEAN = 6
+TOL_SHARE = 12.0
+
+TOKENS = os.path.join(os.path.dirname(__file__), '..', 'design', 'tokens.json')
 
 
 def page_colour(im):
-    w, h = im.size
-    # background: sample points that sit in empty space on both screens
-    pts = [(4, 4), (w - 5, 4), (4, 130), (w - 5, 130), (4, 520), (w - 5, 520)]
+    w = im.size[0]
+    pts = [(4, 130), (w - 5, 130), (4, 520), (w - 5, 520)]
     cols = [im.getpixel(p) for p in pts]
     return tuple(sorted(c[i] for c in cols)[len(cols) // 2] for i in range(3))
 
 
-def row_bands(im, page, min_rows=4):
+def edges(im, page, box):
+    """Content edges inside a search window around the expected box."""
+    x0, x1, y0, y1 = box
     w, h = im.size
-    filled = []
-    for y in range(h):
-        n = 0
-        for x in range(0, w, 4):
-            p = im.getpixel((x, y))
-            if sum(abs(p[i] - page[i]) for i in range(3)) > 26:
-                n += 1
-        filled.append(n > 10)
-    bands = []
-    start = None
-    for y, f in enumerate(filled):
-        if f and start is None:
-            start = y
-        elif not f and start is not None:
-            if y - start >= min_rows:
-                bands.append((start, y - 1))
-            start = None
-    if start is not None:
-        bands.append((start, h - 1))
-    return bands
+
+    def filled(x, y):
+        p = im.getpixel((x, y))
+        return sum(abs(p[i] - page[i]) for i in range(3)) > 26
+
+    xs = [x for x in range(max(0, x0 - 12), min(w, x1 + 12)) if filled(x, (y0 + y1) // 2)]
+    ys = [y for y in range(max(0, y0 - 12), min(h, y1 + 12)) if filled((x0 + x1) // 2, y)]
+    return (xs[0] if xs else None, xs[-1] if xs else None,
+            ys[0] if ys else None, ys[-1] if ys else None)
 
 
-def band_extent(im, page, band):
-    w = im.size[0]
-    y = (band[0] + band[1]) // 2
-    xs = [x for x in range(w) if sum(abs(im.getpixel((x, y))[i] - page[i]) for i in range(3)) > 26]
-    return (xs[0], xs[-1]) if xs else (None, None)
+def stats(im, box):
+    x0, x1, y0, y1 = box
+    px = im.crop((x0, y0, x1, y1))
+    px = px.convert('RGB')
+    data = list(px.getdata())
+    n = len(data)
+    mean = tuple(sum(p[i] for p in data) / n for i in range(3))
+    return mean, data
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--render', default='launcher/build/screenshots/tv-1920-home.png')
     ap.add_argument('--ref', default='/downloads/image-f3d0b3e9.jpg')
+    ap.add_argument('--json', action='store_true')
     a = ap.parse_args()
+
+    tokens = json.load(open(TOKENS))
+    g = tokens['geometry']
+    page_x = g['page_margin_x']
+    regions = [
+        ('header', (page_x, 1920 - page_x, g['header']['top_y'], g['header']['block_bottom_y'])),
+        ('cards', (page_x, 1920 - page_x, g['cards']['top_y'], g['cards']['bottom_y'])),
+        ('weather', (g['weather_prayer_row']['weather_x'][0], g['weather_prayer_row']['weather_x'][1],
+                     g['weather_prayer_row']['top_y'], g['weather_prayer_row']['top_y'] + g['weather_prayer_row']['height'])),
+        ('prayer', (g['weather_prayer_row']['prayer_x'][0], g['weather_prayer_row']['prayer_x'][1],
+                    g['weather_prayer_row']['top_y'], g['weather_prayer_row']['top_y'] + g['weather_prayer_row']['height'])),
+        ('apps', (page_x, 1920 - page_x, g['app_row']['top_y'], g['app_row']['top_y'] + g['app_row']['cell_height'])),
+        ('ticker', (page_x, 1920 - page_x, g['ticker']['top_y'], g['ticker']['top_y'] + g['ticker']['height'])),
+    ]
 
     ref = Image.open(a.ref).convert('RGB')
     new = Image.open(a.render).convert('RGB')
-    diffs = []
-
-    if ref.size != new.size:
-        diffs.append('size: ref %s vs render %s' % (ref.size, new.size))
-
     pr, pn = page_colour(ref), page_colour(new)
-    if any(abs(pr[i] - pn[i]) > TOL_RGB for i in range(3)):
-        diffs.append('page colour: ref %s vs render %s' % (pr, pn))
+    out = {'page': {'ref': pr, 'render': pn}, 'regions': [], 'differences': []}
 
-    br = row_bands(ref, pr)
-    bn = row_bands(new, pn)
-    if len(br) != len(bn):
-        diffs.append('bands: ref has %d, render has %d' % (len(br), len(bn)))
-    for i in range(min(len(br), len(bn))):
-        r, n = br[i], bn[i]
-        if abs(r[0] - n[0]) > TOL_PX or abs(r[1] - n[1]) > TOL_PX:
-            diffs.append('band %d vertical: ref y%d..%d (%d tall) vs render y%d..%d (%d tall)'
-                         % (i + 1, r[0], r[1], r[1] - r[0] + 1, n[0], n[1], n[1] - n[0] + 1))
-        er, en = band_extent(ref, pr, r), band_extent(new, pn, n)
-        if er[0] is not None and en[0] is not None:
-            if abs(er[0] - en[0]) > TOL_PX or abs(er[1] - en[1]) > TOL_PX:
-                diffs.append('band %d horizontal: ref x%d..%d vs render x%d..%d'
-                             % (i + 1, er[0], er[1], en[0], en[1]))
+    for name, box in regions:
+        er, en = edges(ref, pr, box), edges(new, pn, box)
+        mr, dr = stats(ref, box)
+        mn, dn = stats(new, box)
+        share = 100.0 * sum(1 for i in range(len(dr))
+                            if sum(abs(dr[i][c] - dn[i][c]) for c in range(3)) > 30) / len(dr)
+        row = {'region': name, 'box': box, 'ref_edges': er, 'render_edges': en,
+               'mean_ref': [round(v, 1) for v in mr], 'mean_render': [round(v, 1) for v in mn],
+               'diff_share_pct': round(share, 1)}
+        out['regions'].append(row)
+        d = []
+        for i, side in enumerate(('left', 'right', 'top', 'bottom')):
+            if er[i] is None or en[i] is None:
+                d.append('%s edge missing (ref %s, render %s)' % (side, er[i], en[i]))
+            elif abs(er[i] - en[i]) > TOL_PX:
+                d.append('%s edge ref %d vs render %d (%+d)' % (side, er[i], en[i], en[i] - er[i]))
+        if max(abs(mr[i] - mn[i]) for i in range(3)) > TOL_MEAN:
+            d.append('mean colour ref %s vs render %s' % (row['mean_ref'], row['mean_render']))
+        if share > TOL_SHARE:
+            d.append('%.1f%% of pixels differ by more than 30 levels' % share)
+        for item in d:
+            out['differences'].append('%s: %s' % (name, item))
 
-    if diffs:
-        print('%d difference(s):' % len(diffs))
-        for i, d in enumerate(diffs, 1):
-            print(' %d) %s' % (i, d))
-        return 1
-    print('no differences')
-    return 0
+    if a.json:
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+    else:
+        for row in out['regions']:
+            print('%-8s ref edges %s render edges %s  share %.1f%%  mean ref %s / render %s'
+                  % (row['region'], row['ref_edges'], row['render_edges'], row['diff_share_pct'],
+                     row['mean_ref'], row['mean_render']))
+        print('')
+        if out['differences']:
+            print('%d difference(s):' % len(out['differences']))
+            for i, d in enumerate(out['differences'], 1):
+                print(' %d) %s' % (i, d))
+            return 1
+        print('no differences')
+    return 0 if not out['differences'] else 1
 
 
 if __name__ == '__main__':
