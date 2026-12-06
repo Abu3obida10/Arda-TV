@@ -41,6 +41,7 @@
     <string name="ss_live">مباشر</string>
     <string name="ss_finished">انتهت</string>
     <string name="ss_not_started">لم تبدأ</string>
+    <string name="ss_delayed">متأجلة</string>
     <string name="ss_empty_matches_title">لا مباريات قادمة الآن</string>
     <string name="ss_empty_matches_line">البيانات الحالية لا تحمل مباراة لم تبدأ بعد</string>
     <string name="ss_empty_channels_title">لا قنوات في جدول البث</string>

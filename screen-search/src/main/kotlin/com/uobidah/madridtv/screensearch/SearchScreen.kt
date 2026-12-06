@@ -720,6 +720,7 @@ class SearchScreen @JvmOverloads constructor(
                         LiveStatus.LIVE -> context.getString(R.string.ss_live)
                         LiveStatus.FINISHED -> context.getString(R.string.ss_finished)
                         LiveStatus.NOT_STARTED -> context.getString(R.string.ss_not_started)
+                        LiveStatus.DELAYED -> context.getString(R.string.ss_delayed)
                         LiveStatus.UNKNOWN -> ""
                     }
                     if (phase.isNotEmpty()) add(phase)
