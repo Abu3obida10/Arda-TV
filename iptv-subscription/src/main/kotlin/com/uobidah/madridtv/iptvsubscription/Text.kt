@@ -29,6 +29,20 @@ object Text {
     const val QR_HINT = "أو امسح رمز QR من الهاتف للصق البيانات"
     const val HINT = "OK اختيار · رجوع للخروج"
 
+    // ---- the channel browser ------------------------------------------------------------------------------------
+    const val CHANNELS_TITLE = "قنوات الاشتراك"
+    const val SEARCH_FIELD = "ابحث باسم القناة"
+    const val CHANNELS_LOADING = "جارٍ قراءة قنوات الاشتراك…"
+    const val NO_CHANNELS = "المصدر لا يحمل أي قناة"
+    const val NO_MATCH = "لا توجد قناة بهذا الاسم"
+    const val PREV = "السابق"
+    const val NEXT = "التالي"
+
+    /** How many of how many, said as numbers: the page he is on, never a bar with no labels. */
+    fun pageRange(first: Int, last: Int, of: Int): String = "$first–$last من $of"
+
+    fun channelsReady(channels: Int, groups: Int): String = "القنوات: $channels · المجموعات: $groups"
+
     /** A playlist that checked out: the numbers are the list's own, and the sample is its first names. */
     fun playlistReady(summary: PlaylistSummary): String =
         "القنوات: ${summary.channels} · المجموعات: ${summary.groups}" +

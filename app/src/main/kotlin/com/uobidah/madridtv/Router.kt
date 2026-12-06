@@ -17,7 +17,10 @@ enum class Dest(val titleAr: String) {
     HISN("\u062D\u0635\u0646 \u0627\u0644\u0645\u0633\u0644\u0645"),
     QURAN("\u0627\u0644\u0642\u0631\u0622\u0646 \u0627\u0644\u0643\u0631\u064A\u0645"),
     RADIO("\u0627\u0644\u0631\u0627\u062F\u064A\u0648"),
-    PLAYER("\u0627\u0644\u0645\u0634\u063A\u0644")
+    PLAYER("\u0627\u0644\u0645\u0634\u063A\u0644"),
+    /** The channels of his own subscription, searched and played: the screen the player was missing. */
+    CHANNELS("\u0642\u0646\u0648\u0627\u062A \u0627\u0644\u0627\u0634\u062A\u0631\u0627\u0643"),
+    IPTV("\u0627\u0634\u062A\u0631\u0627\u0643 IPTV")
 }
 
 /**

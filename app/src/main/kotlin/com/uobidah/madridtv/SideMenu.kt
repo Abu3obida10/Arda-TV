@@ -37,6 +37,10 @@ class SideMenu(context: Context, private val host: Host) : FrameLayout(context) 
         fun openAllMatches()
         fun openQuran()
         fun openPlayer()
+        /** The channels of his own subscription: the screen that plays what the player was missing. */
+        fun openChannels()
+        /** Where a subscription is added. Without a source the channel screen has nothing to list. */
+        fun openIptv()
     }
 
     /** The panel, exposed so a harness can measure it. */
@@ -96,8 +100,11 @@ class SideMenu(context: Context, private val host: Host) : FrameLayout(context) 
         item("dk_ic_football", Dest.ALL_MATCHES.titleAr) { host.openAllMatches() }
         // The player has a screen now, so the row exists and reaches it.
         item("dk_ic_tv_live", Dest.PLAYER.titleAr) { host.openPlayer() }
-        // No IPTV row until the subscription screen is wired to its module: a row that opens a placeholder is the same
-        // "drawn but dead" failure as a control that does nothing.
+        // His channels, searched and played. The row exists because the screen behind it does: without a saved
+        // subscription it says so and takes him to the screen that adds one.
+        item("dk_ic_tv_live", Dest.CHANNELS.titleAr) { host.openChannels() }
+        // The subscription screen is registered, so its row is drawn.
+        item("dk_ic_tv_live", Dest.IPTV.titleAr) { host.openIptv() }
 
         // Settings sits at the very bottom of the menu, away from the content items. It has no screen on this head yet,
         // so the row is not drawn: a row that opens a placeholder is the failure he keeps reporting.

@@ -27,6 +27,8 @@ class RouterMenuOnHisTvTest {
         override fun openHisn() {}
         override fun openAllMatches() {}
         override fun openPlayer() {}
+        override fun openChannels() {}
+        override fun openIptv() {}
 override fun openQuran() {}
     })
 

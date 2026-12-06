@@ -38,6 +38,17 @@ class PanePlayerView(
     private val placeholder = TextView(context).apply {
         BrowserTheme.styleText(this, Type.TITLE); gravity = Gravity.CENTER
         layoutDirection = LAYOUT_DIRECTION_RTL
+        // This is the one line that explains an empty screen, and the pane it sits in is a quarter of the window in
+        // split and corner modes. It wraps to three lines and shrinks to the kit's floor instead of losing the end of
+        // its sentence: a message cut in the middle of a word tells him less than no message at all.
+        maxLines = 3
+        setPadding(
+            (resources.displayMetrics.density * 24).toInt(), 0,
+            (resources.displayMetrics.density * 24).toInt(), 0
+        )
+        setAutoSizeTextTypeUniformWithConfiguration(
+            Type.MIN.toInt(), Type.TITLE.toInt(), 1, android.util.TypedValue.COMPLEX_UNIT_SP
+        )
     }
     private val spinner = ProgressBar(context)
     private val status = TextView(context).apply {
@@ -126,7 +137,8 @@ class PanePlayerView(
         setBackgroundColor(android.graphics.Color.BLACK)
         isFocusable = false
         addView(surface, LayoutParams(-1, -1, Gravity.CENTER))
-        addView(placeholder, LayoutParams(-2, -2, Gravity.CENTER))
+        // Full width, so the two lines wrap inside the pane instead of being clipped by its edge.
+        addView(placeholder, LayoutParams(-1, -2, Gravity.CENTER))
         val sp = (resources.displayMetrics.density * 40).toInt()
         addView(spinner, LayoutParams(sp, sp, Gravity.CENTER))
         addView(status, LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL))
