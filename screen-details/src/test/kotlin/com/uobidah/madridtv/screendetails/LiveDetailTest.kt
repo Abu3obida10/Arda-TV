@@ -144,6 +144,47 @@ class LiveDetailTest {
         File(out, "team-block-cards-subs-1559.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
+    @Test
+    fun theFormPillsRenderAtHisWindow() {
+        val ui = DetailsModel.build(
+            Fixtures.card(),
+            DataResult.Ok(Fixtures.bareDetails()),
+            teamStats = TeamStatsFixtures.full
+        )
+        val v = DetailsView(ctx())
+        v.bind(ui, DetailsImages.None)
+        val s = 1559 to 720
+        v.measure(View.MeasureSpec.makeMeasureSpec(s.first, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(s.second, View.MeasureSpec.EXACTLY))
+        v.layout(0, 0, s.first, s.second)
+        v.selectTab(0)
+        forceAll(v)
+        v.measure(View.MeasureSpec.makeMeasureSpec(s.first, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(s.second, View.MeasureSpec.EXACTLY))
+        v.layout(0, 0, s.first, s.second)
+        forceAll(v)
+        val col = v.content
+        val head = findText(col, Ar.BLOCK_FORM)
+        assertNotNull("the form block is drawn", head)
+        // The marker words are the pill's own copy and must be on the laid-out page, not only in the model.
+        assertNotNull("a pill does not say its side on the page", findText(col, Ar.FORM_AT_HOME) ?: findText(col, Ar.FORM_AWAY))
+        val bmp = Bitmap.createBitmap(s.first, col.height.coerceAtLeast(s.second), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        v.background?.let { it.setBounds(0, 0, bmp.width, bmp.height); it.draw(canvas) }
+        v.drawFullPage(canvas)
+        val out = File("build/renders").apply { mkdirs() }
+        File(out, "form-pills-1559.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        // The block alone, 1:1, so the pill is judged at the size it is drawn and not in a downscaled page.
+        val marker = findText(col, Ar.FORM_AT_HOME) ?: findText(col, Ar.FORM_AWAY)
+        var node: android.view.View = (marker ?: head!!) as android.view.View
+        repeat(2) { node = (node.parent as? android.view.View) ?: node }
+        while (node.parent != null && node.parent !== col) node = node.parent as android.view.View
+        val top = (node.top - 8).coerceAtLeast(0)
+        val bottom = (node.bottom + 8).coerceAtMost(bmp.height)
+        if (bottom > top) {
+            val crop = Bitmap.createBitmap(bmp, 0, top, bmp.width, bottom - top)
+            File(out, "form-pills-1to1.png").outputStream().use { crop.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+
     private fun forceAll(v: View) {
         if (v is ViewGroup) for (i in 0 until v.childCount) forceAll(v.getChildAt(i))
         v.measure(View.MeasureSpec.makeMeasureSpec(v.width.coerceAtLeast(1), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))

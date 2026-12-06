@@ -1,0 +1,222 @@
+{
+ "schema": 1,
+ "note": "trimmed real rows for tests",
+ "matches": [
+  {
+   "match_key": "2026-12-01|17:00|vfb-stuttgart|dynamo-dresden",
+   "ys_match_id": "6545817",
+   "fg_match_id": "380278",
+   "home_crest": "https://imgs.ysscores.com/teams/150/8731690288819.png",
+   "away_crest": "https://imgs.ysscores.com/teams/150/8521723997829.png",
+   "events": [
+    {
+     "type": "penalty_goal",
+     "minute": 45,
+     "team": "away",
+     "player_ar": "توماس كيلر",
+     "player_photo": "https://imgs.ysscores.com/player/48/5681690562608.png",
+     "assist_ar": null,
+     "assist_photo": null,
+     "state": "two_source_agree",
+     "source_urls": [
+      "https://www.ysscores.com/ar/match/6545817/x",
+      "fotmob"
+     ]
+    },
+    {
+     "type": "goal",
+     "minute": 22,
+     "team": "home",
+     "player_ar": "كريس فيهريش",
+     "player_photo": "https://imgs.ysscores.com/player/48/1781690547516.png",
+     "assist_ar": null,
+     "assist_photo": null,
+     "state": "two_source_agree",
+     "source_urls": [
+      "https://www.ysscores.com/ar/match/6545817/x",
+      "fotmob"
+     ]
+    },
+    {
+     "type": "goal",
+     "minute": 53,
+     "team": "home",
+     "player_ar": "بلال الخنوس",
+     "player_photo": "https://imgs.ysscores.com/player/48/17885559144781.png",
+     "assist_ar": null,
+     "assist_photo": null,
+     "state": "two_source_agree",
+     "source_urls": [
+      "https://www.ysscores.com/ar/match/6545817/x",
+      "fotmob"
+     ]
+    }
+   ],
+   "ft_scorers": [
+    {
+     "team": "home",
+     "player_ar": "كريس فيهريش",
+     "player_photo": "https://imgs.ysscores.com/player/48/1781690547516.png",
+     "minutes": [
+      22
+     ]
+    },
+    {
+     "team": "away",
+     "player_ar": "توماس كيلر",
+     "player_photo": "https://imgs.ysscores.com/player/48/5681690562608.png",
+     "minutes": [
+      45
+     ]
+    },
+    {
+     "team": "home",
+     "player_ar": "بلال الخنوس",
+     "player_photo": "https://imgs.ysscores.com/player/48/17885559144781.png",
+     "minutes": [
+      53
+     ]
+    }
+   ],
+   "read_at_utc": "2026-12-03T11:24:26Z",
+   "stats": [
+    {
+     "label": "الاستحواذ",
+     "home": "64 %",
+     "away": "36 %"
+    },
+    {
+     "label": "التسديدات",
+     "home": "26",
+     "away": "15"
+    },
+    {
+     "label": "التسديد على المرمى",
+     "home": "8",
+     "away": "4"
+    },
+    {
+     "label": "التسديد بعيداً عن المرمى",
+     "home": "10",
+     "away": "6"
+    },
+    {
+     "label": "تسديدات تم اعتراضها",
+     "home": "8",
+     "away": "5"
+    },
+    {
+     "label": "التسديدات من داخل منطقة الجزاء",
+     "home": "20",
+     "away": "10"
+    },
+    {
+     "label": "التسديدات من خارج منطقة الجزاء",
+     "home": "6",
+     "away": "5"
+    },
+    {
+     "label": "مجموع التمريرات",
+     "home": "689",
+     "away": "380"
+    },
+    {
+     "label": "تمريرات دقيقة",
+     "home": "606",
+     "away": "296"
+    },
+    {
+     "label": "أخطاء",
+     "home": "11",
+     "away": "14"
+    },
+    {
+     "label": "تصديات الحارس",
+     "home": "3",
+     "away": "6"
+    },
+    {
+     "label": "البطاقات الصفراء",
+     "home": "0",
+     "away": "3"
+    }
+   ]
+  },
+  {
+   "match_key": "2026-11-29|16:00|al-ahly-egypt|primeiro-de-agosto",
+   "ys_match_id": null,
+   "fg_match_id": "379299",
+   "home_crest": "https://assets.football-logos.cc/logos/egypt/700x700/al-ahly.9b45a9d1.png",
+   "away_crest": null,
+   "events": [
+    {
+     "type": "goal",
+     "minute": 15,
+     "team": "home",
+     "player_ar": "محمود صلاح",
+     "player_photo": "https://semedia.filgoal.com/Photos/Person/Medium/244158.png",
+     "assist_ar": null,
+     "assist_photo": null,
+     "state": "single_source_filgoal_only",
+     "source_urls": [
+      "https://www.filgoal.com/matches/379299/مباراة-الأهلي-بريميرو-دي-أجوستو-في-كأس-الكونفدرالية"
+     ]
+    },
+    {
+     "type": "goal",
+     "minute": 32,
+     "team": "home",
+     "player_ar": "أشرف بنشرقي",
+     "player_photo": "https://semedia.filgoal.com/Photos/Person/Medium/114594.png",
+     "assist_ar": null,
+     "assist_photo": null,
+     "state": "single_source_filgoal_only",
+     "source_urls": [
+      "https://www.filgoal.com/matches/379299/مباراة-الأهلي-بريميرو-دي-أجوستو-في-كأس-الكونفدرالية"
+     ]
+    },
+    {
+     "type": "goal",
+     "minute": 46,
+     "team": "home",
+     "player_ar": "طاهر محمد طاهر",
+     "player_photo": "https://semedia.filgoal.com/Photos/Person/Medium/22552.png",
+     "assist_ar": null,
+     "assist_photo": null,
+     "state": "single_source_filgoal_only",
+     "source_urls": [
+      "https://www.filgoal.com/matches/379299/مباراة-الأهلي-بريميرو-دي-أجوستو-في-كأس-الكونفدرالية"
+     ]
+    }
+   ],
+   "ft_scorers": [
+    {
+     "team": "home",
+     "player_ar": "محمود صلاح",
+     "player_photo": "https://semedia.filgoal.com/Photos/Person/Medium/244158.png",
+     "minutes": [
+      15
+     ]
+    },
+    {
+     "team": "home",
+     "player_ar": "أشرف بنشرقي",
+     "player_photo": "https://semedia.filgoal.com/Photos/Person/Medium/114594.png",
+     "minutes": [
+      32
+     ]
+    },
+    {
+     "team": "home",
+     "player_ar": "طاهر محمد طاهر",
+     "player_photo": "https://semedia.filgoal.com/Photos/Person/Medium/22552.png",
+     "minutes": [
+      46,
+      84
+     ]
+    }
+   ],
+   "read_at_utc": "2026-12-04T01:59:54Z"
+  }
+ ]
+}

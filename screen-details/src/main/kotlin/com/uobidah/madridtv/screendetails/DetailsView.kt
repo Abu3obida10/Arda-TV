@@ -840,18 +840,25 @@ class DetailsView(context: Context) : FrameLayout(context) {
             setColor(Palette.accent800)
             setStroke(context.dp(1f), CARD_EDGE)
         }
-        val pad = context.dp(Space.S)
+        val pad = context.dp(Space.M)
         col.setPadding(pad, pad, pad, pad)
         val word = when (p.result) { "W" -> Ar.WIN; "D" -> Ar.DRAW; "L" -> Ar.LOSS; else -> null }
         val top = listOfNotNull(word, p.score).joinToString(" ")
         val tone = when (p.result) { "W" -> Palette.accent200; "D" -> Palette.gold300; else -> Palette.textSecondary }
         val first = text(top, Type.CAPTION, tone, bold = true, center = true)
-        Txt.fit(first, floorSp = 8f)
+        Txt.fit(first, floorSp = Type.CAPTION)
         col.addView(first, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         p.opponent?.let {
             val second = text(it, Type.CAPTION, Palette.textMuted, center = true)
-            Txt.fit(second, floorSp = 7f)
+            Txt.fit(second, floorSp = Type.CAPTION)
             col.addView(second, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        // Which side the club was on: the feed names both clubs on every form line, so this is read off the file and
+        // never inferred from the strip's position.
+        p.atHome?.let {
+            val third = text(if (it) Ar.FORM_AT_HOME else Ar.FORM_AWAY, Type.CAPTION, Palette.textSecondary, center = true)
+            Txt.fit(third, floorSp = Type.CAPTION)
+            col.addView(third, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         return col
     }

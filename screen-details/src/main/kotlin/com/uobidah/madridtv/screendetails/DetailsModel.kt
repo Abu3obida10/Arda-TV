@@ -144,7 +144,7 @@ sealed interface TeamBlockUi {
 }
 
 /** [result] is W, D or L as the file prints it; [opponent] is read off the two names in that form line, null when they do not say. */
-data class FormPillUi(val result: String, val score: String?, val opponent: String?)
+data class FormPillUi(val result: String, val score: String?, val opponent: String?, val atHome: Boolean? = null)
 
 /**
  * [photoUrl] is the published face for this player, or null when the source has none: the row then draws his initial.
@@ -708,7 +708,13 @@ object DetailsModel {
                 f.awayAr == own -> f.homeAr
                 else -> null
             }
-            FormPillUi(f.result?.uppercase(Locale.ROOT) ?: "", f.score, opponent)
+            val atHome = when {
+                own == null -> null
+                f.homeAr == own -> true
+                f.awayAr == own -> false
+                else -> null
+            }
+            FormPillUi(f.result?.uppercase(Locale.ROOT) ?: "", f.score, opponent, atHome)
         }
     }
 

@@ -84,6 +84,9 @@ internal object Ar {
     const val MARKET_VALUE = "القيمة السوقية"
 
     const val VENUE = "الملعب"
+    /** Which side the club was on, in the form pill. Two short words, so the pill keeps its size. */
+    const val FORM_AT_HOME = "أرضه"
+    const val FORM_AWAY = "ضيف"
     const val REFEREE = "الحكم"
     const val PRESENTER = "المقدم"
     const val ANALYSTS = "المحللون"

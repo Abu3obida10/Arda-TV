@@ -230,6 +230,17 @@ class TeamStatsBlockTest {
     }
 
     @Test
+    fun everyFormPillSaysWhichSideTheClubWasOn() {
+        // The feed names both clubs on every form line, so the side is read off the file. A pill that cannot say which
+        // side the club was on draws no marker at all, which is why the null case is asserted rather than assumed away.
+        val form = block(card(TeamStatsFixtures.full), Ar.BLOCK_FORM) as TeamBlockUi.Form
+        val pills = form.home + form.away
+        assertTrue("no pills", pills.isNotEmpty())
+        assertTrue("a pill does not say its side: ${pills.filter { it.atHome == null }}", pills.all { it.atHome != null })
+        assertTrue("the fixture has both a home and an away result", pills.any { it.atHome == true } && pills.any { it.atHome == false })
+    }
+
+    @Test
     fun noRowLabelIsDrawnTwice() {
         val labels = everyLabel(card(TeamStatsFixtures.full))
         assertEquals(labels.size, labels.toSet().size)
