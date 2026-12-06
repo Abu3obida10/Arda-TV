@@ -75,6 +75,9 @@ class CrestCache(
     /** The parsed index, read once. A later pass reuses it instead of downloading the file again. */
     @Volatile private var index: CrestIndex? = null
 
+    /** How many attempt records the cache is holding. Exposed so a harness can check the map is bounded, as focusTarget is. */
+    internal val attemptedCount: Int get() = synchronized(attempted) { attempted.size }
+
     /** Main thread. [teamKey] is a slug as a card carries it, or "fotmob:<id>". Null when no crest is known. */
     override fun crest(teamKey: String): Drawable? = bitmap(teamKey)?.let { BitmapDrawable(resources, it) }
 
