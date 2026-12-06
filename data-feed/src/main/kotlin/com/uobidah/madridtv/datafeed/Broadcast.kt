@@ -51,7 +51,11 @@ object BroadcastParser {
             }
             BroadcastRow(
                 matchKey = key, date = date, kickoffGmt = gmt, kickoffUtcMs = ko, competitionAr = o.str("competition"), roundAr = o.str("round_ar"),
-                home = home, away = away, homeEn = o.str("home_en"), awayEn = o.str("away_en"), homeNameAr = o.str("home_name_ar"), awayNameAr = o.str("away_name_ar"),
+                home = home, away = away, homeEn = o.str("home_en"), awayEn = o.str("away_en"), // A row can carry an empty home_name_ar / away_name_ar while "home" / "away" hold the club name. Leaving the
+                // Arabic name blank makes every reader fall back to "الفريق" / "الضيف" on a match it could name, so the
+                // row's own "home" / "away" fills the gap. A present home_name_ar always wins.
+                homeNameAr = o.str("home_name_ar")?.takeIf { it.isNotBlank() } ?: home,
+                awayNameAr = o.str("away_name_ar")?.takeIf { it.isNotBlank() } ?: away,
                 homeSlug = o.str("home_slug"), awaySlug = o.str("away_slug"),
                 homeAliases = o.strings("home_aliases") ?: emptyList(), awayAliases = o.strings("away_aliases") ?: emptyList(),
                 fotmobMatchId = o.str("fotmob_match_id"), fotmobHomeId = o.str("fotmob_home_id"), fotmobAwayId = o.str("fotmob_away_id"),
