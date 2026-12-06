@@ -327,15 +327,8 @@ fun HomeScreen(
                 weatherPanel(Modifier.fillMaxWidth().height(150.dp))
                 Spacer(Modifier.height(12.dp))
                 QuickActions(actions = quickActions, onAction = onQuick, columns = 3, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(10.dp))
-                VerseBar(
-                    verse = "﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾",
-                    modifier = Modifier.fillMaxWidth().height(46.dp),
-                )
-                if (news.isNotEmpty()) {
-                    Spacer(Modifier.height(6.dp))
-                    NewsTicker(headlines = news[newsIndex % news.size], modifier = Modifier.fillMaxWidth().height(40.dp))
-                }
+                Spacer(Modifier.height(8.dp))
+                NewsTicker(headlines = if (news.isEmpty()) "لا توجد أخبار حالياً" else news[newsIndex % news.size], modifier = Modifier.fillMaxWidth().height(40.dp))
             }
         } else {
             Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp)) {
@@ -356,14 +349,7 @@ fun HomeScreen(
                 Spacer(Modifier.height(10.dp))
                 QuickActions(actions = quickActions, onAction = onQuick, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
-                VerseBar(
-                    verse = "﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾",
-                    modifier = Modifier.fillMaxWidth().height(46.dp),
-                )
-                if (news.isNotEmpty()) {
-                    Spacer(Modifier.height(6.dp))
-                    NewsTicker(headlines = news[newsIndex % news.size], modifier = Modifier.fillMaxWidth().height(40.dp))
-                }
+                NewsTicker(headlines = if (news.isEmpty()) "لا توجد أخبار حالياً" else news[newsIndex % news.size], modifier = Modifier.fillMaxWidth().height(40.dp))
             }
         }
 

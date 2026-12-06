@@ -39,6 +39,8 @@ class PhoneLayoutTest {
     }
 
     private val real: List<com.uobidah.madridlauncher.data.MatchInfo> by lazy {
+        com.uobidah.madridlauncher.data.CrestBook.set(java.io.File("/downloads/team_crests.json").readText())
+        com.uobidah.madridlauncher.data.StatsBook.set(java.io.File("/downloads/match_stats.json").readText())
         com.uobidah.madridlauncher.data.MatchJson.matchList(java.io.File("/downloads/match_center.json").readText())
     }
     private fun upcoming() = real.filter { it.kickoff.isAfter(java.time.Instant.now().minusSeconds(10800)) }.sortedBy { it.kickoff }
@@ -59,6 +61,19 @@ class PhoneLayoutTest {
         val noReal = real.filter { it.home.fotmobId != 8633 && it.away.fotmobId != 8633 }
         val slots = com.uobidah.madridlauncher.data.followedSlots(noReal, java.time.Instant.now())
         HomeScreen(apps = demoApps, slots = slots, allMatches = noReal)
+    }
+    @Test fun crestMisses() {
+        val teams = real.flatMap { listOf(it.home, it.away) }.distinctBy { it.ysId }
+        val miss = teams.filter { it.crestUrl == null }
+        println("CRESTS teams=${teams.size} miss=${miss.size} " + miss.take(6).joinToString { it.name })
+    }
+    @Test fun detailWithStats() = render("19-phone-detail-stats") {
+        val m = real.first { it.status == "finished" && com.uobidah.madridlauncher.data.StatsBook.forMatch(it).size >= 5 && it.scorersHome.isNotEmpty() }
+        HomeScreen(apps = demoApps, allMatches = real, initialScreen = "كل المباريات", initialDetail = m)
+    }
+    @Test fun detailNoStats() = render("20-phone-detail-nostats") {
+        val m = real.first { com.uobidah.madridlauncher.data.StatsBook.forMatch(it).isEmpty() && it.status != "not_started" }
+        HomeScreen(apps = demoApps, allMatches = real, initialScreen = "كل المباريات", initialDetail = m)
     }
     @Test fun slotsAreThePinnedClubs() {
         val slots = com.uobidah.madridlauncher.data.followedSlots(real, java.time.Instant.now())

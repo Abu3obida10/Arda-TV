@@ -121,6 +121,8 @@ class MatchRepository(private val appContext: Context) {
     private fun inWindow(now: Instant): Boolean = info?.let { inWindow(it, now) } ?: false
 
     private fun seedFromCache() {
+        feed.cached("team_crests")?.let { runCatching { CrestBook.set(it) } }
+        feed.cached("match_stats")?.let { runCatching { StatsBook.set(it) } }
         val centerRaw = feed.cached("match_center")
         val ticksRaw = feed.cached("live_ticks")
         if (centerRaw != null) {
@@ -138,7 +140,19 @@ class MatchRepository(private val appContext: Context) {
         publish(Instant.now())
     }
 
+    private fun refreshBooks() {
+        runCatching {
+            val c = feed.fetch("$BASE/v1/file/team_crests.json", "team_crests", feed.etag("team_crests"))
+            (c.body ?: feed.cached("team_crests"))?.let { CrestBook.set(it) }
+        }
+        runCatching {
+            val st = feed.fetch("$BASE/v1/file/match_stats.json", "match_stats", feed.etag("match_stats"))
+            (st.body ?: feed.cached("match_stats"))?.let { StatsBook.set(it) }
+        }
+    }
+
     private fun refreshCenter(): Boolean {
+        refreshBooks()
         val res = feed.fetch(MATCH_CENTER_URL, "match_center", feed.etag("match_center"))
         countRequest(res)
         val body = res.body ?: feed.cached("match_center") ?: return false

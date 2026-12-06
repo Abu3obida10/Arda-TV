@@ -129,7 +129,7 @@ private fun MatchRow(m: MatchInfo, onClick: () -> Unit) {
         }
         // Home first: the right-hand side in RTL, same as every card.
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            Crest(m.home.crestUrl, 52.dp)
+            Crest(m.home.crestUrl, 52.dp, m.home.name)
             Spacer(Modifier.width(12.dp))
             Text(m.home.name, color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold,
                 maxLines = 1, modifier = Modifier.weight(1f))
@@ -139,7 +139,7 @@ private fun MatchRow(m: MatchInfo, onClick: () -> Unit) {
             Text(m.away.name, color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold,
                 maxLines = 1, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(12.dp))
-            Crest(m.away.crestUrl, 52.dp)
+            Crest(m.away.crestUrl, 52.dp, m.away.name)
         }
         Column(Modifier.width(300.dp), horizontalAlignment = Alignment.End) {
             Text(m.competition ?: "", color = TextSecondary, fontSize = 18.sp, maxLines = 1)
@@ -158,7 +158,8 @@ private fun MatchDetail(m: MatchInfo) {
             Column(Modifier.width(260.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (hasScore(m)) ScoreRow(m, 64.sp)
                 else Text(hm(m.kickoff), color = Gold, fontSize = 64.sp, fontWeight = FontWeight.ExtraBold)
-                if (m.status == "live" && m.minute != null) Text("${m.minute}'", color = LiveRed, fontSize = 24.sp)
+                Spacer(Modifier.height(8.dp))
+                Text(stateText(m), color = if (m.status == "live") LiveRed else TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             }
             Team(m.away.name, m.away.crestUrl, m.scorersAway, Modifier.weight(1f))
         }
@@ -167,24 +168,59 @@ private fun MatchDetail(m: MatchInfo) {
             Text("القناة: ${m.channel ?: "غير معلنة"}", color = Gold, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             Text("المعلق: ${m.commentator ?: "غير معلن"}", color = TextPrimary, fontSize = 26.sp)
         }
+        Spacer(Modifier.height(24.dp))
+        StatsBlock(m)
     }
 }
 
-/** Home score first: it sits on the home team's side (right in RTL), on every screen. */
+/** Home score first: it sits on the home team's side (right in RTL). One light colour, thin long dash. */
 @Composable
 private fun ScoreRow(m: MatchInfo, size: androidx.compose.ui.unit.TextUnit) {
-    val c = if (m.status == "live") LiveRed else Gold
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("${m.scoreHome}", color = c, fontSize = size, fontWeight = FontWeight.ExtraBold)
-        Text(" - ", color = c, fontSize = size, fontWeight = FontWeight.ExtraBold)
-        Text("${m.scoreAway}", color = c, fontSize = size, fontWeight = FontWeight.ExtraBold)
+        Text("${m.scoreHome}", color = TextPrimary, fontSize = size, fontWeight = FontWeight.ExtraBold)
+        Box(Modifier.padding(horizontal = (size.value * 0.25f).dp).width((size.value * 0.55f).dp).height(3.dp).background(TextSecondary))
+        Text("${m.scoreAway}", color = TextPrimary, fontSize = size, fontWeight = FontWeight.ExtraBold)
     }
 }
+
+private fun stateText(m: MatchInfo): String = when (m.status) {
+    "live" -> "مباشر" + (m.minute?.let { " · $it\u2032" } ?: "")
+    "finished" -> "انتهت"
+    else -> "لم تبدأ"
+}
+
+@Composable
+private fun StatsBlock(m: MatchInfo) {
+    val rows = com.uobidah.madridlauncher.data.StatsBook.forMatch(m)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(NavyCard).padding(horizontal = 32.dp, vertical = 16.dp)) {
+        Text("الأرقام", color = Gold, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
+        if (rows.isEmpty()) {
+            Spacer(Modifier.height(24.dp))
+            Text("لا توجد أرقام لهذه المباراة بعد", color = TextSecondary, fontSize = 24.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Spacer(Modifier.height(24.dp))
+        } else rows.take(6).forEach { r ->
+            Spacer(Modifier.height(10.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(r.home, color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(90.dp))
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(r.label, color = TextPrimary, fontSize = 20.sp)
+                    Row(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))) {
+                        Box(Modifier.weight(r.homeShare.coerceIn(0.02f, 0.98f)).fillMaxSize().background(Gold))
+                        Box(Modifier.weight((1f - r.homeShare).coerceIn(0.02f, 0.98f)).fillMaxSize().background(NavyBorderBar))
+                    }
+                }
+                Text(r.away, color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.width(90.dp))
+            }
+        }
+    }
+}
+
+private val NavyBorderBar = androidx.compose.ui.graphics.Color(0xFF4C8DFF)
 
 @Composable
 private fun Team(name: String, crest: String?, scorers: List<Scorer>, modifier: Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Crest(crest, 140.dp)
+        Crest(crest, 140.dp, name)
         Spacer(Modifier.height(10.dp))
         Text(name, color = TextPrimary, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, textAlign = TextAlign.Center)
         Spacer(Modifier.height(10.dp))
@@ -220,10 +256,22 @@ private fun Channels(matches: List<MatchInfo>) {
 }
 
 @Composable
-private fun Crest(url: String?, size: Dp) {
+private fun Crest(url: String?, size: Dp, name: String = "") {
     var bmp by remember(url) { mutableStateOf<android.graphics.Bitmap?>(null) }
-    LaunchedEffect(url) { bmp = url?.let { RemoteImages.load(it) } }
+    var failed by remember(url) { mutableStateOf(url == null) }
+    LaunchedEffect(url) { if (url != null) { bmp = RemoteImages.load(url); failed = bmp == null } }
     val b = bmp
-    if (b != null) Image(b.asImageBitmap(), null, Modifier.size(size), contentScale = ContentScale.Fit)
-    else Box(Modifier.size(size))
+    when {
+        b != null -> Image(b.asImageBitmap(), null, Modifier.size(size), contentScale = ContentScale.Fit)
+        failed -> NeutralCrest(name, size)
+        else -> Box(Modifier.size(size))
+    }
+}
+
+/** Explicit fallback when a team has no crest anywhere: a muted disc with the team's first letter. */
+@Composable
+fun NeutralCrest(name: String, size: Dp) {
+    Box(Modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape).background(NavyCardAlt), contentAlignment = Alignment.Center) {
+        Text(name.trim().take(1), color = TextSecondary, fontSize = (size.value * 0.45f).sp, fontWeight = FontWeight.ExtraBold)
+    }
 }

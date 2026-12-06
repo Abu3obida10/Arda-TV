@@ -211,7 +211,7 @@ fun MatchCard(match: MatchCardUi, modifier: Modifier = Modifier) {
 @Composable
 private fun TeamColumn(name: String, crestUrl: String?, scorers: List<String>, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        CrestImage(crestUrl, 62.dp)
+        CrestImage(crestUrl, 62.dp, name)
         Spacer(Modifier.height(6.dp))
         Text(name, color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         // Goals ladder: 2-3 scorers go one per row, 4+ go two per row.
@@ -246,7 +246,7 @@ private fun TeamColumn(name: String, crestUrl: String?, scorers: List<String>, m
 }
 
 @Composable
-private fun CrestImage(url: String?, size: androidx.compose.ui.unit.Dp) {
+private fun CrestImage(url: String?, size: androidx.compose.ui.unit.Dp, name: String = "") {
     var bmp by remember(url) { mutableStateOf<android.graphics.Bitmap?>(null) }
     LaunchedEffect(url) { bmp = url?.let { RemoteImages.load(it) } }
     val image = bmp
@@ -257,6 +257,8 @@ private fun CrestImage(url: String?, size: androidx.compose.ui.unit.Dp) {
             contentScale = ContentScale.Fit,
             modifier = Modifier.size(size),
         )
+    } else if (url == null && name.isNotBlank()) {
+        com.uobidah.madridlauncher.ui.screens.NeutralCrest(name, size)
     } else {
         Box(Modifier.size(size))
     }
