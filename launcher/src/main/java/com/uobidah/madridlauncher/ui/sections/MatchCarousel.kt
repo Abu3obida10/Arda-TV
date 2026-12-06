@@ -98,7 +98,16 @@ fun MatchCarousel(
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val gaps = 27.dp * (minOf(matches.size, 3) - 1).coerceAtLeast(0)
         val perCard = ((maxWidth - gaps) / minOf(matches.size, 3).coerceAtLeast(1)).coerceAtMost(598.dp)
-        val cardHeight = perCard * 0.781f
+        // The slot on a 1080 screen is taller than the design card. Rather than
+        // leaving one wide empty band under the row, the card grows to fill the
+        // slot less a 40px gap at each edge, and the gap then matches the space
+        // the approved render leaves between the card and the row below it.
+        val design = perCard * 0.781f
+        val cardHeight = if (maxHeight.value.isFinite() && maxHeight > design) {
+            (maxHeight - 80.dp).coerceIn(design, 620.dp)
+        } else {
+            design
+        }
         CarouselBody(matches, perCard, cardHeight, modifier)
     }
 }
