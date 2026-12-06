@@ -468,6 +468,12 @@ class MainActivity : Activity() {
             // Cleared with the page: a stale result from the last match would be drawn under this one's header.
             detailsResult = null
             detailsAsOf = null
+            // The page is drawn from the card at once, in the state its own data puts it in, so the first frame is the
+            // match rather than a skeleton. The stats file is a 2.9 MB read; the page must not wait on it to say what it
+            // already knows. The read below replaces this with the same page plus the stats when it lands.
+            val cardOnly = detailsLoader.cardOnly(card)
+            detailsResult = cardOnly.details
+            screen.show(cardOnly.details)
             Thread({
                 val loaded = detailsLoader.load(card)
                 ui.post {

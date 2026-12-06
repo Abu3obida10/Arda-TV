@@ -19,6 +19,13 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
     /** [statsAsOfMs] is when the stats file was read, so the screen can say a number is behind. */
     class Loaded(val details: DataResult<MatchDetails>, val statsAsOfMs: Long?)
 
+    /**
+     * The page as the card alone draws it, before any file is read. The header, the score the card carries, its goals,
+     * and every block in the state its own data puts it in: a match that has not kicked off says what it is waiting for
+     * rather than showing a skeleton. The fetch below replaces it with the same page plus the stats when it lands.
+     */
+    fun cardOnly(card: MatchCard): Loaded = Loaded(DataResult.Ok(detailsOf(card, null)), null)
+
     fun load(card: MatchCard): Loaded {
         val stats = repo.matchStats()
         val entry: MatchStatsEntry? = when (stats) {
@@ -29,26 +36,7 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
             is DataResult.Ok -> stats.sourceUpdatedMs
             is DataResult.Failure -> stats.fallback?.sourceUpdatedMs
         }
-        val details = MatchDetails(
-            matchKey = card.matchKey,
-            kickoffUtcMs = card.kickoffUtcMs,
-            venueAr = card.live?.stadiumAr,
-            refereeAr = card.live?.refereeAr,
-            scoreHome = card.live?.scoreHome,
-            scoreAway = card.live?.scoreAway,
-            goals = card.goals,
-            home = null,
-            away = null,
-            studio = null,
-            stats = entry?.stats ?: emptyList(),
-            homeNameEn = null,
-            awayNameEn = null,
-            h2h = entry?.h2h ?: emptyList(),
-            teamInfo = entry?.teamInfo,
-            // The source's own state travels with the numbers: it is what tells a finished match's page that the rows it
-            // has were taken before kickoff.
-            statsState = entry?.state ?: StatsState.UNKNOWN
-        )
+        val details = detailsOf(card, entry)
         // The card's own half of the page is never old: it is the copy the user just pressed. So the old-copy banner is
         // shown only when the stats part really came from the repository's last good read.
         val result: DataResult<MatchDetails> = when (stats) {
@@ -61,6 +49,28 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
         }
         return Loaded(result, asOf)
     }
+
+    /** One match, from the card and whatever of it the published files carry. Nothing is invented for a field they lack. */
+    private fun detailsOf(card: MatchCard, entry: MatchStatsEntry?): MatchDetails = MatchDetails(
+        matchKey = card.matchKey,
+        kickoffUtcMs = card.kickoffUtcMs,
+        venueAr = card.live?.stadiumAr,
+        refereeAr = card.live?.refereeAr,
+        scoreHome = card.live?.scoreHome,
+        scoreAway = card.live?.scoreAway,
+        goals = card.goals,
+        home = null,
+        away = null,
+        studio = null,
+        stats = entry?.stats ?: emptyList(),
+        homeNameEn = null,
+        awayNameEn = null,
+        h2h = entry?.h2h ?: emptyList(),
+        teamInfo = entry?.teamInfo,
+        // The source's own state travels with the numbers: it is what tells a finished match's page that the rows it
+        // has were taken before kickoff.
+        statsState = entry?.state ?: StatsState.UNKNOWN
+    )
 
     /**
      * The live lane: one read of the live file, merged onto the card the page was opened with, so the score and the minute
