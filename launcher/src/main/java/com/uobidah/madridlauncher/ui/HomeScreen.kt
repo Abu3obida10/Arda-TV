@@ -136,10 +136,17 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
 
 /** Card shape for one match row, from match_center. */
 private fun MatchInfo.toCardUi(): MatchCardUi {
-    val started = status == "live" || status == "finished" || scoreHome != null
+    // match_center uses live / not_started / scheduled / finished and, on older
+    // rows, confidence words (confirmed, single-source, no-source, conflict).
+    // All of them map onto the three visual states; a live match is never drawn
+    // as "لم تبدأ" and a finished one never carries a minute.
+    val s = status.lowercase()
+    val isLive = s == "live"
+    val isFinished = s == "finished"
+    val started = isLive || isFinished
     val label = when {
-        status == "live" -> "مباشر"
-        started -> "انتهت"
+        isLive -> minute?.let { "مباشر · $it\u2032" } ?: "مباشر"
+        isFinished -> "انتهت"
         else -> "لم تبدأ · ${MatchJson.kickoffLabel(this)}"
     }
     return MatchCardUi(
@@ -149,12 +156,17 @@ private fun MatchInfo.toCardUi(): MatchCardUi {
         awayName = away.name,
         homeColor = TeamBlue,
         awayColor = TeamRed,
-        score = if (started && scoreHome != null && scoreAway != null) "$scoreHome - $scoreAway" else "— - —",
+        // A match that has not started shows its kickoff where the score goes.
+        score = if (started && scoreHome != null && scoreAway != null) {
+            "$scoreHome - $scoreAway"
+        } else {
+            MatchJson.kickoffLabel(this)
+        },
         homeScorers = scorersHome.map { s -> s.minute?.let { "${s.name} $it′" } ?: s.name },
         awayScorers = scorersAway.map { s -> s.minute?.let { "${s.name} $it′" } ?: s.name },
         broadcaster = channel ?: "—",
         commentator = commentator ?: "—",
-        isLive = status == "live",
+        isLive = isLive,
         homeCrest = home.crestUrl,
         awayCrest = away.crestUrl,
     )

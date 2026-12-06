@@ -63,7 +63,11 @@ class MatchRepository(private val appContext: Context) {
     val island: StateFlow<IslandState?> = _island
 
     /** The clubs the owner follows, in the order his cards must appear. */
-    private val FOLLOWED_CLUBS = listOf("الأهلي", "مانشستر يونايتد", "ريال مدريد")
+    private val FOLLOWED_CLUBS = listOf(
+        101745, // الأهلي
+        10260,  // مانشستر يونايتد
+        8633,   // ريال مدريد
+    )
 
     private val _matches = MutableStateFlow<List<MatchInfo>>(emptyList())
     val matches: StateFlow<List<MatchInfo>> = _matches
@@ -192,8 +196,8 @@ class MatchRepository(private val appContext: Context) {
     private fun clubMatches(list: List<MatchInfo>, now: Instant): List<MatchInfo> {
         val out = ArrayList<MatchInfo>(FOLLOWED_CLUBS.size)
         for (club in FOLLOWED_CLUBS) {
-            if (out.any { it.home.name == club || it.away.name == club }) continue
-            val mine = list.filter { it.home.name == club || it.away.name == club }
+            if (out.any { it.home.fotmobId == club || it.away.fotmobId == club }) continue
+            val mine = list.filter { it.home.fotmobId == club || it.away.fotmobId == club }
             val pick = mine.firstOrNull { it.status == "live" }
                 ?: mine.filter { it.kickoff.isAfter(now) }.minByOrNull { it.kickoff }
                 ?: mine.filter { it.status == "finished" }.maxByOrNull { it.kickoff }

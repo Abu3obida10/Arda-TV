@@ -84,7 +84,7 @@ fun MatchCarousel(
                 matches.forEach { match ->
                     // Design height is 513: the card keeps it and is centred in
                     // the slot instead of stretching and leaving an empty band.
-                    MatchCard(match, Modifier.width(598.dp).height(513.dp))
+                    MatchCard(match, Modifier.width(598.dp).height(467.dp))
                 }
             }
         }
@@ -148,7 +148,15 @@ fun MatchCard(match: MatchCardUi, modifier: Modifier = Modifier) {
         ) {
             Text(match.commentator, color = TextPrimary, fontSize = 14.sp)
             Spacer(Modifier.weight(1f))
-            Text(match.broadcaster, color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            // Channel sits in its own pill, as the approved render draws it.
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .border(1.dp, Gold, RoundedCornerShape(8.dp))
+                    .padding(horizontal = 10.dp, vertical = 3.dp),
+            ) {
+                Text(match.broadcaster, color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            }
         }
     }
 }

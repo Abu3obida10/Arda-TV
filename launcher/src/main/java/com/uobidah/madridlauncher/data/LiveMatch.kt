@@ -19,7 +19,7 @@ data class Scorer(
     val ownGoal: Boolean = false,
 )
 
-data class TeamSide(val name: String, val crestUrl: String?)
+data class TeamSide(val name: String, val crestUrl: String?, val fotmobId: Int? = null)
 
 data class MatchInfo(
     val key: String,
@@ -34,6 +34,7 @@ data class MatchInfo(
     val status: String = "",
     val scoreHome: Int? = null,
     val scoreAway: Int? = null,
+    val minute: Int? = null,
 )
 
 data class Goal(
@@ -111,10 +112,12 @@ object MatchJson {
             home = TeamSide(
                 name = m.optString("home_ar"),
                 crestUrl = crestUrl(intOrNull(m, "home_fotmob_id")),
+                fotmobId = intOrNull(m, "home_fotmob_id"),
             ),
             away = TeamSide(
                 name = m.optString("away_ar"),
                 crestUrl = crestUrl(intOrNull(m, "away_fotmob_id")),
+                fotmobId = intOrNull(m, "away_fotmob_id"),
             ),
             competition = m.optString("competition_ar").takeIf { it.isNotBlank() },
             channel = m.optString("channel_ar").takeIf { it.isNotBlank() },
@@ -125,6 +128,7 @@ object MatchJson {
             status = m.optString("status"),
             scoreHome = intOrNull(m, "score_home"),
             scoreAway = intOrNull(m, "score_away"),
+            minute = intOrNull(m, "minute"),
         )
     }
 
