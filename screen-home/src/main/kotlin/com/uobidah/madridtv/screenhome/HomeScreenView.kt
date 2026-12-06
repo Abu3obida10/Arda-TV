@@ -317,11 +317,13 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // form; only its time drops, and only before the radio gives up its word.
         val hdmiForm: Float
         val radioForm: Int      // 2 = the station name, 1 = the word, 0 = the glyph
+        // The strip prints the next prayer's time only where there is no prayer panel beside it: the panel already
+        // lists that time, and the same time twice on one screen is the repetition he complained about.
         val stripTime: Boolean
         val radioN = if (radioOn && m.radio?.playing == true) radioNameW else 0f
         when {
-            radioN > 0f && base + hdmiW(hdmiFull) + radioN + stripFullW <= avail -> { hdmiForm = hdmiFull; radioForm = 2; stripTime = true }
-            base + hdmiW(hdmiFull) + radioF + stripFullW <= avail -> { hdmiForm = hdmiFull; radioForm = 1; stripTime = true }
+            radioN > 0f && base + hdmiW(hdmiFull) + radioN + stripFullW <= avail -> { hdmiForm = hdmiFull; radioForm = 2; stripTime = compact }
+            base + hdmiW(hdmiFull) + radioF + stripFullW <= avail -> { hdmiForm = hdmiFull; radioForm = 1; stripTime = compact }
             base + hdmiW(hdmiFull) + radioF + stripNoTimeW <= avail -> { hdmiForm = hdmiFull; radioForm = 1; stripTime = false }
             base + hdmiW(hdmiNarrow) + radioF + stripNoTimeW <= avail -> { hdmiForm = hdmiNarrow; radioForm = 1; stripTime = false }
             base + hdmiW(hdmiTight) + radioF + stripNoTimeW <= avail -> { hdmiForm = hdmiTight; radioForm = 1; stripTime = false }

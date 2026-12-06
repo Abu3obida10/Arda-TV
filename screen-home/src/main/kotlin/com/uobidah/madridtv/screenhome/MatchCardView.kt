@@ -250,7 +250,8 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         // never measured against.
         val fields = listOfNotNull(
             card.channel?.let { Field(it, HomeText.CHANNEL_LABEL, skin.accent, false) },
-            card.commentator?.let { Field(it, HomeText.COMMENTATOR_LABEL, skin.accent, false) },
+            // An unnamed commentator is said, never left as a gap: the field keeps its place on the strip.
+            Field(card.commentator ?: HomeText.COMMENTATOR_UNKNOWN, HomeText.COMMENTATOR_LABEL, skin.accent, false),
             card.referee?.let { Field(it, HomeText.REFEREE_LABEL, skin.accent, false) }
         )
         val inner = W - 2 * PAD

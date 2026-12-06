@@ -22,6 +22,8 @@ object HomeText {
     const val PM = "م"
     const val DEGREE = "°"
     const val COMMENTATOR_LABEL = "المعلق"
+    /** The commentator the source has not named yet: the field is still drawn, said, not left blank. */
+    const val COMMENTATOR_UNKNOWN = "لم يُعلن بعد"
     const val CHANNEL_LABEL = "القناة"
     const val VENUE_LABEL = "الملعب"
     /** A goal the feed published without a scorer name: the row still has to exist, and it may not invent a name. */
