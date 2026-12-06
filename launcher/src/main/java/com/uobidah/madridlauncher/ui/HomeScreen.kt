@@ -102,7 +102,10 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         while (true) {
             news = NewsRepository.fetch() ?: emptyList()
-            delay(2 * 60_000L)
+            // The feed is rebuilt every 15 minutes upstream, so read it on
+            // open and then often enough to catch a rebuild without polling
+            // hard on a 1 GB box.
+            delay(5 * 60_000L)
         }
     }
 

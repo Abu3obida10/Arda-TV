@@ -25,12 +25,12 @@ object NewsRepository {
     // Sports only, straight from the live route. The repo mirror and the
     // world section are deliberately not read: the owner wants sport only.
     private const val LIVE_URL =
-        "https://madrid-live.mostafahassan1582000.workers.dev/live_news.json"
+        "https://madrid-live.mostafahassan1582000.workers.dev/v1/file/news.json"
 
-    private const val MAX_ITEMS = 6
+    private const val MAX_ITEMS = 12
     private val ITEM_MAX_AGE: Duration = Duration.ofHours(24)
 
-    private data class Feed(val generated: Instant?, val items: List<String>)
+    internal data class Feed(val generated: Instant?, val items: List<String>)
 
     fun fetch(): List<String>? = get(LIVE_URL)?.items?.takeIf { it.isNotEmpty() }
 
@@ -53,18 +53,27 @@ object NewsRepository {
         null
     }
 
-    private fun parse(text: String): Feed? {
+    /**
+     * Current shape of /v1/file/news.json:
+     * { schema, block:"news_ticker", updated_at, items:[{ id, title_ar, published_at }] }
+     * 40 Arabic sport headlines from 26 Telegram channels, last 24 hours.
+     */
+    internal fun parse(text: String): Feed? {
         val root = JSONObject(text)
-        val generated = root.optString("generated_utc").takeIf { it.isNotBlank() }
+        val generated = (root.optString("updated_at").takeIf { it.isNotBlank() }
+            ?: root.optString("generated_utc").takeIf { it.isNotBlank() })
             ?.let { runCatching { Instant.parse(it) }.getOrNull() }
         val items = root.optJSONArray("items") ?: return null
         val cutoff = Instant.now().minus(ITEM_MAX_AGE)
         val lines = ArrayList<String>(MAX_ITEMS)
         for (i in 0 until items.length()) {
             val item = items.optJSONObject(i) ?: continue
-            val line = item.optString("text").replace('\n', ' ').trim()
+            val line = (item.optString("title_ar").takeIf { it.isNotBlank() }
+                ?: item.optString("text"))
+                .replace('\n', ' ').trim()
             if (line.isEmpty()) continue
-            val posted = item.optString("post_time_utc").takeIf { it.isNotBlank() }
+            val posted = (item.optString("published_at").takeIf { it.isNotBlank() }
+                ?: item.optString("post_time_utc").takeIf { it.isNotBlank() })
                 ?.let { runCatching { Instant.parse(it) }.getOrNull() }
             if (posted != null && posted.isBefore(cutoff)) continue
             lines.add(line)
