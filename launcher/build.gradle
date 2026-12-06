@@ -4,6 +4,27 @@ plugins {
     id 'org.jetbrains.kotlin.plugin.compose'
 }
 
+// ---------------------------------------------------------------------------
+// Release signing.
+//
+// The keystore is deliberately kept OUTSIDE this repository and is never
+// committed or pushed: the updates repository is public. The build reads
+// <signingDir>/signing.properties, where signingDir is $ARDA_SIGNING_DIR or
+// /downloads/arda-signing by default. If it is missing, the release build
+// FAILS instead of quietly producing an unsigned (or debug-signed) APK.
+//
+// Pinned certificate (must match the updater's expected value):
+//   SHA-256 A8:48:15:0A:D7:2F:F6:89:64:D1:E0:62:D4:B3:72:EE:57:70:93:9A:FB:31:1D:30:23:73:A4:70:B6:3E:73:3A
+// See docs/signing/signing.md.
+// ---------------------------------------------------------------------------
+def signingDir = new File(System.getenv('ARDA_SIGNING_DIR') ?: '/downloads/arda-signing')
+def signingPropsFile = new File(signingDir, 'signing.properties')
+def releaseSigning = null
+if (signingPropsFile.exists()) {
+    releaseSigning = new Properties()
+    signingPropsFile.withInputStream { releaseSigning.load(it) }
+}
+
 android {
     namespace 'com.uobidah.madridlauncher'
     compileSdk 35
@@ -27,8 +48,21 @@ android {
         ndk {
             abiFilters 'armeabi-v7a'
         }
-        versionCode 1
-        versionName "0.1.0-shell"
+        // versionCode = major*10000 + minor*100 + patch, so the updater can
+        // map a release tag (v0.1.3) straight onto a number it can compare.
+        versionCode 103
+        versionName "0.1.3"
+    }
+
+    signingConfigs {
+        release {
+            if (releaseSigning != null) {
+                storeFile new File(releaseSigning['storeFile'])
+                storePassword releaseSigning['storePassword']
+                keyAlias releaseSigning['keyAlias']
+                keyPassword releaseSigning['keyPassword']
+            }
+        }
     }
 
     buildTypes {
@@ -36,9 +70,10 @@ android {
             applicationIdSuffix ''
         }
         release {
-            // Signed with the debug key so the owner can sideload this build today.
-            // Swap in the real keystore before any public release.
-            signingConfig signingConfigs.debug
+            // Signed with the dedicated release key (outside the repo). Never the
+            // debug key: the debug keystore is regenerated per machine, so an APK
+            // signed with it can never be updated over.
+            signingConfig releaseSigning != null ? signingConfigs.release : null
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -87,4 +122,18 @@ dependencies {
     testImplementation platform('androidx.compose:compose-bom:2024.12.01')
     testImplementation 'androidx.compose.ui:ui-test-junit4'
     debugImplementation 'androidx.compose.ui:ui-test-manifest'
+}
+
+// Refuse to package a release without the real key. An unsigned or repackaged
+// APK here would be silently un-installable-over later.
+gradle.taskGraph.whenReady { graph ->
+    def packagingRelease = graph.allTasks.any {
+        it.project.name == project.name && it.name.startsWith('packageRelease')
+    }
+    if (packagingRelease && releaseSigning == null) {
+        throw new GradleException(
+            "Release signing config missing: ${signingPropsFile}. " +
+            "Set ARDA_SIGNING_DIR to the folder holding arda-release.jks and " +
+            "signing.properties. See docs/signing/signing.md.")
+    }
 }
