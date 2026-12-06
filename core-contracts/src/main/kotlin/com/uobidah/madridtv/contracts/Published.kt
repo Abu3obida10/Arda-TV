@@ -73,6 +73,11 @@ data class BroadcastRow(
      */
     val statusAr: String? = null,
     val stateDefault: String? = null,
+    /**
+     * The keys this fixture is also published under. The stats file names most matches by one of these, not by
+     * match_key, so a reader that looks up the current key alone finds no stats at all.
+     */
+    val legacyKeys: List<String> = emptyList(),
     val pairs: List<ChannelPair>
 ) {
     /** Every name this side is known by (join input). Computed, not a field. */
@@ -318,6 +323,8 @@ data class ScorerMatch(
     val homeSlug: String?,
     val awaySlug: String?,
     val filgoalId: String?,
+    /** The ysscores match id. It is the one id this file and match_channels both carry, so goals are joined on it. */
+    val ysMatchId: String? = null,
     val scoreHome: Int?,
     val scoreAway: Int?,
     val matchStatusAr: String?,
@@ -401,7 +408,12 @@ data class MatchStatsEntry(
     val state: StatsState = StatsState.UNKNOWN,
     val stats: List<StatRow> = emptyList(),
     val h2h: List<H2hMeeting> = emptyList(),
-    val teamInfo: TeamInfoPair? = null
+    val teamInfo: TeamInfoPair? = null,
+    /**
+     * The FotMob match id this row was published with. The stats file names most matches by a key no other file uses
+     * any more, and this id is the one exact value both it and match_channels carry.
+     */
+    val fotmobMatchId: String? = null
 )
 
 /** One side of match_stats.json matches[].teamInfo: what the source publishes about the team itself. */
