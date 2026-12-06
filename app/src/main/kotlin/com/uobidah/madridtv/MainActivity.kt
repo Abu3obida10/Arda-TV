@@ -357,6 +357,44 @@ class MainActivity : Activity() {
     }
 
     /**
+     * The channel that carries [card], played from his own subscription. The card's own channel name is folded the way
+     * the playlist search folds it, so "بي ان سبورت 2" finds "بي إن سبورت 2 HD". A name his playlist does not carry is
+     * not a dead end: the channel list opens on that name and says so.
+     */
+    private fun openChannelForMatch(card: com.uobidah.madridtv.contracts.MatchCard) {
+        val names = card.pairs.mapNotNull { it.channel.trim().takeIf { c -> c.isNotEmpty() } }.distinct()
+        if (names.isEmpty()) {
+            android.widget.Toast.makeText(this, NO_CHANNEL_FOR_MATCH, android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        val sub = iptvSubscription()
+        val sources = sub.controller.sources()
+        if (sources.isEmpty()) {
+            android.widget.Toast.makeText(this, NO_SUBSCRIPTION, android.widget.Toast.LENGTH_LONG).show()
+            go(Dest.IPTV)
+            return
+        }
+        val source = sources.first()
+        go(Dest.CHANNELS)
+        channelsScreen?.loading()
+        sub.controller.channelsOf(source.id) { r ->
+            ui.post {
+                if (isFinishing || isDestroyed) return@post
+                if (router.current != Dest.CHANNELS) return@post
+                val screen = channelsScreen ?: return@post
+                when (r) {
+                    is com.uobidah.madridtv.contracts.DataResult.Ok -> {
+                        val hit = screen.bindForMatch(r.value, source.label, names)
+                        if (hit != null) openPlayer(hit.streamUrl)
+                    }
+                    is com.uobidah.madridtv.contracts.DataResult.Failure ->
+                        screen.bindFailed(com.uobidah.madridtv.iptvsubscription.Text.reason(r.reason))
+                }
+            }
+        }
+    }
+
+    /**
      * The channel browser for one saved source, or for the first one when [sourceId] is null. [query] is the channel a
      * match page printed, so the list opens on the channels that carry that match instead of on the whole playlist.
      *
@@ -849,6 +887,8 @@ class MainActivity : Activity() {
         const val NOT_READY = "\u0627\u0644\u0634\u0627\u0634\u0629 \u062f\u064a \u0644\u0633\u0647 \u0645\u0634 \u062c\u0627\u0647\u0632\u0629"
         /** Said when the channel screen is asked for with no source saved: the next press is the one that adds it. */
         const val NO_SUBSCRIPTION = "أضف اشتراك IPTV أولًا لتشغيل القنوات"
+        /** A match whose published row names no channel at all: nothing to look up, and the screen says so. */
+        const val NO_CHANNEL_FOR_MATCH = "البيانات مفيش فيها قناة للماتش ده"
         /** The published files change on the collector's cadence, so a minute is enough and cheap. */
         const val REFRESH_MS = 60_000L
         /** The bar clock's tick: one second, so the seconds he watches are the real ones. */

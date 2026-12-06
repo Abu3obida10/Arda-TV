@@ -43,6 +43,11 @@ object Text {
 
     fun channelsReady(channels: Int, groups: Int): String = "القنوات: $channels · المجموعات: $groups"
 
+    /** The match names a channel his subscription does not carry: said in words, with the search left on that name. */
+    const val CHANNEL_NOT_IN_SUBSCRIPTION = "القناة دي مش في اشتراكك"
+    /** A match whose row carries no channel at all: the feed says nothing, and the screen must not pretend it does. */
+    const val NO_CHANNEL_FOR_MATCH = "البيانات مفيش فيها قناة للماتش ده"
+
     /** A playlist that checked out: the numbers are the list's own, and the sample is its first names. */
     fun playlistReady(summary: PlaylistSummary): String =
         "القنوات: ${summary.channels} · المجموعات: ${summary.groups}" +
