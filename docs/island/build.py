@@ -359,7 +359,7 @@ def home_page(key, state="goal", h=100):
     else:
         wrap = f'<div style="position:absolute;{side}:{offset}px;top:{top}px">{isl}</div>'
     return f"""<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>{BASE_CSS}</style></head><body>
-    <img src="file://{D}/backdrop-v10.png" style="position:absolute;left:0;top:0;width:1920px;height:1080px">
+    <img src="file://{D}/backdrop-v12.png" style="position:absolute;left:0;top:0;width:1920px;height:1080px">
     {wrap}
     </body></html>"""
 
@@ -417,7 +417,7 @@ def render(html_path, png_path, tries=4):
     import numpy as np
     import numpy as np
     from PIL import Image
-    base = np.asarray(Image.open(D + "/backdrop-v10.png").convert("RGB")).astype(int)[900:1080, :]
+    base = np.asarray(Image.open(D + "/backdrop-v12.png").convert("RGB")).astype(int)[900:1080, :]
     for _ in range(tries):
         cmd = ["google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu",
                "--hide-scrollbars", "--force-device-scale-factor=1",
