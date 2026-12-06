@@ -12,6 +12,19 @@ class ReportQueue(private val dir: File, private val post: (String) -> String? =
     private val file = File(dir, "report-queue.txt")
     private val max = 20
 
+    /**
+     * One worker for every send, made on the first one. This used to start a thread per send: a burst - a crash loop, a
+     * box that is offline for an hour - started a thread each, all of them flushing the same file, and a television that
+     * stays on for days collected them. One worker, one flush at a time, and a send that lands while a flush is queued
+     * only adds its body to the file.
+     */
+    private val sender by lazy {
+        java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread(r, "report-send").apply { isDaemon = true }
+        }
+    }
+    private val scheduled = java.util.concurrent.atomic.AtomicBoolean(false)
+
     @Synchronized
     fun enqueue(body: String) {
         dir.mkdirs()
@@ -37,7 +50,15 @@ class ReportQueue(private val dir: File, private val post: (String) -> String? =
 
     fun sendAsync(body: String) {
         enqueue(body)
-        Thread({ runCatching { flush() } }, "report-send").apply { isDaemon = true }.start()
+        // One queued flush serves every body that arrived before it; the body is already on disk either way, so a send
+        // that is skipped here is not a body lost, it is a body the next flush sends.
+        if (!scheduled.compareAndSet(false, true)) return
+        runCatching {
+            sender.execute {
+                scheduled.set(false)
+                runCatching { flush() }
+            }
+        }.onFailure { scheduled.set(false) }
     }
 
     companion object {
