@@ -58,14 +58,13 @@ def a(state):
     """Fixed 70px height in every state. Grows sideways only."""
     if state == "live":
         w = 265
-        body = (f"{dot()}{minute('٦٨′')}{sep()}{img(RM,30)}{score(26)}{img(RS,30)}")
+        body = (f"{dot()}{minute('٦٨′')}{sep()}{img(RM,32)}{score(26)}{img(RS,32)}")
     elif state == "goal":
-        w = 500
+        w = 540
         body = (f"{dot()}{minute('٦٨′')}{sep()}"
-                f'<span style="font-size:24px;font-weight:800;color:{GOLD}">هدف</span>'
-                f"{img(RM,32)}"
-                f'<span style="font-size:22px;font-weight:600;color:{TXT}">ڤينيسيوس</span>'
-                f"{sep()}{score(26)}{img(RS,30)}")
+                f'<span style="font-size:24px;font-weight:800;color:{GOLD}">هدف</span>{sep()}'
+                f"{img(RM,34)}{score(28)}{img(RS,34)}{sep()}"
+                f'<span style="font-size:21px;font-weight:600;color:{SUB}">ڤينيسيوس</span>')
     elif state == "sub":
         w = 560
         body = (f"{dot()}{minute('٧١′')}{sep()}"
@@ -151,10 +150,9 @@ def c(state):
         "live": (f'{dot()}<span style="font-size:19px;font-weight:700;color:{SUB}">مباشر</span>'
                  f'<span class="num" style="font-size:19px;color:{GOLD};margin-right:auto">٦٨′</span>',
                  f"{img(RM,38)}{score(28)}{img(RS,38)}"),
-        "goal": (f'{dot()}<span style="font-size:19px;font-weight:800;color:{GOLD}">هدف</span>'
+        "goal": (f'{dot()}<span style="font-size:19px;font-weight:800;color:{GOLD}">هدف · ڤينيسيوس</span>'
                  f'<span class="num" style="font-size:19px;color:{SUB};margin-right:auto">٢٣′</span>',
-                 f"{img(RM,38)}{score(28)}{img(RS,38)}"
-                 f'<span style="font-size:18px;color:{TXT};font-weight:600;margin-right:6px">ڤينيسيوس</span>'),
+                 f"{img(RM,38)}{score(28)}{img(RS,38)}"),
         "sub": (f'{dot()}<span style="font-size:19px;font-weight:800;color:{TXT}">تبديل</span>'
                 f'<span class="num" style="font-size:19px;color:{SUB};margin-right:auto">٧١′</span>',
                 f'{img(RM,38)}<span style="font-size:18px;color:{TXT};font-weight:600">خوسيلو دخل</span>'
@@ -192,7 +190,7 @@ STATES = [("live", "مباشر · مصغّر"), ("goal", "هدف"), ("sub", "ت�
 
 def home_page(key, state="goal"):
     isl = BUILDERS[key](state)
-    top = {"A": 17, "B": 0, "C": 8}[key]
+    top = {"A": 17, "B": 0, "C": 0}[key]
     edge = {"A": RIGHT_EDGE, "B": 660, "C": RIGHT_EDGE}[key]
     side = "right" if key in ("A", "C") else "left"
     offset = (1920 - edge) if side == "right" else edge
