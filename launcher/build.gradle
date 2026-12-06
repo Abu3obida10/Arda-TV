@@ -50,8 +50,8 @@ android {
         }
         // versionCode = major*10000 + minor*100 + patch, so the updater can
         // map a release tag (v0.1.3) straight onto a number it can compare.
-        versionCode 112
-        versionName "0.1.12"
+        versionCode 113
+        versionName "0.1.13"
     }
 
     signingConfigs {
@@ -74,8 +74,11 @@ android {
             // debug key: the debug keystore is regenerated per machine, so an APK
             // signed with it can never be updated over.
             signingConfig releaseSigning != null ? signingConfigs.release : null
-            minifyEnabled true
-            shrinkResources true
+            // R8 needs more memory than this 2 GB build box has for the media3
+            // classpath, so a build can pass -PnoMinify to ship the same code
+            // unminified. The default stays minified.
+            minifyEnabled !project.hasProperty('noMinify')
+            shrinkResources !project.hasProperty('noMinify')
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
@@ -123,7 +126,6 @@ dependencies {
     // IPTV channels are mostly HLS; exoplayer alone cannot play m3u8.
     implementation 'androidx.media3:media3-exoplayer-hls:1.5.1'
     implementation 'androidx.media3:media3-exoplayer-dash:1.5.1'
-    implementation 'androidx.media3:media3-datasource-okhttp:1.5.1'
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.14.1'
