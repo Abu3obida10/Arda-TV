@@ -77,12 +77,15 @@ fun MatchCarousel(
     // centred when the feed has fewer than three matches. They never stretch to
     // fill the row: a two-match day shows two design-sized cards in the middle.
     if (matches.size <= 3) {
-        Row(
-            modifier = modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(27.dp, Alignment.CenterHorizontally),
-        ) {
-            matches.forEach { match ->
-                MatchCard(match, Modifier.width(598.dp).fillMaxHeight())
+        Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(27.dp, Alignment.CenterHorizontally),
+            ) {
+                matches.forEach { match ->
+                    // Design height is 513: the card keeps it and is centred in
+                    // the slot instead of stretching and leaving an empty band.
+                    MatchCard(match, Modifier.width(598.dp).height(513.dp))
+                }
             }
         }
     } else {

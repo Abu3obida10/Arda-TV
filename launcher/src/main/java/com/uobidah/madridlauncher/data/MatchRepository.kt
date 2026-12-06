@@ -62,6 +62,9 @@ class MatchRepository(private val appContext: Context) {
     private val _island = MutableStateFlow<IslandState?>(null)
     val island: StateFlow<IslandState?> = _island
 
+    /** The clubs the owner follows, in the order his cards must appear. */
+    private val FOLLOWED_CLUBS = listOf("الأهلي", "مانشستر يونايتد", "ريال مدريد")
+
     private val _matches = MutableStateFlow<List<MatchInfo>>(emptyList())
     val matches: StateFlow<List<MatchInfo>> = _matches
 
@@ -113,7 +116,7 @@ class MatchRepository(private val appContext: Context) {
         if (centerRaw != null) {
             val list = runCatching { MatchJson.matchList(centerRaw) }.getOrDefault(emptyList())
             info = pickMatch(list, Instant.now())
-            _matches.value = dayMatches(list, Instant.now())
+            _matches.value = clubMatches(list, Instant.now()).ifEmpty { dayMatches(list, Instant.now()) }
             lastCenterAt = 0L
         }
         if (ticksRaw != null && info != null) {
@@ -181,6 +184,24 @@ class MatchRepository(private val appContext: Context) {
     }
 
     /** Today's fixtures in Cairo, plus the next few if today is empty. */
+    /**
+     * One card per followed club, in this order. For each club: a live match
+     * first, then its next kickoff, then its most recent finished match. Two
+     * followed clubs meeting each other share a single card.
+     */
+    private fun clubMatches(list: List<MatchInfo>, now: Instant): List<MatchInfo> {
+        val out = ArrayList<MatchInfo>(FOLLOWED_CLUBS.size)
+        for (club in FOLLOWED_CLUBS) {
+            if (out.any { it.home.name == club || it.away.name == club }) continue
+            val mine = list.filter { it.home.name == club || it.away.name == club }
+            val pick = mine.firstOrNull { it.status == "live" }
+                ?: mine.filter { it.kickoff.isAfter(now) }.minByOrNull { it.kickoff }
+                ?: mine.filter { it.status == "finished" }.maxByOrNull { it.kickoff }
+            if (pick != null) out.add(pick)
+        }
+        return out
+    }
+
     private fun dayMatches(list: List<MatchInfo>, now: Instant): List<MatchInfo> {
         val today = now.atZone(CairoZone).toLocalDate()
         val todayMatches = list

@@ -120,7 +120,18 @@ private fun IslandBody(state: IslandState) {
         ) {
             when (state) {
                 is IslandState.Pre -> PreContent(state.info, ::px)
-                is IslandState.Live -> ScoreRow(state.info, state.tick, ::px)
+                is IslandState.Live -> ScoreRow(
+                    state.info,
+                    state.tick,
+                    ::px,
+                    // A finished or half-time tick must not show a running
+                    // minute: the island follows the same state as the card.
+                    label = when (state.tick.status?.uppercase()) {
+                        "FT", "AET", "PEN", "FINISHED" -> "النهاية"
+                        "HT" -> "بين الشوطين"
+                        else -> null
+                    },
+                )
                 is IslandState.GoalMoment -> GoalContent(state.info, state.tick, state.goal, ::px)
                 is IslandState.HalfTime -> ScoreRow(state.info, state.tick, ::px, label = "بين الشوطين")
                 is IslandState.FullTime -> ScoreRow(state.info, state.tick, ::px, label = "النهاية")
