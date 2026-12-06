@@ -142,6 +142,11 @@ class MomentCardView(context: Context) : View(context), TextMetrics {
             PlacedText.Align.RIGHT -> Paint.Align.RIGHT
             PlacedText.Align.LEFT -> Paint.Align.LEFT
         }
+        val f = frame ?: return
+        // A string that still does not fit its box after the layout's own shrink stops at the card's edge, never outside it.
+        canvas.save()
+        canvas.clipRect(0f, 0f, f.width, f.height)
         canvas.drawText(placed.text, placed.x, placed.y - glyphs.ascent(), glyphs)
+        canvas.restore()
     }
 }

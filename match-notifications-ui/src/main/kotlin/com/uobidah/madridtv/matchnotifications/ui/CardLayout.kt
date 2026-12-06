@@ -88,6 +88,8 @@ object CardLayout {
     const val CLUBS_SIZE = 10f
     const val CLUBS_TOP = 60f
     const val CLUBS_MAX_WIDTH = 200f
+    /** The smallest the club line may be set to before it is reported: a pair that does not fit shrinks, it does not spill. */
+    const val CLUBS_FLOOR = 7f
     const val DIVIDER_Y = 78f
     const val CREST_R = 13f
     const val PHOTO_R = 15f
@@ -147,11 +149,18 @@ object CardLayout {
 
         val clubsText = "${moment.homeAr} — ${moment.awayAr}"
         val clubsWidth = metrics.width(clubsText, CLUBS_SIZE * scale, PlacedText.Role.CLUBS) / scale
-        if (clubsWidth > CLUBS_MAX_WIDTH) {
-            notes += "the club line needs ${clubsWidth.toInt()} of ${CLUBS_MAX_WIDTH.toInt()} at $CLUBS_SIZE"
+        // The line shrinks to the floor before it is reported. A club pair that did not fit its box used to be drawn at
+        // its full size and run past the card, because a note is not a fix.
+        val clubsSize = when {
+            clubsWidth <= CLUBS_MAX_WIDTH -> CLUBS_SIZE
+            clubsWidth * CLUBS_FLOOR / CLUBS_SIZE <= CLUBS_MAX_WIDTH -> CLUBS_FLOOR
+            else -> {
+                notes += "the club line needs ${clubsWidth.toInt()} of ${CLUBS_MAX_WIDTH.toInt()} even at $CLUBS_FLOOR"
+                CLUBS_FLOOR
+            }
         }
         val clubs = PlacedText(
-            clubsText, CLUBS_SIZE * scale, SCORE_RIGHT * scale, CLUBS_TOP * scale,
+            clubsText, clubsSize * scale, SCORE_RIGHT * scale, CLUBS_TOP * scale,
             PlacedText.Align.RIGHT, PlacedText.Role.CLUBS
         )
 
