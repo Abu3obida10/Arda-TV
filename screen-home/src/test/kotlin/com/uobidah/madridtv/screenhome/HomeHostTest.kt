@@ -67,7 +67,7 @@ class HomeHostTest {
         assertNotNull(h.view.ticker.parent)
         // The bar reads the 24-hour clock the approved bar carries: the home's own commit moved it off the twelve-hour
         // text with a meridiem, and this check moves with it.
-        assertTrue("the bar reads twenty-four hour: " + texts(h.view), texts(h.view).contains("03:50:00"))
+        assertTrue("the bar reads twenty-four hour: " + texts(h.view), texts(h.view).contains("15:50:00"))
         gate.countDown()
     }
 
