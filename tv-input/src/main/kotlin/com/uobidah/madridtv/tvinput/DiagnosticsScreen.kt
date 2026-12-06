@@ -96,14 +96,14 @@ class DiagnosticsScreen(
         g.addView(TextView(context).apply {
             text = s; textSize = sp; setTextColor(color); isFocusable = false
             if (bold) typeface = Typeface.DEFAULT_BOLD
-            maxLines = 2; setPadding(0, if (bold) 8 else 1, 0, 1)
+            setPadding(0, if (bold) 8 else 1, 0, 1)
         })
     }
 
     private fun button(g: LinearLayout, label: String, handler: () -> Unit) {
         g.addView(TextView(context).apply {
             text = label; textSize = 12f; setTextColor(Palette.textPrimary); setBackgroundColor(Palette.card)
-            setPadding(16, 6, 16, 6); maxLines = 1
+            setPadding(16, 6, 16, 6)
             isFocusable = true; isClickable = true
             setOnFocusChangeListener { v, f -> v.setBackgroundColor(if (f) Palette.focus else Palette.card); (v as TextView).setTextColor(if (f) android.graphics.Color.BLACK else Palette.textPrimary) }
             setOnClickListener { handler() }
