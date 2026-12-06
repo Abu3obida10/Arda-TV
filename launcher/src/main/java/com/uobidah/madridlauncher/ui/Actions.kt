@@ -1,0 +1,50 @@
+package com.uobidah.madridlauncher.ui
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import android.widget.Toast
+
+/** What a tap on a quick tile or a menu row does. Returns true when it opened something. */
+object Actions {
+    private fun start(c: Context, i: Intent): Boolean = try {
+        c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true
+    } catch (_: Exception) { false }
+
+    private fun pkg(c: Context, vararg names: String): Boolean {
+        for (n in names) {
+            val i = c.packageManager.getLaunchIntentForPackage(n)
+                ?: c.packageManager.getLeanbackLaunchIntentForPackage(n)
+            if (i != null && start(c, i)) return true
+        }
+        return false
+    }
+
+    fun quick(c: Context, label: String): Boolean {
+        val ok = when (label) {
+            "الإعدادات" -> start(c, Intent(Settings.ACTION_SETTINGS))
+            "المتصفح" -> start(c, Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com")))
+            "الملفات" -> pkg(c, "com.google.android.apps.nbu.files", "com.android.documentsui", "com.google.android.documentsui", "com.mediatek.filemanager", "com.android.fileexplorer") ||
+                start(c, Intent(Intent.ACTION_GET_CONTENT).setType("*/*"))
+            "موسيقى" -> start(c, Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC))
+            "نتفليكس" -> pkg(c, "com.netflix.mediaclient", "com.netflix.ninja")
+            "يوتيوب" -> pkg(c, "com.google.android.youtube.tv", "com.google.android.youtube", "com.google.android.youtube.tvunplugged")
+            "شاهد" -> pkg(c, "com.shahid.mbc", "net.mbc.shahid")
+            else -> false
+        }
+        if (!ok) toast(c, "غير متاح على هذا الجهاز")
+        return ok
+    }
+
+    fun menu(c: Context, label: String): Boolean {
+        val ok = when (label) {
+            "إذاعة القرآن" -> start(c, Intent(Intent.ACTION_VIEW, Uri.parse("https://mp3quran.net/ar/radio")))
+            else -> false
+        }
+        if (!ok) toast(c, "هذه الشاشة قيد البناء")
+        return ok
+    }
+
+    fun toast(c: Context, msg: String) = Toast.makeText(c, msg, Toast.LENGTH_SHORT).show()
+}

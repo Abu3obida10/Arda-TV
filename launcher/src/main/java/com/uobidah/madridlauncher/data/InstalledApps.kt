@@ -37,9 +37,26 @@ object InstalledApps {
             .toList()
     }
 
+    /**
+     * Opens an app by package. A TV app has no launcher intent, so the leanback
+     * intent is tried as well; if neither exists the tap says so instead of
+     * failing silently, which is what made every tile look dead.
+     */
     fun launch(context: Context, entry: AppEntry) {
-        val intent = context.packageManager.getLaunchIntentForPackage(entry.packageName) ?: return
+        val pm = context.packageManager
+        val intent = pm.getLaunchIntentForPackage(entry.packageName)
+            ?: pm.getLeanbackLaunchIntentForPackage(entry.packageName)
+        if (intent == null) {
+            android.widget.Toast.makeText(
+                context,
+                "لا يمكن فتح ${entry.label} من هنا",
+                android.widget.Toast.LENGTH_SHORT,
+            ).show()
+            return
+        }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(intent)
+        runCatching { context.startActivity(intent) }.onFailure {
+            android.widget.Toast.makeText(context, "تعذّر فتح ${entry.label}", android.widget.Toast.LENGTH_SHORT).show()
+        }
     }
 }

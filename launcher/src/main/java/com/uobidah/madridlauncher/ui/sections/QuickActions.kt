@@ -50,9 +50,12 @@ fun QuickActions(
     actions: List<QuickActionUi>,
     onAction: (QuickActionUi) -> Unit,
     modifier: Modifier = Modifier,
+    columns: Int = actions.size,
 ) {
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        actions.forEach { action ->
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    actions.chunked(columns.coerceAtLeast(1)).forEach { rowActions ->
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        rowActions.forEach { action ->
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 FocusableBox(
                     modifier = Modifier.fillMaxWidth().height(96.dp),
@@ -65,8 +68,11 @@ fun QuickActions(
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(action.label, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                Text(action.label, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             }
         }
+        repeat(columns.coerceAtLeast(1) - rowActions.size) { Spacer(Modifier.weight(1f)) }
+    }
+    }
     }
 }

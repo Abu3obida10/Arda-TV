@@ -14,6 +14,8 @@ import com.uobidah.madridlauncher.data.RemoteImages
 import androidx.compose.ui.graphics.Brush
 import com.uobidah.madridlauncher.ui.theme.NavyCardAlt
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -72,19 +74,55 @@ data class MatchCardUi(
 fun MatchCarousel(
     matches: List<MatchCardUi>,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
+) {
+    // Card geometry is a fraction of whatever width the screen gives us, capped
+    // at the approved design size, so the same composable fills a phone in
+    // portrait, a tablet and the 1920x1080 TV. The design card is 598 wide and
+    // 467 tall, an aspect ratio of 0.781.
+    if (compact) {
+        BoxWithConstraints(modifier.fillMaxWidth()) {
+            val cardWidth = maxWidth
+            val cardHeight = (cardWidth * 0.781f).coerceIn(250.dp, 470.dp)
+            Column(
+                Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                matches.forEach { match ->
+                    MatchCard(match, Modifier.fillMaxWidth().height(cardHeight))
+                }
+            }
+        }
+        return
+    }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val gaps = 27.dp * (minOf(matches.size, 3) - 1).coerceAtLeast(0)
+        val perCard = ((maxWidth - gaps) / minOf(matches.size, 3).coerceAtLeast(1)).coerceAtMost(598.dp)
+        val cardHeight = perCard * 0.781f
+        CarouselBody(matches, perCard, cardHeight, modifier)
+    }
+}
+
+@Composable
+private fun CarouselBody(
+    matches: List<MatchCardUi>,
+    cardWidth: Dp,
+    cardHeight: Dp,
+    modifier: Modifier = Modifier,
 ) {
     // Cards keep the approved design size (598 x full height, 27px gaps) and are
     // centred when the feed has fewer than three matches. They never stretch to
     // fill the row: a two-match day shows two design-sized cards in the middle.
     if (matches.size <= 3) {
-        Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        // The slot is taller than the design card on a 1080 screen; centring the
+        // row inside it keeps the card at its approved size and splits the
+        // leftover space evenly above and below instead of leaving one band.
+        Box(modifier.fillMaxWidth().fillMaxHeight(), contentAlignment = Alignment.Center) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(27.dp, Alignment.CenterHorizontally),
             ) {
                 matches.forEach { match ->
-                    // Design height is 513: the card keeps it and is centred in
-                    // the slot instead of stretching and leaving an empty band.
-                    MatchCard(match, Modifier.width(598.dp).height(467.dp))
+                    MatchCard(match, Modifier.width(cardWidth).height(cardHeight))
                 }
             }
         }
@@ -94,7 +132,7 @@ fun MatchCarousel(
             horizontalArrangement = Arrangement.spacedBy(27.dp),
         ) {
             itemsIndexed(matches) { _, match ->
-                MatchCard(match, Modifier.width(598.dp).fillMaxHeight())
+                MatchCard(match, Modifier.width(cardWidth).fillMaxHeight())
             }
         }
     }

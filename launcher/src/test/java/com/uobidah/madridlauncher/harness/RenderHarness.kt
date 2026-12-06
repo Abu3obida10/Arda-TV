@@ -19,13 +19,16 @@ object RenderHarness {
     const val WIDTH = 1920
     const val HEIGHT = 1080
 
-    fun capture(view: View): Bitmap {
+    fun capture(view: View): Bitmap = capture(view, WIDTH, HEIGHT)
+
+    /** Same capture at any pixel size, for the phone renders. */
+    fun capture(view: View, width: Int, height: Int): Bitmap {
         view.measure(
-            View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(HEIGHT, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
         )
-        view.layout(0, 0, WIDTH, HEIGHT)
-        val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
+        view.layout(0, 0, width, height)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
         return bitmap
     }

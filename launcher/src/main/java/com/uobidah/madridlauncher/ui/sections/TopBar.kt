@@ -44,14 +44,16 @@ fun TopBar(
     remaining: String,
     progress: Float,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
     onMenuClick: () -> Unit = {},
+    onChip: (String) -> Unit = {},
 ) {
     val gregorian = remember(now.toLocalDate()) { now.format(GregorianFormat) }
     val hijri = remember(now.toLocalDate()) { HijrahDate.now().format(HijriFormat) }
 
     // Approved layout (reference v13): no Madrid TV lockup. The clock owns the
     // right-hand block with the date line underneath, then the two round icons.
-    Box(modifier = modifier.fillMaxWidth().height(84.dp)) {
+    Box(modifier = modifier.fillMaxWidth().height(if (compact) 72.dp else 84.dp)) {
         Row(
             modifier = Modifier.align(Alignment.CenterStart),
             verticalAlignment = Alignment.CenterVertically,
@@ -61,18 +63,22 @@ fun TopBar(
             CircleIconButton(Sym.Menu, onClick = onMenuClick)
         }
         Column(modifier = Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(now.format(TimeFormat), color = TextPrimary, fontSize = 56.sp, fontWeight = FontWeight.ExtraBold)
-            Text("$gregorian · $hijri هـ", color = TextSecondary, fontSize = 16.sp)
+            Text(now.format(TimeFormat), color = TextPrimary, fontSize = if (compact) 40.sp else 56.sp, fontWeight = FontWeight.ExtraBold)
+            Text("$gregorian · $hijri هـ", color = TextSecondary, fontSize = if (compact) 13.sp else 16.sp)
         }
-        Row(
-            modifier = Modifier.align(Alignment.CenterEnd),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Chip("HDMI 1")
-            Chip("HDMI 2")
-            Chip("بحث")
-            Chip("إعدادات")
+        // On a phone the four chips would push the clock off centre, so the
+        // top bar keeps the clock and the two icons and drops the chips.
+        if (!compact) {
+            Row(
+                modifier = Modifier.align(Alignment.CenterEnd),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Chip("HDMI 1") { onChip("HDMI 1") }
+                Chip("HDMI 2") { onChip("HDMI 2") }
+                Chip("بحث") { onChip("بحث") }
+                Chip("إعدادات") { onChip("إعدادات") }
+            }
         }
     }
 }
@@ -92,13 +98,13 @@ private fun CircleIconButton(glyph: String, onClick: () -> Unit = {}) {
 }
 
 @Composable
-private fun Chip(label: String) {
+private fun Chip(label: String, onClick: () -> Unit = {}) {
     Box(
         modifier = Modifier
             .height(34.dp)
             .clip(RoundedCornerShape(50))
             .background(NavyCardAlt)
-            .clickable { },
+            .clickable { onClick() },
         contentAlignment = Alignment.Center,
     ) {
         Text(

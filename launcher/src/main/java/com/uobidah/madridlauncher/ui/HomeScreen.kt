@@ -3,6 +3,8 @@ package com.uobidah.madridlauncher.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -240,63 +242,100 @@ fun HomeScreen(
                 )
             },
     ) {
-        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp)) {
-            TopBar(
-                now = now,
-                prayerName = prayerNext.name,
-                prayerTime = hhmm(prayerNext.at.toLocalTime()),
+        val ctx = LocalContext.current
+        val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 700
+        val cards = if (feedMatches.isEmpty()) placeholderMatches else feedMatches.map { it.toCardUi() }
+        val onQuick: (QuickActionUi) -> Unit = { action ->
+            when (action.label) {
+                "كل التطبيقات", "إضافة" -> overlay = Overlay.APPS
+                else -> Actions.quick(ctx, action.label)
+            }
+        }
+        val onChip: (String) -> Unit = { chip ->
+            when (chip) {
+                "إعدادات" -> Actions.quick(ctx, "الإعدادات")
+                "بحث" -> Actions.quick(ctx, "المتصفح")
+                else -> Actions.toast(ctx, "لا يوجد دخل $chip على هذا الجهاز")
+            }
+        }
+        val toggleDrawer = { overlay = if (overlay == Overlay.DRAWER) Overlay.NONE else Overlay.DRAWER }
+        val prayerPanel: @Composable (Modifier) -> Unit = { m ->
+            PrayerStrip(
+                prayers = prayerList,
+                nextLabel = prayerNext.name,
                 remaining = hhmm(prayerNext.remaining),
                 progress = prayerNext.progress,
-                onMenuClick = {
-                    overlay = if (overlay == Overlay.DRAWER) Overlay.NONE else Overlay.DRAWER
-                },
+                modifier = m,
             )
-            Spacer(Modifier.height(10.dp))
-            MatchSlot(
-                mode = mode,
-                matches = if (feedMatches.isEmpty()) placeholderMatches else feedMatches.map { it.toCardUi() },
-                modifier = Modifier.fillMaxWidth().weight(1f),
+        }
+        val weatherPanel: @Composable (Modifier) -> Unit = { m ->
+            WeatherPanel(
+                city = "ساقولة - بني مزار",
+                temperature = weather?.let { "${it.tempC}°" } ?: "—°",
+                humidity = weather?.let { "${it.humidity}%" } ?: "—",
+                wind = weather?.let { "${it.windKmh}" } ?: "—",
+                days = weather?.days?.map { WeatherDayUi(it.first, "${it.second}°") } ?: placeholderDays,
+                modifier = m,
             )
-            Spacer(Modifier.height(10.dp))
-            Row(Modifier.fillMaxWidth().height(132.dp)) {
-                PrayerStrip(
-                    prayers = prayerList,
-                    nextLabel = prayerNext.name,
-                    remaining = hhmm(prayerNext.remaining),
-                    progress = prayerNext.progress,
-                    modifier = Modifier.weight(1.15f).fillMaxHeight(),
+        }
+        if (compact) {
+            // Phone: one scrolling column, every block full width, nothing fixed to a TV height.
+            Column(
+                Modifier.fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                TopBar(
+                    now = now, prayerName = prayerNext.name,
+                    prayerTime = hhmm(prayerNext.at.toLocalTime()),
+                    remaining = hhmm(prayerNext.remaining), progress = prayerNext.progress,
+                    compact = true, onMenuClick = { toggleDrawer() }, onChip = onChip,
                 )
-                Spacer(Modifier.width(12.dp))
-                WeatherPanel(
-                    city = "ساقولة - بني مزار",
-                    temperature = weather?.let { "${it.tempC}°" } ?: "—°",
-                    humidity = weather?.let { "${it.humidity}%" } ?: "—",
-                    wind = weather?.let { "${it.windKmh}" } ?: "—",
-                    days = weather?.days?.map { WeatherDayUi(it.first, "${it.second}°") } ?: placeholderDays,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                Spacer(Modifier.height(10.dp))
+                MatchSlot(mode = mode, matches = cards, compact = true, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(12.dp))
+                prayerPanel(Modifier.fillMaxWidth().height(132.dp))
+                Spacer(Modifier.height(12.dp))
+                weatherPanel(Modifier.fillMaxWidth().height(150.dp))
+                Spacer(Modifier.height(12.dp))
+                QuickActions(actions = quickActions, onAction = onQuick, columns = 3, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(10.dp))
+                VerseBar(
+                    verse = "﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾",
+                    modifier = Modifier.fillMaxWidth().height(46.dp),
                 )
+                if (news.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    NewsTicker(headlines = news[newsIndex % news.size], modifier = Modifier.fillMaxWidth().height(40.dp))
+                }
             }
-            Spacer(Modifier.height(10.dp))
-            QuickActions(
-                actions = quickActions,
-                onAction = { action ->
-                    if (action.label == "كل التطبيقات") overlay = Overlay.APPS
-                },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Spacer(Modifier.height(8.dp))
-            VerseBar(
-                verse = "﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾",
-                modifier = Modifier.fillMaxWidth().height(46.dp),
-            )
-            // The ticker owns the last line alone. With no fresh headline it
-            // stays away entirely rather than showing a placeholder sentence.
-            if (news.isNotEmpty()) {
-                Spacer(Modifier.height(6.dp))
-                NewsTicker(
-                    headlines = news[newsIndex % news.size],
-                    modifier = Modifier.fillMaxWidth().height(40.dp),
+        } else {
+            Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp)) {
+                TopBar(
+                    now = now, prayerName = prayerNext.name,
+                    prayerTime = hhmm(prayerNext.at.toLocalTime()),
+                    remaining = hhmm(prayerNext.remaining), progress = prayerNext.progress,
+                    onMenuClick = { toggleDrawer() }, onChip = onChip,
                 )
+                Spacer(Modifier.height(10.dp))
+                MatchSlot(mode = mode, matches = cards, modifier = Modifier.fillMaxWidth().weight(1f))
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth().height(132.dp)) {
+                    prayerPanel(Modifier.weight(1.15f).fillMaxHeight())
+                    Spacer(Modifier.width(12.dp))
+                    weatherPanel(Modifier.weight(1f).fillMaxHeight())
+                }
+                Spacer(Modifier.height(10.dp))
+                QuickActions(actions = quickActions, onAction = onQuick, modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+                VerseBar(
+                    verse = "﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾",
+                    modifier = Modifier.fillMaxWidth().height(46.dp),
+                )
+                if (news.isNotEmpty()) {
+                    Spacer(Modifier.height(6.dp))
+                    NewsTicker(headlines = news[newsIndex % news.size], modifier = Modifier.fillMaxWidth().height(40.dp))
+                }
             }
         }
 
@@ -312,7 +351,10 @@ fun HomeScreen(
                     title = "القائمة",
                     items = drawerItems,
                     modifier = Modifier.align(Alignment.CenterStart).width(430.dp),
-                    onItemClick = { overlay = Overlay.NONE },
+                    onItemClick = { item ->
+                        overlay = Overlay.NONE
+                        Actions.menu(ctx, item.label)
+                    },
                 )
             }
 

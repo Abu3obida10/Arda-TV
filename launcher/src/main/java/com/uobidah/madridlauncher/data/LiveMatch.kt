@@ -105,6 +105,28 @@ object MatchJson {
     fun matchCenter(raw: String, key: String): MatchInfo? =
         matchList(raw).firstOrNull { it.key == key }
 
+
+    // Role words that are never a broadcaster name, and the shapes a broadcaster
+    // name takes. The centre's ysscores parse has swapped these two fields on
+    // individual rows before, so neither value is taken at face value.
+    private val ROLE_WORDS = setOf("المعلق", "القناة", "المعلقون", "الناقل", "channel", "commentator")
+    private val CHANNEL_HINTS = listOf("سبورت", "beIN", "MBC", "SSC", "أون ", "ON Sport", "دبي", "أبوظبي", "الرياضية")
+
+    private fun cleanChannel(v: String?): String? {
+        val t = v?.trim().orEmpty()
+        if (t.isBlank() || t == "null" || t in ROLE_WORDS) return null
+        return t
+    }
+
+    private fun cleanCommentator(v: String?, channel: String?): String? {
+        val t = v?.trim().orEmpty()
+        if (t.isBlank() || t == "null" || t in ROLE_WORDS) return null
+        // A commentator whose name is the channel name is the swapped field, not a person.
+        if (t == channel?.trim()) return null
+        if (CHANNEL_HINTS.any { t.contains(it, ignoreCase = true) }) return null
+        return t
+    }
+
     private fun rowToInfo(m: JSONObject): MatchInfo {
         val scorers = m.optJSONObject("scorers")
         return MatchInfo(
@@ -120,8 +142,8 @@ object MatchJson {
                 fotmobId = intOrNull(m, "away_fotmob_id"),
             ),
             competition = m.optString("competition_ar").takeIf { it.isNotBlank() },
-            channel = m.optString("channel_ar").takeIf { it.isNotBlank() },
-            commentator = m.optString("commentator_ar").takeIf { it.isNotBlank() },
+            channel = cleanChannel(m.optString("channel_ar")),
+            commentator = cleanCommentator(m.optString("commentator_ar"), m.optString("channel_ar")),
             kickoff = Instant.parse(m.getString("kickoff_utc")),
             scorersHome = parseScorers(scorers?.optJSONArray("home")),
             scorersAway = parseScorers(scorers?.optJSONArray("away")),
