@@ -91,7 +91,7 @@ class AllAppsOverlay(context: Context) : FrameLayout(context) {
         val label = Txt.make(context, tile.label, Type.LABEL, Palette.textPrimary, bold = true).apply {
             gravity = Gravity.CENTER
             isFocusable = false
-            maxLines = 2
+            maxLines = 3
         }
         col.addView(label, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         c.addView(col, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
