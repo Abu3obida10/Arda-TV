@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,7 +36,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.uobidah.madridlauncher.data.Goal
@@ -145,36 +148,50 @@ private fun PreContent(info: MatchInfo, px: (Float) -> Dp) {
 
 @Composable
 private fun ScoreRow(info: MatchInfo, tick: LiveTick, px: (Float) -> Dp, label: String? = null) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(px(20f))) {
-        TeamBlock(info.home, px, showScore = tick.homeGoals)
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(px(150f))) {
+    // The compact live island as the approved render draws it: home crest,
+    // score, away crest, a 2px divider, the minute and a live dot. Team names
+    // are deliberately absent: they made the capsule 867px against a 396 design.
+    // Laid out left-to-right to match the approved render exactly:
+    // crest, score, crest, divider, minute, live dot.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(px(24f)),
+    ) {
+        Crest(info.home.crestUrl, px(40f))
+        Text(
+            text = scoreText(tick),
+            color = TextPrimary,
+            fontWeight = FontWeight.Bold,
+            fontSize = px(25f).value.sp,
+            maxLines = 1,
+            style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr),
+        )
+        Crest(info.away.crestUrl, px(40f))
+        Box(Modifier.width(px(2f)).height(px(44f)).background(IslandDivider))
+        val caption = label ?: tick.minute?.let { it.toString() + "\u2032" }
+        if (caption != null) {
             Text(
-                text = scoreText(tick),
-                color = TextPrimary,
+                caption,
+                color = if (label == null) Gold else TextSecondary,
+                fontFamily = Tajawal,
                 fontWeight = FontWeight.Bold,
-                fontSize = px(34f).value.sp,
+                fontSize = px(25f).value.sp,
                 maxLines = 1,
-                style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr),
             )
-            val caption = label ?: tick.minute?.let { "$it′" }
-            if (caption != null) {
-                Text(
-                    caption,
-                    color = if (label == null) Gold else TextSecondary,
-                    fontFamily = Tajawal,
-                    fontSize = px(18f).value.sp,
-                    maxLines = 1,
-                )
-            }
         }
-        TeamBlock(info.away, px, showScore = tick.awayGoals)
+        if (label == null) {
+            Box(Modifier.size(px(8f)).clip(CircleShape).background(Gold))
+        }
+    }
     }
 }
 
 private fun scoreText(tick: LiveTick): String {
+    // Home first, always: the same side the home crest sits on.
     val h = tick.homeGoals ?: return "—"
     val a = tick.awayGoals ?: return "—"
-    return "$a - $h"
+    return "$h - $a"
 }
 
 @Composable
@@ -182,23 +199,9 @@ private fun TeamBlock(side: com.uobidah.madridlauncher.data.TeamSide, px: (Float
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(px(12f)),
-        modifier = Modifier.width(px(260f)),
+        modifier = Modifier.width(px(56f)),
     ) {
         Crest(side.crestUrl, px(40f))
-        Column {
-            Text(
-                side.name,
-                color = TextPrimary,
-                fontFamily = Tajawal,
-                fontWeight = FontWeight.Bold,
-                fontSize = px(22f).value.sp,
-                maxLines = 1,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-            )
-            showScore?.let {
-                Text(it.toString(), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = px(24f).value.sp)
-            }
-        }
     }
 }
 

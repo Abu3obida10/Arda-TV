@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,6 +38,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -71,12 +73,26 @@ fun MatchCarousel(
     matches: List<MatchCardUi>,
     modifier: Modifier = Modifier,
 ) {
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        itemsIndexed(matches) { _, match ->
-            MatchCard(match, Modifier.width(438.dp).fillMaxSize())
+    // Cards keep the approved design size (598 x full height, 27px gaps) and are
+    // centred when the feed has fewer than three matches. They never stretch to
+    // fill the row: a two-match day shows two design-sized cards in the middle.
+    if (matches.size <= 3) {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(27.dp, Alignment.CenterHorizontally),
+        ) {
+            matches.forEach { match ->
+                MatchCard(match, Modifier.width(598.dp).fillMaxHeight())
+            }
+        }
+    } else {
+        LazyRow(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(27.dp),
+        ) {
+            itemsIndexed(matches) { _, match ->
+                MatchCard(match, Modifier.width(598.dp).fillMaxHeight())
+            }
         }
     }
 }
@@ -116,6 +132,7 @@ fun MatchCard(match: MatchCardUi, modifier: Modifier = Modifier) {
                     fontSize = 54.sp,
                     fontWeight = FontWeight.ExtraBold,
                     textAlign = TextAlign.Center,
+                    style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr),
                     modifier = Modifier.padding(horizontal = 8.dp),
                 )
                 TeamColumn(match.awayName, match.awayCrest, match.awayScorers, Modifier.weight(1f))
@@ -139,8 +156,29 @@ private fun TeamColumn(name: String, crestUrl: String?, scorers: List<String>, m
         CrestImage(crestUrl, 62.dp)
         Spacer(Modifier.height(6.dp))
         Text(name, color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-        scorers.take(2).forEach { scorer ->
-            Text(scorer, color = TextPrimary.copy(alpha = 0.85f), fontSize = 13.sp, maxLines = 1)
+        // Goals ladder: 2-3 scorers go one per row, 4+ go two per row.
+        if (scorers.size >= 4) {
+            scorers.chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    pair.forEach { scorer ->
+                        Text(
+                            scorer,
+                            color = TextPrimary.copy(alpha = 0.85f),
+                            fontSize = 14.sp,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        } else {
+            scorers.forEach { scorer ->
+                Text(
+                    scorer,
+                    color = TextPrimary.copy(alpha = 0.85f),
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                )
+            }
         }
     }
 }

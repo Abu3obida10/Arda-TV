@@ -137,8 +137,11 @@ object PrayerTimes {
         val q = (280.459 + 0.98564736 * d) % 360
         val l = sunLongitude(jd)
         val e = Math.toRadians(23.439 - 0.00000036 * d)
-        val ra = Math.toDegrees(atan2(cos(e) * sin(l), cos(l))) / 15.0
-        return q / 15.0 - (ra % 24)
+        // Normalise to [0,24): Java's % keeps the sign of the dividend, and a
+        // negative right ascension here throws the equation of time a day out.
+        val raRaw = Math.toDegrees(atan2(cos(e) * sin(l), cos(l))) / 15.0
+        val ra = ((raRaw % 24.0) + 24.0) % 24.0
+        return q / 15.0 - ra
     }
 
     private fun timeOf(hours: Double): LocalTime {

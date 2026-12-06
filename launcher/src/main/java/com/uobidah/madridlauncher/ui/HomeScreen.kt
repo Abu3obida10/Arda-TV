@@ -42,6 +42,7 @@ import com.uobidah.madridlauncher.data.IslandState
 import com.uobidah.madridlauncher.data.MatchInfo
 import com.uobidah.madridlauncher.data.MatchJson
 import com.uobidah.madridlauncher.data.MatchRepository
+import com.uobidah.madridlauncher.data.NewsRepository
 import com.uobidah.madridlauncher.data.PrayerTimes
 import com.uobidah.madridlauncher.data.RemoteImages
 import com.uobidah.madridlauncher.data.WeatherNow
@@ -93,6 +94,14 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val island by repo.island.collectAsState()
     var weather by remember { mutableStateOf<WeatherNow?>(null) }
+    var news by remember { mutableStateOf<List<String>>(emptyList()) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            news = NewsRepository.fetch() ?: emptyList()
+            delay(2 * 60_000L)
+        }
+    }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -121,6 +130,7 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
         },
         lastUpdatedLabel = "آخر تحديث للمباريات " + (health.lastSuccessAt?.let { MatchJson.kickoffLabelOf(it) } ?: "—"),
         weather = weather,
+        news = news,
     )
 }
 
@@ -139,7 +149,7 @@ private fun MatchInfo.toCardUi(): MatchCardUi {
         awayName = away.name,
         homeColor = TeamBlue,
         awayColor = TeamRed,
-        score = if (started && scoreHome != null && scoreAway != null) "$scoreAway - $scoreHome" else "— - —",
+        score = if (started && scoreHome != null && scoreAway != null) "$scoreHome - $scoreAway" else "— - —",
         homeScorers = scorersHome.map { s -> s.minute?.let { "${s.name} $it′" } ?: s.name },
         awayScorers = scorersAway.map { s -> s.minute?.let { "${s.name} $it′" } ?: s.name },
         broadcaster = channel ?: "—",
@@ -162,6 +172,7 @@ fun HomeScreen(
     connectionLabel: String = "لم تُربط الشبكة",
     lastUpdatedLabel: String = "آخر تحديث للمباريات —",
     weather: WeatherNow? = null,
+    news: List<String> = emptyList(),
 ) {
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     var overlay by remember { mutableStateOf(initialOverlay) }
@@ -170,6 +181,16 @@ fun HomeScreen(
     // verified against the owner's current launcher (see PrayerTimes).
     val prayerDay = remember(now.toLocalDate()) { PrayerTimes.forDate(now.toLocalDate()) }
     val prayerNext = remember(now) { PrayerTimes.next(now) }
+
+    // One headline at a time, rotating through the newest few.
+    var newsIndex by remember { mutableStateOf(0) }
+    LaunchedEffect(news) {
+        newsIndex = 0
+        while (news.size > 1) {
+            delay(10_000)
+            newsIndex = (newsIndex + 1) % news.size
+        }
+    }
     val prayerList = remember(prayerDay, prayerNext.name) {
         listOf(
             PrayerUi("الفجر", hhmm(prayerDay.fajr), prayerNext.name == "الفجر"),
@@ -256,18 +277,15 @@ fun HomeScreen(
                 verse = "﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾",
                 modifier = Modifier.fillMaxWidth().height(46.dp),
             )
-            Spacer(Modifier.height(6.dp))
-            NewsTicker(
-                headlines = "شريط الأخبار — لا توجد عناوين بعد",
-                modifier = Modifier.fillMaxWidth().height(40.dp),
-            )
-            Spacer(Modifier.height(6.dp))
-            FooterBar(
-                version = "v${BuildConfig.VERSION_NAME}",
-                connection = connectionLabel,
-                lastUpdated = lastUpdatedLabel,
-                modifier = Modifier.fillMaxWidth().height(20.dp),
-            )
+            // The ticker owns the last line alone. With no fresh headline it
+            // stays away entirely rather than showing a placeholder sentence.
+            if (news.isNotEmpty()) {
+                Spacer(Modifier.height(6.dp))
+                NewsTicker(
+                    headlines = news[newsIndex % news.size],
+                    modifier = Modifier.fillMaxWidth().height(40.dp),
+                )
+            }
         }
 
         when (overlay) {

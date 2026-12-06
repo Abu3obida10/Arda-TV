@@ -52,7 +52,27 @@ class IslandHarnessTest {
         status = "not_started",
     )
 
-    private val finished = athletic.copy(
+    private val finished = MatchInfo(
+        key = "2026-12-02|18:00|real-sociedad|real-madrid",
+        home = TeamSide("ريال سوسيداد", null),
+        away = TeamSide("ريال مدريد", null),
+        competition = "الدوري الإسباني",
+        channel = "بي إن سبورت 1",
+        commentator = "رؤوف خليف",
+        kickoff = Instant.parse("2026-12-02T18:00:00Z"),
+        scorersHome = emptyList(),
+        scorersAway = listOf(
+            Scorer("إدواردو كامافينجا", 51, null),
+            Scorer("أنطونيو روديغر", 65, null),
+            Scorer("أردا غولر", 71, null),
+            Scorer("فينيسيوس جونيور", 76, null),
+        ),
+        status = "finished",
+        scoreHome = 0,
+        scoreAway = 4,
+    )
+
+    private val unusedFinished = athletic.copy(
         status = "finished",
         scoreHome = 0,
         scoreAway = 4,
