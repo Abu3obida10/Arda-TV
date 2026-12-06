@@ -53,7 +53,11 @@ import com.uobidah.madridlauncher.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
 
 /** Surface colour: rgba(19,30,48,.55) from the spec. */
-private val IslandSurface = Color(19, 30, 48).copy(alpha = 0.55f)
+// Spec material is rgba(19,30,48,.55) with a 12px backdrop blur. Compose cannot
+// blur what is behind it on API 30 (RenderEffect is 31+), so until the snapshot
+// blur lands the surface uses the spec documented 85% fallback so the capsule
+// still reads as a surface instead of invisible text.
+private val IslandSurface = Color(19, 30, 48).copy(alpha = 0.85f)
 private val IslandDivider = Color(0xFF2B3B55)
 
 /**
@@ -241,16 +245,33 @@ private fun GoalContent(info: MatchInfo, tick: LiveTick, goal: Goal, px: (Float)
 private fun SummaryContent(info: MatchInfo, tick: LiveTick, px: (Float) -> Dp) {
     val home = scorersFor(info.scorersHome, tick.goals.filter { it.isHome }, tick.homeGoals)
     val away = scorersFor(info.scorersAway, tick.goals.filter { !it.isHome }, tick.awayGoals)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        ScorerColumn(info.home, home, px)
-        Box(
-            Modifier
-                .padding(horizontal = px(18f))
-                .width(px(2f))
-                .height(px(188f))
-                .background(IslandDivider),
-        )
-        ScorerColumn(info.away, away, px)
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(px(14f))) {
+            Crest(info.home.crestUrl, px(34f))
+            Text(info.home.name, color = TextPrimary, fontFamily = Tajawal, fontWeight = FontWeight.Bold, fontSize = px(20f).value.sp, maxLines = 1)
+            Text(
+                scoreText(tick),
+                color = TextPrimary,
+                fontWeight = FontWeight.Bold,
+                fontSize = px(34f).value.sp,
+                maxLines = 1,
+                modifier = Modifier.padding(horizontal = px(10f)),
+            )
+            Text(info.away.name, color = TextPrimary, fontFamily = Tajawal, fontWeight = FontWeight.Bold, fontSize = px(20f).value.sp, maxLines = 1)
+            Crest(info.away.crestUrl, px(34f))
+        }
+        Spacer(Modifier.height(px(8f)))
+        Row(verticalAlignment = Alignment.Top) {
+            ScorerColumn(home, px)
+            Box(
+                Modifier
+                    .padding(horizontal = px(16f))
+                    .width(px(2f))
+                    .height(px(104f))
+                    .background(IslandDivider),
+            )
+            ScorerColumn(away, px)
+        }
     }
 }
 
@@ -262,16 +283,11 @@ private fun scorersFor(fromFeed: List<Scorer>, fromTicks: List<Goal>, goals: Int
 }
 
 @Composable
-private fun ScorerColumn(team: com.uobidah.madridlauncher.data.TeamSide, scorers: List<Scorer>, px: (Float) -> Dp) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = px(12f))) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(px(10f))) {
-            Crest(team.crestUrl, px(34f))
-            Text(team.name, color = TextPrimary, fontFamily = Tajawal, fontWeight = FontWeight.Bold, fontSize = px(20f).value.sp)
-        }
-        Spacer(Modifier.height(px(8f)))
+private fun ScorerColumn(scorers: List<Scorer>, px: (Float) -> Dp) {
+    Column(horizontalAlignment = Alignment.Start, modifier = Modifier.padding(horizontal = px(8f))) {
         scorers.take(4).forEach { scorer ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(px(10f))) {
-                Face(scorer.photo, px(64f))
+                Face(scorer.photo, px(44f))
                 Text(
                     scorer.name,
                     color = TextPrimary,
@@ -286,7 +302,7 @@ private fun ScorerColumn(team: com.uobidah.madridlauncher.data.TeamSide, scorers
                     fontSize = px(18f).value.sp,
                 )
             }
-            Spacer(Modifier.height(px(4f)))
+            Spacer(Modifier.height(px(2f)))
         }
     }
 }

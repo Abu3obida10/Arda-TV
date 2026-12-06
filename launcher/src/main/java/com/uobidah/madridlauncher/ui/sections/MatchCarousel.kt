@@ -2,6 +2,17 @@ package com.uobidah.madridlauncher.ui.sections
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.Image
+import com.uobidah.madridlauncher.data.RemoteImages
+import androidx.compose.ui.graphics.Brush
+import com.uobidah.madridlauncher.ui.theme.NavyCardAlt
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,6 +62,8 @@ data class MatchCardUi(
     val broadcaster: String = "",
     val commentator: String = "",
     val isLive: Boolean = false,
+    val homeCrest: String? = null,
+    val awayCrest: String? = null,
 )
 
 @Composable
@@ -71,59 +84,81 @@ fun MatchCarousel(
 @Composable
 fun MatchCard(match: MatchCardUi, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(18.dp)
-    Box(
+    Column(
         modifier = modifier
             .clip(shape)
-            .drawBehind {
-                drawRect(match.awayColor)
-                val path = Path().apply {
-                    moveTo(size.width * 0.38f, 0f)
-                    lineTo(size.width, 0f)
-                    lineTo(size.width, size.height)
-                    lineTo(size.width * 0.06f, size.height)
-                    close()
-                }
-                drawPath(path, match.homeColor)
-            }
-            .border(
-                width = if (match.isLive) 3.dp else 1.dp,
-                color = if (match.isLive) Gold else Color.White.copy(alpha = 0.06f),
-                shape = shape,
-            ),
+            .background(Brush.verticalGradient(listOf(NavyCardAlt, NavyDeep)))
+            .border(2.dp, Gold, shape),
     ) {
-        Column(Modifier.fillMaxSize()) {
-            Column(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                    StateBadge(match.stateLabel, match.isLive)
-                    Spacer(Modifier.weight(1f))
-                    Text(match.competition, color = TextPrimary.copy(alpha = 0.85f), fontSize = 13.sp)
-                }
-                Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    TeamBlock(match.homeName, match.homeScorers, Modifier.weight(1f))
-                    Text(
-                        text = match.score,
-                        color = TextPrimary,
-                        fontSize = 42.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        textAlign = TextAlign.Center,
-                    )
-                    TeamBlock(match.awayName, match.awayScorers, Modifier.weight(1f))
-                }
-            }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(NavyDeep.copy(alpha = 0.35f))
-                    .padding(horizontal = 16.dp, vertical = 9.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(match.broadcaster, color = TextPrimary.copy(alpha = 0.9f), fontSize = 12.sp)
-                Spacer(Modifier.width(10.dp))
-                Text("|", color = TextSecondary, fontSize = 12.sp)
-                Spacer(Modifier.width(10.dp))
-                Text(match.commentator, color = TextPrimary.copy(alpha = 0.9f), fontSize = 12.sp)
+        Column(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 18.dp, vertical = 14.dp)) {
+            Text(
+                match.competition,
+                color = Gold,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.End,
+            )
+            Text(
+                match.stateLabel,
+                color = TextPrimary,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                TeamColumn(match.homeName, match.homeCrest, match.homeScorers, Modifier.weight(1f))
+                Text(
+                    text = match.score,
+                    color = TextPrimary,
+                    fontSize = 54.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                )
+                TeamColumn(match.awayName, match.awayCrest, match.awayScorers, Modifier.weight(1f))
             }
         }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Gold.copy(alpha = 0.25f)))
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(match.commentator, color = TextPrimary, fontSize = 14.sp)
+            Spacer(Modifier.weight(1f))
+            Text(match.broadcaster, color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun TeamColumn(name: String, crestUrl: String?, scorers: List<String>, modifier: Modifier = Modifier) {
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        CrestImage(crestUrl, 62.dp)
+        Spacer(Modifier.height(6.dp))
+        Text(name, color = TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        scorers.take(2).forEach { scorer ->
+            Text(scorer, color = TextPrimary.copy(alpha = 0.85f), fontSize = 13.sp, maxLines = 1)
+        }
+    }
+}
+
+@Composable
+private fun CrestImage(url: String?, size: androidx.compose.ui.unit.Dp) {
+    var bmp by remember(url) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    LaunchedEffect(url) { bmp = url?.let { RemoteImages.load(it) } }
+    val image = bmp
+    if (image != null) {
+        Image(
+            bitmap = image.asImageBitmap(),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.size(size),
+        )
+    } else {
+        Box(Modifier.size(size))
     }
 }
 

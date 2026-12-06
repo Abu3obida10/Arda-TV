@@ -49,20 +49,17 @@ fun TopBar(
     val gregorian = remember(now.toLocalDate()) { now.format(GregorianFormat) }
     val hijri = remember(now.toLocalDate()) { HijrahDate.now().format(HijriFormat) }
 
+    // Approved layout (reference v13): no Madrid TV lockup. The clock owns the
+    // right-hand block with the date line underneath, then the two round icons.
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        CircleIconButton(Sym.Menu, onClick = onMenuClick)
-        Spacer(Modifier.width(12.dp))
-        LogoBadge()
-        Spacer(Modifier.width(12.dp))
-        Text("Madrid TV", color = TextPrimary, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-        Spacer(Modifier.width(18.dp))
-        Column {
+        Column(horizontalAlignment = Alignment.End) {
             Text(now.format(TimeFormat), color = TextPrimary, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold)
-            Text(gregorian, color = TextSecondary, fontSize = 13.sp)
-            Text("$hijri هـ", color = TextSecondary, fontSize = 13.sp)
+            Text("$gregorian · $hijri هـ", color = TextSecondary, fontSize = 15.sp)
         }
-        Spacer(Modifier.weight(1f))
-        PrayerPill(prayerName, prayerTime, remaining, progress)
+        Spacer(Modifier.width(14.dp))
+        CircleIconButton(Sym.Star)
+        Spacer(Modifier.width(10.dp))
+        CircleIconButton(Sym.Menu, onClick = onMenuClick)
         Spacer(Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Chip("HDMI 1")
@@ -70,23 +67,6 @@ fun TopBar(
             Chip("بحث")
             Chip("إعدادات")
         }
-        Spacer(Modifier.width(10.dp))
-        CircleIconButton(Sym.Remote)
-        Spacer(Modifier.width(10.dp))
-        CircleIconButton(Sym.Search)
-    }
-}
-
-@Composable
-private fun LogoBadge() {
-    Box(
-        modifier = Modifier
-            .size(42.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(Gold),
-        contentAlignment = Alignment.Center,
-    ) {
-        SymIcon(Sym.Star, color = NavyDeep, size = 24.sp)
     }
 }
 

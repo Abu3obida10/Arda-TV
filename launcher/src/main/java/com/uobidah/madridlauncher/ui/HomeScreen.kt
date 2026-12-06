@@ -127,6 +127,8 @@ private fun MatchInfo.toCardUi(): MatchCardUi {
         broadcaster = channel ?: "—",
         commentator = commentator ?: "—",
         isLive = status == "live",
+        homeCrest = home.crestUrl,
+        awayCrest = away.crestUrl,
     )
 }
 

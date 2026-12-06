@@ -71,7 +71,7 @@ class IslandHarnessTest {
 
     @Test
     fun islandPre() = render("10-island-pre") {
-        HomeScreen(apps = demoApps, mode = LauncherMode.REPLACEMENT_HOME, island = IslandState.Pre(athletic))
+        HomeScreen(apps = demoApps, mode = LauncherMode.REPLACEMENT_HOME, island = IslandState.Pre(athletic), feedMatches = listOf(finished, athletic))
     }
 
     @Test
@@ -83,12 +83,13 @@ class IslandHarnessTest {
                 athletic,
                 LiveTick("LIVE", 76, "76", 0, 4, emptyList(), Instant.now(), false),
             ),
+            feedMatches = listOf(finished, athletic),
         )
     }
 
     @Test
     fun islandSummary() = render("12-island-summary") {
-        HomeScreen(apps = demoApps, mode = LauncherMode.REPLACEMENT_HOME, island = IslandState.Summary(finished, tick))
+        HomeScreen(apps = demoApps, mode = LauncherMode.REPLACEMENT_HOME, island = IslandState.Summary(finished, tick), feedMatches = listOf(finished, athletic))
     }
 
     private fun render(name: String, content: @Composable () -> Unit) {
