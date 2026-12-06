@@ -98,7 +98,11 @@ class MatchNotifierTest {
     @Test fun endCarriesTheScoreOnceAndOnlyAfterSeeingItLive() {
         val r = Rig()
         r.at(kick, LiveStatus.LIVE, h = 0, a = 0)
-        val m = r.at(kick + 105 * min, LiveStatus.FINISHED, h = 2, a = 1).single()
+        // The whistle comes in the same read as the last goal, so that read carries both: a goal and the result. They are
+        // two different alerts, and the test is about the end one - once, with the score it ended on.
+        val atTheWhistle = r.at(kick + 105 * min, LiveStatus.FINISHED, h = 2, a = 1)
+        assertEquals(1, atTheWhistle.count { it.kind == MomentKind.END })
+        val m = atTheWhistle.first { it.kind == MomentKind.END }
         assertEquals(MomentKind.END, m.kind)
         assertEquals(2, m.scoreHome); assertEquals(1, m.scoreAway)
         assertEquals("ريال مدريد 2 - 1 مانشستر يونايتد", MomentText.score(m))
@@ -119,12 +123,15 @@ class MatchNotifierTest {
     }
 
     @Test fun aGoalStillFiresFromTheGoalRowsWhenTheScoreIsMissing() {
-        val cards = listOf(card(goals = listOf(goal("محمود صلاح", 15))))
+        // The rows are the fallback when the lane carries no score. Like the score path, the first sight of a match says
+        // nothing - the count is recorded - and a goal is announced when the count grows. Here the rows grow by one.
         val r = Rig()
-        r.n.evaluate(cards, listOf(live("kA", LiveStatus.LIVE, null, null)), emptySet(), kick, false)
-        val m = r.n.evaluate(cards, listOf(live("kA", LiveStatus.LIVE, null, null)), emptySet(), kick + 15 * min, false)
+        r.n.evaluate(listOf(card(goals = listOf(goal("محمود صلاح", 15)))), listOf(live("kA", LiveStatus.LIVE, null, null)), emptySet(), kick, false)
+        val grown = listOf(card(goals = listOf(goal("محمود صلاح", 15), goal("أشرف بنشرقي", 40, Side.AWAY))))
+        val m = r.n.evaluate(grown, listOf(live("kA", LiveStatus.LIVE, null, null)), emptySet(), kick + 41 * min, false)
             .first { it.kind == MomentKind.GOAL }
-        assertEquals("محمود صلاح", m.lastScorerAr)
+        assertEquals("أشرف بنشرقي", m.lastScorerAr)
+        assertEquals(2, m.goals.size)
     }
 
     @Test fun aResultFirstSeenAfterARestartStillSaysItself() {
@@ -217,7 +224,10 @@ class MatchNotifierTest {
         val cards = listOf(card(goals = listOf(goal("محمود صلاح", 15), goal("أشرف بنشرقي", 32, Side.AWAY))))
         val r = Rig()
         r.n.evaluate(cards, listOf(live("kA", LiveStatus.LIVE)), emptySet(), kick, false)
-        val m = r.n.evaluate(cards, listOf(live("kA", LiveStatus.FINISHED, 2, 1)), emptySet(), kick + 105 * min, false).single()
+        val atTheWhistle = r.n.evaluate(cards, listOf(live("kA", LiveStatus.FINISHED, 2, 1)), emptySet(), kick + 105 * min, false)
+        // The last goal and the whistle arrive in one read: take the end, which is what this test is about.
+        assertEquals(1, atTheWhistle.count { it.kind == MomentKind.END })
+        val m = atTheWhistle.first { it.kind == MomentKind.END }
         assertEquals("real-madrid", m.homeSlug)
         assertEquals("man-united", m.awaySlug)
         assertEquals("دوري أبطال أوروبا", m.competitionAr)
@@ -238,7 +248,9 @@ class MatchNotifierTest {
         val cards = listOf(card(goals = listOf(goal("محمود صلاح", 15), goal("طاهر محمد طاهر", 84, state = GoalState.CANCELLED))))
         val r = Rig()
         r.n.evaluate(cards, listOf(live("kA", LiveStatus.LIVE)), emptySet(), kick, false)
-        val m = r.n.evaluate(cards, listOf(live("kA", LiveStatus.FINISHED, 1, 0)), emptySet(), kick + 100 * min, false).single()
+        val atTheWhistle = r.n.evaluate(cards, listOf(live("kA", LiveStatus.FINISHED, 1, 0)), emptySet(), kick + 100 * min, false)
+        assertEquals(1, atTheWhistle.count { it.kind == MomentKind.END })
+        val m = atTheWhistle.first { it.kind == MomentKind.END }
         assertEquals(1, m.goals.size)
         assertEquals("محمود صلاح", m.lastScorerAr)
     }
