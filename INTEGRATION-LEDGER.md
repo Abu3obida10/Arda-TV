@@ -66,3 +66,23 @@ is **not confirmed**. Unit tests were **not run**. The first green `assembleDebu
 Two other lineages exist and were **not** merged: `preview-combined` (79 commits ahead of `d4e5f13`, 25 behind) and
 `standings-wip` (45 ahead, 25 behind). They forked from `alpha.25` (`e8fe6b6`) and do not contain `d4e5f13`. Merging them
 is a separate decision, not a mechanical merge.
+
+## Tests, first run (`:screen-home:testDebugUnitTest`, `--no-daemon --max-workers=1 -Xmx1400m`)
+
+**Two failing tests, one cause: the Arabic/RTL patch removes Arabic-Indic digits, and these tests assert them.**
+
+1. `theDateBlockAndThePrayerTimesAreArabicIndicWhileTheClockIsLatin` (HomeScreenRenderTest.kt:130) — red in 13 render
+   classes. Its own doc comment states the rule: «the bar's date block and prayer times stay Arabic-Indic … the clock
+   stays Latin». The RTL patch converts every one of them to Latin.
+2. `rowTwoRadioAndPrayerStripTickAndEveryControlHasAHandler` (CardColumnsTest) —
+   `ComparisonFailure: countdown ticked expected:<٠١:١٣:٤٩> but was:<01:13:49>`. Same cause.
+
+**Not settled, and deliberately not weakened.** Neither test was edited and no baseline was re-cut. This is a spec
+question: the RTL patch was asked to make digits Latin everywhere, and the repo has a written rule that the date block,
+the prayer times and this countdown stay Arabic-Indic. Someone has to say which one wins.
+
+## Not done
+
+- `:app:testDebugUnitTest` and the other modules: not run. The clock ran out.
+- `:app:packageDebug` on its own: not run.
+- The two other lineages (`preview-combined`, `standings-wip`): not merged, not attempted.
