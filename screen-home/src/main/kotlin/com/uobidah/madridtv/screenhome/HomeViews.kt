@@ -48,12 +48,13 @@ internal object HV {
     /**
      * Text drawn without passing through the kit's shrink-to-fit measure.
      *
-     * D-019 (2026-12-06): the clock, the score, the date block, the hijri line, a card pill's time and the countdown
-     * all read Latin, because a television watched from three metres is clearer in Latin and because the details screen
-     * already draws its date in Latin. A prayer time is the one exception and asks for [arabicIndic]: the religious
-     * context is where the bar's own digits stay. Nothing else on the home may ask for them.
+     * D-019 (2026-12-06, narrowed the same day): the home is one numeral system, and it is Latin. The clock, the
+     * score, the date block, the hijri line, a card pill's time, the countdown AND the prayer time in the strip and
+     * the prayer panel all read Latin, because a television watched from three metres is clearer in Latin and because
+     * mixing two systems on one screen is what he saw and rejected. No view on the home may ask for [arabicIndic];
+     * the dedicated prayer screen owns the Arabic-Indic digits.
      */
-    /** Latin digits to Arabic-Indic, for the one value the ruling keeps in the bar's own digits (D-019). */
+    /** Latin digits to Arabic-Indic. Nothing on the home asks for it now: the prayer screen owns that numeral system. */
     fun toArabicIndic(s: String): String = buildString {
         for (ch in s) append(if (ch in '0'..'9') '\u0660' + (ch - '0') else ch)
     }
