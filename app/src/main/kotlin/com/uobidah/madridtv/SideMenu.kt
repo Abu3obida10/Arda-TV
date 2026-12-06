@@ -212,16 +212,21 @@ class SideMenu(context: Context, private val host: Host) : FrameLayout(context) 
         }
     }
 
-    /** 565 at full size, then a hard downscale: the cheapest honest approximation of a blur on a 1GB box. */
-    private fun captureDownscaled(v: View): Bitmap? {
+    /**
+     * 565 at the downscaled size, drawn straight into it: the cheapest honest approximation of a blur on a 1GB box.
+     *
+     * This used to allocate a full-size window bitmap (1920x1080 in 565 is four megabytes), draw the home into it and
+     * then scale it down, so the peak was the full frame plus the copy - for an image that is then drawn at an eighth of
+     * its size and never seen again. The scale is applied to the canvas instead, so the only allocation is the small one
+     * the blur layer actually shows, and the draw is the same draw.
+     */
+    internal fun captureDownscaled(v: View): Bitmap? {
         val w = v.width
         val h = v.height
         if (w <= 0 || h <= 0) return null
         return try {
-            val full = Bitmap.createBitmap(w, h, Bitmap.Config.RGB_565)
-            v.draw(Canvas(full))
-            val small = Bitmap.createScaledBitmap(full, maxOf(1, w / DOWNSCALE), maxOf(1, h / DOWNSCALE), true)
-            full.recycle()
+            val small = Bitmap.createBitmap(maxOf(1, w / DOWNSCALE), maxOf(1, h / DOWNSCALE), Bitmap.Config.RGB_565)
+            v.draw(Canvas(small).apply { scale(1f / DOWNSCALE, 1f / DOWNSCALE) })
             small
         } catch (e: OutOfMemoryError) {
             null
