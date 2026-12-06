@@ -86,6 +86,12 @@ data class CardModel(
     /** The ysscores team ids the crest is joined on. Null when the published ids do not carry them: then no crest. */
     val clubYsId: String? = null,
     val oppYsId: String? = null,
+    /**
+     * The crest the publisher put on this fixture's own row, for each side. Drawn first: it needs no id and no join,
+     * and the ids are exactly what the Italian, Spanish and English rows do not carry.
+     */
+    val clubCrestUrl: String? = null,
+    val oppCrestUrl: String? = null,
     /** The side's Latin name as the feed publishes it, drawn under the Arabic. Null when it has none: then no line. */
     val clubLatin: String? = null,
     val oppLatin: String? = null,
