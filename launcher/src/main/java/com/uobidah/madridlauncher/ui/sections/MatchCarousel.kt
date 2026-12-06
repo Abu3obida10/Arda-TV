@@ -147,6 +147,8 @@ private fun CarouselBody(
     }
 }
 
+private val LiveRedCard = Color(0xFFE4403F)
+
 @Composable
 fun MatchCard(match: MatchCardUi, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(18.dp)
@@ -165,26 +167,27 @@ fun MatchCard(match: MatchCardUi, modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.End,
             )
-            Text(
-                match.stateLabel,
-                color = TextPrimary,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.ExtraBold,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-            )
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 TeamColumn(match.homeName, match.homeCrest, match.homeScorers, Modifier.weight(1f))
-                Text(
-                    text = match.score,
-                    color = TextPrimary,
-                    fontSize = 54.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center,
-                    style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr),
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                )
+                Column(Modifier.padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    // State sits directly above the score, centred on it.
+                    Text(
+                        match.stateLabel,
+                        color = if (match.isLive) LiveRedCard else TextPrimary,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        text = match.score,
+                        color = TextPrimary,
+                        fontSize = 54.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center,
+                        style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr),
+                    )
+                }
                 TeamColumn(match.awayName, match.awayCrest, match.awayScorers, Modifier.weight(1f))
             }
         }

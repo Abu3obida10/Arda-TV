@@ -191,14 +191,16 @@ private fun stateText(m: MatchInfo): String = when (m.status) {
 
 @Composable
 private fun StatsBlock(m: MatchInfo) {
-    val rows = com.uobidah.madridlauncher.data.StatsBook.forMatch(m)
+    var rows by remember(m.key) { mutableStateOf<List<com.uobidah.madridlauncher.data.StatRow>?>(null) }
+    LaunchedEffect(m.key) { rows = com.uobidah.madridlauncher.data.StatsBook.load(m) }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(NavyCard).padding(horizontal = 32.dp, vertical = 16.dp)) {
         Text("الأرقام", color = Gold, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-        if (rows.isEmpty()) {
+        val list = rows
+        if (list == null || list.isEmpty()) {
             Spacer(Modifier.height(24.dp))
-            Text("لا توجد أرقام لهذه المباراة بعد", color = TextSecondary, fontSize = 24.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
+            Text(if (list == null) "جارٍ تحميل الأرقام" else "لا توجد أرقام لهذه المباراة بعد", color = TextSecondary, fontSize = 24.sp, modifier = Modifier.align(Alignment.CenterHorizontally))
             Spacer(Modifier.height(24.dp))
-        } else rows.take(6).forEach { r ->
+        } else list.take(6).forEach { r ->
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(r.home, color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(90.dp))

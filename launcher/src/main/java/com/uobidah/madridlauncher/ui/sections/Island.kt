@@ -334,6 +334,7 @@ private fun Face(url: String?, size: Dp) {
             modifier = Modifier.size(size).clip(CircleShape),
         )
     } else {
-        Box(Modifier.size(size).clip(CircleShape).background(Color(0xFF1B2438)))
+        // No photo: draw nothing. A bare disc reads as a broken image.
+        Box(Modifier.size(size))
     }
 }

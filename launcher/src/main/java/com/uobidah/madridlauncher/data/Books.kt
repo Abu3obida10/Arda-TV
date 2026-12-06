@@ -28,17 +28,57 @@ object CrestBook {
 
 data class StatRow(val label: String, val home: String, val away: String, val homeShare: Float)
 
-/** match_stats.json: per match list of stat rows, keyed by "date|HH:mm|ys:home|ys:away" (UTC kickoff). */
+/**
+ * match_stats.json is 3.2 MB, so nothing from it is held globally. When a detail
+ * screen opens, the file is read once, only that match's rows are kept, and the
+ * rows are cached on disk per match. The big text and parsed tree are dropped.
+ */
 object StatsBook {
-    @Volatile private var byKey: Map<String, List<StatRow>> = emptyMap()
+    private const val URL = "https://madrid-live.mostafahassan1582000.workers.dev/v1/file/match_stats.json"
     private val SHOW = listOf("possession", "shots", "shots_on_target", "corners", "fouls", "yellow_cards", "red_cards", "offsides")
+    private val memory = android.util.LruCache<String, List<StatRow>>(8)
+    @Volatile var cacheDir: java.io.File? = null
+    /** Tests only: serve this text instead of the network. */
+    @Volatile var rawOverride: String? = null
 
-    fun set(raw: String) {
-        val out = HashMap<String, List<StatRow>>()
-        val arr = JSONObject(raw).optJSONArray("matches") ?: return
+    fun key(m: MatchInfo): String =
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd|HH:mm")
+            .withZone(java.time.ZoneOffset.UTC).format(m.kickoff) + "|ys:${m.home.ysId}|ys:${m.away.ysId}"
+
+    suspend fun load(m: MatchInfo): List<StatRow> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        val k = key(m)
+        memory.get(k)?.let { return@withContext it }
+        val file = cacheDir?.let { java.io.File(it, "stats-" + k.hashCode().toUInt().toString(16) + ".json") }
+        if (file != null && file.isFile) {
+            val rows = runCatching { decode(file.readText()) }.getOrNull()
+            if (rows != null) { memory.put(k, rows); return@withContext rows }
+        }
+        val raw = rawOverride ?: download() ?: return@withContext emptyList()
+        val rows = parse(raw, k)
+        if (file != null && rows.isNotEmpty()) runCatching { file.parentFile?.mkdirs(); file.writeText(encode(rows)) }
+        if (rows.isNotEmpty()) memory.put(k, rows)
+        rows
+    }
+
+    private fun download(): String? = runCatching {
+        val c = java.net.URL(URL).openConnection() as java.net.HttpURLConnection
+        c.connectTimeout = 8000; c.readTimeout = 20000
+        c.setRequestProperty("Accept-Encoding", "gzip")
+        try {
+            if (c.responseCode !in 200..299) null else {
+                val raw = c.inputStream
+                val st = if (c.contentEncoding?.contains("gzip", true) == true) java.util.zip.GZIPInputStream(raw) else raw
+                st.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            }
+        } finally { c.disconnect() }
+    }.getOrNull()
+
+    fun parse(raw: String, key: String): List<StatRow> {
+        val arr = JSONObject(raw).optJSONArray("matches") ?: return emptyList()
         for (i in 0 until arr.length()) {
             val m = arr.optJSONObject(i) ?: continue
-            val stats = m.optJSONArray("stats") ?: continue
+            if (m.optString("match_key") != key) continue
+            val stats = m.optJSONArray("stats") ?: return emptyList()
             val rows = ArrayList<Pair<Int, StatRow>>()
             for (j in 0 until stats.length()) {
                 val s = stats.optJSONObject(j) ?: continue
@@ -48,23 +88,18 @@ object StatsBook {
                 val a = s.opt("away").toString().removeSuffix("%").toDoubleOrNull() ?: continue
                 val pct = s.optString("key") == "possession"
                 val total = h + a
-                rows += idx to StatRow(
-                    s.optString("label_ar"),
-                    fmt(h) + if (pct) "%" else "",
-                    fmt(a) + if (pct) "%" else "",
-                    if (total > 0) (h / total).toFloat() else 0.5f,
-                )
+                rows += idx to StatRow(s.optString("label_ar"), fmt(h) + if (pct) "%" else "", fmt(a) + if (pct) "%" else "",
+                    if (total > 0) (h / total).toFloat() else 0.5f)
             }
-            if (rows.isNotEmpty()) out[m.optString("match_key")] = rows.sortedBy { it.first }.map { it.second }
+            return rows.sortedBy { it.first }.map { it.second }
         }
-        byKey = out
+        return emptyList()
     }
 
     private fun fmt(d: Double) = if (d % 1.0 == 0.0) d.toInt().toString() else d.toString()
-
-    fun forMatch(m: MatchInfo): List<StatRow> {
-        val k = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd|HH:mm")
-            .withZone(java.time.ZoneOffset.UTC).format(m.kickoff) + "|ys:${m.home.ysId}|ys:${m.away.ysId}"
-        return byKey[k].orEmpty()
+    private fun encode(rows: List<StatRow>) = org.json.JSONArray(rows.map { org.json.JSONArray(listOf(it.label, it.home, it.away, it.homeShare.toDouble())) }).toString()
+    private fun decode(t: String): List<StatRow> {
+        val a = org.json.JSONArray(t)
+        return (0 until a.length()).map { val r = a.getJSONArray(it); StatRow(r.getString(0), r.getString(1), r.getString(2), r.getDouble(3).toFloat()) }
     }
 }

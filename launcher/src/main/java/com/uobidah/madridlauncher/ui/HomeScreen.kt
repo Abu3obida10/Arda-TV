@@ -166,7 +166,7 @@ private fun MatchInfo.toCardUi(): MatchCardUi {
     val label = when {
         isLive -> minute?.let { "مباشر · $it\u2032" } ?: "مباشر"
         isFinished -> "انتهت"
-        else -> "لم تبدأ · ${MatchJson.kickoffLabel(this)}"
+        else -> "لم تبدأ"
     }
     return MatchCardUi(
         competition = competition ?: "",
@@ -220,6 +220,16 @@ fun HomeScreen(
     val prayerNext = remember(now) { PrayerTimes.next(now) }
 
     // One headline at a time, rotating through the newest few.
+    val verses = remember {
+        listOf(
+            "﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾",
+            "﴿ فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ﴾",
+            "﴿ وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ ﴾",
+            "﴿ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ ﴾",
+        )
+    }
+    var verseIndex by remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) { while (true) { delay(30_000); verseIndex = (verseIndex + 1) % verses.size } }
     var newsIndex by remember { mutableStateOf(0) }
     LaunchedEffect(news) {
         newsIndex = 0
@@ -336,7 +346,7 @@ fun HomeScreen(
                     now = now, prayerName = prayerNext.name,
                     prayerTime = hhmm(prayerNext.at.toLocalTime()),
                     remaining = hhmm(prayerNext.remaining), progress = prayerNext.progress,
-                    onMenuClick = { toggleDrawer() }, onChip = onChip,
+                    verse = verses[verseIndex], onMenuClick = { toggleDrawer() }, onChip = onChip,
                 )
                 Spacer(Modifier.height(10.dp))
                 MatchSlot(mode = mode, matches = cards, modifier = Modifier.fillMaxWidth().weight(1f))

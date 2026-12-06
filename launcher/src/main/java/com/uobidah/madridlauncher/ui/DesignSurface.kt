@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import com.uobidah.madridlauncher.ui.theme.BackdropBase
 
 /**
  * The launcher is drawn once in a fixed 1920x1080 design space and then scaled
@@ -30,23 +29,29 @@ fun DesignSurface(
     designHeight: Int = 1080,
     content: @Composable () -> Unit,
 ) {
-    BoxWithConstraints(modifier.fillMaxSize().background(BackdropBase)) {
+    // Black bars: the letterbox is not part of the design.
+    BoxWithConstraints(modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black)) {
         val w = maxWidth.value
         val h = maxHeight.value
-        // Fit inside the window: the smaller of the two ratios, so the whole
-        // design is always visible and the leftover space becomes letterbox.
-        val scale = minOf(w / designWidth, h / designHeight).coerceAtMost(1f)
+        val scale = minOf(w / designWidth, h / designHeight)
+        // An outer box of exactly the scaled size is centred in the window both
+        // ways; the full-size design box is centred inside it and scaled about
+        // its centre, so equal bars fall on both sides.
         Box(
-            Modifier
-                .align(Alignment.Center)
-                .requiredSize(designWidth.dp, designHeight.dp)
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    transformOrigin = TransformOrigin.Center
-                },
+            Modifier.align(Alignment.Center).requiredSize((designWidth * scale).dp, (designHeight * scale).dp),
+            contentAlignment = Alignment.Center,
         ) {
-            content()
+            Box(
+                Modifier
+                    .requiredSize(designWidth.dp, designHeight.dp)
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        transformOrigin = TransformOrigin.Center
+                    },
+            ) {
+                content()
+            }
         }
     }
 }
