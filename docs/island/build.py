@@ -109,6 +109,9 @@ def pill(body, h, w="auto", pad=None, gap=None):
 
 
 # ---------------------------------------------------------------- A: the thread
+SHORT = {"إدواردو كامافينجا": "كامافينجا", "أنطونيو روديغر": "روديغر", "أردا غولر": "غولر", "فينيسيوس جونيور": "فينيسيوس"}
+
+
 def a(state, h=100):
     """Fixed height in every state. Grows sideways only. Nothing mirrors."""
     tight = dict(pad=16, gap=8)                      # for the two states that carry faces
@@ -154,25 +157,29 @@ def a(state, h=100):
         def cell(x):
             return (f'<div style="display:flex;align-items:center;gap:9px;height:66px">'
                     f'{face(x["face"], 64)}'
-                    f'<span style="font-size:19px;font-weight:600;color:{TXT}">{x["name"]}</span>'
+                    f'<span style="font-size:19px;font-weight:600;color:{TXT}">{SHORT.get(x["name"], x["name"])}</span>'
                     f'<span class="num" style="font-size:16px;color:{SUB}">{x["minute"]}</span></div>')
 
-        def col(team, scorers):
-            inner = "".join(cell(x) for x in scorers)
-            # an empty column keeps its crest, not its full width
-            return (f'<div style="width:{276 if scorers else 66}px;display:flex;flex-direction:column;align-items:center;gap:8px">'
-                    f'<div style="height:32px;display:flex;align-items:center">'
-                    f'{img(team["crest"], 32)}</div>'
-                    f'<div style="display:flex;flex-direction:column;gap:4px">{inner}</div></div>')
+        sc_l, sc_r = MATCH["score"].replace("—", "-").split("-")   # LTR: left team first
 
-        home_col = col(MATCH["home"], MATCH.get("scorers_home", []))
-        away_col = col(MATCH["away"], MATCH["scorers"])
-        mid = (f'<div style="width:78px;display:flex;flex-direction:column;align-items:center;gap:8px">'
-               f'<div style="height:32px;display:flex;align-items:center">{score(26)}</div></div>')
-        return (f'<div class="isl" style="display:flex;align-items:flex-start;gap:10px;'
-                f'padding:12px 14px;border-radius:40px;background:{SURF};'
+        def col(team, scorers, digit):
+            n = len(scorers)
+            per = 2 if n <= 4 else 3          # two in the row, two below; three in the row past four
+            inner = "".join(cell(x) for x in scorers)
+            grid = (f'<div style="display:grid;grid-template-columns:repeat({per},auto);'
+                    f'column-gap:18px;row-gap:4px">{inner}</div>') if n else ""
+            # the score digit sits right beside its own crest: it cannot be read as the other team's
+            return (f'<div style="display:flex;flex-direction:column;align-items:center;gap:8px;min-width:96px">'
+                    f'<div style="height:44px;display:flex;align-items:center;gap:12px">'
+                    f'<img src="{team["crest"]}" style="height:40px;width:auto">'
+                    f'{score(34, digit.strip())}</div>{grid}</div>')
+
+        home_col = col(MATCH["home"], MATCH.get("scorers_home", []), sc_l)
+        away_col = col(MATCH["away"], MATCH["scorers"], sc_r)
+        return (f'<div class="isl" style="display:flex;align-items:flex-start;gap:36px;'
+                f'padding:12px 24px;border-radius:40px;background:{SURF};'
                 f'box-shadow:0 16px 38px -8px rgba(0,0,0,.65)">'
-                f'{away_col}{mid}{home_col}</div>')
+                f'{away_col}{home_col}</div>')
     elif state == "summary1":
         sc = MATCH["scorers"]
         entries = "".join(
@@ -312,16 +319,17 @@ def home_page(key, state="goal", h=100):
     edge = {"A": RIGHT_EDGE, "B": 660, "C": RIGHT_EDGE}[key]
     side = "right" if key in ("A", "C") else "left"
     offset = (1920 - edge) if side == "right" else edge
+    band_r = 1203 if state == "summary2" else BAND_R
     if key == "A":
         # The free band in the top bar: after the last HDMI icon (ends x=404)
         # and before the date line (starts x=1122). The clock starts at 1203,
         # but the date line is the binding edge because the island spans its rows.
-        wrap = (f'<div style="position:absolute;left:{BAND_L}px;top:{top}px;width:{BAND_W}px;'
+        wrap = (f'<div style="position:absolute;left:{BAND_L}px;top:{top}px;width:{band_r - BAND_L}px;'
                 f'display:flex;justify-content:center">{isl}</div>')
     else:
         wrap = f'<div style="position:absolute;{side}:{offset}px;top:{top}px">{isl}</div>'
     return f"""<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>{BASE_CSS}</style></head><body>
-    <img src="file://{D}/backdrop.png" style="position:absolute;left:0;top:0;width:1920px;height:1080px">
+    <img src="file://{D}/backdrop-v10.png" style="position:absolute;left:0;top:0;width:1920px;height:1080px">
     {wrap}
     </body></html>"""
 
@@ -379,7 +387,7 @@ def render(html_path, png_path, tries=4):
     import numpy as np
     import numpy as np
     from PIL import Image
-    base = np.asarray(Image.open(D + "/backdrop.png").convert("RGB")).astype(int)[900:1080, :]
+    base = np.asarray(Image.open(D + "/backdrop-v10.png").convert("RGB")).astype(int)[900:1080, :]
     for _ in range(tries):
         cmd = ["google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu",
                "--hide-scrollbars", "--force-device-scale-factor=1",
