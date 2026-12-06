@@ -124,9 +124,6 @@ class HisnScreen(
         stroke.color = color; stroke.strokeWidth = w; rect.set(l, t, r, b); c.drawRoundRect(rect, rad, rad, stroke)
     }
 
-    /** Past this width a gold fill reads as a banner, so a wide focused element takes a gold frame instead. */
-    private fun goldFilled(l: Float, r: Float) = r - l <= 300f
-
     private fun goldFill(c: Canvas, l: Float, t: Float, r: Float, b: Float, rad: Float, alpha: Int = 255) {
         fill.shader = LinearGradient(l, t, r, b, Palette.gold300, Palette.gold500, Shader.TileMode.CLAMP)
         fill.alpha = alpha
@@ -294,17 +291,14 @@ class HisnScreen(
         val ct = controller
         val isFav = idx == 0
         val ch = if (isFav) null else ct.book.chapters[idx - 1]
-        // The owner's rule, the same one the reader follows: gold fills a small control, a panel this wide takes the
-        // gold as a frame. A 600-wide card filled gold reads as a banner and pulls the eye off the list.
-        val filled = focused && goldFilled(l, r)
-        if (filled) goldFill(c, l, t, r, b, 14f) else {
-            rr(c, l, t, r, b, 14f, if (focused) Palette.cardStrong else Palette.card)
-            rrLine(c, l, t, r, b, 14f, if (focused) Palette.gold400 else (Palette.stroke and 0xFFFFFF) or (0x90 shl 24), if (focused) 1.6f else 1f)
+        if (focused) goldFill(c, l, t, r, b, 14f) else {
+            rr(c, l, t, r, b, 14f, Palette.card)
+            rrLine(c, l, t, r, b, 14f, (Palette.stroke and 0xFFFFFF) or (0x90 shl 24), 1f)
         }
-        val ink = if (filled) Palette.textOnGold else Palette.textPrimary
-        val sub = if (filled) Palette.textOnGold else Palette.textMuted
+        val ink = if (focused) Palette.textOnGold else Palette.textPrimary
+        val sub = if (focused) Palette.textOnGold else Palette.textMuted
         val icx = r - 31f; val icy = (t + b) / 2f
-        if (isFav) star(c, icx, icy, 13f, true, if (filled) Palette.textOnGold else Palette.gold400) else ornament(c, icx, icy, 11f, if (filled) Palette.textOnGold else Palette.gold400)
+        if (isFav) star(c, icx, icy, 13f, true, if (focused) Palette.textOnGold else Palette.gold400) else ornament(c, icx, icy, 11f, if (focused) Palette.textOnGold else Palette.gold400)
         val name = if (isFav) "مفضلتي" else ch!!.title
         val count = if (isFav) HisnText.dhikrCount(ct.pinnedDhikr.size) else HisnText.dhikrCount(ch!!.items.size)
         val nf = HisnText.fit(name, 286, 15f, HisnText.FLOOR_SP, 1, kufiB, ink)

@@ -325,31 +325,25 @@ class RadioScreen(
             is Element.Row -> {
                 // Selected is the same gold as every other focused card in the app: the identity is royal blue and
                 // gold, and a second blue for "selected" reads as a third colour.
-                // The owner's rule: a row this wide (over a thousand units) takes the gold as a frame, not a fill.
-                val filled = e.focused && (e.rect.r - e.rect.l) <= 300f
-                if (filled) {
+                if (e.focused) {
                     gradient(canvas, e.rect, Radius.CARD_S, Palette.gold300, Palette.gold500)
-                    focusRing(canvas, e.rect, Radius.CARD_S)
-                } else if (e.focused) {
-                    gradient(canvas, e.rect, Radius.CARD_S, Palette.cardStrong, Palette.card)
-                    hairline(canvas, e.rect, Radius.CARD_S, Palette.gold400, 1.6f)
                     focusRing(canvas, e.rect, Radius.CARD_S)
                 } else {
                     gradient(canvas, e.rect, Radius.CARD_S, Palette.card, Palette.bgRaise)
                     hairline(canvas, e.rect, Radius.CARD_S, Palette.stroke, 1f)
                 }
                 val pad = Space.XL
-                inkLabel(canvas, TextRole.NAME, e.name, rowNameBox(e.rect), if (filled) Palette.textOnGold else null)
+                inkLabel(canvas, TextRole.NAME, e.name, rowNameBox(e.rect), if (e.focused) Palette.textOnGold else null)
                 // The hint sits on the gold card when the row is selected, so it takes the on-gold ink: muted grey on
                 // gold is the one place in the list where a subtitle nearly disappears.
                 label(
                     canvas, TextRole.HINT, e.subtitle,
                     Rect(e.rect.l + pad, e.rect.t + 64f, e.rect.r - pad, e.rect.b - 6f), false,
-                    color = if (filled) Palette.textOnGold else null
+                    color = if (e.focused) Palette.textOnGold else null
                 )
                 if (e.playing) {
                     fill.shader = null
-                    fill.color = if (filled) Palette.textOnGold else Palette.gold400
+                    fill.color = if (e.focused) Palette.textOnGold else Palette.gold400
                     canvas.drawCircle(e.rect.l + 20f, e.rect.cy, 7f, fill)
                 }
             }
