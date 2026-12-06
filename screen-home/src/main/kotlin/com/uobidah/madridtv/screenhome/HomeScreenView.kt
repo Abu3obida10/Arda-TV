@@ -275,7 +275,9 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // the bar, so it needs its own half-width clear at the centre, not 240 on each side. The rest is the radio
         // chip's, which is what lets the station name be drawn whole instead of trading it against the other chips.
         val avail = designW / 2f - 100f - 8f - 30f
-        fun wOf(str: String, sp: Float, bold: Boolean) = HV.widthOf(HV.text(c, str, sp, skin.ink, bold), (300f * d).toInt()) / d
+        // A measured width, not an estimate: the cap is wide enough that no string the bar can hold is ever measured
+        // short, because a width cut at the cap made the box 4 units wider than the name and the name was then cut.
+        fun wOf(str: String, sp: Float, bold: Boolean) = HV.widthOf(HV.text(c, str, sp, skin.ink, bold), (2000f * d).toInt()) / d
         val settingsW = if (onSettings != null) 32f else 0f
         val searchW = if (onSearch != null) 32f else 0f
         val hdmi = onHdmi
@@ -408,10 +410,14 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
             val icon = HV.icon(c, if (playing) "dk_ic_volume" else "dk_ic_play", if (playing) skin.accentSoft else skin.inkSoft)
             if (radioForm > 0) {
                 val box = w - 8f - 14f - 12f
-                // The name whole or not at all: the form above already decided that it fits.
+                // The name whole when the bar has room for it. Past the bar's ceiling it is cut with an ellipsis rather
+                // than drawn in a box narrower than itself: the form above measures the real string, so this is the one
+                // case left where the box can be short.
                 val label = if (radioForm == 2 && radioName != null) radioName else HomeText.RADIO
+                val tv = HV.text(c, label, 10f, if (playing) skin.ink else skin.inkSoft, playing, Gravity.RIGHT or Gravity.CENTER_VERTICAL)
+                if (HV.widthOf(tv, context.dp(box)) / d > box) tv.ellipsize = android.text.TextUtils.TruncateAt.END
                 icon?.let { HV.put(r, it, w - 8f - 14f, 8f, 14f, 14f) }
-                HV.put(r, HV.text(c, label, 10f, if (playing) skin.ink else skin.inkSoft, playing, Gravity.RIGHT or Gravity.CENTER_VERTICAL), 8f, 0f, box, h)
+                HV.put(r, tv, 8f, 0f, box, h)
             } else icon?.let { HV.put(r, it, (w - 14f) / 2f, 8f, 14f, 14f) }
             r.setOnClickListener { go() }
             HV.put(stage, r, x, y, w, h); radioChip = r; x += w + gap
