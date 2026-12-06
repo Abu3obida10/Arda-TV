@@ -52,8 +52,13 @@ class MainActivity : Activity() {
     private val loader by lazy {
         HomeLoader(repo, zone = zone, dock = { catalog.dock() }, favStore = favouritesStore, headlines = { news.headlines() }, newsBand = { news.newsBand() }, onPrayerTimes = { days -> PrayerAlarms(this).plan(days, zone) }, ayah = com.uobidah.madridtv.screenhome.BundledAyahSource(this), onFault = { name, e, log -> Beat.fault(this, name, e, log) })
     }
-    /** The zone every day boundary in the app is drawn in: the home's day tabs and the all-matches screen share it. */
-    private val zone: ZoneId = ZoneId.systemDefault()
+    /**
+     * The zone every day boundary and every clock in the app is drawn in: the header, the date block, the cards, the
+     * home's day tabs, the all-matches screen and the details kickoff all share this one. It is the prayer path's
+     * zone, not the device's, so a box left on UTC cannot read the matches two hours early while the prayer times
+     * stay right. See [DisplayZone].
+     */
+    private val zone: ZoneId = DisplayZone.Zone
     /** One club-crest cache for the whole app. The screens read it on the main thread; only a worker thread fills it. */
     private val crestCache by lazy { CrestCache(resources, repo) }
     /** The settings screen's store. One instance: the alarm side follows this one, and a second copy would not be heard. */
