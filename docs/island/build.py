@@ -147,36 +147,43 @@ def a(state, h=100):
         body = (f'{dot(s(9, h))}<span style="font-size:21px;font-weight:800;color:{TXT}">{MATCH["pre"]}</span>'
                 f'{sep(s(26, h))}{img(MATCH["away"]["crest"], s(28, h))}'
                 f'{img(MATCH["home"]["crest"], s(28, h))}')
-    elif state in ("summary2", "summary1"):
-        # The summary says who scored. Four scorers, each with his own face.
-        sc = MATCH["scorers"]
-        if state == "summary1":
-            entries = "".join(
-                f'<span style="display:flex;align-items:center;gap:8px">{face(x["face"], 64)}'
-                f'<span style="font-size:19px;font-weight:600;color:{TXT}">{x["name"]} '
-                f'<span class="num" style="font-size:16px;color:{SUB}">{x["minute"]}</span></span></span>'
-                for x in sc)
-            body = (f'<span style="font-size:21px;font-weight:700;color:{SUB}">انتهت المباراة</span>'
-                    f'{sep(26)}{img(MATCH["away"]["crest"], 28)}{score(25)}'
-                    f'{img(MATCH["home"]["crest"], 28)}{sep(26)}{entries}')
-            return pill(body, 100, **tight)
-        # two rows of two, under the score line
+    elif state == "summary2":
+        # Each team gets a column under its own crest, so the name's place says
+        # which team it belongs to. A team that scored nothing keeps its column
+        # (crest, empty) so the zero reads as theirs, not as missing.
         def cell(x):
-            return (f'<span style="display:flex;align-items:center;gap:9px">{face(x["face"], 64)}'
-                    f'<span style="font-size:20px;font-weight:600;color:{TXT}">{x["name"]}</span>'
-                    f'<span class="num" style="font-size:17px;color:{SUB}">{x["minute"]}</span></span>')
-        top = (f'{dot(9)}<span style="font-size:22px;font-weight:700;color:{SUB}">انتهت المباراة</span>'
-               f'{sep(26)}{img(MATCH["away"]["crest"], 30)}{score(27)}'
-               f'{img(MATCH["home"]["crest"], 30)}')
-        rows = (f'<div style="display:flex;align-items:center;justify-content:center;gap:34px">'
-                f'{cell(sc[0])}{cell(sc[1])}</div>'
-                f'<div style="display:flex;align-items:center;justify-content:center;gap:34px">'
-                f'{cell(sc[2])}{cell(sc[3])}</div>')
-        return (f'<div class="isl" style="display:flex;flex-direction:column;align-items:center;'
-                f'gap:10px;padding:14px 26px;border-radius:44px;background:{SURF};'
+            return (f'<div style="display:flex;align-items:center;gap:9px;height:66px">'
+                    f'{face(x["face"], 64)}'
+                    f'<span style="font-size:19px;font-weight:600;color:{TXT}">{x["name"]}</span>'
+                    f'<span class="num" style="font-size:16px;color:{SUB}">{x["minute"]}</span></div>')
+
+        def col(team, scorers):
+            inner = "".join(cell(x) for x in scorers)
+            # an empty column keeps its crest, not its full width
+            return (f'<div style="width:{276 if scorers else 66}px;display:flex;flex-direction:column;align-items:center;gap:8px">'
+                    f'<div style="height:32px;display:flex;align-items:center">'
+                    f'{img(team["crest"], 32)}</div>'
+                    f'<div style="display:flex;flex-direction:column;gap:4px">{inner}</div></div>')
+
+        home_col = col(MATCH["home"], MATCH.get("scorers_home", []))
+        away_col = col(MATCH["away"], MATCH["scorers"])
+        mid = (f'<div style="width:78px;display:flex;flex-direction:column;align-items:center;gap:8px">'
+               f'<div style="height:32px;display:flex;align-items:center">{score(26)}</div></div>')
+        return (f'<div class="isl" style="display:flex;align-items:flex-start;gap:10px;'
+                f'padding:12px 14px;border-radius:40px;background:{SURF};'
                 f'box-shadow:0 16px 38px -8px rgba(0,0,0,.65)">'
-                f'<div style="display:flex;align-items:center;gap:8px;height:72px">{top}</div>'
-                f'{rows}</div>')
+                f'{away_col}{mid}{home_col}</div>')
+    elif state == "summary1":
+        sc = MATCH["scorers"]
+        entries = "".join(
+            f'<span style="display:flex;align-items:center;gap:8px">{face(x["face"], 64)}'
+            f'<span style="font-size:19px;font-weight:600;color:{TXT}">{x["name"]} '
+            f'<span class="num" style="font-size:16px;color:{SUB}">{x["minute"]}</span></span></span>'
+            for x in sc)
+        body = (f'<span style="font-size:21px;font-weight:700;color:{SUB}">انتهت المباراة</span>'
+                f'{sep(26)}{img(MATCH["away"]["crest"], 28)}{score(25)}'
+                f'{img(MATCH["home"]["crest"], 28)}{sep(26)}{entries}')
+        return pill(body, 100, **tight)
     elif state in ("yellow", "red"):
         c = MATCH["yellow" if state == "yellow" else "red"]
         colour = GOLD if state == "yellow" else "#E0453B"
