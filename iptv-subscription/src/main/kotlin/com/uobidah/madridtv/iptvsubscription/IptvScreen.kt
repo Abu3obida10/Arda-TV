@@ -253,13 +253,16 @@ class IptvScreen internal constructor(context: Context) : FrameLayout(context) {
                 gravity = Gravity.CENTER
                 layoutDirection = LAYOUT_DIRECTION_LOCALE
                 setPadding(u(12f), u(4f), u(12f), u(4f))
+                // Two lines and a height that grows with them: a fixed 26-unit box cut the second line of a long channel
+                // name in half, and the name is the one thing the chip is for.
+                maxLines = 2
                 background = GradientDrawable().apply {
                     setColor(Chrome.key)
                     cornerRadius = u(999f).toFloat()
                     setStroke(u(1f), Chrome.stroke)
                 }
             }
-            sampleRow.addView(chip, LinearLayout.LayoutParams(-2, u(26f)).apply { marginStart = u(6f) })
+            sampleRow.addView(chip, LinearLayout.LayoutParams(-2, -2).apply { marginStart = u(6f) })
         }
     }
 
@@ -279,7 +282,7 @@ class IptvScreen internal constructor(context: Context) : FrameLayout(context) {
             for (record in list) {
                 val row = SavedRow(context, record.id, record.label, Text.sourceRow(record))
                 row.setOnClickListener { onOpenSource?.invoke(record.id) }
-                savedRows.addView(row, LinearLayout.LayoutParams(-1, u(52f)).apply { topMargin = u(6f) })
+                savedRows.addView(row, LinearLayout.LayoutParams(-1, u(64f)).apply { topMargin = u(6f) })
             }
             lp.height = 0
             lp.weight = 1f
@@ -415,6 +418,7 @@ internal class SavedRow(context: Context, val id: String, label: String, body: S
         setTextColor(Chrome.text)
         gravity = Gravity.CENTER_VERTICAL or Gravity.START
         layoutDirection = LAYOUT_DIRECTION_LOCALE
+        maxLines = 2
     }
     private val detail = TextView(context).apply {
         text = body
@@ -422,6 +426,10 @@ internal class SavedRow(context: Context, val id: String, label: String, body: S
         setTextColor(Chrome.muted)
         gravity = Gravity.CENTER_VERTICAL or Gravity.START
         layoutDirection = LAYOUT_DIRECTION_LOCALE
+        // One line, cut with a visible ellipsis: a long URL used to take the row's width and push the name into a wrap
+        // the 52-unit row then clipped.
+        maxLines = 1
+        ellipsize = android.text.TextUtils.TruncateAt.END
     }
 
     init {
@@ -438,7 +446,7 @@ internal class SavedRow(context: Context, val id: String, label: String, body: S
             gravity = Gravity.CENTER_VERTICAL
             setPadding(u(16f), 0, u(16f), 0)
             addView(name, LinearLayout.LayoutParams(0, -1, 1f))
-            addView(detail, LinearLayout.LayoutParams(-2, -1))
+            addView(detail, LinearLayout.LayoutParams(0, -1, 0.6f).apply { marginStart = u(12f) })
         }
         addView(row, LayoutParams(-1, -1))
         setOnFocusChangeListener { _, has ->
