@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      The name the TV shows for this app, in the launcher row and in Settings. It is the same wordmark the home draws
+      at its top right (HomeText.WORDMARK), because two names for one app is a defect he can see: the tile said
+      "Arda TV" while every screen inside said «مدريد TV».
+    -->
+    <string name="app_name">مدريد TV</string>
+</resources>

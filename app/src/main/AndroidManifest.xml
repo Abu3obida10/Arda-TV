@@ -22,9 +22,9 @@
 
     <application
         android:name=".MadridTvApp"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/tv_banner"
-        android:label="Arda TV"
+        android:label="@string/app_name"
         android:supportsRtl="true"
         android:allowBackup="false">
         <activity
