@@ -48,15 +48,19 @@ internal object HV {
     /**
      * Text drawn without passing through the kit's shrink-to-fit measure.
      *
-     * The kit's Txt prints every string in Latin digits, and so does this path: the two are the same digit system, so a
-     * string that needs this face and this measure does not change a number by taking it. The clock, the score, the date
-     * block, the hijri line, a card pill's time and every prayer time all read Latin. Arabic-Indic used to be applied
-     * here at draw time and was removed on the user's instruction (2026-12-06). Nothing else on the home may use it, and
-     * a string that belongs on this path is named at its call site.
+     * D-019 (2026-12-06): the clock, the score, the date block, the hijri line, a card pill's time and the countdown
+     * all read Latin, because a television watched from three metres is clearer in Latin and because the details screen
+     * already draws its date in Latin. A prayer time is the one exception and asks for [arabicIndic]: the religious
+     * context is where the bar's own digits stay. Nothing else on the home may ask for them.
      */
+    /** Latin digits to Arabic-Indic, for the one value the ruling keeps in the bar's own digits (D-019). */
+    fun toArabicIndic(s: String): String = buildString {
+        for (ch in s) append(if (ch in '0'..'9') '\u0660' + (ch - '0') else ch)
+    }
+
     fun digits(
         c: Context, s: String, size: Float, color: Int, bold: Boolean = false, gravity: Int = Gravity.CENTER,
-        lines: Int = 1, floorSp: Float = 8f, display: Boolean = false
+        lines: Int = 1, floorSp: Float = 8f, display: Boolean = false, arabicIndic: Boolean = false
     ): ArdaText {
         val px = unitPx(c, size)
         val v = ArdaText(c).apply {
@@ -65,7 +69,10 @@ internal object HV {
             // The model keeps one canonical reading of every value, in Latin digits, and this path keeps it that way.
             // Arabic-Indic used to be applied here at draw time; it was removed on the user's instruction (2026-12-06),
             // so the date block, the hijri line, a card pill's time and every prayer time all print Latin digits.
-            text = s
+            // D-019: a prayer time is the one value on this home drawn in Arabic-Indic; the date block, the hijri
+            // line, the clock, the card pill and the countdown are Latin, because a television read from three metres
+            // is clearer in Latin and because the details screen already draws its date in Latin.
+            text = if (arabicIndic) toArabicIndic(s) else s
             setTextColor(color)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             textDirection = View.TEXT_DIRECTION_RTL

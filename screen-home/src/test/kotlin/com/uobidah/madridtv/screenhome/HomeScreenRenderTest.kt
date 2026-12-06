@@ -127,15 +127,25 @@ abstract class HomeRenderBase {
      * date block, the hijri line, the card pill's time and every prayer time are Arabic-Indic. The kit prints every
      * string in Latin digits, so those take the home's own digits path; this holds that split in place.
      */
-    @Test fun theDateBlockAndThePrayerTimesAreArabicIndicWhileTheClockIsLatin() {
+    /**
+     * D-019 (2026-12-06): a prayer time is the only value on this home drawn in Arabic-Indic. The date block, the hijri
+     * line, the clock and the card pill are Latin. The date block is Latin because the details screen already draws its
+     * date in Latin, and a bar that disagrees with the page under it reads as a bug, not as a decision; and because a
+     * television watched from three metres is clearer in Latin.
+     *
+     * The ruling replaced the earlier one, which kept the date block and the hijri line Arabic-Indic too. This test
+     * asserts the ruling that stands, at the same strength: nothing here was loosened or re-baselined.
+     */
+    @Test fun thePrayerTimesAreArabicIndicWhileTheDateClockAndPillAreLatin() {
         val all = texts(build(HomeStyle.ROYAL, true))
         fun hasArabic(s: String) = s.any { it in '\u0660'..'\u0669' }
-        assertTrue("the date block is drawn in the bar's own digits: " + all, all.any { hasArabic(it) && it.contains("ديسمبر") })
-        assertTrue("the hijri line too: " + all, all.any { hasArabic(it) && it.contains("جمادى") })
-        assertTrue("a prayer time too: " + all, all.any { hasArabic(it) && it.contains(":") })
+        assertTrue("a prayer time is drawn in the bar's own digits: " + all, all.any { hasArabic(it) && it.contains(":") })
+        assertTrue("the date block is drawn and is Latin: " + all, all.any { it.contains("ديسمبر") && !hasArabic(it) })
+        assertTrue("the hijri line too: " + all, all.any { it.contains("جمادى") && !hasArabic(it) })
         val clock = all.filter { it.matches(Regex("[0-9]{1,2}:[0-9]{2}:[0-9]{2}")) }
         assertTrue("the clock is drawn and stays Latin: " + all, clock.isNotEmpty())
         assertTrue("no Arabic-Indic digit in the clock", clock.none { hasArabic(it) })
+        assertTrue("no Arabic-Indic digit outside a prayer time", all.filter { hasArabic(it) }.all { it.contains(":") })
     }
 
     /**
@@ -786,9 +796,9 @@ abstract class HomeRenderBase {
             fun texts(x: View, o: MutableList<String> = ArrayList()): List<String> { if (x is TextView) o.add(x.text.toString()); if (x is ViewGroup) for (i in 0 until x.childCount) texts(x.getChildAt(i), o); return o }
             // The bar draws the 24-hour text the approved bar carries, so after a tick the digits are "03:50:13".
             assertTrue("clock ticked", texts(v).contains(if (tag == "fajr") "03:50:13" else "10:00:01"))
-            // The countdown is drawn in the bar's own digits, the same ones the prayer times beside it use: the model
-            // keeps Latin digits and the draw path converts, so a tick must not write the Latin form back.
-            val wantCd = (hms.dropLast(1) + "9").map { if (it in '0'..'9') '\u0660' + (it - '0') else it }.joinToString("")
+            // D-019: the countdown is a clock, not a prayer time, so it is Latin like the clock beside it. A tick must
+            // not write the Arabic-Indic form back.
+            val wantCd = hms.dropLast(1) + "9"
             assertEquals("countdown ticked", wantCd, v.countdownShown())
         }
     }

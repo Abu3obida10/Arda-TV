@@ -438,7 +438,7 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         // The gold carries the prayer and the white carries the time left: on the target «العصر» and its time are both
         // gold, the name bright and the time a touch softer, and only «متبقي» and its digits are light.
         HV.put(f, HV.text(c, p.nextName, 11f, skin.accent, true, Gravity.RIGHT or Gravity.CENTER_VERTICAL), sw - 8f - nameW, 0f, nameW, h)
-        if (stripTime) HV.put(f, HV.digits(c, next.timeText, 10f, skin.accentSoft, false, Gravity.RIGHT or Gravity.CENTER_VERTICAL), sw - 8f - nameW - 8f - timeW, 0f, timeW, h)
+        if (stripTime) HV.put(f, HV.digits(c, next.timeText, 10f, skin.accentSoft, false, Gravity.RIGHT or Gravity.CENTER_VERTICAL, arabicIndic = true), sw - 8f - nameW - 8f - timeW, 0f, timeW, h)
         val cd = p.countdown
         if (cd != null) {
             // hh:mm:ss in cells as wide as the widest digit's real advance, so nothing moves as the seconds change.
@@ -720,11 +720,11 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
             // The times go through the digits path: the kit prints every string in Latin digits, and every time on this
             // home but the big clock is Arabic-Indic in the approved pictures.
             if (cell.next && pr.countdown != null) {
-                ls.add(HV.digits(c, cell.name + " " + cell.timeText, PANEL_FLOOR_SP, ink, true))
+                ls.add(HV.digits(c, cell.name + " " + cell.timeText, PANEL_FLOOR_SP, ink, true, arabicIndic = true))
                 ls.add(HV.digits(c, HomeText.PRAYER_REMAINING + " " + pr.countdown, PANEL_FLOOR_SP, skin.onAccent).also { countdownView = it })
             } else {
                 ls.add(HV.text(c, cell.name, PANEL_FLOOR_SP, ink, bold = true))
-                ls.add(HV.digits(c, cell.timeText, PANEL_FLOOR_SP, timeInk, true))
+                ls.add(HV.digits(c, cell.timeText, PANEL_FLOOR_SP, timeInk, true, arabicIndic = true))
             }
             val x = 12f + (4 - i) * (tw + 8f)
             val fill = if (cell.next) skin.accent else HV.withAlpha(skin.ink, 0.07f)
