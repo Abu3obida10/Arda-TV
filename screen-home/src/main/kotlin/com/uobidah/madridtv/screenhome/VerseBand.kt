@@ -11,8 +11,11 @@ import com.uobidah.madridtv.designkit.dp
  * daily verse when there is one, then his eight fixed lines in his order, turning every [TURN_MS] like the news band
  * turns its headlines. The pill names what is actually showing, so a hadith is never labelled an ayah.
  *
- * The words are drawn at [VERSE_SP] or larger and are never shrunk to fit: a line that does not fit one line takes two
- * at the same size, and the band is tall enough for two. It is a readout, not a control: no focus.
+ * The words are drawn at [VERSE_SP], and the band is sized for the lines they really take at the band's width, not for
+ * a one-or-two branch. A verse longer than the band's budget allows at that size is drawn a unit smaller at a time
+ * until it fits, down to [MIN_SP]: the words are never cut and the band never grows into the card row below it. A
+ * verse that fits one line keeps the band at [ONE_LINE], so a short verse moves nothing. It is a readout, not a
+ * control: no focus.
  */
 internal class VerseBandView(context: Context) : FrameLayout(context) {
     private val pill = HV.text(context, "", 11f, 0, bold = true)
@@ -24,6 +27,12 @@ internal class VerseBandView(context: Context) : FrameLayout(context) {
 
     /** One thing the band can show: the pill's word and the words themselves. */
     internal data class Shown(val label: String, val text: String)
+
+    /**
+     * One measurement of a line's words: the size they are drawn at, the lines they take, the height they need in
+     * pixels and in design units, and the measured view itself, so the draw places the very text the reserve sized.
+     */
+    internal class Fit(val sp: Float, val lines: Int, val px: Int, val hDp: Float, val view: TextView)
 
     private val turn = object : Runnable {
         override fun run() {
@@ -44,17 +53,40 @@ internal class VerseBandView(context: Context) : FrameLayout(context) {
     }
 
     /**
-     * The height this band needs for [verse] at [wDp], computed from the line count the words actually take at this
-     * width - not from a one-or-two branch. The type never shrinks to fit, so the band grows instead, and the layout
-     * reserves this before it places anything: a band sized for one line and handed two draws the second over the news.
+     * The width the words are given at a band [wDp] wide: the band's own inset, the pill, and the gap that keeps the
+     * last word off the pill, plus [SLACK]. A wrapped line carries its trailing space in the width it measures, and a
+     * space is never drawn, so the words are given one space more than the gap: without it a line that ends exactly at
+     * the gap measures a space wider than its box and reads as clipped text at every density where a space is not a
+     * whole pixel. The slack comes out of the 20 units of air between the words and the pill, so nothing moves.
      */
-    fun requiredHeight(verse: VerseModel?, wDp: Float): Float {
+    private fun textWidth(wDp: Float): Float = wDp - 8f - PILL_W - 12f - 16f + SLACK
+
+    /**
+     * The words at [textW]: the largest size from [VERSE_SP] down to [MIN_SP] whose band still fits [MAX_BAND], with the
+     * lines and the height they take there. The view it returns is the one it measured, so what is drawn is what was
+     * reserved. The count is never cut: the band is sized for the lines the words take at the size they are drawn at.
+     */
+    internal fun fitFor(text: String, textW: Float): Fit {
         val c = context
         val d = c.resources.displayMetrics.density
-        val textW = wDp - 8f - PILL_W - 12f - 16f
-        val tallest = linesFor(verse).maxOfOrNull {
-            HV.heightAt(HV.text(c, it.text, VERSE_SP, 0, false, Gravity.CENTER, lines = MAX_LINES, floorSp = VERSE_SP), c.dp(textW)) / d
-        } ?: 0f
+        var sp = VERSE_SP
+        while (true) {
+            val tv = HV.text(c, text, sp, 0, false, Gravity.CENTER, lines = MAX_LINES, floorSp = sp)
+            val px = HV.heightAt(tv, c.dp(textW))
+            val h = px / d
+            if (h + PAD * 2f <= MAX_BAND || sp <= MIN_SP) return Fit(sp, tv.lineCount, px, h, tv)
+            sp -= 1f
+        }
+    }
+
+    /**
+     * The height this band needs for [verse] at [wDp], computed from the lines the words actually take at this width -
+     * not from a one-or-two branch. The layout reserves this before it places anything: a band sized for one line and
+     * handed two draws the second over the news.
+     */
+    fun requiredHeight(verse: VerseModel?, wDp: Float): Float {
+        val textW = textWidth(wDp)
+        val tallest = linesFor(verse).maxOfOrNull { fitFor(it.text, textW).hDp } ?: 0f
         return (tallest + PAD * 2f).coerceAtLeast(ONE_LINE)
     }
 
@@ -74,17 +106,23 @@ internal class VerseBandView(context: Context) : FrameLayout(context) {
         val line = lines.getOrNull(idx) ?: return
         removeAllViews()
         val c = context
+        val d = c.resources.displayMetrics.density
         val pillW = PILL_W
         pill.text = line.label
         pill.setTextColor(s.onAccent)
         pill.background = HV.round(s.accent, 10f, c)
         HV.put(this, pill, w - 8f - pillW, 10f, pillW, ONE_LINE - 20f)
-        val textW = w - 8f - pillW - 12f - 16f
-        val d = c.resources.displayMetrics.density
+        val textW = textWidth(w)
         // One view, wrapped at the band's width: whatever the words need, the reserve above already made room for it.
-        val tv = HV.text(c, line.text, VERSE_SP, s.ink, false, Gravity.CENTER, lines = MAX_LINES, floorSp = VERSE_SP)
-        val th = HV.heightAt(tv, c.dp(textW)) / d
-        HV.put(this, tv, 16f, ((height / d - th) / 2f).coerceAtLeast(1f), textW, th)
+        val fit = fitFor(line.text, textW)
+        val tv = fit.view.apply { setTextColor(s.ink) }
+        // Placed in whole pixels, at the height it measured: a box rounded down from the units it was measured in would
+        // be a pixel shorter than the text it holds, which is the one-pixel clip the 1280 render kept reporting.
+        addView(tv, LayoutParams(c.dp(textW), fit.px).apply {
+            leftMargin = c.dp(16f)
+            topMargin = c.dp(((height / d - fit.hDp) / 2f).coerceAtLeast(1f))
+            gravity = Gravity.LEFT or Gravity.TOP
+        })
         words = tv
         shownLines = tv.lineCount
         shownIndex = idx
@@ -107,6 +145,8 @@ internal class VerseBandView(context: Context) : FrameLayout(context) {
 
     companion object {
         const val VERSE_SP = 14f
+        /** The smallest the words may shrink to when the lines they need at the design size would not fit the band. */
+        const val MIN_SP = 12f
         const val ONE_LINE = 46f
         /** The most lines the band will ever draw: past this the words would cover the news, so the count is capped here. */
         const val MAX_LINES = 4
@@ -114,5 +154,18 @@ internal class VerseBandView(context: Context) : FrameLayout(context) {
         const val PAD = 8f
         const val PILL_W = 84f
         const val TURN_MS = 20_000L
+        /**
+         * One space at [VERSE_SP]: the width a wrapped line can measure past its last drawn word, given back to the box
+         * so a trailing space never reads as text wider than its box.
+         */
+        const val SLACK = 6f
+        /**
+         * The tallest the band may reserve and still leave the card row the 256 its content needs, with the design's
+         * gaps intact. The surface is 720 units tall; from its bottom sit 26 + the 38-unit ticker, then 8 above the
+         * band, then under the band 8 + 66 (dock) + 14 + 106 (prayer/weather panel) + 12 + 74 (the cards' top). That
+         * leaves 720 - 26 - 38 - 8 - 8 - 66 - 14 - 106 - 12 - 74 - 256 = 112 units for the band. Past it the card row
+         * is crushed under its floor and the panel is pushed into the cards, which is what a four-line verse did.
+         */
+        const val MAX_BAND = 112f
     }
 }
