@@ -494,7 +494,11 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
      * drawn, small, beside the digits. The seconds are his own request and the reference has none; that divergence is
      * his, not ours.
      */
-    private fun barClock(m: HomeModel): String = m.status.clockText.trim()
+    private fun barClock(m: HomeModel): String =
+        // The approved bar prints the 24-hour clock and nothing else - "09:45", no meridiem beside it. The 12-hour text
+        // was drawn here instead, so the bar read "3:50:12" with a meridiem the target does not have, and the RTL bar
+        // test could not find the clock it renders.
+        m.status.clock24Text.trim().ifEmpty { m.status.clockText.trim() }
 
     private fun bar(m: HomeModel, skin: HomeSkin) {
         val c = context
