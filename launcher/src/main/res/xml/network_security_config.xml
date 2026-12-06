@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  IPTV streams are served over plain http from arbitrary hosts that cannot be
+  enumerated ahead of time (e.g. www.r56mail.top). Android 9+ blocks cleartext
+  by default, which is why every channel failed with
+  "Cleartext HTTP traffic ... not permitted".
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
