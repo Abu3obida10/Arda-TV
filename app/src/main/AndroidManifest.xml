@@ -20,13 +20,16 @@
         </intent>
     </queries>
 
+    <!-- usesCleartextTraffic: every IPTV playlist and Xtream panel is a host the user supplies, and most are plain http. The
+         module's GuardedHttpPort still decides which hosts may be read in the clear. No domain list: the domains are not known. -->
     <application
         android:name=".MadridTvApp"
         android:icon="@drawable/ic_launcher"
         android:banner="@drawable/tv_banner"
         android:label="Arda TV"
         android:supportsRtl="true"
-        android:allowBackup="false">
+        android:allowBackup="false"
+        android:usesCleartextTraffic="true">
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -98,6 +98,10 @@ class MainActivity : Activity() {
     private var detailsScreen: com.uobidah.madridtv.screendetails.DetailsScreen? = null
     /** The settings sub-page drawn over the settings screen while it is open. */
     private var settingsPage: View? = null
+    /** The IPTV module's screen and logic, held here because both the menu row and the channel browser need it. */
+    private var iptv: com.uobidah.madridtv.iptvsubscription.IptvSubscription.Subscription? = null
+    /** The channel browser, while it is the destination on screen. */
+    private var channelsScreen: com.uobidah.madridtv.iptvsubscription.ChannelsScreen? = null
     private val detailsLoader by lazy { MatchDetailsLoader(repo) }
     /** The details page's pictures: the club crest and the scorers' faces, both from the one cache, both by published id. */
     private val detailsImages = object : com.uobidah.madridtv.screendetails.DetailsImages {
@@ -342,6 +346,48 @@ class MainActivity : Activity() {
         player.open(url)
     }
 
+    /** The one IPTV subscription object, made on first use: the menu row and the channel list both need it. */
+    private fun iptvSubscription(): com.uobidah.madridtv.iptvsubscription.IptvSubscription.Subscription {
+        iptv?.let { return it }
+        val created = com.uobidah.madridtv.iptvsubscription.IptvSubscription.create(
+            com.uobidah.madridtv.iptv.ArdaIptvHost(this), this
+        )
+        iptv = created
+        return created
+    }
+
+    /**
+     * The channel browser for one saved source, or for the first one when [sourceId] is null. [query] is the channel a
+     * match page printed, so the list opens on the channels that carry that match instead of on the whole playlist.
+     *
+     * With no saved source there is nothing to list, so the press lands on the screen that adds one, behind a line that
+     * says why: an empty list would read as "the app has no channels", which is not what happened.
+     */
+    private fun openChannels(sourceId: String?, query: String) {
+        val sub = iptvSubscription()
+        val sources = sub.controller.sources()
+        if (sources.isEmpty()) {
+            android.widget.Toast.makeText(this, NO_SUBSCRIPTION, android.widget.Toast.LENGTH_LONG).show()
+            go(Dest.IPTV)
+            return
+        }
+        val id = sourceId ?: sources.first().id
+        val label = sources.firstOrNull { it.id == id }?.label ?: ""
+        go(Dest.CHANNELS)
+        sub.controller.channelsOf(id) { r ->
+            ui.post {
+                if (isFinishing || isDestroyed) return@post
+                if (router.current != Dest.CHANNELS) return@post
+                val screen = channelsScreen ?: return@post
+                when (r) {
+                    is com.uobidah.madridtv.contracts.DataResult.Ok -> screen.bind(r.value, label, query)
+                    is com.uobidah.madridtv.contracts.DataResult.Failure ->
+                        screen.bindFailed(com.uobidah.madridtv.iptvsubscription.Text.reason(r.reason))
+                }
+            }
+        }
+    }
+
     private fun go(d: Dest) {
         if (!router.isRegistered(d)) {
             android.util.Log.w("ArdaRouter", "refused: " + d + " has no registered screen")
@@ -411,6 +457,8 @@ class MainActivity : Activity() {
             override fun openAllMatches() { closeMenuThen { go(Dest.ALL_MATCHES) } }
             override fun openQuran() { closeMenuThen { go(Dest.QURAN) } }
             override fun openPlayer() { closeMenuThen { openPlayer(null) } }
+            override fun openChannels() { closeMenuThen { openChannels(null, "") } }
+            override fun openIptv() { closeMenuThen { go(Dest.IPTV) } }
         })
         player = LauncherPlayer(this, wrap) { if (!router.back()) go(Dest.HOME) }
         // The player draws itself over the container, so its destination is the backdrop it sits on.
@@ -439,6 +487,27 @@ class MainActivity : Activity() {
                 // BACK on the radio leaves the screen; the sound keeps playing, which is what the service is for.
                 v.onExit = { if (!r.back()) go(Dest.HOME) }
             }
+        }
+        // The subscription screen: where a playlist or an Xtream login is added and checked. It is the only way a
+        // channel list can exist, because the app ships none and the published feed carries no stream address.
+        router.register(Dest.IPTV) { r ->
+            val sub = iptvSubscription()
+            sub.screen.onClose = { sub.stop(); if (!r.back()) go(Dest.HOME) }
+            // A saved source is a way in, not a dead end: its row opens the channels it holds.
+            sub.screen.onOpenSource = { id -> openChannels(id, "") }
+            sub.start()
+            iptv = sub
+            sub.screen
+        }
+        // His channels: searched by name, paged, and a press plays one in the player that already draws over the app.
+        router.register(Dest.CHANNELS) { r ->
+            val screen = com.uobidah.madridtv.iptvsubscription.ChannelsScreen.create(this)
+            screen.onClose = { if (!r.back()) go(Dest.HOME) }
+            // The player is a layer over the whole launcher, so a press does not have to leave this screen first.
+            screen.onPlay = { channel -> openPlayer(channel.streamUrl) }
+            screen.loading()
+            channelsScreen = screen
+            screen
         }
         // SETTINGS draws only the destination rows the app can back with a page: the diagnostics page exists now, so its
         // row is drawn; the favourites page needs its own adapter and is left out until it has one.
@@ -778,6 +847,8 @@ class MainActivity : Activity() {
         const val NOTIFY_REQUEST = 71
         /** Shown when a destination has no screen yet. The router throws; a press must not. */
         const val NOT_READY = "\u0627\u0644\u0634\u0627\u0634\u0629 \u062f\u064a \u0644\u0633\u0647 \u0645\u0634 \u062c\u0627\u0647\u0632\u0629"
+        /** Said when the channel screen is asked for with no source saved: the next press is the one that adds it. */
+        const val NO_SUBSCRIPTION = "أضف اشتراك IPTV أولًا لتشغيل القنوات"
         /** The published files change on the collector's cadence, so a minute is enough and cheap. */
         const val REFRESH_MS = 60_000L
         /** The bar clock's tick: one second, so the seconds he watches are the real ones. */

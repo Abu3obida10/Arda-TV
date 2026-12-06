@@ -51,6 +51,8 @@ class QuranIsReachableTest {
             override fun openHisn() {}
             override fun openAllMatches() {}
             override fun openPlayer() {}
+            override fun openChannels() {}
+            override fun openIptv() {}
             override fun openQuran() { opened++ }
         })
         android.widget.FrameLayout(ctx).addView(menu, android.widget.FrameLayout.LayoutParams(-1, -1))
