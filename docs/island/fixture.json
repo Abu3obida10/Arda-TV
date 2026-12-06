@@ -1,0 +1,49 @@
+{
+  "note": "The fixture behind concept A's goal and substitution states. Every name and photo below is taken from the Madrid-Releases feed; nothing is invented.",
+  "match": {
+    "match_key": "2026-12-02|18:00|real-sociedad|real-madrid",
+    "competition": "الدوري الإسباني",
+    "kickoff_utc": "2026-12-02T18:00:00Z",
+    "ys_match_id": "5868239",
+    "fg_match_id": "375702",
+    "game_365_id": "4750685",
+    "score": "Real Sociedad 0 - 4 Real Madrid",
+    "half_time": "0 - 0",
+    "source": "feed match_live.json row for this match_key (score.state=two_source_agree)"
+  },
+  "goal_state": {
+    "minute": 76,
+    "team": "ريال مدريد",
+    "scorer_ar": "فينيسيوس جونيور",
+    "assist_ar": "أردا غولر",
+    "source": "feed match_events.json, event type=goal, minute=76, team=away",
+    "goal_state": "two_source_agree",
+    "assist_state": "single_source_kooora",
+    "assist_note": "Only kooora names an assist provider for this goal. ysscores and FilGoal list the goal with no assist. The user's example named Bellingham; the feed says Guler.",
+    "minute_note": "76 per BBC Sport and AP; ysscores/FilGoal/kooora list 77.",
+    "photos": {
+      "scorer": "https://imagecache.365scores.com/image/upload/v69/Athletes/48298",
+      "assist": "https://imagecache.365scores.com/image/upload/v59/Athletes/101365"
+    }
+  },
+  "sub_state": {
+    "minute": 83,
+    "team": "ريال مدريد",
+    "in_ar": "كارلوس إسبي",
+    "out_ar": "كيليان مبابي",
+    "source": "365scores game 4750685, eventType Substitution, gameTime 83, competitorId 131 (Real Madrid); playerId = player on, extraPlayers[0] = player off",
+    "direction_note": "playerId is the player coming on. Confirmed inside this same match: Arda Guler (playerId field of no sub, but extraPlayers at 80') had already scored at 71', so extraPlayers is the player going off.",
+    "photos": {
+      "in": "https://imagecache.365scores.com/image/upload/v23/Athletes/152810",
+      "out": "https://imagecache.365scores.com/image/upload/v89/Athletes/39820"
+    }
+  },
+  "other_real_substitutions_this_match": [
+    "80' Bernardo Silva on, Arda Guler off",
+    "80' Denzel Dumfries on, Yan Diomande off",
+    "82' Eder Militao on, Dean Huijsen off",
+    "82' Alvaro Carreras on, Marc Cucurella off"
+  ],
+  "photo_provenance": "All four are 365scores athlete headshots at 300x300, taken from the member list of game 4750685 (id -> athleteId -> imageVersion). Each was opened and checked against the named player before use.",
+  "known_mismatch": "The approved v9 home backdrop still carries the earlier placeholder fixture in its centre card and news ticker (Real Madrid 1-2 Real Sociedad, 68'). The island states now use the real fixture. The backdrop was not edited."
+}

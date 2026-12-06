@@ -43,10 +43,20 @@ def img(src, h):
     return f'<img src="{src}" style="height:{h}px;width:auto;object-fit:contain">'
 
 
-def score(size, weight=700):
-    """The score, isolated LTR: in an RTL paragraph '1 — 2' reorders to '2 — 1'."""
+FACE = "file://" + A + "/face-"
+
+
+def face(name, px=46):
+    """A real headshot of the named player, cropped head-centred, circular."""
+    return (f'<img src="{FACE}{name}.png" style="width:{px}px;height:{px}px;border-radius:50%;'
+            f'object-fit:cover;display:block">')
+
+
+def score(size, weight=700, text="0 — 4"):
+    """The score, isolated LTR: in an RTL paragraph '1 — 2' reorders to '2 — 1'.
+    Real fixture 2026-12-02: Real Sociedad 0 - 4 Real Madrid."""
     return (f'<span class="num" dir="ltr" style="unicode-bidi:isolate;font-size:{size}px;'
-            f'font-weight:{weight};color:{TXT}">1 — 2</span>')
+            f'font-weight:{weight};color:{TXT}">{text}</span>')
 
 
 def minute(text, size=24, colour=GOLD, weight=600):
@@ -58,22 +68,32 @@ def a(state):
     """Fixed 70px height in every state. Grows sideways only."""
     if state == "live":
         w = 265
-        body = (f"{dot()}{minute('٦٨′')}{sep()}{img(RM,32)}{score(26)}{img(RS,32)}")
+        body = (f"{dot()}{minute('٧٦′')}{sep()}{img(RM,32)}{score(26)}{img(RS,32)}")
     elif state == "goal":
-        w = 540
-        body = (f"{dot()}{minute('٦٨′')}{sep()}"
-                f'<span style="font-size:24px;font-weight:800;color:{GOLD}">هدف</span>{sep()}'
-                f"{img(RM,34)}{score(28)}{img(RS,34)}{sep()}"
-                f'<span style="font-size:21px;font-weight:600;color:{SUB}">ڤينيسيوس</span>')
+        # Real fixture 2026-12-02, Real Sociedad 0-4 Real Madrid:
+        # 76' Vinicius Junior, assist Arda Guler.
+        # Source: feed match_events.json, assist_state=single_source_kooora.
+        w = "auto"
+        body = (f"{dot()}{minute('٧٦′')}{sep()}"
+                f'<span style="font-size:21px;font-weight:800;color:{GOLD}">هدف ريال مدريد</span>{sep()}'
+                f'<span style="display:flex;align-items:center;gap:9px">{face("vini",46)}'
+                f'<span style="font-size:20px;font-weight:700;color:{TXT}">فينيسيوس جونيور</span></span>'
+                f'{sep()}<span style="font-size:17px;color:{SUB}">صناعة:</span>'
+                f'<span style="display:flex;align-items:center;gap:9px">{face("guler",46)}'
+                f'<span style="font-size:19px;font-weight:600;color:{SUB}">أردا غولر</span></span>')
     elif state == "sub":
-        w = 560
-        body = (f"{dot()}{minute('٧١′')}{sep()}"
-                f'<span style="font-size:23px;font-weight:800;color:{TXT}">تبديل</span>{img(RM,30)}'
-                f'<span style="font-size:22px;font-weight:600;color:{TXT}">خوسيلو '
-                f'<span style="font-size:19px;color:{SUB}">دخل</span></span>'
-                f'<span style="font-size:20px;color:{SUB}">·</span>'
-                f'<span style="font-size:22px;font-weight:600;color:{SUB}">ڤينيسيوس '
-                f'<span style="font-size:19px">خرج</span></span>')
+        # Same fixture, 83': Carlos Espi on for Kylian Mbappe.
+        # Source: 365scores game 4750685 substitution event, member names.
+        w = "auto"
+        body = (f"{dot()}{minute('٨٣′')}{sep()}"
+                f'<span style="font-size:21px;font-weight:800;color:{TXT}">تبديل ريال مدريد</span>{sep()}'
+                f'<span style="display:flex;align-items:center;gap:9px">{face("espi",46)}'
+                f'<span style="font-size:20px;font-weight:700;color:{TXT}">كارلوس إسبي '
+                f'<span style="font-size:17px;color:{GOLD}">دخل</span></span></span>'
+                f'<span style="width:1px;height:30px;background:#243349"></span>'
+                f'<span style="display:flex;align-items:center;gap:9px">{face("mbappe",46)}'
+                f'<span style="font-size:19px;font-weight:600;color:{SUB}">كيليان مبابي '
+                f'<span style="font-size:17px">خرج</span></span></span>')
     elif state == "start":
         w = 340
         body = (f'{dot()}<span style="font-size:23px;font-weight:800;color:{TXT}">انطلاق المباراة</span>'
@@ -81,13 +101,15 @@ def a(state):
     elif state == "ht":
         w = 355
         body = (f'<span style="font-size:22px;font-weight:700;color:{SUB}">نهاية الشوط الأول</span>'
-                f"{img(RM,28)}{score(25)}{img(RS,28)}")
+                f"{img(RM,28)}{score(25, text='0 — 0')}{img(RS,28)}")
     else:
         w = 335
         body = (f'<span style="font-size:22px;font-weight:700;color:{SUB}">انتهت المباراة</span>'
                 f"{img(RM,28)}{score(25)}{img(RS,28)}")
-    return (f'<div class="isl" style="display:flex;align-items:center;gap:12px;height:70px;width:{w}px;'
-            f'padding:0 24px;border-radius:35px;background:{SURF};'
+    gap = 8 if w == "auto" else 12
+    pad = 16 if w == "auto" else 24
+    return (f'<div class="isl" style="display:flex;align-items:center;gap:{gap}px;height:70px;width:{w if w != "auto" else "auto"};'
+            f'padding:0 {pad}px;border-radius:35px;background:{SURF};'
             f'box-shadow:0 16px 38px rgba(0,0,0,.6)">{body}</div>')
 
 
@@ -177,7 +199,7 @@ BUILDERS = {"A": a, "B": b, "C": c}
 
 META = {
     "A": ("الخيط", "كبسولة سطر واحد",
-          "ارتفاع ثابت ٧٠px في الحالات الست · يتوسّع أفقيًا فقط: ٢٦٥ مصغّر ← ٥٠٠ عند الهدف · بصمة خاملة ١٨٬٥٥٠px²"),
+          "ارتفاع ثابت ٧٠px في الحالات الست · يتوسّع أفقيًا فقط: ٢٦٥ مصغّر ← ٦٣٦ عند الهدف ← ٦٥٠ عند التبديل · بصمة خاملة ١٨٬٥٥٠px²"),
     "B": ("القرص المعلّق", "قرص معلّق بالحافة العليا",
           "أصغر بصمة خاملة: قرص ٩٦px = ٩٬٢١٦px² · ينمو رأسيًا فقط لأسفل، حتى ٤٢٠×١٨٦"),
     "C": ("اللوح", "لوح ثابت لا يتغيّر حجمه",
@@ -204,10 +226,10 @@ def states_page(key):
     name, kind, foot = META[key]
     cells = []
     for i, (state, label) in enumerate(STATES):
-        row, col = divmod(i, 3)
-        x = [20, 660, 1300][col]          # RTL: first state at the right edge
-        y = [250, 610][row]
-        cells.append(f"""<div style="position:absolute;right:{x}px;top:{y}px;width:600px;height:330px">
+        row, col = divmod(i, 2)
+        x = [20, 960][col]                # RTL: first state at the right edge
+        y = [230, 480, 730][row]
+        cells.append(f"""<div style="position:absolute;right:{x}px;top:{y}px;width:900px;height:230px">
             <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">
               {BUILDERS[key](state)}</div>
             <div style="position:absolute;bottom:0;right:0;left:0;text-align:center">
