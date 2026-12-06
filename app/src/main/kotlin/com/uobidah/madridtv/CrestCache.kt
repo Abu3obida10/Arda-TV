@@ -164,14 +164,19 @@ class CrestCache(
      * A crest decoded at the size it is drawn, never at the size it was published. A FotMob logo arrives as a few
      * hundred pixels across, and decoding it whole on a 1 GB device is memory the page never gets back. [maxPx] is the
      * largest edge kept; anything bigger is halved until it fits, which is what inSampleSize does at a power of two.
+     * The sample follows the longest edge, so a wide banner is bounded by its width and not only by its height. A file
+     * that cannot be decoded or allocated is a crest that is not cached, never a throw on the pass's thread.
      */
-    private fun decodeCrest(bytes: ByteArray, maxPx: Int = CREST_MAX_PX): Bitmap? {
+    private fun decodeCrest(bytes: ByteArray, maxPx: Int = CREST_MAX_PX): Bitmap? = try {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         var sample = 1
         val largest = maxOf(bounds.outWidth, bounds.outHeight)
         while (largest / (sample * 2) >= maxPx) sample *= 2
-        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
+    } catch (t: Throwable) {
+        null
+    }
     }
 
     private fun readIndex(): CrestIndex? = when (val r = repo.crests()) {
