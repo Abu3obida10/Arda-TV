@@ -141,7 +141,7 @@ class DiagnosticsSummary(
         orientation = HORIZONTAL; layoutDirection = LAYOUT_DIRECTION_LTR; setBackgroundColor(Palette.card); setPadding(20, 4, 20, 4)
         addView(TextView(context).apply {
             text = a.value; textSize = 17f; setTextColor(if (a.value.contains(SummaryFacts.UNKNOWN)) Palette.amber else Palette.textPrimary)
-            maxLines = 2; gravity = Gravity.CENTER_VERTICAL or Gravity.START; textDirection = TEXT_DIRECTION_FIRST_STRONG
+            gravity = Gravity.CENTER_VERTICAL or Gravity.START; textDirection = TEXT_DIRECTION_FIRST_STRONG
         }, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
         addView(TextView(context).apply {
             text = a.label; textSize = 18f; typeface = Typeface.DEFAULT_BOLD; setTextColor(Palette.textSecondary)
