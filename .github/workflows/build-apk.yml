@@ -62,10 +62,14 @@ jobs:
       - name: read the version this build will carry
         id: version
         run: |
-          code=$(sed -n 's/^versionCode=//p' version.properties)
-          name=$(sed -n 's/^versionName=//p' version.properties)
-          echo "name=${name:-unknown}" >> "$GITHUB_OUTPUT"
-          echo "code=${code:-0}" >> "$GITHUB_OUTPUT"
+          code=$(sed -n 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*//p' version.properties | tr -d '[:space:]')
+          name=$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*//p' version.properties | tr -d '[:space:]')
+          if [ -z "$code" ] || [ -z "$name" ]; then
+            echo "::error::version.properties carries no versionCode/versionName: refusing to build an APK numbered 1"
+            exit 1
+          fi
+          echo "name=${name}" >> "$GITHUB_OUTPUT"
+          echo "code=${code}" >> "$GITHUB_OUTPUT"
           echo "sha=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           echo "branch=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
 

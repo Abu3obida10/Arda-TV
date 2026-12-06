@@ -19,10 +19,18 @@ android {
         minSdk = 26
         targetSdk = 34
         // One place to bump per cut: version.properties. Both APKs so far were versionCode 1.
-        val versionLines = rootProject.file("version.properties").takeIf { it.isFile }?.readLines().orEmpty()
-        fun vp(key: String): String? = versionLines.firstOrNull { it.startsWith(key + "=") }?.substringAfter("=")?.trim()
-        versionCode = vp("versionCode")?.toIntOrNull() ?: 1
-        versionName = vp("versionName") ?: "3.0.0-alpha"
+        // The key is compared after trimming both sides of the '=', because the file is written "versionCode = 31": a
+        // prefix match on "versionCode=" found nothing and fell back to 1, so an APK built from a correctly bumped file
+        // carried versionCode 1 and could not install over the release before it. A silent fallback on a version number
+        // is worse than a failed build: it ships something the owner cannot tell apart from the build he already has.
+        val versionFile = rootProject.file("version.properties")
+        val versionLines = versionFile.takeIf { it.isFile }?.readLines().orEmpty()
+        fun vp(key: String): String? =
+            versionLines.firstOrNull { it.substringBefore('=').trim() == key }?.substringAfter('=')?.trim()?.takeIf { it.isNotEmpty() }
+        versionCode = vp("versionCode")?.toIntOrNull()
+            ?: error("version.properties must carry a numeric versionCode, and it does not: refusing to build an APK numbered 1")
+        versionName = vp("versionName")
+            ?: error("version.properties must carry a versionName, and it does not: refusing to build an unnamed APK")
     }
 
     // Signing material never lives in the repo. The keystore sits outside the tree and its passwords come from
