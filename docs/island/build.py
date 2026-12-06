@@ -20,7 +20,10 @@ RS = "file://" + A + "/crest-rs.png"
 CAIRO = "file://" + A + "/Cairo.ttf"
 INTER = "file://" + A + "/Inter.ttf"
 
-GOLD, TXT, SUB, SURF = "#DFBC5F", "#F2F6FB", "#9FB0C4", "#131E30"
+GOLD, TXT, SUB = "#DFBC5F", "#F2F6FB", "#9FB0C4"
+# Island material (user decision 12:25): translucent over a background blur, no solid block, no shadow.
+TINT, BLUR_PX = "rgba(19,30,48,.55)", 24
+SURF = f"{TINT};backdrop-filter:blur({BLUR_PX}px) saturate(1.15);-webkit-backdrop-filter:blur({BLUR_PX}px) saturate(1.15)"
 RIGHT_EDGE = 1090
 BAND_L, BAND_R = 404, 1122          # free band in the top bar: after the HDMI icons, before the date line
 BAND_W = BAND_R - BAND_L
@@ -105,7 +108,7 @@ def pill(body, h, w="auto", pad=None, gap=None):
     width = "auto" if w == "auto" else f"{w}px"
     return (f'<div class="isl" style="display:flex;align-items:center;gap:{gap}px;height:{h}px;'
             f'width:{width};padding:0 {pad}px;border-radius:{h // 2}px;background:{SURF};'
-            f'box-shadow:0 16px 38px -8px rgba(0,0,0,.65)">{body}</div>')
+            f'">{body}</div>')
 
 
 # ---------------------------------------------------------------- A: the thread
@@ -178,7 +181,7 @@ def a(state, h=100):
         away_col = col(MATCH["away"], MATCH["scorers"], sc_r)
         return (f'<div class="isl" style="display:flex;align-items:flex-start;gap:36px;'
                 f'padding:12px 24px;border-radius:40px;background:{SURF};'
-                f'box-shadow:0 16px 38px -8px rgba(0,0,0,.65)">'
+                f'">'
                 f'{away_col}{home_col}</div>')
     elif state == "summary1":
         sc = MATCH["scorers"]
@@ -319,12 +322,12 @@ def home_page(key, state="goal", h=100):
     edge = {"A": RIGHT_EDGE, "B": 660, "C": RIGHT_EDGE}[key]
     side = "right" if key in ("A", "C") else "left"
     offset = (1920 - edge) if side == "right" else edge
-    band_r = 1203 if state == "summary2" else BAND_R
+    band_r = 1920
     if key == "A":
         # The free band in the top bar: after the last HDMI icon (ends x=404)
         # and before the date line (starts x=1122). The clock starts at 1203,
         # but the date line is the binding edge because the island spans its rows.
-        wrap = (f'<div style="position:absolute;left:{BAND_L}px;top:{top}px;width:{band_r - BAND_L}px;'
+        wrap = (f'<div style="position:absolute;left:0;top:{top}px;width:1920px;'
                 f'display:flex;justify-content:center">{isl}</div>')
     else:
         wrap = f'<div style="position:absolute;{side}:{offset}px;top:{top}px">{isl}</div>'
