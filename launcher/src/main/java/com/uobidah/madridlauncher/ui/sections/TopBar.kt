@@ -87,7 +87,7 @@ fun TopBar(
         if (!compact) {
             Row(
                 modifier = Modifier.align(Alignment.CenterEnd),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.header.chip_gap", 42f)),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Chip("HDMI 1", Sym.Hdmi) { onChip("HDMI 1") }
@@ -120,27 +120,33 @@ private fun CircleIconButton(glyph: String, onClick: () -> Unit = {}) {
 @Composable
 private fun Chip(label: String, glyph: String? = null, onClick: () -> Unit = {}) {
     var focused by remember { mutableStateOf(false) }
-    Box(
-        modifier = Modifier
-            .height(34.dp)
-            .clip(RoundedCornerShape(50))
-            .background(NavyCardAlt)
-            .then(if (focused) Modifier.border(2.dp, Gold, RoundedCornerShape(50)) else Modifier)
-            .onFocusChanged { focused = it.isFocused }
-            .focusable()
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center,
-    ) {
-        if (glyph != null) {
-            SymIcon(glyph, color = TextSecondary, size = 16.sp)
-            Spacer(Modifier.width(6.dp))
+    val chipW = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.header.chip_width", 58f)
+    val chipH = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.header.chip_height", 60f)
+    val labelGap = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.header.label_gap", 17f)
+    val shape = RoundedCornerShape(18.dp)
+    // The approved render draws a 78x78 square with the glyph inside and the
+    // name underneath, outside the square.
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            modifier = Modifier
+                .width(chipW)
+                .height(chipH)
+                .clip(shape)
+                .background(NavyCardAlt)
+                .then(if (focused) Modifier.border(2.dp, Gold, shape) else Modifier)
+                .onFocusChanged { focused = it.isFocused }
+                .focusable()
+                .clickable { onClick() },
+            contentAlignment = Alignment.Center,
+        ) {
+            if (glyph != null) SymIcon(glyph, color = TextPrimary, size = 22.sp)
         }
+        Spacer(Modifier.height(labelGap))
         Text(
             text = label,
             color = TextPrimary,
             fontSize = 14.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(horizontal = 16.dp),
+            fontWeight = FontWeight.Medium,
         )
     }
 }

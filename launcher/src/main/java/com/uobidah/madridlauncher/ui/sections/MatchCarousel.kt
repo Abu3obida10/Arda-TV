@@ -101,7 +101,7 @@ fun MatchCarousel(
         return
     }
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val gaps = 27.dp * (minOf(matches.size, 3) - 1).coerceAtLeast(0)
+        val gaps = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.cards.gap", 17f) * (minOf(matches.size, 3) - 1).coerceAtLeast(0)
         val perCard = ((maxWidth - gaps) / minOf(matches.size, 3).coerceAtLeast(1)).coerceAtMost(598.dp)
         // The slot on a 1080 screen is taller than the design card. Rather than
         // leaving one wide empty band under the row, the card grows to fill the
@@ -110,8 +110,7 @@ fun MatchCarousel(
         // The approved render's card is 600 x 462 at 1920: the row is not
         // stretched to the slot, the card keeps that shape and the leftover
         // space stays empty above and below it.
-        val design = perCard * 0.77f
-        val cardHeight = design
+        val cardHeight = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.cards.height", 435f)
         CarouselBody(matches, perCard, cardHeight, modifier, onOpen)
     }
 }
@@ -133,17 +132,21 @@ private fun CarouselBody(
         // leftover space evenly above and below instead of leaving one band.
         Box(modifier.fillMaxWidth().fillMaxHeight(), contentAlignment = Alignment.Center) {
             Row(
-                horizontalArrangement = Arrangement.spacedBy(27.dp, Alignment.CenterHorizontally),
+                horizontalArrangement = Arrangement.spacedBy(com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.cards.gap", 17f), Alignment.CenterHorizontally),
             ) {
-                matches.forEach { match ->
-                    MatchCard(match, Modifier.width(cardWidth).height(cardHeight)) { onOpen?.invoke(match) }
+                matches.forEachIndexed { index, match ->
+                    MatchCard(
+                        match,
+                        Modifier.width(cardWidth).height(cardHeight),
+                        forceFocused = com.uobidah.madridlauncher.ui.PreviewFocus.cardIndex == index,
+                    ) { onOpen?.invoke(match) }
                 }
             }
         }
     } else {
         LazyRow(
             modifier = modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(27.dp),
+            horizontalArrangement = Arrangement.spacedBy(com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.cards.gap", 17f)),
         ) {
             itemsIndexed(matches) { _, match ->
                 MatchCard(match, Modifier.width(cardWidth).fillMaxHeight()) { onOpen?.invoke(match) }
@@ -155,8 +158,21 @@ private fun CarouselBody(
 private val LiveRedCard = Color(0xFFE4403F)
 
 @Composable
-fun MatchCard(match: MatchCardUi, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+fun MatchCard(
+    match: MatchCardUi,
+    modifier: Modifier = Modifier,
+    forceFocused: Boolean = false,
+    onClick: (() -> Unit)? = null,
+) {
     val shape = RoundedCornerShape(18.dp)
+    // Measured off the approved render at the focused middle card, x=672:
+    // y150 (32,19,26) -> y400 (4,8,14) -> y570 (5,0,13). A warm top that cools
+    // into the normal card surface.
+    val focusedWarm = Brush.verticalGradient(
+        0f to Color(0xFF20131A),
+        0.55f to Color(0xFF04080E),
+        1f to Color(0xFF05000D),
+    )
     // Rest is a thin neutral frame; gold means the remote is standing on this
     // card. Nothing else on the home screen is gold, so the focus is unique.
     FocusableBox(
@@ -164,10 +180,12 @@ fun MatchCard(match: MatchCardUi, modifier: Modifier = Modifier, onClick: (() ->
         shape = shape,
         // Measured off the approved render: the card is darker than the page,
         // (4,7,14) against the screen's (8,12,23).
-        background = Color(0xFF04070E),
+        background = com.uobidah.madridlauncher.ui.theme.Tokens.color("card", Color(0xFF04070E)),
         borderColor = NavyBorder,
         focusBorderColor = Gold,
+        focusBrush = focusedWarm,
         focusedScale = 1.02f,
+        forceFocused = forceFocused,
         onClick = onClick,
     ) {
         MatchCardBody(match, Modifier.fillMaxSize())
@@ -180,7 +198,7 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
         Column(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 18.dp, vertical = 14.dp)) {
             Text(
                 match.competition,
-                color = Color(0xFFCBD0D6),
+                color = com.uobidah.madridlauncher.ui.theme.Tokens.color("competition_grey", Color(0xFFCBD0D6)),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.fillMaxWidth(),

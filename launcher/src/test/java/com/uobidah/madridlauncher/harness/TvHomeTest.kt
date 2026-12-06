@@ -52,6 +52,12 @@ class TvHomeTest {
 
     @Test
     fun tvHomeFeed() = render("tv-1920-home") {
+        // The harness must show the same state as the approved render: the
+        // middle card focused, gold frame and warm gradient.
+        com.uobidah.madridlauncher.ui.PreviewFocus.cardIndex = 1
+        com.uobidah.madridlauncher.ui.theme.Tokens.install(
+            java.io.File("/downloads/madrid-launcher/design/tokens.json").readText()
+        )
         val slots = com.uobidah.madridlauncher.data.followedSlots(real, java.time.Instant.now())
         HomeScreen(apps = demoApps, slots = slots, allMatches = real)
     }

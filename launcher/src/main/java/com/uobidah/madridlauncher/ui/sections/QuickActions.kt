@@ -57,13 +57,13 @@ fun QuickActions(
 ) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     actions.chunked(columns.coerceAtLeast(1)).forEach { rowActions ->
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.app_row.gap", 18f))) {
         rowActions.forEach { action ->
             // The approved render's cell is 190x132: a 66px coloured square with
             // a white glyph, and the label inside the cell under it.
             Column(Modifier.weight(1f)) {
                 FocusableBox(
-                    modifier = Modifier.fillMaxWidth().height(132.dp),
+                    modifier = Modifier.fillMaxWidth().height(com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.app_row.cell_height", 132f)),
                     shape = RoundedCornerShape(18.dp),
                     background = NavyCardAlt,
                     onClick = { onAction(action) },

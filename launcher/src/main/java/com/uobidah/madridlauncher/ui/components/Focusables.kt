@@ -43,13 +43,17 @@ fun FocusableBox(
     background: Color = NavyCard,
     /** Card surfaces that are a gradient pass one here; it wins over [background]. */
     brush: Brush? = null,
+    /** Drawn instead of [brush] while focused (the approved render's warm card). */
+    focusBrush: Brush? = null,
+    /** Render harness only: draw the focused state without a real focus event. */
+    forceFocused: Boolean = false,
     borderColor: Color = NavyBorder,
     focusBorderColor: Color = Gold,
     focusedScale: Float = 1.03f,
     onClick: (() -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
-    var focused by remember { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(forceFocused) }
     val scale by animateFloatAsState(
         targetValue = if (focused) focusedScale else 1f,
         label = "focusScale",
@@ -61,13 +65,13 @@ fun FocusableBox(
                 scaleY = scale
             }
             .clip(shape)
-            .background(brush ?: SolidColor(background))
+            .background(if (focused && focusBrush != null) focusBrush else (brush ?: SolidColor(background)))
             .border(
                 width = if (focused) 3.dp else 1.dp,
                 color = if (focused) focusBorderColor else borderColor,
                 shape = shape,
             )
-            .onFocusChanged { focused = it.isFocused }
+            .onFocusChanged { focused = it.isFocused || forceFocused }
             .focusable()
             .let { if (onClick != null) it.clickable { onClick() } else it },
         content = content,

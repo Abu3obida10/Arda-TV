@@ -2,6 +2,7 @@ package com.uobidah.madridlauncher.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -361,25 +362,46 @@ fun HomeScreen(
                 NewsTicker(headlines = if (news.isEmpty()) "لا توجد أخبار حالياً" else news[newsIndex % news.size], modifier = Modifier.fillMaxWidth().height(40.dp))
             }
         } else {
-            Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp)) {
-                TopBar(
-                    now = now, prayerName = prayerNext.name,
-                    prayerTime = hhmm(prayerNext.at.toLocalTime()),
-                    remaining = hhmm(prayerNext.remaining), progress = prayerNext.progress,
-                    verse = verses[verseIndex], onMenuClick = { toggleDrawer() }, onChip = onChip,
-                )
-                Spacer(Modifier.height(10.dp))
-                MatchSlot(mode = mode, matches = cards, modifier = Modifier.fillMaxWidth().weight(1f), onOpen = openCard)
-                Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth().height(132.dp)) {
-                    prayerPanel(Modifier.weight(1.15f).fillMaxHeight())
-                    Spacer(Modifier.width(12.dp))
-                    weatherPanel(Modifier.weight(1f).fillMaxHeight())
+            // TV layout is positioned from the measured tokens, not from weights:
+            // every band has the height and gap the approved render has, so a
+            // screenshot can be diffed against it row by row.
+            val pageMargin = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.page.margin", 42f)
+            val headerTop = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.header.top_y", 4f)
+            val headerInset = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.header.header_inset_x", 14f)
+            val headerH = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.header.block_bottom_y", 112f) - headerTop
+            val cardH = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.cards.height", 435f)
+            val rowTopGap = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.weather_prayer_row.top_y", 558f) - (headerTop + headerH + cardH)
+            val rowH = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.weather_prayer_row.height", 183f)
+            val weatherW = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.weather_prayer_row.weather_width", 758f)
+            val prayerW = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.weather_prayer_row.prayer_width", 1058f)
+            val rowGap = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.weather_prayer_row.gap", 18f)
+            val appsTopGap = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.app_row.top_gap", 7f)
+            val tickerTopGap = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.ticker.top_gap", 42f)
+            val tickerH = com.uobidah.madridlauncher.ui.theme.Tokens.dp("geometry.ticker.height", 110f)
+            Column(
+                Modifier.fillMaxSize()
+                    .padding(start = pageMargin, end = pageMargin, top = headerTop),
+            ) {
+                Box(Modifier.fillMaxWidth().height(headerH).padding(horizontal = headerInset)) {
+                    TopBar(
+                        now = now, prayerName = prayerNext.name,
+                        prayerTime = hhmm(prayerNext.at.toLocalTime()),
+                        remaining = hhmm(prayerNext.remaining), progress = prayerNext.progress,
+                        verse = verses[verseIndex], onMenuClick = { toggleDrawer() }, onChip = onChip,
+                    )
                 }
-                Spacer(Modifier.height(10.dp))
+                MatchSlot(mode = mode, matches = cards, modifier = Modifier.fillMaxWidth().height(cardH), onOpen = openCard)
+                Spacer(Modifier.height(rowTopGap))
+                Row(Modifier.fillMaxWidth().height(rowH), horizontalArrangement = Arrangement.spacedBy(rowGap)) {
+                    // RTL row: the first child sits on the right, so prayer goes
+                    // first (reference x818..1874) and weather second (x44..800).
+                    prayerPanel(Modifier.width(prayerW).fillMaxHeight())
+                    weatherPanel(Modifier.width(weatherW).fillMaxHeight())
+                }
+                Spacer(Modifier.height(appsTopGap))
                 QuickActions(actions = quickActions, onAction = onQuick, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(8.dp))
-                NewsTicker(headlines = if (news.isEmpty()) "لا توجد أخبار حالياً" else news[newsIndex % news.size], modifier = Modifier.fillMaxWidth().height(40.dp))
+                Spacer(Modifier.height(tickerTopGap))
+                NewsTicker(headlines = if (news.isEmpty()) "لا توجد أخبار حالياً" else news[newsIndex % news.size], modifier = Modifier.fillMaxWidth().height(tickerH))
             }
         }
 

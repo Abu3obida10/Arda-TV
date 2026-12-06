@@ -15,6 +15,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.uobidah.madridlauncher.ui.theme.Tokens.load(this)
         // Draw under the status bar, navigation bar and any display cutout so the
         // window is the whole screen: the design is then centred on the real
         // display and the bars on either side are equal and black.
