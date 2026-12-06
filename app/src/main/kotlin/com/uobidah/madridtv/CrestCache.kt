@@ -54,6 +54,14 @@ class CrestCache(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bitmap>?) = size > MAX_PHOTOS
     }
 
+    /**
+     * Crests fetched from the URL the publisher put on the fixture's own row, keyed by that URL. This is the first
+     * source, before the index and the id join: a badge published on the match needs no lookup and no guess.
+     */
+    private val byUrl = object : LinkedHashMap<String, Bitmap>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bitmap>?) = size > MAX_CACHED
+    }
+
     /** When each key was last attempted, so a failure is not retried on every pass. Guarded by itself. */
     private val attempted = HashMap<String, Long>()
 
@@ -98,13 +106,35 @@ class CrestCache(
     fun crestOf(keys: CrestKeys): Drawable? = keysFor(keys).firstNotNullOfOrNull { crest(it) }
 
     /**
+     * Main thread. The crest the publisher published on this fixture's own row, or null while it is not in the cache.
+     * The caller falls back to [crestOf] and then to its own monogram; this never guesses one for another club.
+     */
+    fun crestOfUrl(url: String?): Drawable? {
+        if (url == null) return null
+        return synchronized(byUrl) { byUrl[url] }?.let { BitmapDrawable(resources, it) }
+    }
+
+    /**
      * Off the main thread. Fetches what the cards of one pass need, within [maxPerPass] and [passBudgetMs], and returns
      * how many crests it added, so a host can decide whether a rebind would show anything new.
      */
     fun warm(cards: List<MatchCard>): Int {
-        val idx = index ?: readIndex()?.also { index = it } ?: return 0
         val started = System.currentTimeMillis()
         var added = 0
+        // The publisher's own crest for the fixture first: it is on the row, so it needs neither the index nor a join.
+        for (url in wantedUrls(cards)) {
+            if (added >= maxPerPass || System.currentTimeMillis() - started > passBudgetMs) break
+            if (synchronized(byUrl) { byUrl.containsKey(url) }) continue
+            val now = System.currentTimeMillis()
+            val last = synchronized(attempted) { attempted[url] } ?: 0L
+            if (now - last < retryAfterMs) continue
+            synchronized(attempted) { attempted[url] = now }
+            val bytes = http.get(url) ?: continue
+            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: continue
+            synchronized(byUrl) { byUrl[url] = bmp }
+            added++
+        }
+        val idx = index ?: readIndex()?.also { index = it } ?: return added
         for (keys in wanted(cards)) {
             if (added >= maxPerPass || System.currentTimeMillis() - started > passBudgetMs) break
             if (synchronized(byKey) { keys.any { byKey.containsKey(it) } }) continue
@@ -119,6 +149,14 @@ class CrestCache(
             added++
         }
         return added
+    }
+
+    /** The crest URLs the cards carry, in card order, one entry each. */
+    private fun wantedUrls(cards: List<MatchCard>): List<String> {
+        val seen = HashSet<String>()
+        val out = ArrayList<String>()
+        for (card in cards) for (url in listOf(card.homeCrest, card.awayCrest)) if (url != null && seen.add(url)) out.add(url)
+        return out
     }
 
     private fun readIndex(): CrestIndex? = when (val r = repo.crests()) {

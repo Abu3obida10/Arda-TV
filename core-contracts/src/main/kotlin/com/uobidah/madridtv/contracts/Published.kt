@@ -61,6 +61,12 @@ data class BroadcastRow(
     val commentatorNote: String?,
     val venueAr: String?,
     val refereeAr: String?,
+    /**
+     * The crest the publisher puts on this fixture itself, per side. It is the first thing the app draws: a club's own
+     * badge, published on the row, needs no join and no guess. Null when the row does not carry one.
+     */
+    val homeCrest: String? = null,
+    val awayCrest: String? = null,
     val pairs: List<ChannelPair>
 ) {
     /** Every name this side is known by (join input). Computed, not a field. */

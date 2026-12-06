@@ -57,7 +57,11 @@ object BroadcastParser {
                 fotmobMatchId = o.str("fotmob_match_id"), fotmobHomeId = o.str("fotmob_home_id"), fotmobAwayId = o.str("fotmob_away_id"),
                 filgoalId = o.str("filgoal_id"), ysMatchId = o.str("ys_match_id"), ysChampionshipId = o.str("ys_championship_id"),
                 status = status, commentatorState = commentatorState(cs, pairs.any { it.commentator != null }), commentatorNote = o.str("commentator_note"),
-                venueAr = o.str("venue_ar"), refereeAr = o.str("referee_ar"), pairs = pairs,
+                venueAr = o.str("venue_ar"), refereeAr = o.str("referee_ar"),
+                // Only an https URL is a crest; anything else on the row is not a picture and is read as absent.
+                homeCrest = o.str("home_crest")?.takeIf { it.startsWith("https://") },
+                awayCrest = o.str("away_crest")?.takeIf { it.startsWith("https://") },
+                pairs = pairs,
             )
         }
         return Parsed(out to (root.time("updated_at") ?: root.time("updated")), issues)
@@ -121,6 +125,7 @@ object CardJoin {
                 homeNameAr = r.homeNameAr, awayNameAr = r.awayNameAr, homeSlug = r.homeSlug, awaySlug = r.awaySlug,
                 homeFotmobId = r.fotmobHomeId, awayFotmobId = r.fotmobAwayId,
                 homeYsId = center.teamIds[r.matchKey]?.home, awayYsId = center.teamIds[r.matchKey]?.away,
+                homeCrest = r.homeCrest, awayCrest = r.awayCrest,
                 live = fresherOf(liveBy[r.matchKey], tickBy[r.matchKey], liveLaneFresh), goals = withFaces(goals, center.goals[r.matchKey]), pairs = r.pairs,
                 commentatorState = r.commentatorState.shownAt(r.kickoffUtcMs, nowMs), commentatorNote = r.commentatorNote, sourceStatus = r.status,
             )

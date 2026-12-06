@@ -30,7 +30,13 @@ data class MatchCard(
      * the published ids do not carry it: the card then draws no crest rather than another club's.
      */
     val homeYsId: String? = null,
-    val awayYsId: String? = null
+    val awayYsId: String? = null,
+    /**
+     * The crest URL the publisher published on this fixture's own row. Drawn first, because it is this match's own
+     * badge; the id join is the fallback for the rows that carry none. Null when the row has none.
+     */
+    val homeCrest: String? = null,
+    val awayCrest: String? = null
 )
 
 /** All cards of one local calendar day. date is yyyy-MM-dd in the caller's time zone. */
