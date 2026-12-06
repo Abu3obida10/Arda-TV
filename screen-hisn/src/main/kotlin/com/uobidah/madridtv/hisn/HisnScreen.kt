@@ -521,7 +521,7 @@ class HisnScreen(
         rr(c, 46f, y, boxW - 46f, y + 34f, 17f, (Palette.card and 0xFFFFFF) or (0xA0 shl 24))
         val msg = when {
             ct.holdProgress(now) >= 0f -> "استمر بالضغط على OK لتصفير عدّاد هذا الذكر · الإفلات يلغي"
-            ct.inReader -> "OK = عدّة · عند الإكمال ينتقل التركيز إلى الذكر التالي · يمين للنجمة"
+            ct.inReader -> "OK يعدّ مرة واحدة · عند الإكمال ينتقل التركيز إلى الذكر التالي · يمين للنجمة"
             else -> "يمين للنجمة ثم OK لإزالة الذكر من المفضلة · OK على الذكر يعدّ مرة واحدة"
         }
         textMid(c, msg, boxW - 62f, y, y + 34f, 1100f, 12f, kufi, Palette.textPrimary)
@@ -609,7 +609,7 @@ class HisnScreen(
         val ch = ct.readerChapter
         textMid(c, "أتممت ${ch?.title ?: ""}", r - 20f, 316f, 356f, 480f, 20f, kufiB, Palette.textPrimary, align = Layout.Alignment.ALIGN_CENTER)
         val n = ch?.items?.size ?: 0
-        textMid(c, "$n من $n مكتملة", r - 20f, 358f, 384f, 480f, 12f, kufi, Palette.textSecondary, align = Layout.Alignment.ALIGN_CENTER)
+        textMid(c, HisnText.dhikrCount(n), r - 20f, 358f, 384f, 480f, 12f, kufi, Palette.textSecondary, align = Layout.Alignment.ALIGN_CENTER)
         // الباب التالي is the right button (initial focus), إعادة العدّ the left
         val bY = 408f
         if (ct.overlayButton == 0) goldFill(c, cx + 18f, bY, cx + 238f, bY + 48f, 24f) else rr(c, cx + 18f, bY, cx + 238f, bY + 48f, 24f, Palette.cardStrong)

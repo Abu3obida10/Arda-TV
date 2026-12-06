@@ -194,11 +194,11 @@ class MatchNotifierTest {
 
     @Test fun wordsOfALateStart() {
         val late = Moment("k|START", MomentKind.START, "k", "أ", "ب", null, lateByMinutes = 12)
-        assertEquals("بدأت المباراة", MomentText.title(late))
+        assertEquals("انطلقت المباراة", MomentText.title(late))
         assertEquals("متأخرة 12 دقيقة عن موعدها", MomentText.lateLine(12))
         assertEquals("متأخرة دقيقتين عن موعدها", MomentText.lateLine(2))
         assertEquals("متأخرة 5 دقائق عن موعدها", MomentText.lateLine(5))
-        assertEquals("بدأت المباراة الآن", MomentText.title(late.copy(lateByMinutes = null)))
+        assertEquals("انطلقت المباراة الآن", MomentText.title(late.copy(lateByMinutes = null)))
         assertEquals("انتهت المباراة", MomentText.title(late.copy(kind = MomentKind.END)))
     }
 

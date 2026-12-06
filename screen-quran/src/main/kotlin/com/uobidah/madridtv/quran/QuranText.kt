@@ -76,7 +76,4 @@ internal object QuranText {
      * string is BUILT, never where it is DRAWN, and a helper that converts on the way to the glyph overrides every
      * caller while each call site still looks correct. The clock is Latin because fmt() builds Latin digits.
      */
-    fun arabic(s: String) = buildString {
-        for (ch in s) append(if (ch in '0'..'9') ('\u0660' + (ch - '0')) else ch)
-    }
 }

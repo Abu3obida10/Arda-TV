@@ -5,7 +5,7 @@ import com.uobidah.madridtv.contracts.Side
 /** The words of a moment, shared by the on-screen banner and the system notification so the two never disagree. */
 object MomentText {
     fun title(m: Moment): String = when (m.kind) {
-        MomentKind.START -> if (m.lateByMinutes != null) "بدأت المباراة" else "بدأت المباراة الآن"
+        MomentKind.START -> if (m.lateByMinutes != null) "انطلقت المباراة" else "انطلقت المباراة الآن"
         MomentKind.END -> "انتهت المباراة"
         MomentKind.GOAL -> scoringTeam(m)?.let { "هدف لـ$it" } ?: "هدف"
     }

@@ -218,12 +218,12 @@ class AmInteractionTest {
         assertNotNull(title)
         assertTrue(Harness.texts(s).contains(s.context.getString(R.string.am_title)))
         assertTrue(Harness.texts(s).contains("6 مباريات"))
-        // The date block is one of the strings that is Arabic-Indic, so it is proved on the ٤ and the ٢, never on a
-        // digit that looks the same in both forms.
-        val subtitle = Harness.texts(s).firstOrNull { it.contains("\u0664/\u0661\u0662") }
-        assertNotNull("the subtitle names the weekday and the Arabic-Indic date: ${Harness.texts(s)}", subtitle)
-        assertTrue("the subtitle does not name the weekday: $subtitle", subtitle!!.length > "\u0664/\u0661\u0662".length)
-        assertTrue("the date block is still Latin: ${Harness.texts(s)}", Harness.texts(s).none { it.contains("4/12") })
+        // Every number on this screen is Latin, the date block included: 4 December reads 4/12, day first.
+        val subtitle = Harness.texts(s).firstOrNull { it.contains("4/12") }
+        assertNotNull("the subtitle names the weekday and the Latin day/month date: ${Harness.texts(s)}", subtitle)
+        assertTrue("the subtitle does not name the weekday: $subtitle", subtitle!!.length > "4/12".length)
+        assertTrue("an Arabic-Indic digit survived on the screen: ${Harness.texts(s)}",
+            Harness.texts(s).none { t -> t.any { it in '\u0660'..'\u0669' } })
         press(s, "tab:${AmTab.SCHEDULE.name}")
         assertTrue(Harness.texts(s).contains(s.context.getString(R.string.am_subtitle_schedule)))
     }

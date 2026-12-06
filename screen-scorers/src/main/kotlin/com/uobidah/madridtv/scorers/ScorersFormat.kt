@@ -26,11 +26,11 @@ object ScorersFormat {
     fun perMatchText(player: ScPlayer): String? =
         player.perMatch?.let { latinDigits(String.format(Locale.US, "%.2f", it)) }
 
-    /** "13 مباراة  ،  0.85" from the published matches count, or just the count, or nothing at all. */
+    /** "13 مباراة · 0.85" from the published matches count, or just the count, or nothing at all. */
     fun statsLine(player: ScPlayer): String? {
         val matches = player.matches ?: return null
         val per = perMatchText(player) ?: return "$matches ${ScorersText.MATCH_WORD}"
-        return "$matches ${ScorersText.MATCH_WORD}  ،  $per"
+        return "$matches ${ScorersText.MATCH_WORD} · $per"
     }
 
     /** "n ركلة جزاء", scorers tab only, only when the row carries a count above zero. */

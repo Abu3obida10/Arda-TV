@@ -227,9 +227,7 @@ class QuranScreen(
     }
 
 
-    /** Arabic-Indic digits, for the strings that need them: times and dates, never the clock or a score. */
-    private fun arabicDigits(s: String) = QuranText.arabic(s)
-
+    /** A clock, Latin digits, as every clock in this app.
     private fun fmt(ms: Long): String {
         val s = (ms / 1000).coerceAtLeast(0); val h = s / 3600; val m = (s % 3600) / 60; val sec = s % 60
         return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%02d:%02d".format(m, sec)
@@ -313,7 +311,7 @@ class QuranScreen(
         rr(c, margin, Space.M, right, Space.M + 52f, Radius.CARD_S, (Palette.card and 0xFFFFFF) or (0xB0 shl 24))
         rrLine(c, margin, Space.M, right, Space.M + 52f, Radius.CARD_S, (Palette.stroke and 0xFFFFFF) or (0x70 shl 24), 1f)
         val tf = text(c, "القرآن الكريم", right - Space.L, 20f, 560f, Type.BODY_L, kufiB, Palette.textPrimary)
-        text(c, "${arabicDigits(ct.data.surahs.size.toString())} سورة · ${arabicDigits(ct.data.reciters.size.toString())} قارئاً", right - Space.L - tf.widestLine() - 16f, 27f, 300f, Type.CAPTION, kufi, Palette.textMuted)
+        text(c, "${ct.data.surahs.size} سورة · ${ct.data.reciters.size} قارئاً", right - Space.L - tf.widestLine() - 16f, 27f, 300f, Type.CAPTION, kufi, Palette.textMuted)
         rr(c, margin + Space.M, Space.M + Space.S, margin + Space.M + 92f, Space.M + 44f, Radius.CHIP, (Palette.cardStrong and 0xFFFFFF) or (0xC0 shl 24))
         textMid(c, "رجوع", 112f, 22f, 54f, 60f, Type.CAPTION, kufi, Palette.textPrimary)
     }
@@ -456,7 +454,7 @@ class QuranScreen(
             val np = QuranText.paint(cairo7, Type.CAPTION, badgeInk)
             c.drawText(num, cx - np.measureText(num) / 2f, cy + 5f, np)
             name = surah.name
-            meta = if (dim) "اختر قارئاً آخر" else (if (surah.makki) "مكية" else "مدنية") + " · الصفحة ${arabicDigits(surah.startPage.toString())}"
+            meta = if (dim) "اختر قارئاً آخر" else (if (surah.makki) "مكية" else "مدنية") + " · الصفحة ${surah.startPage}"
         } else {
             val rec = (item as Item.R).reciter
             portrait(c, cx, cy, 22f, rec, false)
@@ -576,7 +574,7 @@ class QuranScreen(
 
     // ---------------------------------------------------------------- reciters (spec section 11)
 
-    private fun countLabel(n: Int) = when { n == 1 -> "سورة واحدة"; n == 2 -> "سورتان"; n in 3..10 -> "${arabicDigits(n.toString())} سور"; else -> "${arabicDigits(n.toString())} سورة" }
+    private fun countLabel(n: Int) = when { n == 1 -> "سورة واحدة"; n == 2 -> "سورتان"; n in 3..10 -> "$n سور"; else -> "$n سورة" }
 
     private fun reciters(c: Canvas, now: Long) {
         val ct = controller
@@ -622,8 +620,8 @@ class QuranScreen(
 
     private fun footer(c: Canvas, noun: String, more: Boolean, total: Int, y: Float) {
         val (a, z) = controller.footerRange()
-        // A count, not a clock: the range and the total read in Arabic-Indic, like the ayah badge and the page counter.
-        val line = "$noun ${arabicDigits(a.toString())} – ${arabicDigits(z.toString())} من ${arabicDigits(total.toString())}" + if (more) " · اضغط لأسفل لعرض المزيد" else ""
+        // A count, not a clock: the range and the total are Latin, like every other number in the app.
+        val line = "$noun $a – $z من $total" + if (more) " · اضغط لأسفل لعرض المزيد" else ""
         text(c, line, right, y, 700f, Type.CAPTION, kufi, Palette.gold300)
         if (more) chevronDown(c, PIN_HINT_LEFT + PIN_HINT_CHEVRON_GAP, y + 10f, Palette.gold300)
     }

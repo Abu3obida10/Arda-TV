@@ -37,14 +37,6 @@ internal const val STAR_DP = 40
  * Pieces shared by the three directions. Every piece that carries data is tagged so a test can find it:
  * "name:home", "name:away", "score:home", "score:away", "star:home:KEY", "star:away:KEY", "card:KEY".
  */
-/**
- * The same string with Latin digits written in Arabic-Indic. Only for the strings this screen must draw that way: the
- * kit's Txt converts every string it makes, so those strings are set after the kit builds the view.
- */
-internal fun arabicDigits(s: String): String = buildString(s.length) {
-    for (ch in s) append(if (ch in '0'..'9') ('\u0660' + (ch - '0')) else ch)
-}
-
 internal class AmPieces(private val ctx: Context, private val h: Host, private val crests: AmCrests?) {
     interface Host {
         fun open(matchKey: String)
@@ -55,7 +47,7 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
 
     private fun lp(w: Int, hh: Int, weight: Float = 0f) = LinearLayout.LayoutParams(w, hh, weight)
 
-    /** "اليوم", "بكرة", "أمس", "أول أمس", otherwise day/month. */
+    /** "اليوم", "غدًا", "أمس", "أول أمس", otherwise day/month. */
     fun dayText(date: String, today: String): String? {
         if (date.isEmpty()) return null
         return when (AmController.offset(date, today)) {
@@ -71,9 +63,9 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
     /**
      * The card's one pill: the day and the kickoff time, or the live word and the minute, or the finished word.
      *
-     * The kit's Txt writes every string it makes in Latin digits, and this pill needs Arabic-Indic, so the string is
-     * set on the kit's own view after the kit has built it: same Kufi face, same size floor, no conversion on this
-     * path. The kit is untouched and nothing global flips.
+     * Every number here is Latin, so the string goes through the kit like any other and no path converts a digit:
+     * the kickoff, the minute and the day all read in Latin digits, the same form the score and the scorer minutes
+     * under them take. There is one digit system in this app and it is Latin (the user's decision, 2026-12-06).
      *
      * The pill is RTL like the rest of the card, so its children are added in logical order and land right to left on
      * the screen: the dot at the right edge, the state word to its left, the minute at the left end. The day and the
@@ -89,13 +81,14 @@ internal class AmPieces(private val ctx: Context, private val h: Host, private v
         val day = if (live || finished) null else dayText(r.date, today)
         val number = when {
             // Latin, like the score on the same line and the scorer minutes under it: a match minute is a count, and
-            // the same quantity takes the same form wherever it appears. The kickoff keeps Arabic-Indic because it is a
-            // wall-clock time with a م/ص suffix, read once rather than glanced at mid-match.
+            // the same quantity takes the same form wherever it appears. The kickoff is Latin too, so the pill never
+            // mixes two digit systems inside one line.
             // The feed publishes the minute with its own prime, so a second one is never added: 75' stays 75'.
             live -> r.minuteText?.trim()?.takeIf { it.isNotEmpty() }
                 ?.let { if (it.endsWith("'") || it.endsWith("\u2032")) it else it + "'" }
             finished -> if (datedFinished) dayText(r.date, today) else null
-            else -> r.timeText?.let { arabicDigits(it) } ?: absent()
+            // No source gave a kickoff time: the value was never set, so it says so rather than showing a dash.
+            else -> r.timeText ?: ctx.getString(R.string.am_not_set)
         }
         val word = when {
             live -> ctx.getString(R.string.am_live)

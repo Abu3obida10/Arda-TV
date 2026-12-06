@@ -6,10 +6,11 @@
     <string name="am_fav_add">إضافة إلى المفضلة</string>
     <string name="am_fav_remove">إزالة من المفضلة</string>
     <string name="am_absent">غير متاح</string>
+    <string name="am_not_set">متحدش</string>
     <string name="am_live">مباشر</string>
     <string name="am_finished">انتهت</string>
     <string name="am_own_goal">هدف في مرماه</string>
-    <string name="am_note_not_announced">المعلق لم يعلن بعد</string>
+    <string name="am_note_not_announced">المعلق لم يُعلن بعد</string>
     <string name="am_note_no_info">لا توجد معلومات عن البث</string>
     <string name="am_empty_day">لا توجد مباريات في هذا اليوم</string>
     <string name="am_empty_fav">لا توجد مباريات لفرقك المفضلة في هذا اليوم</string>
@@ -23,7 +24,7 @@
     <string name="am_err_parse">البيانات الواصلة غير صالحة</string>
     <string name="am_err_stale">البيانات المتاحة قديمة</string>
     <string name="am_err_no_data">لا توجد بيانات</string>
-    <string name="am_wd_1">الإثنين</string>
+    <string name="am_wd_1">الاثنين</string>
     <string name="am_wd_2">الثلاثاء</string>
     <string name="am_wd_3">الأربعاء</string>
     <string name="am_wd_4">الخميس</string>
@@ -31,7 +32,7 @@
     <string name="am_wd_6">السبت</string>
     <string name="am_wd_7">الأحد</string>
     <string name="am_tab_today">اليوم</string>
-    <string name="am_tab_tomorrow">بكرة</string>
+    <string name="am_tab_tomorrow">غدًا</string>
     <string name="am_tab_yesterday">أمس</string>
     <string name="am_tab_two_days_ago">أول أمس</string>
     <string name="am_tab_schedule">الجدول</string>

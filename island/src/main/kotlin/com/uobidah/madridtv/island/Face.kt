@@ -63,7 +63,7 @@ object Face {
     }
 
     private fun moment(s: IslandState.Moment): List<List<Piece>> {
-        val title = if (s.kind == IslandState.Moment.Kind.KICKOFF) "انطلقت المباراة" else "نهاية المباراة"
+        val title = if (s.kind == IslandState.Moment.Kind.KICKOFF) "انطلقت المباراة" else "انتهت المباراة"
         val sc = score(s.scoreHome, s.scoreAway)
         fun row(h: String, a: String, withTitle: Boolean): List<Piece> = buildList {
             add(Piece.Icon("football", Role.GOLD))

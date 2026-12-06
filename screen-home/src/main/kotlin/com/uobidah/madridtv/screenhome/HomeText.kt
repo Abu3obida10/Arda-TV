@@ -7,7 +7,7 @@ object HomeText {
     /** The score is real but its clock is not current: said, not hidden. */
     const val LIVE_BEHIND = "مباشر متأخر"
     const val HALF_TIME = "انتهاء الشوط الأول"
-    const val FULL_TIME = "انتهاء المباراة"
+    const val FULL_TIME = "انتهت المباراة"
     /** The short word the corner pill uses when the match is over: the pill is a state, not a sentence. */
     const val ENDED = "انتهت"
     /** The word that takes the kickoff time's place when a source says the match will not start at it: no clock, a state. */
@@ -17,7 +17,7 @@ object HomeText {
     /** The Gregorian year's own suffix, as his bar prints it: «٢٠٢٦ م». */
     const val GREGORIAN_SUFFIX = "م"
     const val TODAY = "اليوم"
-    const val TOMORROW = "غدا"
+    const val TOMORROW = "غدًا"
     const val AM = "ص"
     const val PM = "م"
     const val DEGREE = "°"

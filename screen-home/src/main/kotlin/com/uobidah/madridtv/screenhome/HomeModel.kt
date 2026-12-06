@@ -69,7 +69,7 @@ data class CardModel(
     val competition: String?,
     val round: String?,
     val state: CardState,
-    /** The state word: the live minute, "انتهاء الشوط الأول", "انتهاء المباراة", or the day word. Null for NONE. */
+    /** The state word: the live minute, "انتهاء الشوط الأول", "انتهت المباراة", or the day word. Null for NONE. */
     val pill: String?,
     val clubScore: Int?,
     val oppScore: Int?,
@@ -134,7 +134,7 @@ sealed interface TickerEntry {
          *  so reordering the two names without reordering these two numbers puts a score on the wrong club. */
         val homeScore: Int?,
         val awayScore: Int?,
-        /** The minute, "انتهاء المباراة" or the kickoff time. */
+        /** The minute, "انتهت المباراة" or the kickoff time. */
         val status: String,
         val live: Boolean,
         val finished: Boolean

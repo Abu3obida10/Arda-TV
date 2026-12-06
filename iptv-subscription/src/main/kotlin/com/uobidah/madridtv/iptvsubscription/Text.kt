@@ -27,7 +27,7 @@ object Text {
     const val EMPTY_BODY = "أضف قائمة M3U أو حساب Xtream ليظهر هنا"
     const val UNKNOWN = "غير معروف"
     const val QR_HINT = "أو امسح رمز QR من الهاتف للصق البيانات"
-    const val HINT = "OK اختيار · BACK رجوع"
+    const val HINT = "OK اختيار · رجوع للخروج"
 
     /** A playlist that checked out: the numbers are the list's own, and the sample is its first names. */
     fun playlistReady(summary: PlaylistSummary): String =
@@ -51,7 +51,14 @@ object Text {
     }
 
     fun sourceRow(record: SourceRecord): String {
-        val count = record.channels?.let { "$it قناة" } ?: "العدد: $UNKNOWN"
+        val count = record.channels?.let {
+            when {
+                it == 1 -> "قناة واحدة"
+                it == 2 -> "قناتان"
+                it in 3..10 -> "$it قنوات"
+                else -> "$it قناة"
+            }
+        } ?: "العدد: $UNKNOWN"
         val kind = if (record.kind == SourceKind.XTREAM) "Xtream" else "M3U"
         return "$kind · $count"
     }

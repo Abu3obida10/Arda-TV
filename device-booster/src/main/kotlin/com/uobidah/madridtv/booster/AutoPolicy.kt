@@ -43,17 +43,17 @@ object AutoPolicy {
         /** وقت أذان/صلاة: المُستدعي بيقول لا تشغّل. */
         noRunWindow: Boolean = false,
     ): Decision {
-        if (!cfg.enabled) return Decision.Skip("التلقائي مقفول")
+        if (!cfg.enabled) return Decision.Skip("التنظيف التلقائي معطّل")
         val gapMin = when (trigger) {
-            AutoTrigger.LAUNCHER_OPENED -> { if (!cfg.onLauncherOpen) return Decision.Skip("التشغيل عند فتح اللانشر مقفول"); AutoConfig.OPEN_GAP_MIN }
+            AutoTrigger.LAUNCHER_OPENED -> { if (!cfg.onLauncherOpen) return Decision.Skip("التشغيل عند فتح اللانشر معطّل"); AutoConfig.OPEN_GAP_MIN }
             AutoTrigger.TIMER -> {
-                if (cfg.timerMinutes == 0) return Decision.Skip("المؤقت مقفول")
+                if (cfg.timerMinutes == 0) return Decision.Skip("المؤقت معطّل")
                 // من غير Usage Access منعرفش التطبيق اللي قدامك، فمش هنقفل حاجة وإنت بتتفرج عليها.
                 if (!usageAccess) return Decision.Skip("المؤقت محتاج صلاحية الاستخدام")
                 AutoConfig.TIMER_GAP_MIN
             }
             AutoTrigger.LOW_RAM -> {
-                if (!cfg.lowRamEnabled) return Decision.Skip("تشغيل الرام القليلة مقفول")
+                if (!cfg.lowRamEnabled) return Decision.Skip("تشغيل الذاكرة المنخفضة معطّل")
                 if (!usageAccess) return Decision.Skip("الرام القليلة محتاجة صلاحية الاستخدام")
                 if (!isLowRam(availBytes, totalBytes, cfg)) return Decision.Skip("الرام المتاحة فوق الحد")
                 AutoConfig.LOW_RAM_GAP_MIN
@@ -61,7 +61,7 @@ object AutoPolicy {
         }
         if (noRunWindow) return Decision.Skip("وقت الأذان")
         if (mediaActive) return Decision.Skip("في صوت/فيديو شغال")
-        if (lastRunMs != null && nowMs - lastRunMs < gapMin * 60_000L) return Decision.Skip("لسه قريب من آخر تشغيل")
+        if (lastRunMs != null && nowMs - lastRunMs < gapMin * 60_000L) return Decision.Skip("قريب جدًا من آخر تشغيل")
         return Decision.Run
     }
 }

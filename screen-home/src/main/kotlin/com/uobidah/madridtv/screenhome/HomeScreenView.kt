@@ -615,14 +615,10 @@ class HomeScreenView(context: Context) : FrameLayout(context) {
         hijriView?.text = m.status.hijriText ?: ""
         val p = m.prayer as? PrayerModel.Ready ?: return
         val cd = p.countdown ?: return
-        // The model keeps Latin digits; the draw path is where they become Arabic-Indic, so a tick must not write the
-        // Latin form back over a view that was drawn Arabic-Indic.
-        countdownView?.text = HomeText.PRAYER_REMAINING + " " + arabicDigits(cd)
-        if (cd.length == countdownCells.size) cd.forEachIndexed { i, ch -> countdownCells[i].text = arabicDigits(ch.toString()) }
+        // The model keeps Latin digits and the draw path keeps them too, so a tick writes the same form the draw wrote.
+        countdownView?.text = HomeText.PRAYER_REMAINING + " " + cd
+        if (cd.length == countdownCells.size) cd.forEachIndexed { i, ch -> countdownCells[i].text = ch.toString() }
     }
-
-    /** The bar's digit system, applied to a value the model keeps in Latin digits. */
-    private fun arabicDigits(s: String) = s.map { if (it in '0'..'9') '\u0660' + (it - '0') else it }.joinToString("")
 
     private fun iconRes(i: WeatherIcon) = when (i) {
         WeatherIcon.SUN -> "dk_ic_sun"

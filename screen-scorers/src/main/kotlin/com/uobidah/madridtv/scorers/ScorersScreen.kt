@@ -114,7 +114,7 @@ object ScP {
 /**
  * هدافو البطولات: two layouts the owner picked between, المنصة and البطاقات, switched from the settings screen and
  * stored in one preference. Both show the top fifteen rows the published bundle carries, split penalties on the
- * scorers tab only, and say "مش متاح" for a competition with no source. No number is ever filled in.
+ * scorers tab only, and say "غير متاح" for a competition with no source. No number is ever filled in.
  *
  * The screen itself is the host: it reads the layout choice, builds that layout, and keeps the load-failed state.
  */
@@ -363,7 +363,7 @@ abstract class ScDesignBase(context: Context) : FrameLayout(context) {
     protected fun statsLine(p: ScPlayer): String? {
         val m = p.matches ?: return null
         val per = ScorersFormat.perMatchText(p) ?: return "$m ${ScorersText.MATCH_WORD}"
-        return "$m ${ScorersText.MATCH_WORD}  ،  $per"
+        return "$m ${ScorersText.MATCH_WORD} · $per"
     }
 
     @Suppress("UNUSED_PARAMETER")

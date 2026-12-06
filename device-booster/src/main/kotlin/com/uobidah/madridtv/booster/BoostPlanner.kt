@@ -79,11 +79,11 @@ object BoostPlanner {
     ): List<KillResult> = targets.map { app ->
         val m = Method.HIDE
         when {
-            !isDeviceOwner -> KillResult(app, Outcome.NEEDS_PERMISSION, "محتاج Device Owner", m)
+            !isDeviceOwner -> KillResult(app, Outcome.NEEDS_PERMISSION, "يحتاج صلاحية Device Owner", m)
             errors[app.pkg] != null -> KillResult(app, Outcome.ERROR, errors[app.pkg], m)
             setReturned[app.pkg] == true && hiddenAfter[app.pkg] == true -> KillResult(app, Outcome.HIDDEN, null, m)
             setReturned[app.pkg] == false -> KillResult(app, Outcome.ERROR, "النظام رفض الإخفاء", m)
-            else -> KillResult(app, Outcome.ERROR, "الإخفاء مااتأكدش", m)
+            else -> KillResult(app, Outcome.ERROR, "تعذّر التأكد من الإخفاء", m)
         }
     }
 
@@ -96,7 +96,7 @@ object BoostPlanner {
     ): List<KillResult> = targets.map { app ->
         val m = Method.HIDE
         when {
-            !isDeviceOwner -> KillResult(app, Outcome.NEEDS_PERMISSION, "محتاج Device Owner", m)
+            !isDeviceOwner -> KillResult(app, Outcome.NEEDS_PERMISSION, "يحتاج صلاحية Device Owner", m)
             errors[app.pkg] != null -> KillResult(app, Outcome.ERROR, errors[app.pkg], m)
             setReturned[app.pkg] == true && hiddenAfter[app.pkg] == false -> KillResult(app, Outcome.RESTORED, null, m)
             else -> KillResult(app, Outcome.ERROR, "الرجوع مااتأكدش", m)

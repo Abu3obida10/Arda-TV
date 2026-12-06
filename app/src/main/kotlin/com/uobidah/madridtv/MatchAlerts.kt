@@ -105,7 +105,7 @@ class MatchAlerts(
             "goal" -> "هدف"
             "card" -> "بطاقة"
             "substitution" -> "تبديل"
-            "kickoff" -> "بدأت المباراة"
+            "kickoff" -> "انطلقت المباراة"
             "prematch", "prematch_15" -> "المباراة بعد 15 دقيقة"
             "half_time" -> "نهاية الشوط الأول"
             "full_time" -> "انتهت المباراة"

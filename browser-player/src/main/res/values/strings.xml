@@ -8,7 +8,7 @@
     <string name="bp_mute">الصوت</string>
     <string name="bp_prev_stream">الرابط السابق</string>
     <string name="bp_next_stream">الرابط التالي</string>
-    <string name="bp_seek_hint">التركيز على الشريط: يمينا ويسارا يحرك المؤشر ١٠ ثوان، والأسفل يعيد التركيز إلى الأزرار.</string>
+    <string name="bp_seek_hint">التركيز على الشريط: يمينًا ويسارًا يحرك المؤشر 10 ثوانٍ، والأسفل يعيد التركيز إلى الأزرار.</string>
     <string name="bp_to_window">تصغير إلى نافذة</string>
     <string name="bp_to_tile">تصغير إلى زاوية</string>
     <string name="bp_to_full">ملء الشاشة</string>

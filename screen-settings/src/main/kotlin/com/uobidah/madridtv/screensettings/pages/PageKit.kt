@@ -95,14 +95,22 @@ internal fun rowOf(ctx: Context, scheme: Scheme, desc: String, onClick: () -> Un
     return frameOf(ctx, scheme, row)
 }
 
+/** A counted noun after «قبل»: singular, the dual, the 3..10 plural, then the singular again from 11 up. */
+private fun agoAr(n: Int, one: String, two: String, few: String): String = when {
+    n <= 1 -> one
+    n == 2 -> two
+    n in 3..10 -> "$n $few"
+    else -> "$n $one"
+}
+
 internal fun ageAr(now: Long, then: Long?): String {
     if (then == null) return ABSENT
     val s = (now - then) / 1000
     return when {
-        s < 60 -> "قبل ثوان"
-        s < 3600 -> "قبل ${s / 60} دقيقة"
-        s < 86400 -> "قبل ${s / 3600} ساعة"
-        else -> "قبل ${s / 86400} يوم"
+        s < 60 -> "قبل لحظات"
+        s < 3600 -> "قبل " + agoAr((s / 60).toInt(), "دقيقة", "دقيقتين", "دقائق")
+        s < 86400 -> "قبل " + agoAr((s / 3600).toInt(), "ساعة", "ساعتين", "ساعات")
+        else -> "قبل " + agoAr((s / 86400).toInt(), "يوم", "يومين", "أيام")
     }
 }
 

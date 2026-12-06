@@ -111,7 +111,7 @@ class FavouriteTeamsPage(
                 col.addView(scorerRow(sc, photos), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = context.px(4f) })
             }
         }
-        col.addView(textOf(context, "القناة: " + (f.channelAr?.takeIf { it.isNotBlank() } ?: "لم يُعلن"), 12f, s.muted, lines = 2),
+        col.addView(textOf(context, "القناة: " + (f.channelAr?.takeIf { it.isNotBlank() } ?: "لم يُعلن بعد"), 12f, s.muted, lines = 2),
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = context.px(6f) })
         col.isFocusable = true
         col.isClickable = true

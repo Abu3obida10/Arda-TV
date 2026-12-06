@@ -25,7 +25,7 @@ enum class SectionId(val titleAr: String) {
     MATCHES("المباريات"),
     PRAYER("الصلاة والأذكار"),
     STREAM("البث والإذاعة"),
-    ISLAND("الجزيرة والإشعارات"),
+    ISLAND("البطاقة العائمة والإشعارات"),
     SYSTEM("النظام والتشغيل"),
     ABOUT("التحديثات وعن التطبيق")
 }
@@ -38,7 +38,7 @@ enum class PartId(val section: SectionId, val titleAr: String) {
     PRAYER_TIMES(SectionId.PRAYER, "مواقيت الصلاة"),
     STREAM_IPTV(SectionId.STREAM, "قوائم IPTV"),
     STREAM_RADIO(SectionId.STREAM, "الإذاعة"),
-    ISLAND_OVER_APPS(SectionId.ISLAND, "الجزيرة فوق التطبيقات"),
+    ISLAND_OVER_APPS(SectionId.ISLAND, "البطاقة العائمة فوق التطبيقات"),
     ISLAND_ALERTS(SectionId.ISLAND, "تنبيهات المباراة"),
     SYSTEM_ACTIVATION(SectionId.SYSTEM, "التشغيل والرجوع"),
     SYSTEM_BOOSTER(SectionId.SYSTEM, "تنظيف الذاكرة والتسريع"),
@@ -79,7 +79,7 @@ enum class SettingKey(
     RADIO_CAIRO_FIRST("radio.cairo_first", PartId.STREAM_RADIO, "إذاعة القرآن الكريم من القاهرة أولا", "تبدأ القائمة بإذاعة القاهرة", true, Reader(Consumer.RADIO, "RadioOrder.cairoFirst")),
     RADIO_RESUME_LAST("radio.resume_last", PartId.STREAM_RADIO, "استئناف آخر محطة", "يعود لآخر محطة كنت تسمعها", true, Reader(Consumer.RADIO, "RadioSession.resumeLast")),
 
-    ISLAND_ENABLED("island.enabled", PartId.ISLAND_OVER_APPS, "تشغيل الجزيرة الديناميكية", "الجزيرة تظهر فوق كل التطبيقات", true, Reader(Consumer.ISLAND, "IslandService.enabled")),
+    ISLAND_ENABLED("island.enabled", PartId.ISLAND_OVER_APPS, "تشغيل البطاقة العائمة", "البطاقة العائمة تظهر فوق كل التطبيقات", true, Reader(Consumer.ISLAND, "IslandService.enabled")),
     ISLAND_ON_GOAL("island.on_goal", PartId.ISLAND_OVER_APPS, "عند الهدف", "إظهار الهدف مع اسم اللاعب", true, Reader(Consumer.ISLAND, "IslandEvents.goal")),
     ISLAND_ON_KICKOFF("island.on_kickoff", PartId.ISLAND_OVER_APPS, "عند بداية المباراة", "إظهار بداية المباراة", true, Reader(Consumer.ISLAND, "IslandEvents.kickoff")),
     ISLAND_ON_FULLTIME("island.on_fulltime", PartId.ISLAND_OVER_APPS, "عند نهاية المباراة", "إظهار نتيجة نهاية المباراة", true, Reader(Consumer.ISLAND, "IslandEvents.fullTime")),
@@ -100,7 +100,7 @@ enum class SettingKey(
     BACK_TO_PREVIOUS_TAB("system.back_to_previous_tab", PartId.SYSTEM_ACTIVATION, "الرجوع من الإعدادات إلى التبويب السابق", "زر الرجوع يعيدك للتبويب السابق", true, Reader(Consumer.NAVIGATION, "SettingsNav.back")),
 
     BOOST_AUTO("system.boost_auto", PartId.SYSTEM_BOOSTER, "تنظيف تلقائي في الخلفية", "إغلاق التطبيقات الخلفية تلقائيا", false, Reader(Consumer.BOOSTER, "Booster.background")),
-    BOOST_ON_OPEN("system.boost_on_open", PartId.SYSTEM_BOOSTER, "نظّف لما أفتح اللانشر", "تنظيف الذاكرة عند فتح اللانشر", false, Reader(Consumer.BOOSTER, "Booster.onLauncherOpen")),
+    BOOST_ON_OPEN("system.boost_on_open", PartId.SYSTEM_BOOSTER, "تنظيف عند فتح اللانشر", "تنظيف الذاكرة عند فتح اللانشر", false, Reader(Consumer.BOOSTER, "Booster.onLauncherOpen")),
 
     BETA_CHANNEL("about.beta_channel", PartId.ABOUT_UPDATES, "القناة التجريبية", "استقبال النسخ التجريبية", false, Reader(Consumer.UPDATER, "UpdateChannel.includePrerelease"));
 
@@ -141,7 +141,7 @@ enum class ChoiceKey(
         listOf(ChoiceValue("royal", "كحلي ملكي"), ChoiceValue("emerald_gold", "زمردي وذهبي"), ChoiceValue("navy_gold", "كحلي وذهبي"), ChoiceValue("teal_mint", "فيروزي ونعناعي")), Reader(Consumer.THEME, "Theme.scheme")),
     BACKGROUND("look.background", PartId.LOOK_APPEARANCE, "الخلفية", "ثابتة أو متحركة حسب الأداء",
         listOf(ChoiceValue("night_stand", "مدرج الليل"), ChoiceValue("navy_plain", "كحلي سادة"), ChoiceValue("stand_motion", "مدرج متحرك")), Reader(Consumer.THEME, "Background.style")),
-    ISLAND_SIZE("island.size", PartId.ISLAND_OVER_APPS, "حجم الجزيرة الديناميكية", "حجم الشريط عند ظهوره",
+    ISLAND_SIZE("island.size", PartId.ISLAND_OVER_APPS, "حجم البطاقة العائمة", "حجم الشريط عند ظهوره",
         listOf(ChoiceValue("small", "صغير"), ChoiceValue("medium", "متوسط"), ChoiceValue("large", "كبير")), Reader(Consumer.ISLAND, "IslandView.size"));
 
     /** The value shown when nothing was stored: the second entry for sizes, the first for the rest. */

@@ -363,7 +363,7 @@ class AllMatchesScreen @JvmOverloads constructor(
         addView(AmTheme.fit(context, context.getString(R.string.am_title), if (narrow()) Type.BODY else Type.BODY_L, AmTheme.gold, bold = true).apply {
             tag = "title"
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        addView(AmTheme.plainIndic(context, arabicDigits(subtitle()), Type.CAPTION, AmTheme.secondary).apply { tag = "subtitle" },
+        addView(AmTheme.plainLine(context, subtitle(), Type.CAPTION, AmTheme.secondary).apply { tag = "subtitle" },
             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(context, 12) })
         addView(AmTheme.fit(context, AmCount.text(context, count()), Type.CAPTION, AmTheme.gold, bold = true).apply {
             tag = "count"
@@ -380,7 +380,7 @@ class AllMatchesScreen @JvmOverloads constructor(
         return dayLabel(date)
     }
 
-    /** A day as the header writes it: the weekday and day/month. */
+    /** A day as the header writes it: the weekday and day/month, in Latin digits, day first. */
     private fun dayLabel(date: String): String {
         val d = runCatching { LocalDate.parse(date) }.getOrNull() ?: return date
         val weekday = context.getString(WEEKDAYS[d.dayOfWeek.value - 1])
@@ -399,7 +399,7 @@ class AllMatchesScreen @JvmOverloads constructor(
         val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL; tag = "schedule" }
         fun addDay(i: Int) {
             val date = dates[i]
-            box.addView(AmTheme.plainIndic(context, arabicDigits(dayLabel(date)), Type.LABEL, AmTheme.gold).apply {
+            box.addView(AmTheme.plainLine(context, dayLabel(date), Type.LABEL, AmTheme.gold).apply {
                 tag = "day:$date"
                 setPadding(dp(context, 14), dp(context, 14), dp(context, 14), dp(context, 2))
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))

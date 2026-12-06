@@ -39,15 +39,15 @@ data class PlanInput(
 
 enum class SkipReason(val ar: String) {
     SELF("اللانشر نفسه"),
-    FOREGROUND("شغّال قدامك دلوقتي"),
-    USER_PROTECTED("إنت حميته"),
+    FOREGROUND("يعمل الآن"),
+    USER_PROTECTED("استثنيته بنفسك"),
     SYSTEM_APP("تطبيق نظام"),
     CRITICAL_PACKAGE("حزمة نظام حساسة"),
     CRITICAL_ROLE("خدمة حساسة (كيبورد/وصول/إدخال/لانشر)"),
-    MEDIA_PLAYING("في صوت شغال وده تطبيق ميديا"),
-    RECENTLY_USED("اتستخدم من لحظات"),
-    NOT_RECENT("مفيش دليل إنه في الرام"),
-    HOST_PROTECTED("بيعتمد عليه اللانشر (فيديو/راديو/أذان)"),
+    MEDIA_PLAYING("يشغّل صوتًا وهو تطبيق وسائط"),
+    RECENTLY_USED("استُخدم قبل لحظات"),
+    NOT_RECENT("لا دليل على أنه في الذاكرة"),
+    HOST_PROTECTED("يعتمد عليه اللانشر (فيديو/راديو/أذان)"),
 }
 
 data class Candidate(val app: AppInfo)
@@ -58,7 +58,7 @@ data class Plan(val candidates: List<Candidate>, val skipped: List<Skipped>)
 enum class Method(val ar: String) {
     KILL("قفل عمليات الخلفية"),
     HIDE("إيقاف نهائي (Device Owner)"),
-    ADB("أمر ADB من برا"),
+    ADB("أمر ADB من الخارج"),
 }
 
 /** اللي الجهاز بيسمح بيه فعلاً دلوقتي (بيتقاس، مش بيتفترض). */
@@ -76,25 +76,25 @@ data class Capabilities(
 
 enum class Outcome(val ar: String) {
     /** اتأكدنا إنه مبقاش ظاهر في العمليات بعد الطلب. */
-    CONFIRMED_STOPPED("اتقفل (متأكد)"),
+    CONFIRMED_STOPPED("أُغلق (متأكد)"),
     /** اتأكدنا إنه لسه شغّال بعد الطلب: أندرويد رفض أو رجّعه. */
-    STILL_RUNNING("أندرويد رفض/لسه شغّال"),
+    STILL_RUNNING("أندرويد رفض الإغلاق أو أعاده للعمل"),
     /** الطلب اتبعت بس مقدرناش نتأكد (أندرويد مش بيسمح نشوف عمليات التطبيقات التانية). */
-    REQUESTED_UNVERIFIED("اتطلب قفله، مقدرتش أتأكد"),
+    REQUESTED_UNVERIFIED("أُرسل طلب الإغلاق، ولم يُتأكد منه"),
     /** مش شغّال أصلاً. */
-    NOT_RUNNING("مش شغّال"),
+    NOT_RUNNING("لا يعمل"),
     /** الاستدعاء نفسه فشل (خطأ غير متوقع). */
     ERROR("فشل الطلب"),
     /** أندرويد رفض بسبب صلاحية ناقصة (SecurityException، أو محتاج Device Owner). */
-    NEEDS_PERMISSION("مش هيتقفل بدون صلاحية"),
+    NEEDS_PERMISSION("لا يُغلق بدون صلاحية"),
     /** setApplicationHidden رجّعت true وisApplicationHidden أكدت: التطبيق متوقف ومخفي (مش ممسوح). */
-    HIDDEN("اتوقف ومخفي (متأكد، مش ممسوح)"),
+    HIDDEN("متوقف ومخفي (متأكد، غير محذوف)"),
     /** رجّعناه بـsetApplicationHidden(false) وisApplicationHidden أكدت. */
-    RESTORED("رجع شغّال"),
+    RESTORED("عاد للعمل"),
     /** مسار من غير Device Owner: قفلنا الخلفية وخبّيناه من اللانشر بس. مش متوقف نهائي. */
-    HIDDEN_FROM_LAUNCHER("اتخبّى من اللانشر بس، مش متوقف نهائي"),
+    HIDDEN_FROM_LAUNCHER("أُخفي من اللانشر فقط، وليس متوقفًا نهائيًا"),
     /** حزمة محمية (اللانشر/فيديو/راديو/أذان/حساسة): مفيش تنفيذ. */
-    PROTECTED("محمي، مش هيتوقف"),
+    PROTECTED("محمي، لا يُوقف"),
     /** تصنيف خطر ومفيش تأكيد صريح من المستخدم. */
     CONFIRM_NEEDED("خطر: محتاج تأكيد صريح"),
 }

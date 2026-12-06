@@ -98,7 +98,7 @@ internal class TvKeyboard(context: Context) : LinearLayout(context) {
             rows.addView(row(keys), lineParams())
         }
         val last = listOf(
-            Key(context, Key.Action.ToggleScript, "ع/EN"),
+            Key(context, Key.Action.ToggleScript, "\u2066ع/EN\u2069"),
             Key(context, Key.Action.Shift, "⇧"),
             Key(context, Key.Action.Space, "مسافة"),
             Key(context, Key.Action.Backspace, "⌫"),

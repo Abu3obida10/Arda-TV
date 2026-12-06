@@ -18,8 +18,8 @@ class ScorersFormatTest {
     }
 
     @Test fun statsLineCarriesMatchesAndPerMatch() {
-        assertEquals("13 مباراة  ،  0.85", ScorersFormat.statsLine(player()))
-        assertEquals("13 مباراة  ،  0.00", ScorersFormat.statsLine(player(value = 0, matches = 13)))
+        assertEquals("13 مباراة · 0.85", ScorersFormat.statsLine(player()))
+        assertEquals("13 مباراة · 0.00", ScorersFormat.statsLine(player(value = 0, matches = 13)))
         // A published zero is shown as the source's zero, with no per-match figure invented from it.
         assertEquals("0 مباراة", ScorersFormat.statsLine(ScPlayer(rank = 1, name = "X", teamAr = null, teamEn = null,
             teamId = null, playerId = null, value = 0, matches = 0)))

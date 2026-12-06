@@ -318,7 +318,7 @@ class HomeModelBuilderTest {
         val m = HomeModelBuilder.build(input(emptyList(), emptyList(), weather = DataResult.Ok(w)))
         val now = m.weather as WeatherModel.Ready
         assertEquals("16°", now.tempText); assertEquals("غائم", now.word); assertEquals(WeatherIcon.CLOUD, now.icon)
-        assertEquals(listOf("اليوم", "غدا", "الجمعة"), m.forecast.map { it.label })
+        assertEquals(listOf("اليوم", "غدًا", "الجمعة"), m.forecast.map { it.label })
         assertEquals("19° / 15°".split(" / "), listOf(m.forecast[0].maxText, m.forecast[0].minText))
         assertEquals("مطر 93%", m.forecast[0].rainText)
         assertNull(m.forecast[1].rainText)

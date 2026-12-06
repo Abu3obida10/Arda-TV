@@ -76,11 +76,11 @@ internal object AmTheme {
         }
 
     /**
-     * A kit-Kufi line whose digits stay exactly as written. Every kit factory, this module's included, folds a string
-     * to Latin on the way in, and the date block is one of the strings that has to be Arabic-Indic, so this one is
-     * built without that fold. Short fixed strings only: it does not shrink or wrap.
+     * A kit-Kufi line that is drawn exactly as written, with no digit fold. Every string that reaches it is already
+     * Latin, so nothing here changes a number: it exists because these lines must not shrink or wrap. Short fixed
+     * strings only.
      */
-    fun plainIndic(ctx: Context, text: CharSequence, sp: Float, color: Int = this.text): TextView =
+    fun plainLine(ctx: Context, text: CharSequence, sp: Float, color: Int = this.text): TextView =
         TextView(ctx).apply {
             this.text = text.toString()
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, sp)

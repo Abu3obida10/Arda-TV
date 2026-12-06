@@ -46,14 +46,13 @@ internal object HV {
     }
 
     /**
-     * Text that keeps its own digits.
+     * Text drawn without passing through the kit's shrink-to-fit measure.
      *
-     * The kit's Txt prints every string on every screen in Latin digits, and that stays true: this is the one path that
-     * does not pass through it, and it exists because the approved screens split the two systems by string, not by
-     * screen. The clock and the score are Latin; the date block, the hijri line, the card pill's time and every prayer
-     * time are Arabic-Indic. So this draws the same face, the same RTL paragraph and the same never-clip measure as
-     * [text], without the digit conversion. Nothing else on the home may use it, and a string that belongs on this path
-     * is named at its call site.
+     * The kit's Txt prints every string in Latin digits, and so does this path: the two are the same digit system, so a
+     * string that needs this face and this measure does not change a number by taking it. The clock, the score, the date
+     * block, the hijri line, a card pill's time and every prayer time all read Latin. Arabic-Indic used to be applied
+     * here at draw time and was removed on the user's instruction (2026-12-06). Nothing else on the home may use it, and
+     * a string that belongs on this path is named at its call site.
      */
     fun digits(
         c: Context, s: String, size: Float, color: Int, bold: Boolean = false, gravity: Int = Gravity.CENTER,
@@ -63,10 +62,10 @@ internal object HV {
         val v = ArdaText(c).apply {
             sizePx(px)
             face(if (display) Kufi.displayHeavy(c) else if (bold) Kufi.bold(c) else Kufi.medium(c))
-            // The model keeps one canonical reading of every value, in Latin digits, and this path is where the bar's
-            // own digit system is applied: the date block, the hijri line, a card pill's time and every prayer time are
-            // printed Arabic-Indic on the approved screens, so the conversion happens here, once, at draw time.
-            text = s.map { if (it in '0'..'9') '\u0660' + (it - '0') else it }.joinToString("")
+            // The model keeps one canonical reading of every value, in Latin digits, and this path keeps it that way.
+            // Arabic-Indic used to be applied here at draw time; it was removed on the user's instruction (2026-12-06),
+            // so the date block, the hijri line, a card pill's time and every prayer time all print Latin digits.
+            text = s
             setTextColor(color)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             textDirection = View.TEXT_DIRECTION_RTL

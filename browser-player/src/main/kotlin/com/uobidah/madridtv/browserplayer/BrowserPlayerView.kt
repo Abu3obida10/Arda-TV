@@ -598,9 +598,6 @@ class BrowserPlayerView(
         }
     }
 
-    /** Arabic-Indic digits, because the bar is Arabic. */
-    private fun arabicDigit(n: Int): String = n.toString().map { c -> ('\u0660'.code + (c - '0')).toChar() }.joinToString("")
-
     private fun speedLabel(s: Float): String = if (s == s.toInt().toFloat()) "${s.toInt()}.0×" else "$s×"
 
     /** What the source row says: the name the library gave the stream, or its address when it has none. */
@@ -660,7 +657,7 @@ class BrowserPlayerView(
         lastTracks = active().tracks()
         chrome.setState(lastState)
         // In split the bar says which pane the controls are on; in one pane there is nothing to say.
-        chrome.setPaneLabel(if (split == SplitMode.FULL) null else context.getString(R.string.bp_screen_n, arabicDigit(active + 1)))
+        chrome.setPaneLabel(if (split == SplitMode.FULL) null else context.getString(R.string.bp_screen_n, (active + 1).toString()))
         chrome.setSwapVisible(split != SplitMode.FULL)
         refreshChrome()
     }

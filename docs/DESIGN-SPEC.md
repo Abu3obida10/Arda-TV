@@ -96,7 +96,7 @@ Renders: `all_matches_grid_*`, `all_matches_list_*`, `all_matches_compact_*` at 
 **Header** 1220x48 radius 14 at y=14: title 19sp extra-bold at the right, subtitle 11.5sp dim, back
 chip 84x32 with a gold chevron, match count 12sp paper2 at the far end.
 
-**Day tabs** at y=78, right aligned: اليوم / بكرة / أمس / أول أمس / الجدول, each 104x32, active in gold
+**Day tabs** at y=78, right aligned: اليوم / غدًا / أمس / أول أمس / الجدول, each 104x32, active in gold
 with ink900 text, the rest glass with paper2.
 
 **Direction chips** at y=114, right aligned under the tabs: شبكة عمودين / قائمة عمودية / صف مضغوط,
@@ -139,7 +139,7 @@ prayer row, dock, strip, ticker), not a colour swatch.
 **Theme set**, in the owner's order: الأزرق الملكي (default), الزمردي, الفيروزي, الذهبي الليلي,
 النهاري, الرمادي الفضي.
 
-**Layout chips**: four 172x46 glass chips at y=520 (الرئيسية / المباريات / المشغل / الجزيرة), then a
+**Layout chips**: four 172x46 glass chips at y=520 (الرئيسية / المباريات / المشغل / البطاقة العائمة), then a
 live-preview button 400x44 at y=612 with 11sp hint text.
 
 **States**: default (theme 1 + layout 1 selected), and any theme or layout selected.
