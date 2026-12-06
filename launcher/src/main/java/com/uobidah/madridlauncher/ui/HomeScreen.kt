@@ -246,15 +246,15 @@ fun HomeScreen(
     }
     var verseIndex by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(30_000); verseIndex = (verseIndex + 1) % verses.size } }
-    // The feed refreshes in the background; the ticker keeps its place. A
-    // refresh that drops the headline on screen moves on to the next one
-    // rather than rewinding to the first.
-    var newsIndex by remember { mutableStateOf(com.uobidah.madridlauncher.data.TickerPosition.current(news)) }
+    // The ticker runs on its own clock: the headline is a function of elapsed
+    // time, so a rebuild or a return to this screen shows the headline whose
+    // time it is now instead of rewinding or freezing.
+    val ticker = com.uobidah.madridlauncher.data.TickerPosition.shared
+    var newsIndex by remember { mutableStateOf(ticker.indexAt(android.os.SystemClock.elapsedRealtime(), news.size)) }
     LaunchedEffect(news) {
-        newsIndex = com.uobidah.madridlauncher.data.TickerPosition.afterRefresh(news)
-        while (news.size > 1) {
-            delay(10_000)
-            newsIndex = com.uobidah.madridlauncher.data.TickerPosition.next(news)
+        while (news.isNotEmpty()) {
+            newsIndex = ticker.indexAt(android.os.SystemClock.elapsedRealtime(), news.size)
+            delay(com.uobidah.madridlauncher.data.TickerPosition.STEP_MS)
         }
     }
     val prayerList = remember(prayerDay, prayerNext.name) {

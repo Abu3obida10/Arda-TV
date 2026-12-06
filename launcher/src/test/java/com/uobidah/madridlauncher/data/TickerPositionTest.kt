@@ -1,55 +1,58 @@
 package com.uobidah.madridlauncher.data
 
 import org.junit.Assert.assertEquals
-import org.junit.Before
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The ticker must keep its place when the feed refreshes underneath it. */
+/**
+ * The ticker moves on its own clock: coming back to the screen shows the
+ * headline whose time it is, not the one that was left on screen.
+ */
 class TickerPositionTest {
 
     private val feed = (1..12).map { "خبر $it" }
-
-    @Before
-    fun reset() = TickerPosition.reset()
+    private val position = TickerPosition(anchorMs = 0L)
 
     @Test
-    fun refreshKeepsTheHeadlineOnScreen() {
-        repeat(5) { TickerPosition.next(feed) }
-        val sameFeedAgain = feed.toList()
-        val idx = TickerPosition.afterRefresh(sameFeedAgain)
-        assertEquals("stays on headline 6", 5, idx)
-        assertEquals("خبر 6", sameFeedAgain[idx])
+    fun positionDependsOnTimeOnly() {
+        // Opened at 0 and left open until 45s, or opened fresh at 45s: same headline.
+        val stayedOpen = (0L..45_000L step 10_000L).map { position.indexAt(it, feed.size) }.last()
+        val cameBack = TickerPosition(anchorMs = 0L).indexAt(45_000, feed.size)
+        assertEquals("same clock gives the same headline", stayedOpen, cameBack)
+        assertEquals("45s is four steps in", 4, cameBack)
+        assertEquals("خبر 5", feed[cameBack])
     }
 
     @Test
-    fun droppedHeadlineMovesOnToTheNext() {
-        repeat(5) { TickerPosition.next(feed) }               // showing خبر 6
-        val withoutShown = feed.filterNot { it == "خبر 6" }    // 11 items, خبر 7 slides into slot 5
-        val idx = TickerPosition.afterRefresh(withoutShown)
-        assertEquals("lands on the next headline, not the first", 5, idx)
-        assertEquals("خبر 7", withoutShown[idx])
+    fun comingBackIsAheadNotFrozen() {
+        val before = position.indexAt(0, feed.size)          // خبر 1
+        val after = position.indexAt(90_000, feed.size)      // ninety seconds later
+        assertNotEquals("not the same headline as when he left", before, after)
+        assertTrue("moved forward", after > before)
+        assertEquals("nine steps in", 9, after)
+        assertEquals("خبر 10", feed[after])
+        assertEquals(11, position.indexAt(110_000, feed.size))
+        assertEquals("a full cycle wraps to the first", 0, position.indexAt(120_000, feed.size))
     }
 
     @Test
-    fun lastHeadlineDroppedWrapsForward() {
-        repeat(11) { TickerPosition.next(feed) }              // showing خبر 12
-        val withoutShown = feed.filterNot { it == "خبر 12" }   // 11 items
-        val idx = TickerPosition.afterRefresh(withoutShown)
-        assertEquals("wraps to the first item rather than rewinding the list", 0, idx)
-    }
-
-    @Test
-    fun rotationStepsOneForwardAndWraps() {
-        assertEquals(0, TickerPosition.afterRefresh(feed))
-        assertEquals(1, TickerPosition.next(feed))
-        assertEquals(11, { var i = 1; repeat(10) { i = TickerPosition.next(feed) }; i }())
-        assertEquals(0, TickerPosition.next(feed))
+    fun newHeadlinesDoNotRewindIt() {
+        val atFiftySeconds = position.indexAt(50_000, 12)
+        val afterRefreshWith11 = position.indexAt(50_000, 11)
+        assertEquals("same time, same step", 5, atFiftySeconds)
+        assertEquals("a shorter list at the same instant stays on step five, not the first", 5, afterRefreshWith11)
+        assertTrue("a longer list does not jump to the first either", position.indexAt(50_000, 40) != 0)
     }
 
     @Test
     fun emptyFeedParksAtZero() {
-        repeat(3) { TickerPosition.next(feed) }
-        assertEquals(0, TickerPosition.afterRefresh(emptyList()))
-        assertEquals(0, TickerPosition.current(emptyList()))
+        assertEquals(0, position.indexAt(95_000, 0))
+    }
+
+    @Test
+    fun oneHeadlineNeverMoves() {
+        assertEquals(0, position.indexAt(0, 1))
+        assertEquals(0, position.indexAt(500_000, 1))
     }
 }

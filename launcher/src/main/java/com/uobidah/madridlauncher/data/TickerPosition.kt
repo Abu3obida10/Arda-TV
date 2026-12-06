@@ -1,47 +1,32 @@
 package com.uobidah.madridlauncher.data
 
+import android.os.SystemClock
+
 /**
- * Where the home ticker stands, kept outside the composable so a feed refresh
- * never rewinds it. The owner's rule: the data refreshes in the background and
- * the position carries on. If the headline on screen disappears from the fresh
- * list, the ticker moves on to the next one instead of jumping back to the
- * first.
+ * Where the home ticker stands.
+ *
+ * The owner's rule: the ticker keeps moving on its own clock. Coming back to
+ * the home screen must show the headline whose time it is now, a step or more
+ * ahead of the one last seen, never the same one frozen and never back at the
+ * first. So the position is a pure function of elapsed time, not of how many
+ * times the screen was rebuilt.
  */
-object TickerPosition {
+class TickerPosition(
+    private val anchorMs: Long,
+    private val stepMs: Long = STEP_MS,
+) {
 
-    private var headline: String? = null
-    private var index: Int = 0
-
-    /** Index to show right after a refresh. */
-    fun afterRefresh(fresh: List<String>): Int {
-        if (fresh.isEmpty()) {
-            index = 0
-            headline = null
-            return 0
-        }
-        val kept = headline?.let { fresh.indexOf(it) } ?: -1
-        index = if (kept >= 0) kept else index.coerceAtLeast(0) % fresh.size
-        headline = fresh[index]
-        return index
+    /** Index to show at [elapsedMs] for a list of [count] headlines. */
+    fun indexAt(elapsedMs: Long, count: Int): Int {
+        if (count <= 0) return 0
+        val steps = (elapsedMs - anchorMs).coerceAtLeast(0) / stepMs
+        return (steps % count).toInt()
     }
 
-    /** Index to show after the rotation steps forward once. */
-    fun next(fresh: List<String>): Int {
-        if (fresh.isEmpty()) {
-            index = 0
-            headline = null
-            return 0
-        }
-        index = (index.coerceAtLeast(0) + 1) % fresh.size
-        headline = fresh[index]
-        return index
-    }
+    companion object {
+        const val STEP_MS = 10_000L
 
-    /** Current index, clamped to a list that may have shrunk. */
-    fun current(fresh: List<String>): Int = if (fresh.isEmpty()) 0 else index.coerceAtLeast(0) % fresh.size
-
-    fun reset() {
-        index = 0
-        headline = null
+        /** Process-wide position: one clock for the whole launcher session. */
+        val shared: TickerPosition by lazy { TickerPosition(SystemClock.elapsedRealtime()) }
     }
 }
