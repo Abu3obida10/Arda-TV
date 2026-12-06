@@ -92,10 +92,23 @@ def face(name, px):
             f'object-fit:cover;display:block">')
 
 
+AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+
+def ar(text):
+    """Digits are Arabic-Indic everywhere in the island, score included (owner rule)."""
+    return str(text).translate(AR_DIGITS)
+
+
 def score(size, text=None, weight=700):
-    """The score, isolated LTR: in an RTL paragraph '1 — 2' reorders to '2 — 1'."""
-    return (f'<span class="num" dir="ltr" style="unicode-bidi:isolate;font-size:{size}px;'
-            f'font-weight:{weight};color:{TXT}">{text or MATCH["score"]}</span>')
+    """The score in Arabic-Indic digits. Bidi flips two Arabic-Indic numbers either
+    side of a dash even inside dir=ltr, so each number is its own span in a flex row:
+    DOM order is then visual order, and the away digit stays on the right."""
+    t = ar(text or MATCH["score"])
+    parts = [p.strip() for p in t.replace("\u2013", "\u2014").split("\u2014")]
+    inner = '<span style="margin:0 .16em">\u2014</span>'.join(f"<span>{p}</span>" for p in parts)
+    return (f'<span class="num" dir="ltr" style="display:inline-flex;align-items:center;'
+            f'font-size:{size}px;font-weight:{weight};color:{TXT}">{inner}</span>')
 
 
 def minute(text, size, colour=GOLD, weight=600):
