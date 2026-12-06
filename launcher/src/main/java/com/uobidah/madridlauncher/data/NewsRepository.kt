@@ -24,17 +24,22 @@ import java.time.Instant
 object NewsRepository {
     // Sports only, straight from the live route. The repo mirror and the
     // world section are deliberately not read: the owner wants sport only.
+    // The root route is the live one; /v1/file/ is a cached copy that can sit
+    // tens of minutes behind it, so the ticker reads the root.
     private const val LIVE_URL =
-        "https://madrid-live.mostafahassan1582000.workers.dev/v1/file/news.json"
+        "https://madrid-live.mostafahassan1582000.workers.dev/news.json"
 
     private const val MAX_ITEMS = 12
     private val ITEM_MAX_AGE: Duration = Duration.ofHours(24)
 
     internal data class Feed(val generated: Instant?, val items: List<String>)
 
-    fun fetch(): List<String>? = get(LIVE_URL)?.items?.takeIf { it.isNotEmpty() }
+    fun fetch(): List<String>? =
+        FeedReader.stable(fetch = { fetchText(LIVE_URL) }, parse = ::parse)
+            ?.items
+            ?.takeIf { it.isNotEmpty() }
 
-    private fun get(url: String): Feed? = try {
+    private fun fetchText(url: String): String? = try {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 8_000
             readTimeout = 8_000
@@ -47,7 +52,7 @@ object NewsRepository {
                 InputStreamReader(conn.inputStream, Charsets.UTF_8),
             ).use { it.readText() }
             conn.disconnect()
-            parse(text)
+            text
         }
     } catch (t: Throwable) {
         null
