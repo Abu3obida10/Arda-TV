@@ -24,25 +24,23 @@ fun DesignSurface(
     designHeight: Int = 1080,
     content: @Composable () -> Unit,
 ) {
-    // The launcher is drawn on a design canvas 1080 units tall and as wide as
-    // the window really is, then scaled by height alone. That is what fills the
-    // panel edge to edge: no letterbox, no black bars, and nothing cut off,
-    // because the canvas takes the window's own aspect instead of forcing 16:9.
-    // On a 16:9 TV the canvas is exactly 1920x1080, so the approved design is
-    // unchanged pixel for pixel.
+    // The launcher fills whatever window it is given. Instead of drawing at a
+    // fixed size and scaling the result, the composition is given a density
+    // that makes 1080 design units exactly as tall as the window, and a canvas
+    // as wide as the window's own aspect makes it. Nothing is letterboxed and
+    // nothing is cropped; on a 16:9 panel the canvas is exactly 1920x1080, so
+    // the approved design is unchanged pixel for pixel.
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val scale = maxHeight.value / designHeight
-        val canvasWidth = maxWidth.value / scale
-        Box(
-            Modifier
-                .requiredSize(canvasWidth.dp, designHeight.dp)
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    transformOrigin = TransformOrigin(0f, 0f)
-                },
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val wPx = with(density) { maxWidth.toPx() }
+        val hPx = with(density) { maxHeight.toPx() }
+        val designDensity = if (hPx.isFinite() && hPx > 0f) hPx / designHeight else density.density
+        val canvasWidth = if (wPx.isFinite() && wPx > 0f) wPx / designDensity else designWidth.toFloat()
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.ui.platform.LocalDensity provides
+                androidx.compose.ui.unit.Density(designDensity, density.fontScale),
         ) {
-            content()
+            Box(Modifier.requiredSize(canvasWidth.dp, designHeight.dp)) { content() }
         }
     }
 }

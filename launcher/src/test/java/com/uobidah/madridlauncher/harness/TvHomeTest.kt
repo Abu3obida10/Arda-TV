@@ -99,6 +99,7 @@ class TvHomeTest {
             "tv-fill-4x3" to (1440 to 1080),
             "tv-fill-21x9" to (2520 to 1080),
             "tv-fill-4k" to (3840 to 2160),
+            "tv-fill-phone2400" to (2400 to 1080),
         )
         for ((name, size) in sizes) {
             val bitmap = RenderHarness.capture(compose.activity.window.decorView, size.first, size.second)
