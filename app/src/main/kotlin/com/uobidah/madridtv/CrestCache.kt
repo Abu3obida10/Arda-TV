@@ -62,8 +62,15 @@ class CrestCache(
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bitmap>?) = size > MAX_CACHED
     }
 
-    /** When each key was last attempted, so a failure is not retried on every pass. Guarded by itself. */
-    private val attempted = HashMap<String, Long>()
+    /**
+     * When each key was last attempted, so a failure is not retried on every pass. Guarded by itself, and bounded: a
+     * television that stays on for days sees a season's worth of clubs, and a map of every one of them that only ever
+     * grows is a leak in a cache that is otherwise bounded. Dropping the oldest attempt means that club is tried again,
+     * which is what a retry is for; it never means a crest is drawn wrong.
+     */
+    private val attempted = object : LinkedHashMap<String, Long>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean = size > MAX_ATTEMPTS
+    }
 
     /** The parsed index, read once. A later pass reuses it instead of downloading the file again. */
     @Volatile private var index: CrestIndex? = null
@@ -217,5 +224,7 @@ class CrestCache(
         const val MAX_CACHED = 240
         /** A page of goals, with room for the next few pages he opens. */
         const val MAX_PHOTOS = 24
+        /** How many attempts are remembered: a few passes' worth, not every club the app will ever see. */
+        const val MAX_ATTEMPTS = 512
     }
 }
