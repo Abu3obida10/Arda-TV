@@ -5,6 +5,7 @@ import com.uobidah.madridtv.contracts.FailureReason
 import com.uobidah.madridtv.contracts.MatchCard
 import com.uobidah.madridtv.contracts.MatchDetails
 import com.uobidah.madridtv.contracts.LineupRow
+import com.uobidah.madridtv.datafeed.CenterHeader
 import com.uobidah.madridtv.contracts.MatchStatsEntry
 import com.uobidah.madridtv.contracts.StatsState
 import com.uobidah.madridtv.datafeed.FeedRepository
@@ -26,7 +27,7 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
      * and every block in the state its own data puts it in: a match that has not kicked off says what it is waiting for
      * rather than showing a skeleton. The fetch below replaces it with the same page plus the stats when it lands.
      */
-    fun cardOnly(card: MatchCard): Loaded = Loaded(DataResult.Ok(detailsOf(card, null, null)), null)
+    fun cardOnly(card: MatchCard): Loaded = Loaded(DataResult.Ok(detailsOf(card, null, null, null)), null)
 
     fun load(card: MatchCard): Loaded {
         val stats = repo.matchStats()
@@ -38,7 +39,7 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
             is DataResult.Ok -> stats.sourceUpdatedMs
             is DataResult.Failure -> stats.fallback?.sourceUpdatedMs
         }
-        val details = detailsOf(card, entry, lineupFor(card))
+        val details = detailsOf(card, entry, lineupFor(card), headerFor(card))
         // The card's own half of the page is never old: it is the copy the user just pressed. So the old-copy banner is
         // shown only when the stats part really came from the repository's last good read.
         val result: DataResult<MatchDetails> = when (stats) {
@@ -63,13 +64,15 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
     }
 
     /** One match, from the card and whatever of it the published files carry. Nothing is invented for a field they lack. */
-    private fun detailsOf(card: MatchCard, entry: MatchStatsEntry?, lineup: LineupRow?): MatchDetails = MatchDetails(
+    private fun detailsOf(card: MatchCard, entry: MatchStatsEntry?, lineup: LineupRow?, center: CenterHeader?): MatchDetails = MatchDetails(
         matchKey = card.matchKey,
         kickoffUtcMs = card.kickoffUtcMs,
-        venueAr = card.live?.stadiumAr,
-        refereeAr = card.live?.refereeAr,
-        scoreHome = card.live?.scoreHome,
-        scoreAway = card.live?.scoreAway,
+        // The live row is the freshest thing on the card; when the live file has no row for this fixture, match_center's
+        // header is the last thing the source said about it, and it is used rather than leaving the header blank.
+        venueAr = card.live?.stadiumAr ?: center?.stadiumAr,
+        refereeAr = card.live?.refereeAr ?: center?.refereeAr,
+        scoreHome = card.live?.scoreHome ?: center?.scoreHome,
+        scoreAway = card.live?.scoreAway ?: center?.scoreAway,
         goals = card.goals,
         home = lineup?.home,
         away = lineup?.away,
@@ -83,6 +86,15 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
         // has were taken before kickoff.
         statsState = entry?.state ?: StatsState.UNKNOWN
     )
+
+    /**
+     * match_center.json's header for this fixture: the fallback for the 116 cards the live file has no row for. Null when
+     * the read did not land, so the page keeps whatever the card carries instead of losing it to a failed read.
+     */
+    private fun headerFor(card: MatchCard): CenterHeader? = when (val feed = repo.matchCenter()) {
+        is DataResult.Ok -> feed.value.headers[card.matchKey]
+        is DataResult.Failure -> feed.fallback?.value?.headers?.get(card.matchKey)
+    }
 
     /**
      * The lineup file, joined the one way it can be joined: LineupRow.id is the ys match id, and the live row carries it.
