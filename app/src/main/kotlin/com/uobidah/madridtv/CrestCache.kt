@@ -92,7 +92,8 @@ class CrestCache(
             if (now - last < retryAfterMs) continue
             synchronized(attempted) { attempted[u] = now }
             val bytes = http.get(u) ?: continue
-            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: continue
+            // A face is drawn in a goal row, smaller than a crest: the same downsample keeps it from holding the page.
+            val bmp = decodeCrest(bytes, FACE_MAX_PX) ?: continue
             synchronized(photos) { photos[u] = bmp }
             added++
         }
@@ -130,7 +131,7 @@ class CrestCache(
             if (now - last < retryAfterMs) continue
             synchronized(attempted) { attempted[url] = now }
             val bytes = http.get(url) ?: continue
-            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: continue
+            val bmp = decodeCrest(bytes) ?: continue
             synchronized(byUrl) { byUrl[url] = bmp }
             added++
         }
@@ -144,7 +145,7 @@ class CrestCache(
             synchronized(attempted) { attempted[keys.first()] = now }
             val url = keys.firstNotNullOfOrNull { idx.crestUrl(it) } ?: continue
             val bytes = http.get(url) ?: continue
-            val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: continue
+            val bmp = decodeCrest(bytes) ?: continue
             synchronized(byKey) { keys.forEach { byKey[it] = bmp } }
             added++
         }
@@ -157,6 +158,20 @@ class CrestCache(
         val out = ArrayList<String>()
         for (card in cards) for (url in listOf(card.homeCrest, card.awayCrest)) if (url != null && seen.add(url)) out.add(url)
         return out
+    }
+
+    /**
+     * A crest decoded at the size it is drawn, never at the size it was published. A FotMob logo arrives as a few
+     * hundred pixels across, and decoding it whole on a 1 GB device is memory the page never gets back. [maxPx] is the
+     * largest edge kept; anything bigger is halved until it fits, which is what inSampleSize does at a power of two.
+     */
+    private fun decodeCrest(bytes: ByteArray, maxPx: Int = CREST_MAX_PX): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        var sample = 1
+        val largest = maxOf(bounds.outWidth, bounds.outHeight)
+        while (largest / (sample * 2) >= maxPx) sample *= 2
+        return BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
     }
 
     private fun readIndex(): CrestIndex? = when (val r = repo.crests()) {
@@ -187,6 +202,12 @@ class CrestCache(
     }
 
     private companion object {
+
+        /** The largest edge a crest is decoded at: bigger than any place a crest is drawn, small enough for 1 GB of RAM. */
+
+        const val CREST_MAX_PX = 192
+        /** The largest edge a scorer's face is decoded at. */
+        const val FACE_MAX_PX = 128
         /** A schedule's worth of crests, with room to spare, and small PNGs: a few megabytes at the very most. */
         const val MAX_CACHED = 240
         /** A page of goals, with room for the next few pages he opens. */
