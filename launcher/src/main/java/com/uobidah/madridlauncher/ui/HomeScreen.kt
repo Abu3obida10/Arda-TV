@@ -1,0 +1,272 @@
+package com.uobidah.madridlauncher.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.uobidah.madridlauncher.BuildConfig
+import com.uobidah.madridlauncher.LauncherConfig
+import com.uobidah.madridlauncher.LauncherMode
+import com.uobidah.madridlauncher.data.AppEntry
+import com.uobidah.madridlauncher.data.InstalledApps
+import com.uobidah.madridlauncher.ui.components.Sym
+import com.uobidah.madridlauncher.ui.sections.AppsOverlay
+import com.uobidah.madridlauncher.ui.sections.DrawerItemUi
+import com.uobidah.madridlauncher.ui.sections.DrawerMenu
+import com.uobidah.madridlauncher.ui.sections.FooterBar
+import com.uobidah.madridlauncher.ui.sections.MatchCardUi
+import com.uobidah.madridlauncher.ui.sections.MatchSlot
+import com.uobidah.madridlauncher.ui.sections.NewsTicker
+import com.uobidah.madridlauncher.ui.sections.PrayerStrip
+import com.uobidah.madridlauncher.ui.sections.PrayerUi
+import com.uobidah.madridlauncher.ui.sections.QuickActions
+import com.uobidah.madridlauncher.ui.sections.QuickActionUi
+import com.uobidah.madridlauncher.ui.sections.TopBar
+import com.uobidah.madridlauncher.ui.sections.VerseBar
+import com.uobidah.madridlauncher.ui.sections.WeatherDayUi
+import com.uobidah.madridlauncher.ui.sections.WeatherPanel
+import com.uobidah.madridlauncher.ui.theme.NavyDeep
+import com.uobidah.madridlauncher.ui.theme.NavyMid
+import com.uobidah.madridlauncher.ui.theme.TeamAmber
+import com.uobidah.madridlauncher.ui.theme.TeamAmberDark
+import com.uobidah.madridlauncher.ui.theme.TeamBlue
+import com.uobidah.madridlauncher.ui.theme.TeamBlueDark
+import com.uobidah.madridlauncher.ui.theme.TeamRed
+import com.uobidah.madridlauncher.ui.theme.TeamRedDark
+import com.uobidah.madridlauncher.ui.theme.TextSecondary
+import java.time.LocalDateTime
+import kotlinx.coroutines.delay
+
+/** Top-level states of the launcher shell, addressable so the harness can walk them. */
+enum class Overlay { NONE, DRAWER, APPS }
+
+@Composable
+fun HomeScreenRoute(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val apps = remember { InstalledApps.load(context) }
+    HomeScreen(
+        apps = apps,
+        onLaunchApp = { InstalledApps.launch(context, it) },
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun HomeScreen(
+    apps: List<AppEntry>,
+    onLaunchApp: (AppEntry) -> Unit = {},
+    modifier: Modifier = Modifier,
+    mode: LauncherMode = LauncherConfig.mode,
+    initialOverlay: Overlay = Overlay.NONE,
+) {
+    var now by remember { mutableStateOf(LocalDateTime.now()) }
+    var overlay by remember { mutableStateOf(initialOverlay) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = LocalDateTime.now()
+            delay(15_000)
+        }
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Brush.verticalGradient(listOf(NavyMid, NavyDeep))),
+    ) {
+        Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 10.dp)) {
+            TopBar(
+                now = now,
+                prayerName = "العصر",
+                prayerTime = "—:—",
+                remaining = "—:—",
+                progress = 0f,
+                onMenuClick = {
+                    overlay = if (overlay == Overlay.DRAWER) Overlay.NONE else Overlay.DRAWER
+                },
+            )
+            Spacer(Modifier.height(10.dp))
+            MatchSlot(
+                mode = mode,
+                matches = placeholderMatches,
+                modifier = Modifier.fillMaxWidth().weight(1f),
+            )
+            Spacer(Modifier.height(10.dp))
+            Row(Modifier.fillMaxWidth().height(132.dp)) {
+                PrayerStrip(
+                    prayers = placeholderPrayers,
+                    nextLabel = "—",
+                    remaining = "—:—",
+                    progress = 0f,
+                    modifier = Modifier.weight(1.15f).fillMaxHeight(),
+                )
+                Spacer(Modifier.width(12.dp))
+                WeatherPanel(
+                    city = "ساقولة - بني مزار",
+                    temperature = "—°",
+                    humidity = "—",
+                    wind = "—",
+                    days = placeholderDays,
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            QuickActions(
+                actions = quickActions,
+                onAction = { action ->
+                    if (action.label == "كل التطبيقات") overlay = Overlay.APPS
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(8.dp))
+            VerseBar(
+                verse = "﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾",
+                modifier = Modifier.fillMaxWidth().height(46.dp),
+            )
+            Spacer(Modifier.height(6.dp))
+            NewsTicker(
+                headlines = "شريط الأخبار — لا توجد عناوين بعد",
+                modifier = Modifier.fillMaxWidth().height(40.dp),
+            )
+            Spacer(Modifier.height(6.dp))
+            FooterBar(
+                version = "v${BuildConfig.VERSION_NAME}",
+                connection = "لم تُربط الشبكة",
+                lastUpdated = "آخر تحديث للمباريات —",
+                modifier = Modifier.fillMaxWidth().height(20.dp),
+            )
+        }
+
+        when (overlay) {
+            Overlay.DRAWER -> {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.5f))
+                        .clickable { overlay = Overlay.NONE },
+                )
+                DrawerMenu(
+                    title = "القائمة",
+                    items = drawerItems,
+                    modifier = Modifier.align(Alignment.CenterStart).width(430.dp),
+                    onItemClick = { overlay = Overlay.NONE },
+                )
+            }
+
+            Overlay.APPS -> AppsOverlay(
+                apps = apps,
+                onLaunch = { app ->
+                    overlay = Overlay.NONE
+                    onLaunchApp(app)
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
+
+            Overlay.NONE -> Unit
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Placeholder content. Nothing below is wired to a data source yet; each list
+// is exactly what the wiring phase will replace.
+// ---------------------------------------------------------------------------
+
+private val placeholderMatches = listOf(
+    MatchCardUi(
+        competition = "الدوري المصري",
+        stateLabel = "انتهت",
+        homeName = "الفريق المستضيف",
+        awayName = "الفريق الضيف",
+        homeColor = TeamRed,
+        awayColor = TeamRedDark,
+        score = "— - —",
+        broadcaster = "—",
+        commentator = "—",
+    ),
+    MatchCardUi(
+        competition = "الدوري الإسباني",
+        stateLabel = "مباشر",
+        homeName = "الفريق المستضيف",
+        awayName = "الفريق الضيف",
+        homeColor = TeamBlue,
+        awayColor = TeamBlueDark,
+        score = "— - —",
+        broadcaster = "—",
+        commentator = "—",
+        isLive = true,
+    ),
+    MatchCardUi(
+        competition = "الدوري الإنجليزي",
+        stateLabel = "اليوم —:—",
+        homeName = "الفريق المستضيف",
+        awayName = "الفريق الضيف",
+        homeColor = TeamAmber,
+        awayColor = TeamAmberDark,
+        score = "— - —",
+        broadcaster = "—",
+        commentator = "—",
+    ),
+)
+
+private val placeholderPrayers = listOf(
+    PrayerUi("الفجر", "—:—"),
+    PrayerUi("الظهر", "—:—"),
+    PrayerUi("العصر", "—:—", highlighted = true),
+    PrayerUi("المغرب", "—:—"),
+    PrayerUi("العشاء", "—:—"),
+)
+
+private val placeholderDays = listOf(
+    WeatherDayUi("الخميس", "—°"),
+    WeatherDayUi("الجمعة", "—°"),
+    WeatherDayUi("السبت", "—°"),
+    WeatherDayUi("الأحد", "—°"),
+    WeatherDayUi("الاثنين", "—°"),
+)
+
+private val quickActions = listOf(
+    QuickActionUi("إضافة", Sym.Add, TextSecondary),
+    QuickActionUi("كل التطبيقات", Sym.Apps, TextSecondary),
+    QuickActionUi("الإعدادات", Sym.Settings, Color(0xFF8FA0C4)),
+    QuickActionUi("موسيقى", Sym.Headphones, Color(0xFFE0457B)),
+    QuickActionUi("الملفات", Sym.Folder, Color(0xFF8FA0C4)),
+    QuickActionUi("المتصفح", Sym.Public, Color(0xFF2F6BFF)),
+    QuickActionUi("شاهد", Sym.LiveTv, Color(0xFF12A594)),
+    QuickActionUi("نتفليكس", Sym.PlayArrow, Color(0xFFE4403F)),
+    QuickActionUi("يوتيوب", Sym.PlayArrow, Color(0xFFE4403F)),
+)
+
+private val drawerItems = listOf(
+    DrawerItemUi("إذاعة القرآن", Sym.Radio, Color(0xFF12A594), selected = true),
+    DrawerItemUi("IPTV", Sym.LiveTv, Color(0xFF6B3FE0)),
+    DrawerItemUi("حصن المسلم", Sym.Mosque, Color(0xFFB4570C)),
+    DrawerItemUi("تلاوات المشايخ", Sym.Headphones, Color(0xFFC2185B)),
+    DrawerItemUi("المصحف", Sym.MenuBook, Color(0xFF12A594)),
+    DrawerItemUi("الأذكار", Sym.Star, Color(0xFF1E4FC2)),
+    DrawerItemUi("كل المباريات", Sym.PlayArrow, Color(0xFFC1121F)),
+    DrawerItemUi("تنظيف الذاكرة", Sym.Bolt, Color(0xFF3E4A6B)),
+)

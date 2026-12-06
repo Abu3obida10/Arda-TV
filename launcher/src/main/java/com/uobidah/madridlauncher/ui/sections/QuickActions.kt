@@ -1,0 +1,72 @@
+package com.uobidah.madridlauncher.ui.sections
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.uobidah.madridlauncher.ui.components.FocusableBox
+import com.uobidah.madridlauncher.ui.components.Sym
+import com.uobidah.madridlauncher.ui.components.SymIcon
+import com.uobidah.madridlauncher.ui.theme.Gold
+import com.uobidah.madridlauncher.ui.theme.NavyCardAlt
+import com.uobidah.madridlauncher.ui.theme.TextPrimary
+
+data class QuickActionUi(
+    val label: String,
+    val glyph: String,
+    val tint: Color,
+)
+
+/** Nine tiles, matching the quick action row in the design. */
+val DefaultQuickActions: List<QuickActionUi> = listOf(
+    QuickActionUi("إضافة", Sym.Add, TextPrimary),
+    QuickActionUi("كل التطبيقات", Sym.Apps, TextPrimary),
+    QuickActionUi("الإعدادات", Sym.Settings, Color(0xFF8FA0C4)),
+    QuickActionUi("موسيقى", Sym.Headphones, Color(0xFFE0457B)),
+    QuickActionUi("الملفات", Sym.Folder, Color(0xFF8FA0C4)),
+    QuickActionUi("المتصفح", Sym.Public, Color(0xFF2F6BFF)),
+    QuickActionUi("شاهد", Sym.LiveTv, Color(0xFF12A594)),
+    QuickActionUi("نتفليكس", Sym.PlayArrow, Color(0xFFE4403F)),
+    QuickActionUi("يوتيوب", Sym.PlayArrow, Color(0xFFE4403F)),
+)
+
+@Composable
+fun QuickActions(
+    actions: List<QuickActionUi>,
+    onAction: (QuickActionUi) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        actions.forEach { action ->
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                FocusableBox(
+                    modifier = Modifier.fillMaxWidth().height(96.dp),
+                    shape = RoundedCornerShape(22.dp),
+                    background = NavyCardAlt,
+                    onClick = { onAction(action) },
+                ) {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        SymIcon(action.glyph, color = action.tint, size = 34.sp)
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(action.label, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+            }
+        }
+    }
+}
