@@ -16,14 +16,25 @@ sealed interface Fetched {
 fun interface RawFetcher { fun get(url: String): Fetched }
 fun interface Clock { fun nowMs(): Long }
 
-/** The published files this module reads. Source code is never read from here. */
+/**
+ * The published files this module reads. Source code is never read from here.
+ *
+ * One place for the base. The worker serves the same files the repo does and answers in about 0.2 s, so it is the first
+ * address tried; the repo copy is the second, for a file the worker does not carry yet or a worker that is down.
+ */
 class FeedUrls(
-    val base: String = "https://raw.githubusercontent.com/Abu3obida10/Madrid-Releases/main/",
-    val workerBase: String = "https://madrid-live.mostafahassan1582000.workers.dev/",
+    val workerBase: String = WORKER_BASE,
+    val rawBase: String = RAW_BASE,
     val koooraRss: String = KoooraFeed.URL,
 ) {
-    fun of(file: String) = base + file
+    fun of(file: String) = workerBase + file
     fun worker(file: String) = workerBase + file
+    fun raw(file: String) = rawBase + file
+
+    companion object {
+        const val WORKER_BASE = "https://madrid-live.mostafahassan1582000.workers.dev/v1/file/"
+        const val RAW_BASE = "https://raw.githubusercontent.com/Abu3obida10/Madrid-Releases/main/"
+    }
 }
 
 /**
@@ -44,7 +55,7 @@ class FeedRepository(private val fetcher: RawFetcher, private val clock: Clock, 
 
     @Suppress("UNCHECKED_CAST")
     private fun <T : Any> load(file: String, parse: (String) -> Parsed<T>, updated: (T) -> Long?): DataResult<T> =
-        loadFrom(file, listOf(urls.of(file)), parse, updated)
+        loadFrom(file, listOf(urls.of(file), urls.raw(file)), parse, updated)
 
     /** Tries each url in order; the next is tried when one fails to fetch or to parse. */
     @Suppress("UNCHECKED_CAST")
@@ -105,7 +116,7 @@ class FeedRepository(private val fetcher: RawFetcher, private val clock: Clock, 
 
     private fun loadTicks(): DataResult<Pair<LiveTicks, Map<String, List<LiveTickEvent>>>> {
         var feedRef: LiveTickFeed? = null
-        return loadFrom<Pair<LiveTicks, Map<String, List<LiveTickEvent>>>>("live_ticks.json", listOf(urls.worker("live_ticks.json"), urls.of("live_ticks.json")),
+        return loadFrom<Pair<LiveTicks, Map<String, List<LiveTickEvent>>>>("live_ticks.json", listOf(urls.worker("live_ticks.json"), urls.raw("live_ticks.json")),
             { t -> FeedParsers.liveTicks(t).let { p -> Parsed(p.value?.let { feedRef = it; Pair(Mapping.liveTicks(it).value, Mapping.tickEvents(it).value) }, p.issues + (p.value?.let { Mapping.liveTicks(it).issues + Mapping.tickEvents(it).issues } ?: emptyList())) } },
             updated = { feedRef?.updatedAtUtcMs ?: feedRef?.generatedUtcMs })
     }
@@ -124,7 +135,7 @@ class FeedRepository(private val fetcher: RawFetcher, private val clock: Clock, 
         // lineup that has landed on one of them reaches the page instead of waiting for the other.
         return loadFrom(
             "ys_lineups.json",
-            listOf(urls.of("ys_lineups.json"), urls.worker("ys_lineups.json")),
+            listOf(urls.worker("ys_lineups.json"), urls.raw("ys_lineups.json")),
             { t -> LineupParser.parse(t).also { ts = it.value?.generatedAtUtcMs } },
             updated = { ts }
         )
@@ -168,7 +179,7 @@ class FeedRepository(private val fetcher: RawFetcher, private val clock: Clock, 
     /** Headlines for the bottom strip with the link of each post, newest first. Worker first, the published repo copy as fallback only. */
     fun tickerLinked(): DataResult<List<LinkedItem>> {
         var ts: Long? = null
-        return loadFrom<List<LinkedItem>>("live_news.json", listOf(urls.worker("live_news.json"), urls.of("live_news.json")), { t -> NewsParser.parse(t).let { p -> ts = p.value?.updatedMs; Parsed(p.value?.also { tickerRejected = it.rejectedByKind; tickerTitleDrops = it.titleDrops; tickerUntitled = it.untitled }?.linked, p.issues) } }, updated = { ts })
+        return loadFrom<List<LinkedItem>>("live_news.json", listOf(urls.worker("live_news.json"), urls.raw("live_news.json")), { t -> NewsParser.parse(t).let { p -> ts = p.value?.updatedMs; Parsed(p.value?.also { tickerRejected = it.rejectedByKind; tickerTitleDrops = it.titleDrops; tickerUntitled = it.untitled }?.linked, p.issues) } }, updated = { ts })
     }
 
     /** Headlines for the bottom strip, newest first. Same read as [tickerLinked] without the links. */
@@ -256,7 +267,7 @@ class FeedRepository(private val fetcher: RawFetcher, private val clock: Clock, 
     /** Live path health from the worker's live_ticks stale_ms. */
     fun liveHealth(): DataResult<LiveHealth> {
         var feedRef: LiveTickFeed? = null
-        return loadFrom("live_ticks.json", listOf(urls.worker("live_ticks.json"), urls.of("live_ticks.json")),
+        return loadFrom("live_ticks.json", listOf(urls.worker("live_ticks.json"), urls.raw("live_ticks.json")),
             { t -> FeedParsers.liveTicks(t).also { feedRef = it.value } }, updated = { it.updatedAtUtcMs ?: it.generatedUtcMs }).let { r ->
             when (r) {
                 is DataResult.Ok -> DataResult.Ok(FeedHealth.live(r.value), r.servedFromCache, r.sourceUpdatedMs, r.ageMs)
