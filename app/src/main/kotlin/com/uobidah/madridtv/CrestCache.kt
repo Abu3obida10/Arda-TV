@@ -184,7 +184,6 @@ class CrestCache(
     } catch (t: Throwable) {
         null
     }
-    }
 
     private fun readIndex(): CrestIndex? = when (val r = repo.crests()) {
         is DataResult.Ok -> r.value

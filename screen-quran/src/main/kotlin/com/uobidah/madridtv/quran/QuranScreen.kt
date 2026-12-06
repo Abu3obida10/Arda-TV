@@ -235,7 +235,7 @@ class QuranScreen(
     }
 
 
-    /** A clock, Latin digits, as every clock in this app.
+    /** A clock, Latin digits, as every clock in this app. */
     private fun fmt(ms: Long): String {
         val s = (ms / 1000).coerceAtLeast(0); val h = s / 3600; val m = (s % 3600) / 60; val sec = s % 60
         return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%02d:%02d".format(m, sec)
@@ -820,13 +820,13 @@ class QuranScreen(
         val meta = controller.data.surah(number)
         val loaded = mushaf()
         val verseCount = loaded?.surah(number)?.verses
-        val name = "سورة " + (meta?.name ?: arabicDigits(number.toString()))
+        val name = "سورة " + (meta?.name ?: number.toString())
         text(c, name, r - Read.PAD, top + Space.L, 620f, Type.TITLE, kufiB, Palette.textPrimary)
         val facts = buildList {
             if (meta != null) add(if (meta.makki) "مكية" else "مدنية")
-            if (verseCount != null) add(arabicDigits(verseCount.toString()) + " آية")
+            if (verseCount != null) add(verseCount.toString() + " آية")
             // the surah's own pages in the printed mushaf, from suwar.json: a real fact, not a page we computed
-            if (meta != null) add("صفحات المصحف " + arabicDigits(meta.startPage.toString()) + "–" + arabicDigits(meta.endPage.toString()))
+            if (meta != null) add("صفحات المصحف " + meta.startPage.toString() + "–" + meta.endPage.toString())
         }
         text(c, facts.joinToString(" · "), r - Read.PAD, top + Space.L + Read.TITLE_H, 760f, Type.CAPTION, kufi, Palette.gold300)
 
@@ -838,7 +838,7 @@ class QuranScreen(
 
         val page = controller.mushafPage
         val foot = bottom - Read.PAD - Read.FOOT_H
-        text(c, "صفحة " + arabicDigits((page + 1).toString()) + " من " + arabicDigits(readPages.toString()),
+        text(c, "صفحة " + (page + 1).toString() + " من " + readPages.toString(),
             r - Read.PAD, foot, 400f, Type.CAPTION, kufiB, Palette.gold300)
         text(c, "OK قائمة السور · أعلى وأسفل الصفحات · يمين ويسار السور", tl + 420f, foot, 420f, Type.CAPTION, kufi,
             Palette.textMuted, align = Layout.Alignment.ALIGN_OPPOSITE)
@@ -850,7 +850,7 @@ class QuranScreen(
         }
         val surah = loaded.surah(number)
         if (surah == null) {
-            text(c, "السورة " + arabicDigits(number.toString()) + " غير موجودة في النص", tr, tt, tr - tl, Type.LABEL, kufiB, Palette.textPrimary)
+            text(c, "السورة " + number.toString() + " غير موجودة في النص", tr, tt, tr - tl, Type.LABEL, kufiB, Palette.textPrimary)
             return
         }
         val master = layoutFor(surah, readW, readH) ?: return
@@ -865,7 +865,7 @@ class QuranScreen(
         one.draw(c)
         c.restore()
         // the page is recorded with its own line count, so the no-clip audit sees the layout that was actually drawn
-        drawn.add(Drawn("«$name» صفحة " + arabicDigits((page + 1).toString()), readSp, tr - tl, tb - tt, Fit(one, readSp), one.lineCount))
+        drawn.add(Drawn("«$name» صفحة " + (page + 1).toString(), readSp, tr - tl, tb - tt, Fit(one, readSp), one.lineCount))
     }
 
     // ---------------------------------------------------------------- player bar (spec section 11)

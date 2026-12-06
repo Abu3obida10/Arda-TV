@@ -44,10 +44,10 @@ class MushafTextTest {
             for ((i, a) in s.ayahs.withIndex()) {
                 assertTrue("surah $number: verse ${i + 1} is not in the reader's text", body.contains(a))
                 assertTrue("surah $number: verse ${i + 1} has no number",
-                    body.contains("\uFD3E" + QuranText.arabic((i + 1).toString()) + "\uFD3F"))
+                    body.contains("\uFD3E" + (i + 1).toString() + "\uFD3F"))
             }
             assertTrue("surah $number does not end on its last verse's number",
-                body.trimEnd().endsWith("\uFD3E" + QuranText.arabic(s.verses.toString()) + "\uFD3F"))
+                body.trimEnd().endsWith("\uFD3E" + s.verses.toString() + "\uFD3F"))
         }
     }
 

@@ -20,7 +20,7 @@ class MushafSurah(val number: Int, val name: String, val ayahs: List<String>) {
         ayahs.forEachIndexed { i, ayah ->
             if (i > 0) append(' ')
             append(ayah)
-            append(' ').append('\uFD3E').append(QuranText.arabic((i + 1).toString())).append('\uFD3F')
+            append(' ').append('\uFD3E').append((i + 1).toString()).append('\uFD3F')
         }
     }
 }
