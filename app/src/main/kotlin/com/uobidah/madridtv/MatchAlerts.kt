@@ -32,10 +32,17 @@ class MatchAlerts(
     private val context: Context,
     private val settings: Settings,
     /** The clubs he follows, as slugs: the favourites-only switch is measured against these. */
-    private val favouriteSlugs: () -> Set<String>
+    private val favouriteSlugs: () -> Set<String>,
+    /** The bar on the home. Null when this instance posts notifications only, as a test does. */
+    private val banner: MatchBannerView? = null
 ) {
     private val log = PrefsMomentLog(context)
     private val notifier = MatchNotifier(Switches(settings), log)
+
+    /** Moments decided but not yet on screen, each with the time it was decided. */
+    private val queue = ArrayDeque<Pair<Moment, Long>>()
+    private var shownMoment: Moment? = null
+    private var until = 0L
 
     /** The title of the last alert posted, for the app's own diagnostics. Null until one is posted. */
     var lastPosted: String? = null
@@ -52,8 +59,52 @@ class MatchAlerts(
             // An alert is never worth taking the launcher down: a throw here leaves the screen exactly as it was.
             return
         }
-        for (m in moments) runCatching { post(m) }
+        for (m in moments) {
+            runCatching { post(m) }
+            queue.addLast(m to nowMs)
+        }
         for (c in cards) runCatching { quarterHourBefore(c, nowMs) }
+    }
+
+    /** True while a match bar is on screen. The adhkar bar reads this and steps aside. */
+    val showing: Boolean get() = shownMoment != null
+
+    /**
+     * The bar's own clock, once a second, on the home only. It shows what [evaluate] decided and takes nothing back: a
+     * moment already posted as a notification is not repeated here, and one shown here is not posted again either.
+     * A moment that waited longer than [PENDING_MS] while he was on another screen is dropped: an old alert is worse
+     * than none.
+     */
+    fun tick(nowMs: Long, onHome: Boolean) {
+        if (shownMoment != null && nowMs >= until) hide()
+        if (!onHome) {
+            if (shownMoment != null) hide(requeue = true, nowMs = nowMs)
+            return
+        }
+        while (queue.isNotEmpty() && nowMs - queue.first().second > PENDING_MS) queue.removeFirst()
+        val next = queue.removeFirstOrNull() ?: return
+        show(next.first, nowMs)
+    }
+
+    /** True when BACK was taken by the bar. */
+    fun back(): Boolean {
+        if (shownMoment == null) return false
+        hide()
+        return true
+    }
+
+    private fun hide(requeue: Boolean = false, nowMs: Long = 0L) {
+        val m = shownMoment
+        if (requeue && m != null && nowMs < until) queue.addFirst(m to nowMs)
+        shownMoment = null
+        banner?.hide()
+    }
+
+    private fun show(m: Moment, nowMs: Long) {
+        val view = banner ?: return
+        view.show(MomentText.title(m), MomentText.body(m))
+        shownMoment = m
+        until = nowMs + SHOW_MS
     }
 
     /**
@@ -266,8 +317,8 @@ class MatchAlerts(
     private class Switches(private val settings: Settings) : NotificationSettings {
         // The settings screen has no master switch for match alerts: each kind is its own switch, so this one is on.
         override val enabled: Boolean get() = true
-        // There is no kickoff switch on the settings screen, and an alert it never offered must not arrive anyway.
-        override val onStart: Boolean get() = false
+        // The settings screen's kickoff switch, the same one the published kickoff alert reads.
+        override val onStart: Boolean get() = settings[SettingKey.ALERT_KICKOFF]
         override val onEnd: Boolean get() = settings[SettingKey.ALERT_FULLTIME]
         override val onGoal: Boolean get() = settings[SettingKey.ALERT_GOALS]
         override val favoritesOnly: Boolean get() = settings[SettingKey.ALERT_FAVOURITES_ONLY]
@@ -277,6 +328,10 @@ class MatchAlerts(
     private companion object {
         const val CHANNEL = "match_alerts"
         const val CHANNEL_NAME = "إشعارات المباريات"
+        /** How long a bar stays up before the next one, if any, takes the slot. */
+        const val SHOW_MS = 12_000L
+        /** A moment decided while he was elsewhere waits this long for the home, then goes. */
+        const val PENDING_MS = 3 * 60_000L
 
         /** The log's prefix for a published alert, so it can never collide with a moment's own key. */
         const val ALERT_KEY = "alert:"

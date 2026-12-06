@@ -62,7 +62,8 @@ class MainActivity : Activity() {
      * The match alerts: the switches the settings screen writes, the notifier module's decisions, and the notification.
      * It reads nothing itself: every evaluation is handed the cards the home has just read.
      */
-    private val matchAlerts by lazy { MatchAlerts(this, settingsStore, { favouritesStore.slugs().toSet() }) }
+    private val matchBanner by lazy { MatchBannerView(this) }
+    private val matchAlerts by lazy { MatchAlerts(this, settingsStore, { favouritesStore.slugs().toSet() }, matchBanner) }
     private lateinit var allApps: AllAppsOverlay
     private var hisnView: HisnScreen? = null
     private var quranView: View? = null
@@ -134,6 +135,9 @@ class MainActivity : Activity() {
         )
     }
 
+    /** One bottom slot for both bars: a match alert takes it, the adhkar bar waits and comes back. */
+    private val slot by lazy { AlertSlot(matchAlerts, adhkar) }
+
     /**
      * The bar's clock, once a second. The minute-long refresh redraws the home; this only moves the time, so the seconds
      * run on the TV instead of standing still between refreshes.
@@ -141,8 +145,8 @@ class MainActivity : Activity() {
     private val clockTick = object : Runnable {
         override fun run() {
             loader.tick(System.currentTimeMillis())?.let { m -> home?.tick(m) }
-            // The adhkar card shows on the home only; elsewhere it steps aside and comes back with the home if still due.
-            if (router.current == Dest.HOME) adhkar.tick(System.currentTimeMillis()) else adhkar.suspend()
+            // Both bars show on the home only, one at a time: a match alert takes the slot, the adhkar bar waits and returns.
+            slot.tick(System.currentTimeMillis(), router.current == Dest.HOME)
             ui.postDelayed(this, CLOCK_MS)
         }
     }
@@ -228,7 +232,7 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         // A tuned input is drawn inside our window, so BACK has to dismiss it before it goes anywhere else.
-        if (adhkar.back()) return
+        if (slot.back()) return
         val tune = tvTune
         if (tune != null && tune.showing) { tune.dismiss(); tvHost.visibility = View.GONE; return }
         // A corner tile is the thing on screen over the home, so BACK closes it before anything else moves. It sits after
@@ -622,7 +626,15 @@ class MainActivity : Activity() {
         setContentView(wrap)
         wrap.addView(menu, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         wrap.addView(tvHost, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        wrap.addView(adhkar.view, adhkar.view.params())
+        // One bottom column holds both bars. Only one shows at a time (see AlertSlot); a GONE child takes no room.
+        val alerts = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL }
+        val d = resources.displayMetrics.density
+        alerts.addView(matchBanner, android.widget.LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = (10 * d).toInt() })
+        alerts.addView(adhkar.view, android.widget.LinearLayout.LayoutParams(-1, -2))
+        wrap.addView(alerts, FrameLayout.LayoutParams(-1, -2).apply {
+            gravity = android.view.Gravity.BOTTOM
+            marginStart = (30 * d).toInt(); marginEnd = (30 * d).toInt(); bottomMargin = (12 * d).toInt()
+        })
         StartupGuard.step(this, "router created")
         go(Dest.HOME)
         // The first frame is the real home with nothing in it yet: content, not a blank window, so the guard is satisfied
