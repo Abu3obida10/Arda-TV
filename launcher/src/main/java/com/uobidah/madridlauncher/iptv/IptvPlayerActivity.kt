@@ -39,10 +39,14 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import android.util.Log
 import com.uobidah.madridlauncher.ui.theme.Gold
 import com.uobidah.madridlauncher.ui.theme.LiveRed
 import com.uobidah.madridlauncher.ui.theme.MadridLauncherTheme
@@ -65,17 +69,33 @@ class IptvPlayerActivity : ComponentActivity() {
     companion object {
         private const val EXTRA_URL = "iptv.extra.url"
         private const val EXTRA_NAME = "iptv.extra.name"
+        private const val EXTRA_UA = "iptv.extra.ua"
+        private const val EXTRA_REF = "iptv.extra.ref"
+
+        /**
+         * Some providers refuse a request that looks like an app. When the
+         * playlist names no User-Agent, the player sends one that looks like a
+         * normal video player instead of this package name.
+         */
+        private const val DEFAULT_UA =
+            "Mozilla/5.0 (Linux; Android 11) AppleWebKit/537.36 (KHTML, like Gecko) " +
+                "Chrome/120.0.0.0 Mobile Safari/537.36"
 
         fun intent(context: Context, channel: Channel): Intent =
             Intent(context, IptvPlayerActivity::class.java)
                 .putExtra(EXTRA_URL, channel.url)
                 .putExtra(EXTRA_NAME, channel.name)
+                .putExtra(EXTRA_UA, channel.userAgent)
+                .putExtra(EXTRA_REF, channel.referrer)
     }
+
+    private val TAG = "IptvPlayer"
 
     private var player: ExoPlayer? = null
     private lateinit var surface: SurfaceView
     private var playing by mutableStateOf(false)
     private var errorText by mutableStateOf<String?>(null)
+    private var diagnostic by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -94,6 +114,7 @@ class IptvPlayerActivity : ComponentActivity() {
                         surface = surface,
                         playing = playing,
                         error = errorText,
+                        diagnostic = diagnostic,
                         onRetry = { start(url) },
                         onExit = { finish() },
                     )
@@ -105,12 +126,28 @@ class IptvPlayerActivity : ComponentActivity() {
 
     private fun start(url: String) {
         errorText = null
+        diagnostic = null
         playing = false
         player?.release()
         player = null
 
-        val p = ExoPlayer.Builder(this).build()
+        val ua = intent.getStringExtra(EXTRA_UA)?.takeIf { it.isNotBlank() } ?: DEFAULT_UA
+        val referrer = intent.getStringExtra(EXTRA_REF)?.takeIf { it.isNotBlank() }
+        val http = DefaultHttpDataSource.Factory()
+            .setUserAgent(ua)
+            .setAllowCrossProtocolRedirects(true)
+            .apply {
+                if (referrer != null) setDefaultRequestProperties(mapOf("Referer" to referrer))
+            }
+        Log.i(TAG, "open url=$url ua=${ua.take(24)} referrer=$referrer")
+
+        val p = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(http))
+            .build()
         p.setVideoSurfaceView(surface)
+        // The panel is not 16:9: fill it and crop the edges rather than
+        // leaving black bars top and bottom.
+        p.setVideoScalingMode(C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING)
         p.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 playing = playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING
@@ -120,7 +157,11 @@ class IptvPlayerActivity : ComponentActivity() {
             }
 
             override fun onPlayerError(error: PlaybackException) {
+                // The real reason lives in the log; the screen shows one Arabic line.
+                Log.e(TAG, "playback failed code=${error.errorCode} url=$url ua=${ua.take(24)}", error)
+                error.cause?.let { Log.e(TAG, "cause=${it.javaClass.name}: ${it.message}") }
                 errorText = describe(error)
+                probe(url, ua, referrer)
             }
         })
         p.setMediaItem(MediaItem.fromUri(url))
@@ -143,6 +184,47 @@ class IptvPlayerActivity : ComponentActivity() {
         player?.release()
         player = null
         super.onDestroy()
+    }
+
+    /**
+     * One plain HTTP request, so the owner can photograph the real reason:
+     * status code, media type, redirects and the exception name.
+     * Runs only after a failure, never during normal playback.
+     */
+    private fun probe(url: String, ua: String, referrer: String?) {
+        Thread {
+            val sb = StringBuilder()
+            try {
+                var current = url
+                var hops = 0
+                while (hops < 5) {
+                    val c = (java.net.URL(current).openConnection() as java.net.HttpURLConnection).apply {
+                        instanceFollowRedirects = false
+                        connectTimeout = 6000
+                        readTimeout = 6000
+                        setRequestProperty("User-Agent", ua)
+                        if (referrer != null) setRequestProperty("Referer", referrer)
+                        setRequestProperty("Range", "bytes=0-2047")
+                    }
+                    val code = c.responseCode
+                    if (code in 300..399) {
+                        val loc = c.getHeaderField("Location")
+                        sb.append("$code → ${loc?.take(70) ?: "-"}\n")
+                        if (loc.isNullOrBlank()) break
+                        current = loc
+                        hops++
+                        continue
+                    }
+                    sb.append("HTTP $code · ${c.contentType ?: "?"}\n")
+                    sb.append("${c.contentLength} bytes · ${if (current != url) "302×$hops" else "no redirect"}\n")
+                    break
+                }
+            } catch (e: Exception) {
+                sb.append("${e.javaClass.simpleName}: ${e.message?.take(160) ?: "-"}\n")
+            }
+            diagnostic = sb.toString().trim().take(300)
+            Log.i(TAG, "probe:\n$diagnostic")
+        }.start()
     }
 
     /** Names what went wrong instead of a bare "can't play". */
@@ -174,6 +256,7 @@ private fun PlayerScreen(
     surface: SurfaceView,
     playing: Boolean,
     error: String?,
+    diagnostic: String?,
     onRetry: () -> Unit,
     onExit: () -> Unit,
 ) {
@@ -205,6 +288,14 @@ private fun PlayerScreen(
                     error, color = TextPrimary, fontSize = 22.sp,
                     textAlign = TextAlign.Center,
                 )
+                if (diagnostic != null) {
+                    Spacer(Modifier.height(14.dp))
+                    Text(
+                        diagnostic, color = TextSecondary, fontSize = 15.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 Spacer(Modifier.height(22.dp))
                 Row {
                     Action("حاول تاني", Gold, onRetry)

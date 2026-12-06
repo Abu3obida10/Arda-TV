@@ -32,6 +32,10 @@ data class Channel(
     val tvgId: String? = null,
     /** tvg-chno or the provider's channel number, as text. */
     val channelNo: String? = null,
+    /** Per-channel User-Agent from #EXTVLCOPT / #KODIPROP. Null means use the player default. */
+    val userAgent: String? = null,
+    /** Per-channel Referer from #EXTVLCOPT / #KODIPROP. Null means send none. */
+    val referrer: String? = null,
 )
 
 /** A group-title bucket, in the order the provider wrote it. */

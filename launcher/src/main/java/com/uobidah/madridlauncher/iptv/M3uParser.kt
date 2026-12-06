@@ -96,6 +96,8 @@ object M3uParser {
         val tvgId: String?,
         val chno: String?,
         val group: String?,
+        var userAgent: String? = null,
+        var referrer: String? = null,
     )
 
     private fun parseLines(lines: Sequence<String>, sourceUrl: String?): ParseResult {
@@ -123,6 +125,7 @@ object M3uParser {
                 Channel(
                     name = name, url = url, group = group, logoUrl = entry?.logo,
                     tvgId = entry?.tvgId, channelNo = entry?.chno,
+                    userAgent = entry?.userAgent, referrer = entry?.referrer,
                 ),
             )
         }
@@ -141,7 +144,11 @@ object M3uParser {
                     }
                     upper.startsWith("#EXTGRP:") -> pendingGroup = line.substringAfter(':').trim()
                     upper.startsWith("#EXT-X-") -> sawHlsMarker = true
-                    // #EXTM3U, #EXTVLCOPT, #KODIPROP: nothing to read.
+                    // Per-channel HTTP headers. Many providers refuse a request
+                    // without them, so they travel with the channel to the player.
+                    upper.startsWith("#EXTVLCOPT:") -> applyHeaderDirective(pending, line.substringAfter(':'))
+                    upper.startsWith("#KODIPROP:") -> applyHeaderDirective(pending, line.substringAfter(':'))
+                    // #EXTM3U and friends: nothing to read.
                     else -> Unit
                 }
                 continue
@@ -186,6 +193,32 @@ object M3uParser {
         val ordered = groups.map { (name, list) -> ChannelGroup(name, list) }
         val format = if (sawExtInf) PlaylistFormat.M3U else PlaylistFormat.BARE_URLS
         return ParseResult.Success(Playlist(format = format, groups = ordered, warnings = warnings))
+    }
+
+    /**
+     * Reads `http-user-agent=` / `http-referrer=` and the Kodi-style
+     * `inputstream.adaptive.*_headers=User-Agent=..&Referer=..` form.
+     * Anything else on the line is ignored, never fatal.
+     */
+    private fun applyHeaderDirective(entry: Entry?, body: String) {
+        if (entry == null) return
+        val text = body.trim()
+        val key = text.substringBefore('=', "").trim().lowercase()
+        val value = text.substringAfter('=', "").trim()
+        when {
+            key == "http-user-agent" -> entry.userAgent = value
+            key == "http-referrer" || key == "http-referer" -> entry.referrer = value
+            key.endsWith("_headers") || key.endsWith("stream_headers") -> {
+                value.split('&').forEach { pair ->
+                    val hk = pair.substringBefore('=', "").trim().lowercase()
+                    val hv = pair.substringAfter('=', "").trim()
+                    when (hk) {
+                        "user-agent" -> entry.userAgent = hv
+                        "referer", "referrer" -> entry.referrer = hv
+                    }
+                }
+            }
+        }
     }
 
     private fun parseExtInf(line: String): Entry {
