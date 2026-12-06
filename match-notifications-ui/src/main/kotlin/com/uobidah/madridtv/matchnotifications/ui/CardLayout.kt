@@ -155,7 +155,7 @@ object CardLayout {
             clubsWidth <= CLUBS_MAX_WIDTH -> CLUBS_SIZE
             clubsWidth * CLUBS_FLOOR / CLUBS_SIZE <= CLUBS_MAX_WIDTH -> CLUBS_FLOOR
             else -> {
-                notes += "the club line needs ${clubsWidth.toInt()} of ${CLUBS_MAX_WIDTH.toInt()} at $CLUBS_SIZE"
+                notes += "the club line needs ${clubsWidth.toInt()} of ${CLUBS_MAX_WIDTH.toInt()} even at $CLUBS_FLOOR"
                 CLUBS_FLOOR
             }
         }
