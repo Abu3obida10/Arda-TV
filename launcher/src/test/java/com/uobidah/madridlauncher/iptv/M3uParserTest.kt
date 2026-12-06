@@ -341,4 +341,94 @@ class M3uParserTest {
         val r = M3uParser.parse(readerOf(sb.toString()))
         assertEquals(20_000, (r as ParseResult.Success).playlist.count)
     }
+
+    @Test
+    fun extvlcoptUserAgentIsRead() {
+        val p = ok(
+            """
+            #EXTM3U
+            #EXTINF:-1 group-title="G",قناة
+            #EXTVLCOPT:http-user-agent=Mozilla/5.0 (Linux; Android 11)
+            http://h.example/a.m3u8
+            """.trimIndent(),
+        )
+        assertEquals("Mozilla/5.0 (Linux; Android 11)", p.channels.single().userAgent)
+        assertNull(p.channels.single().referrer)
+    }
+
+    @Test
+    fun extvlcoptReferrerIsRead() {
+        val p = ok(
+            """
+            #EXTM3U
+            #EXTINF:-1 group-title="G",قناة
+            #EXTVLCOPT:http-referrer=https://provider.example/
+            http://h.example/a.m3u8
+            """.trimIndent(),
+        )
+        assertEquals("https://provider.example/", p.channels.single().referrer)
+        assertNull(p.channels.single().userAgent)
+    }
+
+    @Test
+    fun bothHeadersOnOneChannel() {
+        val p = ok(
+            """
+            #EXTM3U
+            #EXTINF:-1 group-title="G",قناة
+            #EXTVLCOPT:http-user-agent=VLC/3.0.20 LibVLC/3.0.20
+            #EXTVLCOPT:http-referrer=https://provider.example/live
+            #EXTVLCOPT:http-origin=https://provider.example
+            http://h.example/a.m3u8
+            """.trimIndent(),
+        )
+        val c = p.channels.single()
+        assertEquals("VLC/3.0.20 LibVLC/3.0.20", c.userAgent)
+        assertEquals("https://provider.example/live", c.referrer)
+        assertEquals("https://provider.example", c.origin)
+    }
+
+    @Test
+    fun kodipropStreamHeadersAreRead() {
+        val p = ok(
+            """
+            #EXTM3U
+            #EXTINF:-1 group-title="G",قناة
+            #KODIPROP:inputstream.adaptive.stream_headers=User-Agent=Mozilla/5.0 (Windows NT 10.0)&Referer=https://provider.example/
+            http://h.example/a.m3u8
+            """.trimIndent(),
+        )
+        val c = p.channels.single()
+        assertEquals("Mozilla/5.0 (Windows NT 10.0)", c.userAgent)
+        assertEquals("https://provider.example/", c.referrer)
+    }
+
+    @Test
+    fun headersBelongToTheNextChannelOnly() {
+        val p = ok(
+            """
+            #EXTM3U
+            #EXTINF:-1 group-title="G",أولى
+            #EXTVLCOPT:http-user-agent=Agent-One
+            http://h.example/one.m3u8
+            #EXTINF:-1 group-title="G",تانية
+            http://h.example/two.m3u8
+            """.trimIndent(),
+        )
+        assertEquals("Agent-One", p.channels[0].userAgent)
+        assertNull(p.channels[1].userAgent)
+    }
+
+    @Test
+    fun headersBeforeTheExtInfStillApply() {
+        val p = ok(
+            """
+            #EXTM3U
+            #EXTVLCOPT:http-user-agent=Agent-Two
+            #EXTINF:-1 group-title="G",قناة
+            http://h.example/two.m3u8
+            """.trimIndent(),
+        )
+        assertEquals("Agent-Two", p.channels.single().userAgent)
+    }
 }

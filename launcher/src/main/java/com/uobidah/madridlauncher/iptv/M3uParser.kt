@@ -96,8 +96,6 @@ object M3uParser {
         val tvgId: String?,
         val chno: String?,
         val group: String?,
-        var userAgent: String? = null,
-        var referrer: String? = null,
     )
 
     private fun parseLines(lines: Sequence<String>, sourceUrl: String?): ParseResult {
@@ -106,6 +104,10 @@ object M3uParser {
         val warnings = ArrayList<String>()
         var pending: Entry? = null
         var pendingGroup: String? = null
+        // Request headers from #EXTVLCOPT / #KODIPROP. They belong to the channel
+        // that follows, whichever side of its #EXTINF they sit on, so they are
+        // collected and cleared when a channel is emitted.
+        val headers = HashMap<String, String>()
         var sawExtInf = false
         var sawHlsMarker = false
         var droppedNoUrl = 0
@@ -125,9 +127,12 @@ object M3uParser {
                 Channel(
                     name = name, url = url, group = group, logoUrl = entry?.logo,
                     tvgId = entry?.tvgId, channelNo = entry?.chno,
-                    userAgent = entry?.userAgent, referrer = entry?.referrer,
+                    userAgent = headers["user-agent"]?.takeIf { it.isNotBlank() },
+                    referrer = (headers["referer"] ?: headers["referrer"])?.takeIf { it.isNotBlank() },
+                    origin = headers["origin"]?.takeIf { it.isNotBlank() },
                 ),
             )
+            headers.clear()
         }
 
         for (raw in lines) {
@@ -143,12 +148,10 @@ object M3uParser {
                         pendingGroup = null
                     }
                     upper.startsWith("#EXTGRP:") -> pendingGroup = line.substringAfter(':').trim()
+                    upper.startsWith("#EXTVLCOPT:") -> readHeaderLine(line.substringAfter(':'), headers)
+                    upper.startsWith("#KODIPROP:") -> readKodiProp(line.substringAfter(':'), headers)
                     upper.startsWith("#EXT-X-") -> sawHlsMarker = true
-                    // Per-channel HTTP headers. Many providers refuse a request
-                    // without them, so they travel with the channel to the player.
-                    upper.startsWith("#EXTVLCOPT:") -> applyHeaderDirective(pending, line.substringAfter(':'))
-                    upper.startsWith("#KODIPROP:") -> applyHeaderDirective(pending, line.substringAfter(':'))
-                    // #EXTM3U and friends: nothing to read.
+                    // #EXTM3U and anything else: nothing to read.
                     else -> Unit
                 }
                 continue
@@ -195,32 +198,6 @@ object M3uParser {
         return ParseResult.Success(Playlist(format = format, groups = ordered, warnings = warnings))
     }
 
-    /**
-     * Reads `http-user-agent=` / `http-referrer=` and the Kodi-style
-     * `inputstream.adaptive.*_headers=User-Agent=..&Referer=..` form.
-     * Anything else on the line is ignored, never fatal.
-     */
-    private fun applyHeaderDirective(entry: Entry?, body: String) {
-        if (entry == null) return
-        val text = body.trim()
-        val key = text.substringBefore('=', "").trim().lowercase()
-        val value = text.substringAfter('=', "").trim()
-        when {
-            key == "http-user-agent" -> entry.userAgent = value
-            key == "http-referrer" || key == "http-referer" -> entry.referrer = value
-            key.endsWith("_headers") || key.endsWith("stream_headers") -> {
-                value.split('&').forEach { pair ->
-                    val hk = pair.substringBefore('=', "").trim().lowercase()
-                    val hv = pair.substringAfter('=', "").trim()
-                    when (hk) {
-                        "user-agent" -> entry.userAgent = hv
-                        "referer", "referrer" -> entry.referrer = hv
-                    }
-                }
-            }
-        }
-    }
-
     private fun parseExtInf(line: String): Entry {
         val body = line.substringAfter(':', "")
         val cut = firstUnquotedComma(body)
@@ -235,6 +212,43 @@ object M3uParser {
             chno = attrs["tvg-chno"]?.takeIf { it.isNotBlank() } ?: attrs["channel-id"]?.takeIf { it.isNotBlank() },
             group = attrs["group-title"]?.takeIf { it.isNotBlank() } ?: attrs["group"]?.takeIf { it.isNotBlank() },
         )
+    }
+
+    /**
+     * #EXTVLCOPT:http-user-agent=Mozilla/5.0 and its siblings. Providers hand
+     * these out per channel and refuse the request without them.
+     */
+    private fun readHeaderLine(body: String, out: MutableMap<String, String>) {
+        val key = body.substringBefore('=', "").trim().lowercase()
+        val value = body.substringAfter('=', "").trim()
+        if (value.isEmpty()) return
+        when (key) {
+            "http-user-agent", "http-useragent", "user-agent" -> out["user-agent"] = value
+            "http-referrer", "http-referer", "referer", "referrer" -> out["referer"] = value
+            "http-origin", "origin" -> out["origin"] = value
+        }
+    }
+
+    /**
+     * #KODIPROP:inputstream.adaptive.stream_headers=User-Agent=..&Referer=..
+     * (also manifest_headers / common_headers, same shape).
+     */
+    private fun readKodiProp(body: String, out: MutableMap<String, String>) {
+        val key = body.substringBefore('=', "").trim().lowercase()
+        if (!key.startsWith("inputstream.adaptive.stream_headers") &&
+            !key.startsWith("inputstream.adaptive.manifest_headers") &&
+            !key.startsWith("inputstream.adaptive.common_headers")
+        ) return
+        body.substringAfter('=', "").split('&').forEach { pair ->
+            val k = pair.substringBefore('=', "").trim().lowercase()
+            val v = pair.substringAfter('=', "").trim()
+            if (v.isEmpty()) return@forEach
+            when (k) {
+                "user-agent", "useragent" -> out["user-agent"] = v
+                "referer", "referrer" -> out["referer"] = v
+                "origin" -> out["origin"] = v
+            }
+        }
     }
 
     private fun parseAttrs(head: String): Map<String, String> {

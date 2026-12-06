@@ -97,6 +97,9 @@ class PlaylistStore(context: Context) {
                     logoUrl = f6.getOrNull(3)?.let(::unescape)?.takeIf { it.isNotEmpty() },
                     tvgId = f6.getOrNull(4)?.let(::unescape)?.takeIf { it.isNotEmpty() },
                     channelNo = f6.getOrNull(5)?.let(::unescape)?.takeIf { it.isNotEmpty() },
+                    userAgent = f6.getOrNull(6)?.let(::unescape)?.takeIf { it.isNotEmpty() },
+                    referrer = f6.getOrNull(7)?.let(::unescape)?.takeIf { it.isNotEmpty() },
+                    origin = f6.getOrNull(8)?.let(::unescape)?.takeIf { it.isNotEmpty() },
                 )
                 groups.getOrPut(ch.group) { ArrayList() }.add(ch)
             }
@@ -116,7 +119,10 @@ class PlaylistStore(context: Context) {
                     out.write(escape(c.group)); out.write('\t'.code)
                     out.write(escape(c.logoUrl ?: "")); out.write('\t'.code)
                     out.write(escape(c.tvgId ?: "")); out.write('\t'.code)
-                    out.write(escape(c.channelNo ?: ""))
+                    out.write(escape(c.channelNo ?: "")); out.write('\t'.code)
+                    out.write(escape(c.userAgent ?: "")); out.write('\t'.code)
+                    out.write(escape(c.referrer ?: "")); out.write('\t'.code)
+                    out.write(escape(c.origin ?: ""))
                     out.write('\n'.code)
                 }
             }

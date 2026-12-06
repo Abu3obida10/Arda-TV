@@ -3,6 +3,7 @@ package com.uobidah.madridlauncher.iptv
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import android.view.SurfaceView
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -39,20 +40,25 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import android.util.Log
+import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.source.LoadEventInfo
+import androidx.media3.exoplayer.source.MediaLoadData
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import com.uobidah.madridlauncher.ui.theme.Gold
 import com.uobidah.madridlauncher.ui.theme.LiveRed
 import com.uobidah.madridlauncher.ui.theme.MadridLauncherTheme
 import com.uobidah.madridlauncher.ui.theme.NavyCard
 import com.uobidah.madridlauncher.ui.theme.TextPrimary
 import com.uobidah.madridlauncher.ui.theme.TextSecondary
+import java.io.IOException
 
 /**
  * Plays one channel, full window.
@@ -63,45 +69,59 @@ import com.uobidah.madridlauncher.ui.theme.TextSecondary
  *
  * One stream at a time and nothing preloaded, which is what a 1 GB box on a
  * weak line can carry.
+ *
+ * Two things here are not optional for a real provider:
+ *  - the per-channel User-Agent and Referer from the playlist, because plenty of
+ *    servers answer 403 to a request without them;
+ *  - an explicit HLS source. DefaultMediaSourceFactory only sniffs the
+ *    extension, and provider URLs often carry none, so a plain MediaItem would
+ *    be handed to the progressive source and die on an .m3u8.
  */
 class IptvPlayerActivity : ComponentActivity() {
 
     companion object {
+        private const val TAG = "ArdaIptvPlayer"
+
         private const val EXTRA_URL = "iptv.extra.url"
         private const val EXTRA_NAME = "iptv.extra.name"
         private const val EXTRA_UA = "iptv.extra.ua"
-        private const val EXTRA_REF = "iptv.extra.ref"
+        private const val EXTRA_REFERRER = "iptv.extra.referrer"
+        private const val EXTRA_ORIGIN = "iptv.extra.origin"
 
-        /**
-         * Some providers refuse a request that looks like an app. When the
-         * playlist names no User-Agent, the player sends one that looks like a
-         * normal video player instead of this package name.
-         */
-        private const val DEFAULT_UA =
-            "Mozilla/5.0 (Linux; Android 11) AppleWebKit/537.36 (KHTML, like Gecko) " +
-                "Chrome/120.0.0.0 Mobile Safari/537.36"
+        /** A player, not the app's own name: some servers refuse a strange agent. */
+        private const val DEFAULT_UA = "VLC/3.0.20 LibVLC/3.0.20"
 
         fun intent(context: Context, channel: Channel): Intent =
             Intent(context, IptvPlayerActivity::class.java)
                 .putExtra(EXTRA_URL, channel.url)
                 .putExtra(EXTRA_NAME, channel.name)
                 .putExtra(EXTRA_UA, channel.userAgent)
-                .putExtra(EXTRA_REF, channel.referrer)
+                .putExtra(EXTRA_REFERRER, channel.referrer)
+                .putExtra(EXTRA_ORIGIN, channel.origin)
     }
-
-    private val TAG = "IptvPlayer"
 
     private var player: ExoPlayer? = null
     private lateinit var surface: SurfaceView
     private var playing by mutableStateOf(false)
     private var errorText by mutableStateOf<String?>(null)
-    private var diagnostic by mutableStateOf<String?>(null)
+    /** The only place a number may reach the screen: the open error card. */
+    private var errorDetail by mutableStateOf<String?>(null)
+
+    private var streamUrl: String = ""
+    private var userAgent: String? = null
+    private var referrer: String? = null
+    private var origin: String? = null
+    private var triedHls = false
+    private var triedProgressive = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val url = intent.getStringExtra(EXTRA_URL).orEmpty()
+        streamUrl = intent.getStringExtra(EXTRA_URL).orEmpty()
         val name = intent.getStringExtra(EXTRA_NAME).orEmpty()
-        if (url.isBlank()) { finish(); return }
+        userAgent = intent.getStringExtra(EXTRA_UA)?.takeIf { it.isNotBlank() }
+        referrer = intent.getStringExtra(EXTRA_REFERRER)?.takeIf { it.isNotBlank() }
+        origin = intent.getStringExtra(EXTRA_ORIGIN)?.takeIf { it.isNotBlank() }
+        if (streamUrl.isBlank()) { finish(); return }
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         surface = SurfaceView(this)
@@ -114,60 +134,154 @@ class IptvPlayerActivity : ComponentActivity() {
                         surface = surface,
                         playing = playing,
                         error = errorText,
-                        diagnostic = diagnostic,
-                        onRetry = { start(url) },
+                        detail = errorDetail,
+                        onRetry = { retry() },
                         onExit = { finish() },
                     )
                 }
             }
         }
-        start(url)
+        start(preferHls = looksLikeHls(streamUrl))
     }
 
-    private fun start(url: String) {
+    /** m3u8 in the URL, or no extension at all: try HLS first. */
+    private fun looksLikeHls(url: String): Boolean {
+        val path = url.substringBefore('?').lowercase()
+        if (path.contains(".m3u8") || path.contains(".m3u")) return true
+        val last = path.trimEnd('/').substringAfterLast('/')
+        val hasExtension = last.contains('.') && !last.startsWith(".")
+        return !hasExtension
+    }
+
+    private fun retry() {
+        triedHls = false
+        triedProgressive = false
+        start(preferHls = looksLikeHls(streamUrl))
+    }
+
+    private fun start(preferHls: Boolean) {
         errorText = null
-        diagnostic = null
+        errorDetail = null
         playing = false
         player?.release()
         player = null
 
-        val ua = intent.getStringExtra(EXTRA_UA)?.takeIf { it.isNotBlank() } ?: DEFAULT_UA
-        val referrer = intent.getStringExtra(EXTRA_REF)?.takeIf { it.isNotBlank() }
-        val http = DefaultHttpDataSource.Factory()
-            .setUserAgent(ua)
-            .setAllowCrossProtocolRedirects(true)
-            .apply {
-                if (referrer != null) setDefaultRequestProperties(mapOf("Referer" to referrer))
-            }
-        Log.i(TAG, "open url=$url ua=${ua.take(24)} referrer=$referrer")
+        val headers = LinkedHashMap<String, String>()
+        referrer?.let { headers["Referer"] = it }
+        origin?.let { headers["Origin"] = it }
 
-        val p = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(DefaultMediaSourceFactory(http))
-            .build()
+        val dataSource = DefaultHttpDataSource.Factory()
+            .setUserAgent(userAgent ?: DEFAULT_UA)
+            .setDefaultRequestProperties(headers)
+            .setAllowCrossProtocolRedirects(true)
+            .setConnectTimeoutMs(8_000)
+            .setReadTimeoutMs(20_000)
+
+        val p = ExoPlayer.Builder(this).build()
         p.setVideoSurfaceView(surface)
-        // The panel is not 16:9: fill it and crop the edges rather than
-        // leaving black bars top and bottom.
-        p.setVideoScalingMode(C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING)
+
         p.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 playing = playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING
                 if (playbackState == Player.STATE_ENDED) {
+                    Log.w(TAG, "stream ended by the server: $streamUrl")
                     errorText = "البث وقف: السيرفر قفل الاتصال"
                 }
             }
 
             override fun onPlayerError(error: PlaybackException) {
-                // The real reason lives in the log; the screen shows one Arabic line.
-                Log.e(TAG, "playback failed code=${error.errorCode} url=$url ua=${ua.take(24)}", error)
-                error.cause?.let { Log.e(TAG, "cause=${it.javaClass.name}: ${it.message}") }
+                logPlaybackError(error)
+                if (fallbackToTheOtherSource(error)) return
                 errorText = describe(error)
-                probe(url, ua, referrer)
+                errorDetail = technicalDetail(error)
             }
         })
-        p.setMediaItem(MediaItem.fromUri(url))
+
+        // The real reason goes to the log; the screen keeps one Arabic sentence.
+        p.addAnalyticsListener(object : AnalyticsListener {
+            override fun onLoadError(
+                eventTime: AnalyticsListener.EventTime,
+                loadEventInfo: LoadEventInfo,
+                mediaLoadData: MediaLoadData,
+                error: IOException,
+                canceled: Boolean,
+            ) {
+                val code = (error as? HttpDataSource.InvalidResponseCodeException)?.responseCode
+                val location = loadEventInfo.responseHeaders["Location"]?.firstOrNull()
+                    ?: loadEventInfo.responseHeaders["location"]?.firstOrNull()
+                Log.e(
+                    TAG,
+                    "load error uri=${loadEventInfo.uri} httpCode=$code redirect=$location " +
+                        "contentType=${mediaLoadData.trackFormat?.sampleMimeType} " +
+                        "type=${error.javaClass.simpleName} message=${error.message}",
+                )
+            }
+        })
+
+        val source = if (preferHls) {
+            triedHls = true
+            HlsMediaSource.Factory(dataSource)
+                .setAllowChunklessPreparation(true)
+                .createMediaSource(MediaItem.fromUri(streamUrl))
+        } else {
+            triedProgressive = true
+            ProgressiveMediaSource.Factory(dataSource)
+                .createMediaSource(MediaItem.fromUri(streamUrl))
+        }
+        Log.i(TAG, "playing $streamUrl hls=$preferHls ua=${userAgent ?: DEFAULT_UA} referer=$referrer")
+        p.setMediaSource(source)
         p.playWhenReady = true
         p.prepare()
         player = p
+    }
+
+    /**
+     * One retry on the other source. A provider URL with no extension may be
+     * either, and the first attempt is only a guess.
+     */
+    private fun fallbackToTheOtherSource(error: PlaybackException): Boolean {
+        val wasHls = triedHls && !triedProgressive
+        if (wasHls && !triedProgressive) {
+            Log.w(TAG, "HLS failed, retrying as progressive: ${error.errorCodeName}")
+            start(preferHls = false)
+            return true
+        }
+        if (!wasHls && triedProgressive && !triedHls) {
+            Log.w(TAG, "progressive failed, retrying as HLS: ${error.errorCodeName}")
+            start(preferHls = true)
+            return true
+        }
+        return false
+    }
+
+    /**
+     * The card's second line: the fact the log would show, small and grey.
+     * Latin on purpose - it is a diagnostic panel, not a sentence.
+     */
+    private fun technicalDetail(error: PlaybackException): String {
+        var cause: Throwable? = error
+        var http: Int? = null
+        var cls = error.javaClass.simpleName
+        while (cause != null) {
+            if (cause is HttpDataSource.InvalidResponseCodeException) {
+                http = cause.responseCode
+                cls = cause.javaClass.simpleName
+            }
+            cause = cause.cause
+        }
+        val kind = if (triedHls) "HLS" else "PROG"
+        val code = http?.let { "HTTP $it" } ?: error.errorCodeName
+        return "$code · $kind · $cls"
+    }
+
+    private fun logPlaybackError(error: PlaybackException) {
+        var cause: Throwable? = error
+        val chain = StringBuilder()
+        while (cause != null) {
+            chain.append(cause.javaClass.simpleName).append(": ").append(cause.message).append(" <- ")
+            cause = cause.cause
+        }
+        Log.e(TAG, "playback error ${error.errorCodeName} (${error.errorCode}) url=$streamUrl chain=$chain")
     }
 
     override fun onPause() {
@@ -186,50 +300,9 @@ class IptvPlayerActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    /**
-     * One plain HTTP request, so the owner can photograph the real reason:
-     * status code, media type, redirects and the exception name.
-     * Runs only after a failure, never during normal playback.
-     */
-    private fun probe(url: String, ua: String, referrer: String?) {
-        Thread {
-            val sb = StringBuilder()
-            try {
-                var current = url
-                var hops = 0
-                while (hops < 5) {
-                    val c = (java.net.URL(current).openConnection() as java.net.HttpURLConnection).apply {
-                        instanceFollowRedirects = false
-                        connectTimeout = 6000
-                        readTimeout = 6000
-                        setRequestProperty("User-Agent", ua)
-                        if (referrer != null) setRequestProperty("Referer", referrer)
-                        setRequestProperty("Range", "bytes=0-2047")
-                    }
-                    val code = c.responseCode
-                    if (code in 300..399) {
-                        val loc = c.getHeaderField("Location")
-                        sb.append("$code → ${loc?.take(70) ?: "-"}\n")
-                        if (loc.isNullOrBlank()) break
-                        current = loc
-                        hops++
-                        continue
-                    }
-                    sb.append("HTTP $code · ${c.contentType ?: "?"}\n")
-                    sb.append("${c.contentLength} bytes · ${if (current != url) "302×$hops" else "no redirect"}\n")
-                    break
-                }
-            } catch (e: Exception) {
-                sb.append("${e.javaClass.simpleName}: ${e.message?.take(160) ?: "-"}\n")
-            }
-            diagnostic = sb.toString().trim().take(300)
-            Log.i(TAG, "probe:\n$diagnostic")
-        }.start()
-    }
-
     /** Names what went wrong instead of a bare "can't play". */
     private fun describe(error: PlaybackException): String {
-        val reason = when (error.errorCode) {
+        return when (error.errorCode) {
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
                 "مفيش اتصال بالسيرفر، أو السيرفر مش بيرد"
@@ -245,8 +318,6 @@ class IptvPlayerActivity : ComponentActivity() {
                 "الملف اللي على الرابط مش بث مفهوم"
             else -> "البث اتقطع"
         }
-        // The code stays in the code: the screen shows Arabic only.
-        return reason
     }
 }
 
@@ -256,7 +327,7 @@ private fun PlayerScreen(
     surface: SurfaceView,
     playing: Boolean,
     error: String?,
-    diagnostic: String?,
+    detail: String?,
     onRetry: () -> Unit,
     onExit: () -> Unit,
 ) {
@@ -284,17 +355,10 @@ private fun PlayerScreen(
             ) {
                 Text("مش قادر يشغّل القناة", color = LiveRed, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.height(12.dp))
-                Text(
-                    error, color = TextPrimary, fontSize = 22.sp,
-                    textAlign = TextAlign.Center,
-                )
-                if (diagnostic != null) {
-                    Spacer(Modifier.height(14.dp))
-                    Text(
-                        diagnostic, color = TextSecondary, fontSize = 15.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                Text(error, color = TextPrimary, fontSize = 22.sp, textAlign = TextAlign.Center)
+                if (detail != null) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(detail, color = TextSecondary, fontSize = 16.sp, textAlign = TextAlign.Center)
                 }
                 Spacer(Modifier.height(22.dp))
                 Row {
@@ -323,4 +387,3 @@ private fun Action(label: String, tint: Color, onClick: () -> Unit) {
         Text(label, color = tint, fontSize = 22.sp, fontWeight = FontWeight.Bold)
     }
 }
-

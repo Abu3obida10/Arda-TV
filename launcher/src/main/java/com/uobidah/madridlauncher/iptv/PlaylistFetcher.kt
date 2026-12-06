@@ -3,6 +3,7 @@ package com.uobidah.madridlauncher.iptv
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.util.Log
 import java.io.BufferedInputStream
 import java.io.BufferedReader
 import java.io.FilterInputStream
@@ -30,6 +31,8 @@ import java.util.zip.GZIPInputStream
  */
 object PlaylistFetcher {
 
+    private const val TAG = "ArdaIptvFetch"
+
     private const val CONNECT_TIMEOUT_MS = 8_000
     private const val READ_TIMEOUT_MS = 20_000
 
@@ -40,7 +43,7 @@ object PlaylistFetcher {
     private const val SNIFF_BYTES = 64 * 1024
 
     /** Some providers refuse the default JVM agent; this one reads as a player. */
-    private const val USER_AGENT = "ArdaIPTV/1.0 (Android; libVLC/3.0 compatible)"
+    private const val USER_AGENT = "VLC/3.0.20 LibVLC/3.0.20"
 
     sealed interface Loaded {
         data class Parsed(val result: ParseResult) : Loaded
@@ -74,7 +77,9 @@ object PlaylistFetcher {
             }
             val code = conn.responseCode
             if (code !in 200..299) {
+                val location = conn.getHeaderField("Location")
                 conn.disconnect()
+                Log.w(TAG, "playlist http=$code location=$location url=$trimmed")
                 return Loaded.Failed(httpMessage(code))
             }
             val gz = conn.contentEncoding?.contains("gzip", ignoreCase = true) == true
@@ -91,8 +96,10 @@ object PlaylistFetcher {
         } catch (e: TooLarge) {
             Loaded.Failed("الملف أكبر من أي حد معقول — اتأكد إنه قائمة قنوات")
         } catch (e: IOException) {
+            Log.e(TAG, "playlist io ${e.javaClass.simpleName}: ${e.message} url=$trimmed")
             Loaded.Failed("الاتصال اتقطع قبل ما القائمة توصل")
         } catch (e: Exception) {
+            Log.e(TAG, "playlist failed ${e.javaClass.simpleName}: ${e.message} url=$trimmed")
             Loaded.Failed("مش قادر أجيب القائمة")
         } finally {
             conn?.disconnect()
@@ -103,7 +110,7 @@ object PlaylistFetcher {
         401, 403 -> "السيرفر رفض الرابط — القائمة دي محتاجة صلاحية من مزودك"
         404 -> "مفيش قائمة على الرابط ده — اتأكد إنه صح"
         in 500..599 -> "السيرفر عليه مشكلة دلوقتي — جرّب تاني بعد شوية"
-        else -> "السيرفر رد بخطأ رقم $code"
+        else -> "السيرفر رفض الطلب — جرّب تاني بعد شوية"
     }
 
     // ------------------------------------------------------------------ file
