@@ -31,7 +31,7 @@ object Mapping {
             LiveScore(
                 matchKey = r.matchKey, ysMatchId = r.ysMatchId, date = date, kickoffUtcMs = k, homeAr = r.homeAr, awayAr = r.awayAr,
                 competitionAr = r.competitionAr,
-                status = when (r.status) { MatchStatus.NotStarted -> LiveStatus.NOT_STARTED; MatchStatus.Live -> LiveStatus.LIVE; MatchStatus.Finished -> LiveStatus.FINISHED; MatchStatus.Unknown -> LiveStatus.UNKNOWN },
+                status = when (r.status) { MatchStatus.NotStarted -> LiveStatus.NOT_STARTED; MatchStatus.Live -> LiveStatus.LIVE; MatchStatus.Finished -> LiveStatus.FINISHED; MatchStatus.Delayed -> LiveStatus.DELAYED; MatchStatus.Unknown -> LiveStatus.UNKNOWN },
                 minute = r.minuteText, scoreHome = r.scoreHome, scoreAway = r.scoreAway, stadiumAr = r.stadiumAr, refereeAr = r.refereeAr,
                 channelAr = r.channelAr, commentatorAr = r.commentatorAr, state = st, sourceUrl = r.sourceUrl, readAtMs = rd,
                 ysHomeTeamId = r.ysHomeTeamId?.toString(), ysAwayTeamId = r.ysAwayTeamId?.toString(),

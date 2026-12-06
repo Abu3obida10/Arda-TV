@@ -104,7 +104,7 @@ object FeedParsers {
         val out = rows.mapNotNull { o ->
             val key = o.str("match_key"); val home = o.str("home_ar"); val away = o.str("away_ar"); val raw = o.str("status")
             if (key == null || home == null || away == null || raw == null) { o.drop("missing match_key, home_ar, away_ar or status"); return@mapNotNull null }
-            val status = when (raw) { "not_started" -> MatchStatus.NotStarted; "live" -> MatchStatus.Live; "finished" -> MatchStatus.Finished; else -> MatchStatus.Unknown }
+            val status = when (raw) { "not_started" -> MatchStatus.NotStarted; "live" -> MatchStatus.Live; "finished" -> MatchStatus.Finished; "delayed" -> MatchStatus.Delayed; else -> MatchStatus.Unknown }
             LiveMatch(
                 matchKey = key, ysMatchId = o.str("ys_match_id"), date = o.str("date"), kickoffUtcMs = o.time("kickoff_utc"),
                 homeAr = home, awayAr = away, competitionAr = o.str("competition_ar"), roundAr = o.str("round_ar"),

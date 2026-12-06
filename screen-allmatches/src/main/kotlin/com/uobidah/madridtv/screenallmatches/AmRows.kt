@@ -85,6 +85,9 @@ object AmRows {
             LiveStatus.LIVE -> AmPhase.LIVE
             LiveStatus.FINISHED -> AmPhase.FINISHED
             LiveStatus.NOT_STARTED -> AmPhase.NOT_STARTED
+            // A delayed match has not started either: its published kickoff time is not when it will start, so it is
+            // drawn as not started rather than as a live or finished one.
+            LiveStatus.DELAYED -> AmPhase.NOT_STARTED
             LiveStatus.UNKNOWN, null -> AmPhase.UNKNOWN
         }
         val scoreShown = (phase == AmPhase.LIVE || phase == AmPhase.FINISHED) &&

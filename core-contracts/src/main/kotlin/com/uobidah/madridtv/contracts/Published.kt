@@ -17,7 +17,7 @@ enum class CommentatorState {
     fun shownAt(kickoffUtcMs: Long, nowMs: Long): CommentatorState =
         if (this == NOT_ANNOUNCED_YET && kickoffUtcMs > 0 && kickoffUtcMs <= nowMs) UNKNOWN else this
 }
-enum class LiveStatus { NOT_STARTED, LIVE, FINISHED, UNKNOWN }
+enum class LiveStatus { NOT_STARTED, LIVE, FINISHED, DELAYED, UNKNOWN }
 enum class Side { HOME, AWAY, UNKNOWN }
 
 /** match_channels.json matches[].pairs[]. Shown as published: never merged across origins. */
