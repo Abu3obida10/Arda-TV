@@ -54,7 +54,10 @@ object AlertParser {
                 playerAr = o.str("player")?.takeIf { it.isNotBlank() },
                 competitionAr = o.str("competition_ar")?.takeIf { it.isNotBlank() },
                 formationHome = formation?.str("home")?.takeIf { it.isNotBlank() },
-                formationAway = formation?.str("away")?.takeIf { it.isNotBlank() }
+                formationAway = formation?.str("away")?.takeIf { it.isNotBlank() },
+                kickoffUtcMs = o.time("kickoff_utc"),
+                homeNameAr = o.str("home_name_ar")?.takeIf { it.isNotBlank() },
+                awayNameAr = o.str("away_name_ar")?.takeIf { it.isNotBlank() }
             )
         }
         return Parsed(AlertFeed(top.time("updated_at"), top.int("window_hours"), out), issues)

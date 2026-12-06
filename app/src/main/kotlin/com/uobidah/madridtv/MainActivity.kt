@@ -756,8 +756,10 @@ class MainActivity : Activity() {
                 lastHome = show
                 host.refreshLive(show)
                 // The alerts ride on the read that already landed: no second network pass, and the same cards the home draws.
-                matchAlerts.evaluate(show.cards, watching = watchingNow())
+                // The published file speaks first: it is what closes the derived start and the derived result, so a
+                // whistle that arrives in the file never arrives a second time from the cards.
                 matchAlerts.evaluateAlerts(alerts, show.cards, watching = watchingNow())
+                matchAlerts.evaluate(show.cards, watching = watchingNow())
                 StartupGuard.firstBind = true
                 StartupGuard.step(this, "home bound")
             }

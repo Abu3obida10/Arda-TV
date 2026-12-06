@@ -6,10 +6,12 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
+import com.uobidah.madridtv.contracts.LiveStatus
 import com.uobidah.madridtv.contracts.MatchAlert
 import com.uobidah.madridtv.contracts.MatchCard
 import com.uobidah.madridtv.matchnotifications.MatchNotifier
 import com.uobidah.madridtv.matchnotifications.Moment
+import com.uobidah.madridtv.matchnotifications.MomentKind
 import com.uobidah.madridtv.matchnotifications.MomentLog
 import com.uobidah.madridtv.matchnotifications.MomentText
 import com.uobidah.madridtv.matchnotifications.NotificationSettings
@@ -51,32 +53,105 @@ class MatchAlerts(
             return
         }
         for (m in moments) runCatching { post(m) }
+        for (c in cards) runCatching { quarterHourBefore(c, nowMs) }
+    }
+
+    /**
+     * The fifteen minutes before a kickoff, said once.
+     *
+     * The collector publishes a `pre_15` alert for some matches and not others - three of the six matches in the window
+     * of 2026-12-05 carried one - so the file alone leaves half his matches with no warning at all. This is the same
+     * line, derived from the kickoff he already has. A match the file did cover is never said twice: the published
+     * alert marks the same key this reads.
+     */
+    private fun quarterHourBefore(card: MatchCard, nowMs: Long) {
+        val kickoff = card.kickoffUtcMs
+        if (kickoff <= 0L) return
+        val key = PRE_KEY + card.matchKey
+        if (log.fired(key)) return
+        val lead = kickoff - nowMs
+        // Inside the quarter hour, and still before the whistle: after it, the start alert owns this match.
+        if (lead < 0L || lead > PRE_LEAD_MS) return
+        val status = card.live?.status
+        if (status == LiveStatus.LIVE || status == LiveStatus.FINISHED) return
+        if (!settings[SettingKey.ALERT_KICKOFF]) return
+        if (settings[SettingKey.ALERT_FAVOURITES_ONLY]) {
+            val favourites = favouriteSlugs()
+            if (card.homeSlug !in favourites && card.awaySlug !in favourites) return
+        }
+        val teams = listOfNotNull(card.homeNameAr, card.awayNameAr).joinToString(" - ")
+        val body = listOfNotNull(teams.takeIf { it.isNotBlank() }, card.competitionAr).joinToString(" · ")
+        if (postLine(key, TITLE_PRE_MATCH, body, nowMs)) log.mark(key, nowMs)
     }
 
     /**
      * The published alert list, posted as it arrives.
      *
      * The feed writes what happened and when: a lineup, a goal, a card, a substitution, the kickoff, the half-time
-     * whistle. The app used to derive two of those itself from the cards it already had, which meant every other kind
-     * never reached him at all. Each kind has its own switch, an unknown kind is dropped rather than guessed at, and an
-     * alert already posted is never posted twice - the id is the key, kept across restarts.
+     * whistle, the fifteen minutes before it and the result. The app used to derive two of those itself from the cards
+     * it already had, which meant every other kind never reached him at all. Each kind has its own switch, an unknown
+     * kind is dropped rather than guessed at, and an alert already posted is never posted twice - the id is the key,
+     * kept across restarts.
      *
-     * [cards] are the ones the home has just read, used only to put the two club names in the line: an alert about a
-     * match that is not on his home still posts, with the competition and whatever the alert itself names.
+     * Three things are refused here, and each of them was a notification he should never have received:
+     *
+     *  - A match that is not on his home. The alert file covers every match the collector follows; his home is the list
+     *    he actually has. An alert about a match he cannot see is noise, so the card is the permission to speak.
+     *  - A match that has already ended. Once the result is out, a goal, a card or a substitution from that match is
+     *    history: the whistle closed the subject. The result itself is the one line a finished match still gets, once.
+     *  - A moment the collector saw long ago. The file keeps a day of alerts, so a first launch after an install would
+     *    otherwise put the whole day on his screen at once, including matches that finished hours before.
+     *
+     * [cards] are the ones the home has just read: they carry his list, the kickoff, and the live state that decides
+     * whether the match is still worth a word.
      */
-    fun evaluateAlerts(alerts: List<MatchAlert>, cards: List<MatchCard>, watching: Boolean) {
+    fun evaluateAlerts(
+        alerts: List<MatchAlert>,
+        cards: List<MatchCard>,
+        watching: Boolean,
+        nowMs: Long = System.currentTimeMillis()
+    ) {
         val favouritesOnly = settings[SettingKey.ALERT_FAVOURITES_ONLY]
-        for (a in alerts) {
+        val favourites = favouriteSlugs()
+        val byKey = cards.associateBy { it.matchKey }
+        // Oldest first, so the shade ends up reading the match in the order it happened.
+        for (a in alerts.sortedBy { it.tsUtcMs }) {
             if (!allowed(a.kind, watching)) continue
-            val card = cards.firstOrNull { it.matchKey == a.matchKey }
-            if (favouritesOnly && card == null) continue
-            val key = "alert:" + a.id
+            val card = byKey[a.matchKey] ?: continue
+            if (favouritesOnly && card.homeSlug !in favourites && card.awaySlug !in favourites) continue
+            if (notWorthShowing(a, card, nowMs)) continue
+            val key = ALERT_KEY + a.id
             if (log.fired(key)) continue
-            runCatching {
-                postAlert(a, card)
-                log.mark(key, System.currentTimeMillis())
+            if (postAlert(a, card)) {
+                log.mark(key, nowMs)
+                // The published moment closes the road the app used to take by itself, so the same whistle never
+                // arrives twice: one from the file, one derived from the card a moment later.
+                when (a.kind) {
+                    "prematch", "prematch_15", "pre_15" -> log.mark(PRE_KEY + a.matchKey, nowMs)
+                    "kickoff" -> log.mark(MatchNotifier.key(a.matchKey, MomentKind.START), nowMs)
+                    "full_time" -> log.mark(MatchNotifier.key(a.matchKey, MomentKind.END), nowMs)
+                }
             }
         }
+    }
+
+    /**
+     * True when the moment should not reach him: it belongs to a match that is over, to a time he has already left, or
+     * to a line the collector wrote so long ago that the screen has moved on.
+     */
+    private fun notWorthShowing(a: MatchAlert, card: MatchCard, nowMs: Long): Boolean {
+        val ended = MatchNotifier.key(a.matchKey, MomentKind.END)
+        val finished = card.live?.status == LiveStatus.FINISHED
+        // The result is the one line a finished match still gets. Everything else about it is history.
+        if (a.kind != "full_time" && (finished || log.fired(ended))) return true
+        // The result has already been said, by the file or by the card: never say it a second time.
+        if (a.kind == "full_time" && log.fired(ended)) return true
+        val kickoff = card.kickoffUtcMs.takeIf { it > 0L } ?: a.kickoffUtcMs ?: 0L
+        if (kickoff > 0L && nowMs - kickoff > MATCH_LIFETIME_MS) return true
+        // A moment the collector first saw long ago is not news any more. A lineup is stamped with the file's own build
+        // time, so this alone would let yesterday's lineup through: the kickoff bound above is what stops that one.
+        if (nowMs - a.tsUtcMs > FRESH_MS) return true
+        return false
     }
 
     /** True when the settings screen has this kind switched on. An unknown kind is never shown. */
@@ -85,35 +160,40 @@ class MatchAlerts(
             "lineup" -> settings[SettingKey.ALERT_LINEUPS]
             "goal" -> settings[SettingKey.ALERT_GOALS]
             "full_time" -> settings[SettingKey.ALERT_FULLTIME]
-            "kickoff", "prematch", "prematch_15" -> settings[SettingKey.ALERT_KICKOFF]
-            "card", "substitution", "half_time" -> settings[SettingKey.ALERT_EVENTS]
+            // The feed's own words for the two minutes around the whistle. "pre_15" is what the collector actually
+            // publishes; "prematch" and "prematch_15" are the names the app was written against, kept so an older file
+            // still works.
+            "kickoff", "prematch", "prematch_15", "pre_15" -> settings[SettingKey.ALERT_KICKOFF]
+            // Cards come in two kinds, and both were dropped for a while: the switch said "card" while the file said
+            // "yellow_card" and "red_card". The half's own start is the second half.
+            "card", "yellow_card", "red_card", "substitution", "half_time", "second_half" -> settings[SettingKey.ALERT_EVENTS]
             else -> false
         }
         // The while-watching switch silences the match's running moments, and never its start or its end.
-        return on && (!watching || settings[SettingKey.ALERT_WHILE_WATCHING] || kind == "kickoff" || kind == "full_time")
+        return on && (!watching || settings[SettingKey.ALERT_WHILE_WATCHING] ||
+            kind == "kickoff" || kind == "full_time" || kind == "pre_15" || kind == "prematch" || kind == "prematch_15")
     }
 
     /** One alert as a system notification: the kind as the title, the names and the minute as the body. */
-    private fun postAlert(a: MatchAlert, card: MatchCard?) {
-        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        ensureChannel(nm)
-        val teams = listOfNotNull(card?.homeNameAr, card?.awayNameAr).joinToString(" - ")
+    private fun postAlert(a: MatchAlert, card: MatchCard?): Boolean {
+        val home = card?.homeNameAr ?: a.homeNameAr
+        val away = card?.awayNameAr ?: a.awayNameAr
+        val teams = listOfNotNull(home, away).joinToString(" - ")
         val minute = a.minute?.let { "د $it" }
         val formation = listOfNotNull(a.formationHome, a.formationAway).joinToString(" / ").takeIf { it.isNotBlank() }
-        val title = when (a.kind) {
-            "lineup" -> "تشكيل المباراة"
-            "goal" -> "هدف"
-            "card" -> "بطاقة"
-            "substitution" -> "تبديل"
-            "kickoff" -> "انطلقت المباراة"
-            "prematch", "prematch_15" -> "المباراة بعد 15 دقيقة"
-            "half_time" -> "نهاية الشوط الأول"
-            "full_time" -> "انتهت المباراة"
-            else -> a.kind
-        }
         val body = listOfNotNull(teams.takeIf { it.isNotBlank() }, a.competitionAr, a.playerAr, a.teamAr, minute, formation)
             .joinToString(" · ")
             .ifBlank { a.competitionAr ?: "" }
+        return postLine(a.id, titleOf(a.kind), body, a.tsUtcMs)
+    }
+
+    /**
+     * The notification itself. [idKey] is the stable identity of the line, so the same line replaces itself instead of
+     * stacking: the id of the published alert, or the match key for a line the app derived.
+     */
+    private fun postLine(idKey: String, title: String, body: String, tsMs: Long): Boolean {
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return false
+        ensureChannel(nm)
         val open = context.packageManager.getLaunchIntentForPackage(context.packageName)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or
             (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0)
@@ -122,11 +202,32 @@ class MatchAlerts(
             .setContentTitle(title)
             .setContentText(body.replace('\n', ' '))
             .setStyle(Notification.BigTextStyle().bigText(body))
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.notify_match)
+            .setWhen(tsMs)
+            .setShowWhen(true)
             .setAutoCancel(true)
         pi?.let { n.setContentIntent(it) }
-        nm.notify(a.id.hashCode(), n.build())
+        nm.notify(idKey.hashCode(), n.build())
         lastPosted = title
+        return true
+    }
+
+    /**
+     * The Arabic title of each published kind. A kind with no line here is never posted: an alert the app cannot name
+     * would arrive as a bare word from the feed, which is worse than no alert.
+     */
+    private fun titleOf(kind: String): String = when (kind) {
+        "lineup" -> "تشكيل المباراة"
+        "goal" -> "هدف"
+        "card", "yellow_card" -> "بطاقة صفراء"
+        "red_card" -> "بطاقة حمراء"
+        "substitution" -> "تبديل"
+        "kickoff" -> "انطلقت المباراة"
+        "prematch", "prematch_15", "pre_15" -> TITLE_PRE_MATCH
+        "half_time" -> "نهاية الشوط الأول"
+        "second_half" -> "بداية الشوط الثاني"
+        "full_time" -> "انتهت المباراة"
+        else -> kind
     }
 
     private fun post(m: Moment) {
@@ -143,7 +244,7 @@ class MatchAlerts(
             .setContentTitle(MomentText.title(m))
             .setContentText(body.replace('\n', ' '))
             .setStyle(Notification.BigTextStyle().bigText(body))
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.notify_match)
             .setAutoCancel(true)
         pi?.let { n.setContentIntent(it) }
         // One notification per match, replaced by the next moment of that match: a match's goal is then its final result.
@@ -172,6 +273,31 @@ class MatchAlerts(
     private companion object {
         const val CHANNEL = "match_alerts"
         const val CHANNEL_NAME = "إشعارات المباريات"
+
+        /** The log's prefix for a published alert, so it can never collide with a moment's own key. */
+        const val ALERT_KEY = "alert:"
+
+        /** The log's prefix for the fifteen minutes before a kickoff, whichever road said it. */
+        const val PRE_KEY = "pre:"
+
+        const val TITLE_PRE_MATCH = "المباراة بعد ربع ساعة"
+
+        /** How long before the kickoff the warning belongs. The file's own `pre_15` says a quarter of an hour. */
+        const val PRE_LEAD_MS = 15 * 60_000L
+
+        /**
+         * How long after its kickoff a match is still the subject. Extra time and a shootout fit inside it; a match
+         * that started longer ago than this is a page in the archive, and the file that still carries its goals is
+         * not a reason to put them on his screen.
+         */
+        const val MATCH_LIFETIME_MS = 210 * 60_000L
+
+        /**
+         * How old a published moment may be and still be news. The app reads the file on every home load, so a live
+         * moment arrives within a minute of being written; anything older was missed while the app was closed, and
+         * the score on the card has already said it.
+         */
+        const val FRESH_MS = 45 * 60_000L
     }
 }
 

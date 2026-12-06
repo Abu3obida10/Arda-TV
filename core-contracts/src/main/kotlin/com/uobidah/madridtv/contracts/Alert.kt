@@ -21,5 +21,14 @@ data class MatchAlert(
     val competitionAr: String? = null,
     /** The formation line the source printed for a lineup alert, home then away, e.g. "4-2-3-1". */
     val formationHome: String? = null,
-    val formationAway: String? = null
+    val formationAway: String? = null,
+    /**
+     * The published kickoff, when the file carries one. It is what tells a live alert from a line about a match that
+     * ended hours ago: the collector stamps every alert with the moment it first saw it, and for a lineup that stamp is
+     * the file's own build time, so the stamp alone cannot say whether the moment is still worth a notification.
+     */
+    val kickoffUtcMs: Long? = null,
+    /** The two clubs as the file names them. Used only when the home carries no card for this match. */
+    val homeNameAr: String? = null,
+    val awayNameAr: String? = null
 )
