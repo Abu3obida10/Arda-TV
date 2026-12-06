@@ -88,6 +88,7 @@ object BroadcastParser {
                 awayCrest = o.str("away_crest")?.takeIf { it.startsWith("https://") },
                 statusAr = o.str("status_ar")?.takeIf { it.isNotBlank() },
                 stateDefault = o.str("state_default")?.takeIf { it.isNotBlank() },
+                legacyKeys = o.strings("legacy_keys") ?: emptyList(),
                 pairs = pairs,
             )
         }
@@ -124,6 +125,7 @@ object ScorersParser {
             ScorerMatch(
                 matchKey = key, date = date, kickoffUtcMs = ko, competition = comp, homeNameAr = h, awayNameAr = a,
                 homeSlug = o.str("home_slug"), awaySlug = o.str("away_slug"), filgoalId = o.str("filgoal_id"),
+                ysMatchId = o.str("ys_match_id"),
                 scoreHome = score?.getOrNull(0), scoreAway = score?.getOrNull(1), matchStatusAr = null, scorersState = null, goals = goals,
             )
         }
@@ -146,8 +148,12 @@ object CardJoin {
         }.toMap()
         val tickBy = ticks?.takeIf { !it.paused }?.matches.orEmpty()
         val scBy = scorers.associateBy { it.matchKey }
+        // The scorer file names a match by its own key, and the card names it by match_channels'. Both carry the
+        // ysscores match id, so a card whose key misses takes the one scorer row with its id - never a row chosen by
+        // name, and never when two rows claim the same id.
+        val scByYs = scorers.filter { it.ysMatchId != null }.groupBy { it.ysMatchId!! }
         return rows.map { r ->
-            val goals = scBy[r.matchKey]?.goals ?: run {
+            val goals = (scBy[r.matchKey] ?: r.ysMatchId?.let { scByYs[it]?.singleOrNull() })?.goals ?: run {
                 val inPlay = ticks?.takeIf { !it.paused }?.matches?.get(r.matchKey)?.status.let { it == "LIVE" || it == "HT" }
                 if (!inPlay) emptyList() else (tickEvents[r.matchKey] ?: emptyList()).filter { it.type == "goal" && it.playerNameAr != null && it.minute != null }
                     .map { Goal(it.playerNameAr!!, it.side, it.minute!!, null, "unknown", null, null, it.state, it.stateAr, it.cancelledAtMs) }
@@ -159,6 +165,8 @@ object CardJoin {
                 homeYsId = center.teamIds[r.matchKey]?.home, awayYsId = center.teamIds[r.matchKey]?.away,
                 homeCrest = r.homeCrest, awayCrest = r.awayCrest,
                 statusAr = r.statusAr, stateDefault = r.stateDefault,
+                legacyKeys = r.legacyKeys,
+                fotmobMatchId = r.fotmobMatchId, ysMatchId = r.ysMatchId,
                 live = fresherOf(
                     liveBy[r.matchKey] ?: liveByIdentity[FixtureIdentity.ofKey(r.matchKey, r.date)],
                     tickBy[r.matchKey], liveLaneFresh

@@ -99,6 +99,7 @@ object Mapping {
                 H2hMeeting(IsoTime.format(d), h.competition, h.home, h.away, h.homeGoals, h.awayGoals)
             } ?: emptyList(),
             teamInfo = if (m.home == null && m.away == null) null else TeamInfoPair(side(m.home), side(m.away)),
+            fotmobMatchId = m.fotmobMatchId,
         )
     }
 }

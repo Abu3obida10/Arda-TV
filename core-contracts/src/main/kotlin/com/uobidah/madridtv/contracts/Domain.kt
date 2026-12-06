@@ -47,7 +47,15 @@ data class MatchCard(
      * sourced, and the default state for a fixture the live lane has no row for. Both null when the row carries none.
      */
     val statusAr: String? = null,
-    val stateDefault: String? = null
+    val stateDefault: String? = null,
+    /**
+     * The FotMob match id, exactly as published. match_stats still names most matches by a key this row does not carry,
+     * and this id is the one value both files share, so it is the last bridge to a stats row.
+     */
+    val legacyKeys: List<String> = emptyList(),
+    val fotmobMatchId: String? = null,
+    /** The ysscores match id. match_scorers carries it too, so the goals are joined on it and never on a name. */
+    val ysMatchId: String? = null
 )
 
 /** All cards of one local calendar day. date is yyyy-MM-dd in the caller's time zone. */

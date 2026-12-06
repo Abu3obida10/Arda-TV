@@ -32,8 +32,8 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
     fun load(card: MatchCard): Loaded {
         val stats = repo.matchStats()
         val entry: MatchStatsEntry? = when (stats) {
-            is DataResult.Ok -> stats.value[card.matchKey]
-            is DataResult.Failure -> stats.fallback?.value?.get(card.matchKey)
+            is DataResult.Ok -> entryFor(stats.value, card)
+            is DataResult.Failure -> stats.fallback?.value?.let { entryFor(it, card) }
         }
         val asOf = when (stats) {
             is DataResult.Ok -> stats.sourceUpdatedMs
@@ -94,6 +94,18 @@ class MatchDetailsLoader(private val repo: FeedRepository) {
     private fun headerFor(card: MatchCard): CenterHeader? = when (val feed = repo.matchCenter()) {
         is DataResult.Ok -> feed.value.headers[card.matchKey]
         is DataResult.Failure -> feed.fallback?.value?.headers?.get(card.matchKey)
+    }
+
+    /**
+     * The stats row for this card. The direct key first: when the two files agree on the key there is nothing to guess.
+     * Otherwise the FotMob id, which is the one exact value both files hold, and only when exactly one row claims it -
+     * a wrong match on the page is worse than no stats, so an id two rows share links to nothing.
+     */
+    private fun entryFor(stats: Map<String, MatchStatsEntry>, card: MatchCard): MatchStatsEntry? {
+        stats[card.matchKey]?.let { return it }
+        for (key in card.legacyKeys) stats[key]?.let { return it }
+        val id = card.fotmobMatchId ?: return null
+        return stats.values.filter { it.fotmobMatchId != null && it.fotmobMatchId == id }.singleOrNull()
     }
 
     /**
