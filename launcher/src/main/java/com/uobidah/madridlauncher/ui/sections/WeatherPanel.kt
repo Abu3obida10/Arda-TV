@@ -39,26 +39,39 @@ fun WeatherPanel(
     modifier: Modifier = Modifier,
 ) {
     Box(modifier.clip(RoundedCornerShape(18.dp)).background(NavyCard)) {
-        Row(
+        // Two rows instead of one crowded band: the city and the current
+        // reading on top, the five-day strip underneath at the 14px floor the
+        // owner set, so the day labels and temperatures are no longer 10 and
+        // 12px crammed into a single line.
+        Column(
             Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column(Modifier.weight(1f)) {
-                Text(city, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(4.dp))
-                Text("الرطوبة $humidity · رياح $wind", color = TextSecondary, fontSize = 11.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(city, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        "الرطوبة $humidity · رياح $wind",
+                        color = TextSecondary,
+                        fontSize = 14.sp,
+                    )
+                }
+                Text(temperature, color = Gold, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 days.forEach { day ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(day.label, color = TextSecondary, fontSize = 10.sp)
-                        SymIcon(Sym.NightsStay, color = TextSecondary, size = 16.sp)
-                        Text(day.temp, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text(day.label, color = TextSecondary, fontSize = 14.sp)
+                        Spacer(Modifier.height(2.dp))
+                        SymIcon(Sym.NightsStay, color = TextSecondary, size = 18.sp)
+                        Text(day.temp, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
-            Spacer(Modifier.width(12.dp))
-            Text(temperature, color = Gold, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
         }
     }
 }
