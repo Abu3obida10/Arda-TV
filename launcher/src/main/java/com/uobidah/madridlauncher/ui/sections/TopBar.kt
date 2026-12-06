@@ -51,17 +51,24 @@ fun TopBar(
 
     // Approved layout (reference v13): no Madrid TV lockup. The clock owns the
     // right-hand block with the date line underneath, then the two round icons.
-    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(horizontalAlignment = Alignment.End) {
-            Text(now.format(TimeFormat), color = TextPrimary, fontSize = 38.sp, fontWeight = FontWeight.ExtraBold)
-            Text("$gregorian · $hijri هـ", color = TextSecondary, fontSize = 15.sp)
+    Box(modifier = modifier.fillMaxWidth().height(84.dp)) {
+        Row(
+            modifier = Modifier.align(Alignment.CenterStart),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircleIconButton(Sym.Star)
+            Spacer(Modifier.width(10.dp))
+            CircleIconButton(Sym.Menu, onClick = onMenuClick)
         }
-        Spacer(Modifier.width(14.dp))
-        CircleIconButton(Sym.Star)
-        Spacer(Modifier.width(10.dp))
-        CircleIconButton(Sym.Menu, onClick = onMenuClick)
-        Spacer(Modifier.weight(1f))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(now.format(TimeFormat), color = TextPrimary, fontSize = 56.sp, fontWeight = FontWeight.ExtraBold)
+            Text("$gregorian · $hijri هـ", color = TextSecondary, fontSize = 16.sp)
+        }
+        Row(
+            modifier = Modifier.align(Alignment.CenterEnd),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Chip("HDMI 1")
             Chip("HDMI 2")
             Chip("بحث")
@@ -97,7 +104,7 @@ private fun Chip(label: String) {
         Text(
             text = label,
             color = TextPrimary,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 16.dp),
         )
