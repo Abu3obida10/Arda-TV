@@ -163,7 +163,11 @@ class MatchCardView(context: Context) : FrameLayout(context) {
         if (metaShown) {
             val mv = HV.text(c, meta.joinToString("  ·  "), META_TYPE, skin.inkSoft, false, gravity = Gravity.CENTER, lines = 1, floorSp = 11f)
             val mw = minOf(W - 2 * PAD, HV.widthOf(mv, c.dp(W - 2 * PAD)) / dens)
-            HV.put(this, mv, W / 2f - mw / 2f, stripTop - META_LINE_H * s - 4f, mw, META_LINE_H * s)
+            // The box is the height the type asks for. The kit wraps a line too wide for its box onto a second one, and a
+            // box cut to META_LINE_H took that second line's feet off: the venue and the referee are the longest strings
+            // on the card, so the second line is the normal case here, not the edge one.
+            val mh = HV.heightAt(mv, c.dp(mw)) / dens
+            HV.put(this, mv, W / 2f - mw / 2f, stripTop - mh - 4f, mw, mh)
         }
 
         // Under each crest, that club's name and then its own goals on its own side, inside its own half.
