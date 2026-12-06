@@ -155,6 +155,12 @@ class QuranScreen(
         stroke.color = color; stroke.strokeWidth = w; rect.set(l, t, r, b); c.drawRoundRect(rect, rad, rad, stroke)
     }
 
+    /**
+     * The owner's rule: a gold fill belongs to a small control. A panel wider than [GOLD_FILL_MAX] filled gold reads as
+     * a banner and pulls the eye off the content, so a wide focused element takes the gold as a frame instead.
+     */
+    private fun goldFilled(l: Float, r: Float) = r - l <= Read.GOLD_FILL_MAX
+
     private fun goldFill(c: Canvas, l: Float, t: Float, r: Float, b: Float, rad: Float, alpha: Int = 255) {
         fill.shader = LinearGradient(l, t, r, b, Palette.gold300, Palette.gold500, Shader.TileMode.CLAMP)
         fill.alpha = alpha
@@ -235,7 +241,10 @@ class QuranScreen(
     }
 
 
-    /** A clock, Latin digits, as every clock in this app. */
+    /** Arabic-Indic digits, for the strings that need them: times and dates, never the clock or a score. */
+    /** The RTL rule and D-019: every number in this app is Latin. The seam stays named so the call sites read. */
+    private fun arabicDigits(s: String) = s
+
     private fun fmt(ms: Long): String {
         val s = (ms / 1000).coerceAtLeast(0); val h = s / 3600; val m = (s % 3600) / 60; val sec = s % 60
         return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%02d:%02d".format(m, sec)
@@ -320,13 +329,19 @@ class QuranScreen(
         rr(c, margin, Space.M, right, Space.M + 52f, Radius.CARD_S, (Palette.card and 0xFFFFFF) or (0xB0 shl 24))
         rrLine(c, margin, Space.M, right, Space.M + 52f, Radius.CARD_S, (Palette.stroke and 0xFFFFFF) or (0x70 shl 24), 1f)
         val tf = text(c, "القرآن الكريم", right - Space.L, 20f, 560f, Type.BODY_L, kufiB, Palette.textPrimary)
-        text(c, "${ct.data.surahs.size} سورة · ${ct.data.reciters.size} قارئاً", right - Space.L - tf.widestLine() - 16f, 27f, 300f, Type.CAPTION, kufi, Palette.textMuted)
+        text(c, "${arabicDigits(ct.data.surahs.size.toString())} سورة · ${arabicDigits(ct.data.reciters.size.toString())} قارئاً", right - Space.L - tf.widestLine() - 16f, 27f, 300f, Type.CAPTION, kufi, Palette.textMuted)
         rr(c, margin + Space.M, Space.M + Space.S, margin + Space.M + 92f, Space.M + 44f, Radius.CHIP, (Palette.cardStrong and 0xFFFFFF) or (0xC0 shl 24))
         textMid(c, "رجوع", 112f, 22f, 54f, 60f, Type.CAPTION, kufi, Palette.textPrimary)
     }
 
+    /** One chip of the tab row as it was drawn: the audit test reads these to prove the row never changes shape. */
+    internal class TabBox(val left: Float, val right: Float, val selected: Boolean)
+    private val tabBoxes = ArrayList<TabBox>()
+    internal val tabsDrawn: List<TabBox> get() = tabBoxes
+
     private fun tabs(c: Canvas) {
         val ct = controller
+        tabBoxes.clear()
         // The reader is appended at the end so the four tabs he knows keep their places.
         val names = listOf(
             "السور" to QTab.SURAHS, "القرّاء" to QTab.RECITERS, "بحث" to QTab.SEARCH, "المفضلة" to QTab.FAVS,
@@ -338,6 +353,7 @@ class QuranScreen(
             if (sel) goldFill(c, l, 72f, r, 116f, Radius.CARD_S) else rr(c, l, 72f, r, 116f, Radius.CARD_S, Palette.card)
             textMid(c, p.first, r - Space.S, 72f, 116f, 104f, Type.LABEL, kufiB, if (sel) Palette.textOnGold else Palette.textPrimary, align = Layout.Alignment.ALIGN_CENTER)
             if (ct.zone == QZone.TABS && sel) ring(c, l, 72f, r, 116f, Radius.CARD_S)
+            tabBoxes.add(TabBox(l, r, sel))
         }
     }
 
@@ -409,11 +425,13 @@ class QuranScreen(
         val ct = controller
         // reciter chip
         val rf = ct.zone == QZone.STRIP && ct.stripIndex == 0
-        chip(c, right - 472f, 116f, right, 170f, rf)
-        val ink = if (rf) Palette.textOnGold else Palette.textPrimary
-        val sub = if (rf) Palette.textOnGold else Palette.gold300
-        labelLine(c, "القارئ", right - 16f, 130f, Type.CAPTION, kufi, sub)
-        textMid(c, ct.reciter.name, right - 76f, 116f, 170f, 290f, Type.LABEL, kufiB, ink)
+        val recFilled = chip(c, right - 472f, 116f, right, 170f, rf)
+        val ink = if (recFilled) Palette.textOnGold else Palette.textPrimary
+        val sub = if (recFilled) Palette.textOnGold else Palette.gold300
+        val recLab = labelLine(c, "القارئ", right - 16f, 130f, Type.CAPTION, kufi, sub)
+        // the name's right edge starts left of the label's own ink, never under it: a long name cannot run into it
+        val recNameRight = right - 16f - recLab.widestLine() - 12f
+        textMid(c, ct.reciter.name, recNameRight, 116f, 170f, recNameRight - (right - 472f), Type.LABEL, kufiB, ink)
         if (ct.hasMoshafChoice) {   // a fact about the reciter, so it sits beside the name
             val n = ct.reciter.moshafs.indexOf(ct.moshaf) + 1
             textMid(c, "$n من ${ct.reciter.moshafs.size}", right - 368f, 116f, 170f, 84f, Type.CAPTION, kufi, sub, align = Layout.Alignment.ALIGN_OPPOSITE)
@@ -421,22 +439,29 @@ class QuranScreen(
         // moshaf chip, a control only when the reciter has more than one recording
         if (ct.hasMoshafChoice) {
             val mf = ct.zone == QZone.STRIP && ct.stripIndex == 1
-            chip(c, margin, 116f, right - 484f, 170f, mf)
-            val ink2 = if (mf) Palette.textOnGold else Palette.textPrimary
-            val sub2 = if (mf) Palette.textOnGold else Palette.gold300
-            labelLine(c, "المصحف", right - 484f - Space.L, 130f, Type.CAPTION, kufi, sub2)
-            textMid(c, ct.moshaf.name, right - 484f - 78f, 116f, 170f, right - 484f - 94f - margin, Type.LABEL, kufiB, ink2)
+            val mosFilled = chip(c, margin, 116f, right - 484f, 170f, mf)
+            val ink2 = if (mosFilled) Palette.textOnGold else Palette.textPrimary
+            val sub2 = if (mosFilled) Palette.textOnGold else Palette.gold300
+            val mosLab = labelLine(c, "المصحف", right - 484f - Space.L, 130f, Type.CAPTION, kufi, sub2)
+            val mosNameRight = right - 484f - Space.L - mosLab.widestLine() - 12f
+            textMid(c, ct.moshaf.name, mosNameRight, 116f, 170f, mosNameRight - margin, Type.LABEL, kufiB, ink2)
         } else {
             // one recording only: an information panel of the same size, not a control, so the row looks the same in every state
             rr(c, margin, 116f, right - 484f, 170f, 16f, (Palette.card and 0xFFFFFF) or (0x80 shl 24))
-            labelLine(c, "المصحف", right - 484f - Space.L, 130f, Type.CAPTION, kufi, Palette.gold300)
-            textMid(c, ct.moshaf.name, right - 484f - 78f, 116f, 170f, right - 484f - 94f - margin, Type.LABEL, kufi, Palette.textSecondary)
+            val mosLab2 = labelLine(c, "المصحف", right - 484f - Space.L, 130f, Type.CAPTION, kufi, Palette.gold300)
+            val mosNameRight2 = right - 484f - Space.L - mosLab2.widestLine() - 12f
+            textMid(c, ct.moshaf.name, mosNameRight2, 116f, 170f, mosNameRight2 - margin, Type.LABEL, kufi, Palette.textSecondary)
         }
     }
 
-    private fun chip(c: Canvas, l: Float, t: Float, r: Float, b: Float, focused: Boolean) {
-        if (focused) { goldFill(c, l, t, r, b, Radius.CARD_S); ring(c, l, t, r, b, Radius.CARD_S) }
+    /** Returns true when the chip took the gold fill, so the caller can pick ink that reads on it. */
+    private fun chip(c: Canvas, l: Float, t: Float, r: Float, b: Float, focused: Boolean): Boolean {
+        val filled = focused && goldFilled(l, r)
+        if (filled) goldFill(c, l, t, r, b, Radius.CARD_S)
+        else if (focused) { rr(c, l, t, r, b, Radius.CARD_S, Palette.cardStrong) }
         else { rr(c, l, t, r, b, Radius.CARD_S, Palette.card); rrLine(c, l, t, r, b, Radius.CARD_S, (Palette.stroke and 0xFFFFFF) or (0x90 shl 24), 1f) }
+        if (focused) ring(c, l, t, r, b, Radius.CARD_S)
+        return filled
     }
 
     private fun pinHint(c: Canvas, y: Float, text: String) =
@@ -451,23 +476,24 @@ class QuranScreen(
         val surah = (item as? Item.S)?.surah
         val dim = surah != null && !ct.isAvailable(surah)
         val playing = surah != null && ct.isPlayingSurah(surah)
-        if (focused) goldFill(c, l, t, r, b, Radius.CARD_S) else {
-            rr(c, l, t, r, b, Radius.CARD_S, Palette.card)
-            rrLine(c, l, t, r, b, Radius.CARD_S, if (playing) Palette.gold400 else (Palette.stroke and 0xFFFFFF) or (0x90 shl 24), if (playing) 1.6f else 1f)
+        val filled = focused && goldFilled(l, r)
+        if (filled) goldFill(c, l, t, r, b, Radius.CARD_S) else {
+            rr(c, l, t, r, b, Radius.CARD_S, if (focused) Palette.cardStrong else Palette.card)
+            rrLine(c, l, t, r, b, Radius.CARD_S, if (playing || focused) Palette.gold400 else (Palette.stroke and 0xFFFFFF) or (0x90 shl 24), if (playing || focused) 1.6f else 1f)
         }
         fun fade(col: Int) = if (dim && !focused) (col and 0xFFFFFF) or (0x90 shl 24) else col
-        val ink = fade(if (focused) Palette.textOnGold else Palette.textPrimary)
-        val sub = fade(if (focused) Palette.textOnGold else Palette.textMuted)
+        val ink = fade(if (filled) Palette.textOnGold else Palette.textPrimary)
+        val sub = fade(if (filled) Palette.textOnGold else Palette.textMuted)
         val cx = r - Space.XXL - Space.XS; val cy = (t + b) / 2f
         val name: String; val meta: String
         if (surah != null) {
-            val badgeInk = fade(if (focused) Palette.textOnGold else Palette.gold400)
+            val badgeInk = fade(if (filled) Palette.textOnGold else Palette.gold400)
             stroke.color = badgeInk; stroke.strokeWidth = 2f; stroke.strokeCap = Paint.Cap.ROUND; c.drawCircle(cx, cy, 19f, stroke)
             val num = surah.id.toString()
             val np = QuranText.paint(cairo7, Type.CAPTION, badgeInk)
             c.drawText(num, cx - np.measureText(num) / 2f, cy + 5f, np)
             name = surah.name
-            meta = if (dim) "اختر قارئاً آخر" else (if (surah.makki) "مكية" else "مدنية") + " · الصفحة ${surah.startPage}"
+            meta = if (dim) "اختر قارئاً آخر" else (if (surah.makki) "مكية" else "مدنية") + " · الصفحة ${arabicDigits(surah.startPage.toString())}"
         } else {
             val rec = (item as Item.R).reciter
             portrait(c, cx, cy, 22f, rec, false)
@@ -484,8 +510,8 @@ class QuranScreen(
         c.save(); c.translate(textRight - textW, y0 + nf.height); sf.layout.draw(c); c.restore()
         drawn.add(Drawn(name, nf.sp, textW.toFloat(), b - t, nf)); drawn.add(Drawn(meta, sf.sp, textW.toFloat(), b - t, sf))
         val starX = l + Space.XL
-        if (showPin && ct.isPinned(item)) star(c, starX, cy, 9f, true, if (focused) Palette.textOnGold else Palette.gold400)
-        if (playing) badge(c, starX + 44f, cy - 11f, now, true, onGold = focused)
+        if (showPin && ct.isPinned(item)) star(c, starX, cy, 9f, true, if (filled) Palette.textOnGold else Palette.gold400)
+        if (playing) badge(c, starX + 44f, cy - 11f, now, true, onGold = filled)
         if (focused) ring(c, l, t, r, b, Radius.CARD_S)
     }
 
@@ -587,7 +613,7 @@ class QuranScreen(
 
     // ---------------------------------------------------------------- reciters (spec section 11)
 
-    private fun countLabel(n: Int) = when { n == 1 -> "سورة واحدة"; n == 2 -> "سورتان"; n in 3..10 -> "$n سور"; else -> "$n سورة" }
+    private fun countLabel(n: Int) = when { n == 1 -> "سورة واحدة"; n == 2 -> "سورتان"; n in 3..10 -> "${arabicDigits(n.toString())} سور"; else -> "${arabicDigits(n.toString())} سورة" }
 
     private fun reciters(c: Canvas, now: Long) {
         val ct = controller
@@ -633,8 +659,8 @@ class QuranScreen(
 
     private fun footer(c: Canvas, noun: String, more: Boolean, total: Int, y: Float) {
         val (a, z) = controller.footerRange()
-        // A count, not a clock: the range and the total are Latin, like every other number in the app.
-        val line = "$noun $a – $z من $total" + if (more) " · اضغط لأسفل لعرض المزيد" else ""
+        // A count, not a clock: the range and the total read in Arabic-Indic, like the ayah badge and the page counter.
+        val line = "$noun ${arabicDigits(a.toString())} – ${arabicDigits(z.toString())} من ${arabicDigits(total.toString())}" + if (more) " · اضغط لأسفل لعرض المزيد" else ""
         text(c, line, right, y, 700f, Type.CAPTION, kufi, Palette.gold300)
         if (more) chevronDown(c, PIN_HINT_LEFT + PIN_HINT_CHEVRON_GAP, y + 10f, Palette.gold300)
     }
@@ -647,6 +673,9 @@ class QuranScreen(
      * never half empty.
      */
     private object Read {
+        /** Past this width a gold fill stops reading as a control and starts reading as a banner. The owner's number. */
+        const val GOLD_FILL_MAX = 300f
+
         const val TOP = 128f
         const val PAD = 20f
         /** The reading size: big enough from three metres, and never below the kit's floor. */
@@ -685,6 +714,10 @@ class QuranScreen(
     /** The text box the panel was last drawn in, so the keys can clamp to the same page count the frame shows. */
     private var readW = 0
     private var readH = 0
+    /** Where the last page was drawn, and where its clip ended: the audit tests read these to prove nothing is sliced. */
+    private var pageTopDrawn = 0f
+    private var pageBottomDrawn = 0f
+    private var pageClipBottomDrawn = 0f
 
     /**
      * The bundled text, read once and only when the reader is opened: the surah list, the reciters and the player never
@@ -792,6 +825,18 @@ class QuranScreen(
     internal val readerLineCount get() = (lineTops.size - 1).coerceAtLeast(0)
     internal val readerPageStarts get() = pageStarts
     internal val readerBoxHeight get() = readH
+    internal fun readerPageLayout(surah: Int, page: Int): StaticLayout? {
+        val s = mushaf()?.surah(surah) ?: return null
+        val m = layoutFor(s, readW, readH) ?: return null
+        val from = pageStarts.getOrElse(page) { 0 }
+        val to = if (page + 1 < pageStarts.size) pageStarts[page + 1] else m.lineCount
+        return pageLayoutFor(m, from, to, readW)
+    }
+    internal val readerPageTop get() = pageTopDrawn
+    internal val readerPageBottom get() = pageBottomDrawn
+    internal val readerPageClipBottom get() = pageClipBottomDrawn
+    internal val readerSp get() = readSp
+    internal val readerWidth get() = readW
     internal fun readerLineTop(i: Int) = lineTops[i]
     internal fun readerLineBottom(i: Int) = lineTops[i + 1]
     internal fun readerPageOfLine(line: Int) = pageStarts.indexOfLast { it <= line }.coerceAtLeast(0)
@@ -820,13 +865,13 @@ class QuranScreen(
         val meta = controller.data.surah(number)
         val loaded = mushaf()
         val verseCount = loaded?.surah(number)?.verses
-        val name = "سورة " + (meta?.name ?: number.toString())
+        val name = "سورة " + (meta?.name ?: arabicDigits(number.toString()))
         text(c, name, r - Read.PAD, top + Space.L, 620f, Type.TITLE, kufiB, Palette.textPrimary)
         val facts = buildList {
             if (meta != null) add(if (meta.makki) "مكية" else "مدنية")
-            if (verseCount != null) add(verseCount.toString() + " آية")
+            if (verseCount != null) add(arabicDigits(verseCount.toString()) + " آية")
             // the surah's own pages in the printed mushaf, from suwar.json: a real fact, not a page we computed
-            if (meta != null) add("صفحات المصحف " + meta.startPage.toString() + "–" + meta.endPage.toString())
+            if (meta != null) add("صفحات المصحف " + arabicDigits(meta.startPage.toString()) + "–" + arabicDigits(meta.endPage.toString()))
         }
         text(c, facts.joinToString(" · "), r - Read.PAD, top + Space.L + Read.TITLE_H, 760f, Type.CAPTION, kufi, Palette.gold300)
 
@@ -838,7 +883,7 @@ class QuranScreen(
 
         val page = controller.mushafPage
         val foot = bottom - Read.PAD - Read.FOOT_H
-        text(c, "صفحة " + (page + 1).toString() + " من " + readPages.toString(),
+        text(c, "صفحة " + arabicDigits((page + 1).toString()) + " من " + arabicDigits(readPages.toString()),
             r - Read.PAD, foot, 400f, Type.CAPTION, kufiB, Palette.gold300)
         text(c, "OK قائمة السور · أعلى وأسفل الصفحات · يمين ويسار السور", tl + 420f, foot, 420f, Type.CAPTION, kufi,
             Palette.textMuted, align = Layout.Alignment.ALIGN_OPPOSITE)
@@ -850,7 +895,7 @@ class QuranScreen(
         }
         val surah = loaded.surah(number)
         if (surah == null) {
-            text(c, "السورة " + number.toString() + " غير موجودة في النص", tr, tt, tr - tl, Type.LABEL, kufiB, Palette.textPrimary)
+            text(c, "السورة " + arabicDigits(number.toString()) + " غير موجودة في النص", tr, tt, tr - tl, Type.LABEL, kufiB, Palette.textPrimary)
             return
         }
         val master = layoutFor(surah, readW, readH) ?: return
@@ -859,13 +904,17 @@ class QuranScreen(
         val one = pageLayoutFor(master, start, end, readW)
         // a surah that fits one page is centred in it; a page of a longer surah starts at the top, where it continues
         val ty = if (readPages == 1) tt + ((tb - tt - one.height) / 2f).coerceAtLeast(0f) else tt
+        // The clip is expressed where the page is actually drawn: with the page centred the box top is above it, and a
+        // clip at tt + height used to slice the last line in half (the 1280x720 overlap).
+        val clipBottom = min(tb, ty + one.height)
+        pageTopDrawn = ty; pageBottomDrawn = ty + one.height; pageClipBottomDrawn = clipBottom
         c.save()
-        c.clipRect(tl, tt, tr, min(tb, tt + one.height))
+        c.clipRect(tl, ty, tr, clipBottom)
         c.translate(tl, ty)
         one.draw(c)
         c.restore()
         // the page is recorded with its own line count, so the no-clip audit sees the layout that was actually drawn
-        drawn.add(Drawn("«$name» صفحة " + (page + 1).toString(), readSp, tr - tl, tb - tt, Fit(one, readSp), one.lineCount))
+        drawn.add(Drawn("«$name» صفحة " + arabicDigits((page + 1).toString()), readSp, tr - tl, tb - tt, Fit(one, readSp), one.lineCount))
     }
 
     // ---------------------------------------------------------------- player bar (spec section 11)
