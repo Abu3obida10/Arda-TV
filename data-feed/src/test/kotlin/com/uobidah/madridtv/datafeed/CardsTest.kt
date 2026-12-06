@@ -109,18 +109,23 @@ class CardsTest {
     }
 
     @Test fun repositoryMatchCardsAndFallback() {
-        val files = listOf("match_channels.json", "match_live.json", "match_scorers.json", "live_ticks.json").associateWith { real(it) }
+        // The card path reads five files, not four: match_center.json carries the per-match team ids the crests are
+        // joined on and the scorers' faces. It was added to FeedRepository without being added here, so this list is
+        // the stale side of that change. Every file the card path reads belongs in it, and a good read of all five is
+        // the only read that may report no gaps.
+        val files = listOf("match_channels.json", "match_live.json", "match_scorers.json", "live_ticks.json", "match_center.json").associateWith { real(it) }
         var net = true
         val repo = FeedRepository({ u -> if (!net) Fetched.Offline else if (u.contains("workers.dev")) Fetched.HttpStatus(500) else files[u.substringAfterLast('/')]?.let { Fetched.Body(it) } ?: Fetched.HttpStatus(404) }, { 10_000L })
         val ok = repo.matchCards() as DataResult.Ok
         assertEquals(289, ok.value.size)
         // The gap list names the overlay feeds that were not Ok on a read the cards still built from, so a red here has
-        // to say which one instead of failing bare: match_live, match_scorers or live_ticks.
+        // to say which one instead of failing bare: match_live, match_scorers, live_ticks or match_center.
         assertTrue(repo.lastCardGaps().isEmpty(), "gaps on a good read: ${repo.lastCardGaps()}")
         net = false
         val f = repo.matchCards() as DataResult.Failure
         assertEquals(FailureReason.OFFLINE, f.reason); assertEquals(289, f.fallback!!.value.size); assertTrue(f.fallback!!.servedFromCache)
-        assertEquals(listOf("match_live", "match_scorers", "live_ticks"), repo.lastCardGaps())
+        // Offline, all four overlay reads fail, so all four are named, in the order matchCards appends them.
+        assertEquals(listOf("match_live", "match_scorers", "live_ticks", "match_center"), repo.lastCardGaps())
     }
 
     @Test fun cardsWithoutAnyBroadcastCopyIsAFailureWithoutFallback() {
