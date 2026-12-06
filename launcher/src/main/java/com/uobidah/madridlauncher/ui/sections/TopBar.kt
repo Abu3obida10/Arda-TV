@@ -53,7 +53,7 @@ fun TopBar(
 
     // Approved layout (reference v13): no Madrid TV lockup. The clock owns the
     // right-hand block with the date line underneath, then the two round icons.
-    Box(modifier = modifier.fillMaxWidth().height(if (compact) 72.dp else 84.dp)) {
+    Box(modifier = modifier.fillMaxWidth().height(if (compact) 72.dp else 96.dp)) {
         Row(
             modifier = Modifier.align(Alignment.CenterStart),
             verticalAlignment = Alignment.CenterVertically,

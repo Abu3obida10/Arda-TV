@@ -31,7 +31,7 @@
             android:stateNotNeeded="true"
             android:resumeWhilePausing="true"
             android:excludeFromRecents="true"
-            android:screenOrientation="unspecified"
+            android:screenOrientation="sensorLandscape"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density">
 
             <!-- HOME: makes this app a candidate home screen / default launcher. -->

@@ -71,6 +71,9 @@ class MatchRepository(private val appContext: Context) {
 
     private val _matches = MutableStateFlow<List<MatchInfo>>(emptyList())
     val matches: StateFlow<List<MatchInfo>> = _matches
+    private val _all = MutableStateFlow<List<MatchInfo>>(emptyList())
+    /** Every fixture in the feed, for the full-schedule and channel screens. */
+    val all: StateFlow<List<MatchInfo>> = _all
 
     private val _health = MutableStateFlow(FeedHealth())
     val health: StateFlow<FeedHealth> = _health
@@ -120,6 +123,7 @@ class MatchRepository(private val appContext: Context) {
         if (centerRaw != null) {
             val list = runCatching { MatchJson.matchList(centerRaw) }.getOrDefault(emptyList())
             info = pickMatch(list, Instant.now())
+            _all.value = list
             _matches.value = clubMatches(list, Instant.now()).ifEmpty { dayMatches(list, Instant.now()) }
             lastCenterAt = 0L
         }
@@ -140,6 +144,7 @@ class MatchRepository(private val appContext: Context) {
         }
         val picked = pickMatch(list, Instant.now())
         if (picked != null) info = picked
+        _all.value = list
         _matches.value = dayMatches(list, Instant.now())
         lastCenterAt = System.currentTimeMillis()
         return res.error == null

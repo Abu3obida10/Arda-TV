@@ -20,14 +20,14 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The same home screen on a phone: 360x800dp at xxhdpi, which is exactly
- * 1080x2400 px. The screen width in dp is what switches the layout to its
- * single-column form, so this render proves the phone path, not just a
- * different bitmap size.
+ * The same home screen on a phone held in landscape: 800x360dp at xxhdpi,
+ * which is 2400x1080 px. The activity is locked to sensorLandscape and the
+ * composition is drawn once in a 1920x1080 design space then scaled to fit, so
+ * this render proves the same picture, smaller, with letterboxing.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [30], qualifiers = "ar-rEG-w360dp-h800dp-xxhdpi")
+@Config(sdk = [30], qualifiers = "ar-rEG-w800dp-h360dp-xxhdpi")
 class PhoneLayoutTest {
 
     @get:Rule
@@ -37,6 +37,20 @@ class PhoneLayoutTest {
     fun phoneHome() = render("10-phone-home") {
         HomeScreen(apps = demoApps, mode = LauncherMode.REPLACEMENT_HOME)
     }
+
+    private val real: List<com.uobidah.madridlauncher.data.MatchInfo> by lazy {
+        com.uobidah.madridlauncher.data.MatchJson.matchList(java.io.File("/downloads/match_center.json").readText())
+    }
+    private fun upcoming() = real.filter { it.kickoff.isAfter(java.time.Instant.now().minusSeconds(10800)) }.sortedBy { it.kickoff }
+
+    @Test fun drawer() = render("11-phone-drawer") { HomeScreen(apps = demoApps, initialOverlay = com.uobidah.madridlauncher.ui.Overlay.DRAWER) }
+    @Test fun apps() = render("12-phone-apps") { HomeScreen(apps = demoApps, initialOverlay = com.uobidah.madridlauncher.ui.Overlay.APPS) }
+    @Test fun allMatches() = render("13-phone-all-matches") { HomeScreen(apps = demoApps, allMatches = real, initialScreen = "كل المباريات") }
+    @Test fun allMatchesEmpty() = render("13b-phone-all-matches-empty") { HomeScreen(apps = demoApps, initialScreen = "كل المباريات") }
+    @Test fun detail() = render("14-phone-detail") { HomeScreen(apps = demoApps, allMatches = real, initialScreen = "كل المباريات", initialDetail = real.firstOrNull { it.scorersHome.size + it.scorersAway.size >= 3 && it.status == "finished" } ?: upcoming().first()) }
+    @Test fun iptv() = render("15-phone-iptv") { HomeScreen(apps = demoApps, allMatches = real, initialScreen = "IPTV") }
+    @Test fun empty() = render("16-phone-empty-hisn") { HomeScreen(apps = demoApps, initialScreen = "حصن المسلم") }
+    @Test fun homeWithFeed() = render("17-phone-home-feed") { HomeScreen(apps = demoApps, feedMatches = upcoming().take(3), allMatches = real) }
 
     private fun render(name: String, content: @Composable () -> Unit) {
         compose.setContent {
@@ -48,7 +62,7 @@ class PhoneLayoutTest {
         }
         compose.waitForIdle()
         shadowOf(Looper.getMainLooper()).idle()
-        val bitmap = RenderHarness.capture(compose.activity.window.decorView, 1080, 2400)
+        val bitmap = RenderHarness.capture(compose.activity.window.decorView, 2400, 1080)
         RenderHarness.assertRendered(bitmap, name)
         val file = RenderHarness.save(bitmap, name)
         println("HARNESS screenshot: ${file.absolutePath} ${bitmap.width}x${bitmap.height}")

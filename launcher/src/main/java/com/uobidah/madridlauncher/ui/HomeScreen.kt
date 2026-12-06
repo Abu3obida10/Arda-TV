@@ -112,6 +112,7 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
         }
     }
     val matches by repo.matches.collectAsState()
+    val allMatches by repo.all.collectAsState()
     val health by repo.health.collectAsState()
 
     DisposableEffect(Unit) {
@@ -125,6 +126,7 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
         modifier = modifier,
         island = island,
         feedMatches = matches,
+        allMatches = allMatches,
         connectionLabel = when {
             health.lastSuccessAt == null -> "لم تُربط الشبكة"
             health.consecutiveFailures > 0 -> "الشبكة متقطعة"
@@ -183,6 +185,9 @@ fun HomeScreen(
     initialOverlay: Overlay = Overlay.NONE,
     island: IslandState? = null,
     feedMatches: List<MatchInfo> = emptyList(),
+    allMatches: List<MatchInfo> = emptyList(),
+    initialScreen: String? = null,
+    initialDetail: MatchInfo? = null,
     connectionLabel: String = "لم تُربط الشبكة",
     lastUpdatedLabel: String = "آخر تحديث للمباريات —",
     weather: WeatherNow? = null,
@@ -190,6 +195,8 @@ fun HomeScreen(
 ) {
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     var overlay by remember { mutableStateOf(initialOverlay) }
+    var screen by remember { mutableStateOf(initialScreen) }
+    var detail by remember { mutableStateOf(initialDetail) }
 
     // Prayer times are computed on the device; method and coordinates were
     // verified against the owner's current launcher (see PrayerTimes).
@@ -222,8 +229,9 @@ fun HomeScreen(
         }
     }
 
+    DesignSurface(modifier = modifier) {
     Box(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxSize()
             .drawBehind {
                 // Backdrop sampled from the approved design: a flat base
@@ -353,7 +361,8 @@ fun HomeScreen(
                     modifier = Modifier.align(Alignment.CenterStart).width(430.dp),
                     onItemClick = { item ->
                         overlay = Overlay.NONE
-                        Actions.menu(ctx, item.label)
+                        if (item.label in com.uobidah.madridlauncher.ui.screens.ScreenTitles) screen = item.label
+                        else Actions.menu(ctx, item.label)
                     },
                 )
             }
@@ -370,10 +379,23 @@ fun HomeScreen(
             Overlay.NONE -> Unit
         }
 
+        if (screen != null) {
+            androidx.activity.compose.BackHandler { if (detail != null) detail = null else screen = null }
+            com.uobidah.madridlauncher.ui.screens.DrawerScreen(
+                title = screen!!,
+                matches = allMatches,
+                detail = detail,
+                onOpenMatch = { detail = it },
+                onBack = { if (detail != null) detail = null else screen = null },
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
         // The island sits above everything, centred on the design's x=960.
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             IslandOverlay(state = island, modifier = Modifier.padding(top = 10.dp))
         }
+    }
     }
 }
 
@@ -386,8 +408,8 @@ private val placeholderMatches = listOf(
     MatchCardUi(
         competition = "الدوري المصري",
         stateLabel = "انتهت",
-        homeName = "الفريق المستضيف",
-        awayName = "الفريق الضيف",
+        homeName = "المستضيف",
+        awayName = "الضيف",
         homeColor = TeamRed,
         awayColor = TeamRedDark,
         score = "— - —",
@@ -397,8 +419,8 @@ private val placeholderMatches = listOf(
     MatchCardUi(
         competition = "الدوري الإسباني",
         stateLabel = "مباشر",
-        homeName = "الفريق المستضيف",
-        awayName = "الفريق الضيف",
+        homeName = "المستضيف",
+        awayName = "الضيف",
         homeColor = TeamBlue,
         awayColor = TeamBlueDark,
         score = "— - —",
@@ -409,8 +431,8 @@ private val placeholderMatches = listOf(
     MatchCardUi(
         competition = "الدوري الإنجليزي",
         stateLabel = "اليوم —:—",
-        homeName = "الفريق المستضيف",
-        awayName = "الفريق الضيف",
+        homeName = "المستضيف",
+        awayName = "الضيف",
         homeColor = TeamAmber,
         awayColor = TeamAmberDark,
         score = "— - —",

@@ -223,7 +223,9 @@ private fun TeamColumn(name: String, crestUrl: String?, scorers: List<String>, m
                             scorer,
                             color = TextPrimary.copy(alpha = 0.85f),
                             fontSize = 14.sp,
-                            maxLines = 1,
+                            maxLines = 2,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                     }
                 }
@@ -234,7 +236,9 @@ private fun TeamColumn(name: String, crestUrl: String?, scorers: List<String>, m
                     scorer,
                     color = TextPrimary.copy(alpha = 0.85f),
                     fontSize = 14.sp,
-                    maxLines = 1,
+                    maxLines = 2,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }
