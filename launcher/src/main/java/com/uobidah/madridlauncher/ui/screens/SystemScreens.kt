@@ -138,7 +138,7 @@ fun UpdateScreen(modifier: Modifier = Modifier) {
 
         val release = state.available
         when {
-            busy -> Text("جارٍ العمل…", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            busy || state.busy -> Text("بجرّب أوصل للتحديث…", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             state.error != null -> Text(state.error ?: "", color = TextPrimary, fontSize = 20.sp)
             release == null -> Text(
                 if (state.checkedAt == null) "لم يُتحقق بعد" else "لا يوجد تحديث أحدث",

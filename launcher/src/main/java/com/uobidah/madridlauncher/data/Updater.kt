@@ -108,6 +108,9 @@ object Updater {
 
     /** null means "nothing newer", which is not an error. */
     suspend fun check(context: Context): Release? = withContext(Dispatchers.IO) {
+        // Two manifests at ten seconds each can leave the row empty for twenty
+        // seconds on an offline box, which reads as a hang. Say what is happening.
+        state = State(checkedAt = state.checkedAt, busy = true)
         val current = currentVersionCode(context)
         var lastError: String? = null
         for (url in MANIFESTS) {
@@ -129,7 +132,7 @@ object Updater {
         // The reason is technical, so it goes to the diagnostics record; the
         // sentence on the TV is Arabic like every other line he can read.
         Diagnostics.failure(Diagnostics.UPDATER, lastError ?: "no manifest reachable")
-        state = State(checkedAt = System.currentTimeMillis(), error = "تعذر الوصول لملف التحديث")
+        state = State(checkedAt = System.currentTimeMillis(), error = "تعذر التحقق من التحديث. جرب تاني بعد شوية")
         null
     }
 
