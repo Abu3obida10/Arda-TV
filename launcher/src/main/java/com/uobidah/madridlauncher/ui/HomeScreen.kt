@@ -210,11 +210,13 @@ private fun MatchInfo.toCardUi(): MatchCardUi {
         awayScore = if (started) scoreAway?.toString() else null,
         // One spelling everywhere: the Arabic name when player_names_ar has one,
         // the feed's own otherwise.
-        homeScorers = scorersHome.map { s ->
+        // Scorers belong to a match that has been played: a postponed or
+        // not-started fixture carries none, whatever the row still holds.
+        homeScorers = (if (started) scorersHome else emptyList()).map { s ->
             val n = com.uobidah.madridlauncher.data.PlayerNames.ar(s.name)
             s.minute?.let { "$n $it′" } ?: n
         },
-        awayScorers = scorersAway.map { s ->
+        awayScorers = (if (started) scorersAway else emptyList()).map { s ->
             val n = com.uobidah.madridlauncher.data.PlayerNames.ar(s.name)
             s.minute?.let { "$n $it′" } ?: n
         },

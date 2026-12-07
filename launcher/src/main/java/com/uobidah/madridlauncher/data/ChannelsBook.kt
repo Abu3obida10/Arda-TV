@@ -118,9 +118,14 @@ object ChannelsBook {
             val name = c.optString("channel_ar").trim()
             if (name.isEmpty()) continue
             val sats = c.optJSONArray("satellites") ?: continue
-            val list = ArrayList<Sat>(sats.length())
-            for (j in 0 until sats.length()) {
-                val s = sats.optJSONObject(j) ?: continue
+            // A channel can publish more than one transponder. The primary line
+            // is the one for the default dish, so it goes first in the list and
+            // is what the card prints; the others stay behind it.
+            val ordered = (0 until sats.length())
+                .mapNotNull { sats.optJSONObject(it) }
+                .sortedByDescending { it.optBoolean("primary_line", false) }
+            val list = ArrayList<Sat>(ordered.size)
+            for (s in ordered) {
                 // The live feed writes `frequency`; an older copy of the same
                 // file wrote `frequency_mhz`. Both shapes are read, so the book
                 // does not go empty when the feed changes its key.

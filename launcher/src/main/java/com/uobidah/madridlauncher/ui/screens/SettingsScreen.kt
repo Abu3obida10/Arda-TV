@@ -78,7 +78,10 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     val feeds = remember(tick) { Diagnostics.snapshot() }
     val ok = feeds.count { it.lastSuccessAt != null }
 
-    Column(modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Top) {
+    Column(
+        modifier.verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.Center,
+    ) {
         Row(
             Modifier.width(ROW_WIDTH).padding(bottom = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -151,7 +154,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(20.dp))
         Text("المصادر", color = Gold, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.height(10.dp))
-        SourceLine("النص القرآني", "مشروع تنزيل (Tanzil.net) — رواية حفص عن عاصم، الرسم العثماني — رخصة CC-BY")
+        SourceLine("النص القرآني", "مشروع تنزيل — Tanzil.net — رواية حفص عن عاصم، الرسم العثماني — رخصة CC-BY")
         SourceLine("حصن المسلم", "د. سعيد بن علي بن وهف القحطاني — إصدار IslamHouse، مطبعة سفير")
         SourceLine("المباريات والقنوات", "تغذية match_center و channels_frequencies و team_crests")
         val newsSources = com.uobidah.madridlauncher.data.NewsRepository.sources
