@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -64,6 +65,8 @@ private object FilmColors {
     val White = Color(0xFFFFFFFF)
     val Muted = Color(0xFFB7C1D7)
     val Gold = Color(0xFFF3C85F)
+    /** نقطة «مباشر» الحمرا. */
+    val LiveDot = Color(0xFFE23B3B)
     val GoldGradStart = Color(0xFFF8D982)
     val GoldGradEnd = Color(0xFFE0AA2F)
     val GoldBtnStart = Color(0xFFF8D985)
@@ -90,11 +93,23 @@ data class FilmPlayerUiState(
     val audioLabel: String? = null,
     val subtitlesOn: Boolean = false,
     val muted: Boolean = false,
+    /** The channel name, top right. Null on the film screen. */
+    val channel: String? = null,
+    /** True when this is a live stream: a red dot and «مباشر» sit beside the channel. */
+    val isLive: Boolean = false,
+    /** The small grey line under the title: round, commentator, whatever the source publishes. */
+    val meta: String? = null,
+    /** Top left, under «مشغل داخلي»: where the stream came from. */
+    val source: String? = null,
+    /** The label at the right end of the timeline: «الشوط الثاني», or the remaining time. */
+    val rightLabelOverride: String? = null,
 ) {
     val fraction: Float get() = PlayerProgress.fraction(positionMs, durationMs)
     val elapsed: String get() = PlayerProgress.elapsed(positionMs)
     val total: String get() = PlayerProgress.timecode(durationMs)
     val remaining: String get() = PlayerProgress.remaining(positionMs, durationMs)
+    /** Right end of the timeline: what the source calls the state, else the remaining time. */
+    val rightLabel: String get() = rightLabelOverride?.takeIf { it.isNotBlank() } ?: remaining
 }
 
 @Composable
@@ -108,6 +123,8 @@ fun FilmPlayerScreen(
      * difference between a player and a black rectangle.
      */
     video: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
+    /** The trail's last word: «أفلام» for the film player, «IPTV» for a live channel. */
+    section: String = "أفلام",
     onBack: () -> Unit = {},
     onTogglePlay: () -> Unit = {},
     onSeek: (Float) -> Unit = {},
@@ -118,6 +135,8 @@ fun FilmPlayerScreen(
     onSubtitles: () -> Unit = {},
     onMenu: () -> Unit = {},
     onFullscreen: () -> Unit = {},
+    onSpeed: (Float) -> Unit = {},
+    onWindow: () -> Unit = {},
 ) {
     // الترتيب الفراغي هنا LTR عمدًا: خريطة الرندر بتحدد كل x، والقائمة على
     // اليمين والزراير على الشمال. النص نفسه بيفضل RTL لأن اتجاهه من محتواه.
@@ -147,88 +166,132 @@ fun FilmPlayerScreen(
             )
         }
 
-        // الشريط العلوي: رجوع يمين، ثم المسار «المشغل › أفلام».
+        // أعلى اليسار: «مشغل داخلي» والمصدر — سطر صغير واحد، زي الرندر.
+        // المسار القديم «المشغل › أفلام» كان في وسط الشاشة فوق العنوان، وده اللي
+        // خلّى كل حاجة تزحم فوق بعضها.
+        Column(Modifier.align(Alignment.TopStart).padding(start = 44.dp, top = 38.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(9.dp).clip(CircleShape).background(FilmColors.LiveDot))
+                Spacer(Modifier.width(10.dp))
+                Text("مشغل داخلي", color = FilmColors.White, fontSize = 19.sp, fontWeight = FontWeight.Medium)
+            }
+            state.source?.takeIf { it.isNotBlank() }?.let {
+                Spacer(Modifier.height(6.dp))
+                // الرندر بيحط المصدر رمادي فاتح. على تلفزيون على بعد 3 متر،
+                // 0.5 شفافية بيختفي — فالتفتيح 0.72 والخط 16sp.
+                Text(Ltr(it), color = FilmColors.Muted.copy(alpha = 0.72f), fontSize = 16.sp)
+            }
+        }
+
+        // أعلى اليمين: القناة، ثم «مباشر»، ثم زر الرجوع — صف واحد صغير.
         Row(
-            Modifier.align(Alignment.TopEnd).padding(end = 96.dp, top = 52.dp),
+            Modifier.align(Alignment.TopEnd).padding(end = 44.dp, top = 30.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // الخريطة: الدايرة على أقصى اليمين (x=1768)، والقايمة على شمالها.
-            // فالترتيب من الشمال: أفلام › المشغل ← ثم الدايرة آخر عنصر.
-            Text("أفلام", color = FilmColors.Backcrumb, fontSize = 20.sp, fontWeight = FontWeight.Medium)
-            Spacer(Modifier.width(10.dp))
-            // الفاصل اتجاهه مقفول صريح: الحرف المحايد في سياق RTL بيتقلب لـ«‹».
-            Text(
-                Ltr("›"),
-                color = Color(0xFFEEF2FA),
-                fontSize = 22.sp,
-                fontWeight = FontWeight.SemiBold,
-                style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr),
-            )
-            Spacer(Modifier.width(10.dp))
-            Text(
-                "المشغل", color = FilmColors.White, fontSize = 27.sp, fontWeight = FontWeight.Normal,
-            )
-            Spacer(Modifier.width(24.dp))
+            state.channel?.takeIf { it.isNotBlank() }?.let {
+                Text(it, color = FilmColors.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.width(14.dp))
+            }
+            if (state.isLive) {
+                Box(Modifier.size(9.dp).clip(CircleShape).background(FilmColors.LiveDot))
+                Spacer(Modifier.width(8.dp))
+                Text("مباشر", color = FilmColors.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(Modifier.width(18.dp))
+            }
             Box(
-                Modifier.size(56.dp).clip(CircleShape).background(FilmColors.BackBg).clickable { onBack() },
+                Modifier.size(48.dp).clip(CircleShape).background(FilmColors.BackBg).clickable { onBack() },
                 contentAlignment = Alignment.Center,
             ) { ChevronIcon(FilmColors.White) }
         }
 
-        // المتبقي: فوق الشريط على الشمال.
-        Column(Modifier.align(Alignment.BottomStart).padding(start = 90.dp, bottom = 271.dp)) {
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    state.remaining,
-                    color = FilmColors.Gold,
-                    fontSize = 29.sp,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Spacer(Modifier.width(14.dp))
-                Text("متبقي", color = FilmColors.Muted, fontSize = 16.sp, modifier = Modifier.padding(bottom = 3.dp))
-            }
-        }
-
-        // العنوان + الشارات، فوق الشريط على اليمين.
+        // العنوان تحت القناة، في الربع اليمين ومش بيعدّي نص الشاشة، وتحته سطر
+        // رمادي صغير — زي الرندر. الشارات بتنزل تحته بدل ما تزحم العنوان.
         Column(
-            Modifier.align(Alignment.BottomEnd).padding(end = 94.dp, bottom = 246.dp),
+            Modifier.align(Alignment.TopEnd).padding(end = 44.dp, top = 96.dp).fillMaxWidth(0.62f),
             horizontalAlignment = Alignment.End,
         ) {
             Text(
                 state.title,
                 color = FilmColors.White,
-                // 71sp = حبر 76px زي الرندر (قيس على الصورة). والعائلة عندنا
-                // أعرض من عائلة الرندر، فالتضييق بالتباعد مش بالتصغير بس.
-                fontSize = 71.sp,
+                // 72sp: مقيس على رندره — الحبر عنده 59px والمقاس ده بيدي
+                // 59px بنفس الخط (54sp كان بيطلع 44px).
+                fontSize = 72.sp,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = (-0.9).sp,
                 textAlign = TextAlign.End,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(17.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                // الترتيب من الشمال زي الخريطة: التقييم 1386، النوع 1501، السن 1660، 4K 1759.
-                // تقييم فاضي = الشارة مش موجودة، مش «—» ولا صفر.
-                state.rating?.takeIf { it.isNotBlank() }?.let { Badge("★ ${Digits.of(it)}", 22.sp) }
-                if (state.genres.isNotEmpty()) Badge(state.genres.joinToString(" • "), 23.sp)
-                state.ageRating?.let { Badge(Ltr(Digits.of(it)), 19.sp) }
-                state.quality?.let { QualityBadge(it) }
+            state.meta?.takeIf { it.isNotBlank() }?.let {
+                Spacer(Modifier.height(10.dp))
+                Text(it, color = FilmColors.Muted, fontSize = 17.sp, textAlign = TextAlign.End, maxLines = 1)
+            }
+            val chips = listOfNotNull(
+                state.rating?.takeIf { it.isNotBlank() }?.let { "★ ${Digits.of(it)}" },
+                state.genres.takeIf { it.isNotEmpty() }?.joinToString(" • "),
+                state.ageRating?.let { Ltr(Digits.of(it)) },
+                state.quality,
+            )
+            if (chips.isNotEmpty()) {
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    chips.forEach { Badge(it, 19.sp) }
+                }
             }
         }
 
-        // شريط التحكم.
+        // الأسفل: تدرّج ناعم من تحت بدل الكارت الداكن، وفوقه الخط الذهبي الرفيع
+        // وصف الأزرار — زي الرندر: الخط فوق، الأزرار تحته، والشوط على يمين الخط.
         Column(
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(start = 56.dp, end = 57.dp, bottom = 52.dp)
                 .fillMaxWidth()
-                .height(158.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(FilmColors.Bar)
-                .border(1.dp, FilmColors.BarEdge, RoundedCornerShape(24.dp))
-                .padding(start = 36.dp, end = 35.dp, top = 33.dp, bottom = 18.dp),
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.35f to Color(0x99000000),
+                        1f to Color(0xE6000000),
+                    ),
+                )
+                .padding(start = 44.dp, end = 44.dp, top = 90.dp, bottom = 30.dp),
         ) {
-            ProgressRow(state, onSeek)
-            Spacer(Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(state.elapsed, color = FilmColors.White, fontSize = 16.sp)
+                Spacer(Modifier.width(18.dp))
+                BoxWithConstraints(Modifier.weight(1f).height(10.dp), contentAlignment = Alignment.Center) {
+                    val trackW = maxWidth
+                    val knob = 18.dp
+                    Box(
+                        Modifier.fillMaxHeight().fillMaxWidth().height(3.dp)
+                            .clip(RoundedCornerShape(2.dp)).background(FilmColors.Track),
+                    )
+                    Box(
+                        Modifier
+                            .align(Alignment.CenterEnd)
+                            .width(PlayerProgress.playedWidthPx(trackW.value, state.fraction).dp)
+                            .height(3.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(FilmColors.Gold),
+                    )
+                    Box(
+                        Modifier
+                            .align(Alignment.CenterEnd)
+                            .offset(x = -(PlayerProgress.playedWidthPx(trackW.value, state.fraction).dp - knob / 2))
+                            .size(knob)
+                            .clip(CircleShape)
+                            .background(FilmColors.GoldGradStart),
+                    )
+                }
+                Spacer(Modifier.width(18.dp))
+                // يمين الخط: اسم الحالة (الشوط الثاني في بث مباشر)، أو المتبقي.
+                Text(
+                    state.rightLabel,
+                    color = FilmColors.Gold,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Spacer(Modifier.height(20.dp))
             ButtonsRow(
                 state = state,
                 onTogglePlay = onTogglePlay,
@@ -239,6 +302,8 @@ fun FilmPlayerScreen(
                 onSubtitles = onSubtitles,
                 onMenu = onMenu,
                 onFullscreen = onFullscreen,
+                onSpeed = onSpeed,
+                onWindow = onWindow,
             )
         }
     }
@@ -304,6 +369,8 @@ private fun ButtonsRow(
     onSubtitles: () -> Unit,
     onMenu: () -> Unit,
     onFullscreen: () -> Unit,
+    onSpeed: (Float) -> Unit,
+    onWindow: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         // RTL: زر التشغيل على اليمين.
@@ -319,13 +386,24 @@ private fun ButtonsRow(
         Spacer(Modifier.width(17.dp))
         Pill(56.dp, onClick = onToggleMute) { SpeakerIcon(state.muted, FilmColors.PillInk) }
         Spacer(Modifier.width(14.dp))
-        Pill(64.dp, onClick = { onSkip(-10) }) { Text("${Digits.of(10)}−", color = FilmColors.PillInk, fontSize = 17.sp) }
-        Spacer(Modifier.width(14.dp))
-        Pill(64.dp, onClick = { onSkip(10) }) { Text("+${Digits.of(10)}", color = FilmColors.PillInk, fontSize = 17.sp) }
+        // البث المباشر مالوش «قدّم ١٠ ثواني»: الزرارين فيه سرعة التشغيل زي الرندر.
+        if (state.isLive) {
+            Pill(64.dp, onClick = { onSpeed(-0.25f) }) {
+                Text("\u2066" + "1x−" + "\u2069", color = FilmColors.PillInk, fontSize = 17.sp)
+            }
+            Spacer(Modifier.width(14.dp))
+            Pill(64.dp, onClick = { onSpeed(0.25f) }) {
+                Text("\u2066" + "1x+" + "\u2069", color = FilmColors.PillInk, fontSize = 17.sp)
+            }
+        } else {
+            Pill(64.dp, onClick = { onSkip(-10) }) { Text("${Digits.of(10)}−", color = FilmColors.PillInk, fontSize = 17.sp) }
+            Spacer(Modifier.width(14.dp))
+            Pill(64.dp, onClick = { onSkip(10) }) { Text("+${Digits.of(10)}", color = FilmColors.PillInk, fontSize = 17.sp) }
+        }
         state.qualityLabel?.let {
             Spacer(Modifier.width(14.dp))
             Pill(132.dp, onClick = onQuality) {
-                Text("الجودة ${Digits.of(it)}", color = FilmColors.BadgeInk, fontSize = 17.sp)
+                Text("الجودة ${Digits.of(it)}", color = FilmColors.Gold, fontSize = 17.sp)
             }
         }
         state.audioLabel?.let {
@@ -336,7 +414,11 @@ private fun ButtonsRow(
         }
         Spacer(Modifier.width(14.dp))
         Pill(156.dp, onClick = onSubtitles) {
-            Text(if (state.subtitlesOn) "الترجمة: شغالة" else "الترجمة: مطفي", color = FilmColors.BadgeInk, fontSize = 17.sp)
+            Text(if (state.subtitlesOn) "الترجمة: شغالة" else "الترجمة: مطفية", color = FilmColors.BadgeInk, fontSize = 17.sp)
+        }
+        Spacer(Modifier.width(14.dp))
+        Pill(112.dp, onClick = onWindow) {
+            Text("نافذة", color = FilmColors.BadgeInk, fontSize = 17.sp)
         }
 
         Spacer(Modifier.weight(1f))

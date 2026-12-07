@@ -169,13 +169,31 @@ class IptvPlayerActivity : ComponentActivity() {
                                 kotlinx.coroutines.delay(400)
                             }
                         }
-                        com.uobidah.madridlauncher.feature.player.FilmPlayerScreen(
+                        // المقاسات في الشاشة دي مكتوبة لوحة 1920x1080. على نافذة
+                        // 1280 العرض كانت بتطلع بالحجم الحقيقي فالعنوان ياكل تلت
+                        // الشاشة ويزحم المسار. DesignSurface هو اللي بيحوّل
+                        // الوحدات لوحدات اللوحة، زي اللانشر بالظبط.
+                        com.uobidah.madridlauncher.ui.DesignSurface {
+                            com.uobidah.madridlauncher.feature.player.FilmPlayerScreen(
                             state = com.uobidah.madridlauncher.feature.player.FilmPlayerUiState(
                                 title = name,
+                                channel = name,
+                                isLive = true,
+                                source = runCatching { java.net.URI(streamUrl).host }.getOrNull(),
                                 positionMs = positionMs,
                                 durationMs = durationMs,
                                 isPlaying = nowPlaying,
                                 muted = muted,
+                                // الجودة والصوت من التراك اللي شغال فعلاً، مش رقم مكتوب.
+                                qualityLabel = player?.videoFormat?.height?.takeIf { it > 0 }?.toString(),
+                                audioLabel = player?.audioFormat?.language?.let { lang ->
+                                    when (lang.lowercase()) {
+                                        "ar", "ara" -> "عربي"
+                                        "en", "eng" -> "إنجليزي"
+                                        "fr", "fra" -> "فرنسي"
+                                        else -> null
+                                    }
+                                },
                             ),
                             video = {
                                 AndroidView(factory = { surface }, modifier = Modifier.fillMaxSize())
@@ -198,7 +216,22 @@ class IptvPlayerActivity : ComponentActivity() {
                             onToggleMute = {
                                 player?.let { p -> p.volume = if (p.volume == 0f) 1f else 0f }
                             },
+                            onSpeed = { step ->
+                                player?.let { p ->
+                                    p.setPlaybackSpeed((p.playbackParameters.speed + step).coerceIn(0.5f, 2f))
+                                }
+                            },
+                            onWindow = {
+                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                                    enterPictureInPictureMode(
+                                        android.app.PictureInPictureParams.Builder()
+                                            .setAspectRatio(android.util.Rational(16, 9)).build(),
+                                    )
+                                }
+                            },
+                            section = "IPTV",
                         )
+                        }
                     }
                 }
             }
