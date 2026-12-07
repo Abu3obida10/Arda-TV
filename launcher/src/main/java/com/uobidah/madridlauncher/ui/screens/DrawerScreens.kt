@@ -157,7 +157,12 @@ private fun AllMatches(matches: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
         matches.filter { it.kickoff.atZone(CairoZone).toLocalDate() == date }.sortedBy { it.kickoff }
     }
     Column(Modifier.fillMaxSize()) {
-        DayTabRow(tab) { tab = it }
+        val dayLabel = remember(date) {
+            val w = ArabicWeekdays[date.dayOfWeek.value - 1]
+            val mo = ArabicMonths[date.monthValue - 1]
+            "${DayTabs[tab]} — $w ${date.dayOfMonth} $mo ${date.year}"
+        }
+        DayTabRow(tab, { tab = it }, dayLabel)
         Spacer(Modifier.height(12.dp))
         if (dayMatches.isEmpty()) {
             EmptyDayPanel()
@@ -165,7 +170,7 @@ private fun AllMatches(matches: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
             val byCompetition = remember(dayMatches) {
                 dayMatches.groupBy { it.competition?.takeIf { c -> c.isNotBlank() } ?: "بطولات أخرى" }
             }
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 byCompetition.forEach { (competition, list) ->
                     item(key = "comp-$competition") { LeagueHeader(competition, list.firstOrNull()?.round) }
                     items(list.chunked(2), key = { pair -> pair.joinToString("|") { it.key } }) { pair ->
@@ -184,63 +189,92 @@ private fun AllMatches(matches: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
 
 /** أمس / اليوم / غدًا: one day on screen at a time. */
 @Composable
-private fun DayTabRow(selected: Int, onSelect: (Int) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun DayTabRow(selected: Int, onSelect: (Int) -> Unit, dateLabel: String) {
+    Row(
+        Modifier.fillMaxWidth().height(66.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         DayTabs.forEachIndexed { index, label ->
             val active = index == selected
             var focused by remember(index) { mutableStateOf(false) }
-            val shape = RoundedCornerShape(12.dp)
-            Box(
-                Modifier
-                    .clip(shape)
-                    .background(if (active) com.uobidah.madridlauncher.ui.theme.NavyCardAlt else com.uobidah.madridlauncher.ui.theme.NavyCard)
-                    .then(if (focused) Modifier.border(2.dp, Gold, shape) else Modifier)
-                    .onFocusChanged { focused = it.isFocused }
-                    .focusable()
-                    .clickable { onSelect(index) }
-                    .padding(horizontal = 26.dp, vertical = 10.dp),
-            ) {
-                Text(
-                    label,
-                    color = if (active) Gold else TextSecondary,
-                    fontSize = 20.sp,
-                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                )
+            val shape = RoundedCornerShape(10.dp)
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(
+                    Modifier
+                        .width(132.dp)
+                        .height(46.dp)
+                        .clip(shape)
+                        .background(if (active) Color(0xFF131B2A) else Color.Transparent)
+                        .then(if (focused) Modifier.border(2.dp, Gold, shape) else Modifier)
+                        .onFocusChanged { focused = it.isFocused }
+                        .focusable()
+                        .clickable { onSelect(index) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        label,
+                        color = if (active) Gold else Color(0xFF93A0B8),
+                        fontSize = 20.sp,
+                        fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Bold,
+                    )
+                }
+                // The underline belongs to the active tab only.
+                if (active) {
+                    Spacer(Modifier.height(10.dp))
+                    Box(Modifier.width(76.dp).height(3.dp).background(Gold))
+                }
             }
+            Spacer(Modifier.width(44.dp))
         }
+        Text(
+            dateLabel,
+            color = Color(0xFF93A0B8),
+            fontSize = 17.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.weight(1f),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Start,
+        )
     }
 }
-
 @Composable
 private fun LeagueHeader(competition: String, round: String?) {
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(competition, color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        if (!round.isNullOrBlank()) {
-            Spacer(Modifier.width(12.dp))
-            Text(round, color = TextSecondary, fontSize = 17.sp)
-        }
-        Spacer(Modifier.weight(1f))
-        Box(Modifier.width(320.dp).height(1.dp).background(com.uobidah.madridlauncher.ui.theme.NavyBorder))
+    Row(
+        Modifier.fillMaxWidth().height(35.dp).padding(top = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(competition, color = Color(0xFFDCE5F5), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+        Spacer(Modifier.width(12.dp))
+        // The hairline fills from the end of the name to the page edge.
+        Box(Modifier.weight(1f).height(1.dp).background(Color(0xFF1C2740)))
+        Spacer(Modifier.width(12.dp))
+        // The round slot keeps its place; nothing is printed when the feed has none.
+        Text(
+            round ?: "",
+            color = Color(0xFF7E8CA6),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.width(140.dp),
+            textAlign = androidx.compose.ui.text.style.TextAlign.End,
+        )
     }
 }
-
-/** A scheduled day with nothing on it. */
 @Composable
 private fun EmptyDayPanel() {
-    Box(
-        Modifier.fillMaxWidth().height(360.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(com.uobidah.madridlauncher.ui.theme.NavyCard),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("لا مباريات في هذا اليوم", color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.height(6.dp))
-            Text("تظهر هنا فور نشر مواعيدها في التغذية", color = TextSecondary, fontSize = 16.sp)
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+        Column(
+            Modifier.width(918.dp).height(190.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color(0xFF0D1420))
+                .border(1.dp, Color(0xFF1C2740), RoundedCornerShape(16.dp)),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Spacer(Modifier.height(62.dp))
+            Text("لا مباريات في هذا اليوم", color = Color(0xFFDCE5F5), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+            Spacer(Modifier.height(12.dp))
+            Text("جرّب يومًا آخر من التبويبات أعلاه", color = Color(0xFF7E8CA6), fontSize = 17.sp, fontWeight = FontWeight.Medium)
         }
     }
 }
-
 @Composable
 private fun MatchTile(m: MatchInfo, modifier: Modifier = Modifier, onClick: () -> Unit) {
     var focused by remember(m.key) { mutableStateOf(false) }
@@ -490,7 +524,7 @@ private fun Channels(matches: List<MatchInfo>) {
             }.sortedByDescending { it.third }
     }
     if (rows.isEmpty()) { EmptyState("IPTV"); return }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item { Text("القنوات الناقلة والمعلقون في المباريات القادمة", color = TextSecondary, fontSize = 22.sp) }
         items(rows) { (ch, comms, n) ->
             Row(Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(14.dp)).background(NavyCard).padding(horizontal = 24.dp),
