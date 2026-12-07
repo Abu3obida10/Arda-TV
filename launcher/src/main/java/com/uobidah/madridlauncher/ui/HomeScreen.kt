@@ -155,9 +155,9 @@ private fun emptyClubCard(club: String) = MatchCardUi(
     awayName = "",
     homeColor = TeamBlue,
     awayColor = TeamRed,
-    score = "—",
-    broadcaster = "—",
-    commentator = "—",
+    score = "",
+    broadcaster = "",
+    commentator = "",
 )
 
 /** Card shape for one match row, from match_center. */

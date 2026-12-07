@@ -330,20 +330,21 @@ private fun MatchTile(m: MatchInfo, modifier: Modifier = Modifier, onClick: () -
                 m.channel ?: "القناة غير معلنة",
                 color = Color(0xFFE9EFFA), fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1,
             )
-            MetaDot()
-            Text(
-                m.commentator ?: "غير معروف",
-                color = Color(0xFFB9C4D6), fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1,
-            )
-            MetaDot()
-            Text("26E", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = LatinFamily)
-            Spacer(Modifier.width(6.dp))
-            Text(
-                com.uobidah.madridlauncher.data.ChannelsBook.transponderLabel(m.channel) ?: "—",
-                color = Color(0xFF8E9AB1), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                fontFamily = LatinFamily,
-                style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
-            )
+            m.commentator?.let {
+                MetaDot()
+                Text(it, color = Color(0xFFB9C4D6), fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            }
+            com.uobidah.madridlauncher.data.ChannelsBook.transponderLabel(m.channel)?.let { tp ->
+                MetaDot()
+                Text("26E", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = LatinFamily)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    tp,
+                    color = Color(0xFF8E9AB1), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                    fontFamily = LatinFamily,
+                    style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                )
+            }
         }
     }
 }
@@ -545,15 +546,8 @@ private fun Crest(url: String?, size: Dp, name: String = "") {
     val b = bmp
     when {
         b != null -> Image(b.asImageBitmap(), null, Modifier.size(size), contentScale = ContentScale.Fit)
-        failed -> NeutralCrest(name, size)
+        failed -> Box(Modifier.size(size))
         else -> Box(Modifier.size(size))
     }
 }
 
-/** Explicit fallback when a team has no crest anywhere: a muted disc with the team's first letter. */
-@Composable
-fun NeutralCrest(name: String, size: Dp) {
-    Box(Modifier.size(size).clip(androidx.compose.foundation.shape.CircleShape).background(NavyCardAlt), contentAlignment = Alignment.Center) {
-        Text(name.trim().take(1), color = TextSecondary, fontSize = (size.value * 0.45f).sp, fontWeight = FontWeight.ExtraBold)
-    }
-}

@@ -52,7 +52,6 @@ import com.uobidah.madridlauncher.data.CairoZone
 import com.uobidah.madridlauncher.data.LatinDigitsLocale
 import com.uobidah.madridlauncher.data.RemoteImages
 import com.uobidah.madridlauncher.ui.components.FocusableBox
-import com.uobidah.madridlauncher.ui.screens.NeutralCrest
 import com.uobidah.madridlauncher.ui.theme.Gold
 import com.uobidah.madridlauncher.ui.theme.LiveRed
 import com.uobidah.madridlauncher.ui.theme.NavyBorder
@@ -525,7 +524,8 @@ private fun ChannelLogo(url: String?, size: Dp, name: String) {
         if (b != null) {
             Image(b.asImageBitmap(), null, Modifier.size(size), contentScale = ContentScale.Fit)
         } else {
-            NeutralCrest(name, size)
+            // No logo in the feed: draw nothing, keep the slot.
+            Box(Modifier.size(size))
         }
     }
 }

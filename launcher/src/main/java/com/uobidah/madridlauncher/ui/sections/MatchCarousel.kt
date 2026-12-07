@@ -268,7 +268,9 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.weight(1f))
-            Text("المعلق: ${match.commentator}", color = TextPrimary, fontSize = 14.sp)
+            if (match.commentator.isNotBlank()) {
+                Text("المعلق: ${match.commentator}", color = TextPrimary, fontSize = 14.sp)
+            }
         }
     }
 }
@@ -396,8 +398,6 @@ private fun CrestImage(url: String?, size: androidx.compose.ui.unit.Dp, name: St
             contentScale = ContentScale.Fit,
             modifier = Modifier.size(size),
         )
-    } else if (url == null && name.isNotBlank()) {
-        com.uobidah.madridlauncher.ui.screens.NeutralCrest(name, size)
     } else {
         Box(Modifier.size(size))
     }
