@@ -46,27 +46,6 @@ fun PrayerStrip(
                     PrayerCell(prayer, Modifier.weight(1f))
                 }
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("الصلاة القادمة: $nextLabel", color = TextSecondary, fontSize = 15.sp)
-                Spacer(Modifier.weight(1f))
-                Text("متبقي $remaining", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            }
-            Spacer(Modifier.height(6.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(6.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(NavyDeep),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .fillMaxWidth(progress.coerceIn(0f, 1f))
-                        .clip(RoundedCornerShape(50))
-                        .background(Gold),
-                )
-            }
         }
     }
 }
