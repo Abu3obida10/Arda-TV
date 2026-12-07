@@ -26,11 +26,18 @@ object NewsRepository {
     // world section are deliberately not read: the owner wants sport only.
     // The root route is the live one; /v1/file/ is a cached copy that can sit
     // tens of minutes behind it, so the ticker reads the root.
+    /**
+     * The worker caches its read of this one file per file and was serving a
+     * 39-minute-old copy while the repo had a fresh one, so the strip reads the repo
+     * directly and falls back to the worker once. The other feeds stay on the worker.
+     */
+    private const val RAW_URL =
+        "https://raw.githubusercontent.com/Abu3obida10/Madrid-Releases/apk/news.json"
     private const val LIVE_URL =
         "https://madrid-live.mostafahassan1582000.workers.dev/news.json"
 
     private const val MAX_ITEMS = 12
-    private val ITEM_MAX_AGE: Duration = Duration.ofHours(24)
+    private val ITEM_MAX_AGE: Duration = Duration.ofMinutes(360)
 
     internal data class Feed(val generated: Instant?, val items: List<String>)
 
@@ -52,15 +59,39 @@ object NewsRepository {
      * dispatcher throws NetworkOnMainThreadException, which the catch below
      * would swallow into null and the strip would read as a quiet day.
      */
+    /** Age of the headlines on screen when they came off disk; null when fresh. */
+    @Volatile
+    var staleSeconds: Long? = null
+        private set
+
     suspend fun fetch(): List<String>? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-        val feed = FeedReader.stable(fetch = { fetchText(LIVE_URL) }, parse = ::parse)
+        // The double-read guarantee stays: every good body is cached as it arrives,
+        // and the reader still needs two reads to agree before the strip uses one.
+        val feed = FeedReader.stable(
+            fetch = {
+                (fetchText(RAW_URL) ?: fetchText(LIVE_URL))?.also { FeedCache.write("news", it) }
+            },
+            parse = ::parse,
+        )
         if (feed == null) {
             Diagnostics.failure(Diagnostics.NEWS, "fetch failed")
-            null
+            // The strip keeps its last headlines with an age rather than emptying.
+            cachedItems()?.also {
+                Diagnostics.success(Diagnostics.NEWS, version = "cache " + (staleSeconds ?: 0L) + "s")
+            }
         } else {
+            staleSeconds = null
             Diagnostics.success(Diagnostics.NEWS, version = "items " + feed.items.size)
             feed.items.takeIf { it.isNotEmpty() }
         }
+    }
+
+    /** The cached headlines with their age, for the tests and for a failed fetch. */
+    internal fun cachedItems(): List<String>? {
+        val entry = FeedCache.read("news") ?: return null
+        val cached = runCatching { parse(entry.text) }.getOrNull() ?: return null
+        staleSeconds = entry.ageSeconds()
+        return cached.items.takeIf { it.isNotEmpty() }
     }
 
     private fun fetchText(url: String): String? = try {

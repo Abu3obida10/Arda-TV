@@ -41,7 +41,16 @@ object WeatherRepository {
         "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد",
     )
 
-    /** suspend and off the main thread, for the same reason as NewsRepository. */
+    /** True when the values on screen came off disk rather than off the wire. */
+    @Volatile
+    var staleSeconds: Long? = null
+        private set
+
+    /**
+     * suspend and off the main thread, for the same reason as NewsRepository.
+     * A failed fetch does not return null while a cached payload exists: it returns
+     * the last good values and says how old they are.
+     */
     suspend fun fetch(): WeatherNow? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         try {
         val conn = (URL(URL_STR).openConnection() as HttpURLConnection).apply {
@@ -50,20 +59,35 @@ object WeatherRepository {
         }
         if (conn.responseCode !in 200..299) {
             conn.disconnect()
-            null
+            return@withContext cachedOrNull()
         } else {
             val text = BufferedReader(
                 InputStreamReader(conn.inputStream, Charsets.UTF_8),
             ).use { it.readText() }
             conn.disconnect()
+            FeedCache.write("weather", text)
+            staleSeconds = null
             parse(text).also {
                 Diagnostics.success(Diagnostics.WEATHER, version = "days " + it.days.size)
             }
         }
         } catch (t: Throwable) {
             Diagnostics.failure(Diagnostics.WEATHER, t.javaClass.simpleName + ": " + (t.message ?: ""))
-            null
+            cachedOrNull()
         }
+    }
+
+    /**
+     * The last good payload from disk, with its age kept so the card can say it is
+     * old. This is the rule he set: a failed fetch renders the last good values and
+     * marks them, it does not vanish.
+     */
+    internal fun cachedOrNull(): WeatherNow? {
+        val entry = FeedCache.read("weather") ?: return null
+        return runCatching { parse(entry.text) }.onSuccess {
+            staleSeconds = entry.ageSeconds()
+            Diagnostics.success(Diagnostics.WEATHER, version = "cache " + entry.ageSeconds() + "s")
+        }.getOrNull()
     }
 
     /** Open-Meteo returns 2026-12-06T06:25; the panel shows 06:25. */

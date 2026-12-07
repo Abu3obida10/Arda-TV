@@ -78,6 +78,7 @@ fun DrawerScreen(
     title: String,
     matches: List<MatchInfo>,
     detail: MatchInfo?,
+    initialDayOffset: Long = 0L,
     onOpenMatch: (MatchInfo) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
@@ -116,7 +117,7 @@ fun DrawerScreen(
         }
         when {
             detail != null -> com.uobidah.madridlauncher.ui.screens.MatchDetailScreen(detail)
-            title == "كل المباريات" -> AllMatches(matches, onOpenMatch)
+            title == "كل المباريات" -> AllMatches(matches, onOpenMatch, initialDayOffset)
             title == "التشخيص" -> DiagnosticsScreen(Modifier.fillMaxSize())
             title == "الإعدادات" -> SettingsScreen(Modifier.fillMaxSize())
             title == "حصن المسلم" -> com.uobidah.madridlauncher.feature.deen.ui.DeenSection(
@@ -166,7 +167,9 @@ private val ArabicMonths = arrayOf(
     "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
 )
 
-private val DayTabs = listOf("أمس", "اليوم", "غدًا")
+/** His window: seven days back, four days forward. */
+private const val DAYS_BACK = 7
+private const val DAYS_FORWARD = 4
 
 /**
  * The matches screen: one day at a time behind three day tabs, that day's
@@ -175,7 +178,7 @@ private val DayTabs = listOf("أمس", "اليوم", "غدًا")
  * satellite frequency; a team with no crest in the feed draws nothing at all.
  */
 @Composable
-private fun AllMatches(allRows: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
+private fun AllMatches(allRows: List<MatchInfo>, onOpen: (MatchInfo) -> Unit, initialDayOffset: Long = 0L) {
     // The list shows what he follows, and the flag comes from the data, not
     // from a league list compiled into the APK: changing it must not need a
     // build. When no row carries a flag, nothing is filtered, because an empty
@@ -185,24 +188,49 @@ private fun AllMatches(allRows: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
         if (flagged.isEmpty()) allRows else allRows.filter { it.followed == true }
     }
     if (matches.isEmpty()) { EmptyState("كل المباريات"); return }
-    var tab by remember { mutableStateOf(1) }
+    // The window is his, and it is a range rather than a count: seven days back
+    // and four days forward, every day its own tab, whether the centre carries
+    // fixtures for that day or not. A day with nothing on it says so; it does not
+    // vanish. Widening or narrowing the window is then a data question, not a build.
     val today = java.time.LocalDate.now(CairoZone)
-    val date = when (tab) {
-        0 -> today.minusDays(1)
-        1 -> today
-        else -> today.plusDays(1)
+    val days = remember(today) {
+        (DAYS_BACK downTo -DAYS_FORWARD).map { today.minusDays(it.toLong()) }
     }
+    var selected by remember(today) { mutableStateOf(today.plusDays(initialDayOffset)) }
+    // The starting day is a seam for the harness, not a lock: changing it moves
+    // the strip, so a render can show a day inside the three and a day out at the
+    // edge without pressing anything.
+    androidx.compose.runtime.LaunchedEffect(initialDayOffset) {
+        selected = today.plusDays(initialDayOffset)
+    }
+    val date = if (selected in days) selected else today
     val dayMatches = remember(matches, date) {
         matches.filter { it.kickoff?.atZone(CairoZone)?.toLocalDate() == date }.sortedBy { it.kickoff ?: java.time.Instant.MAX }
     }
     Column(Modifier.fillMaxSize()) {
-        val dayLabel = remember(date) {
+        val dayLabel = remember(date, today) {
             val w = ArabicWeekdays[date.dayOfWeek.value - 1]
             val mo = ArabicMonths[date.monthValue - 1]
-            "${DayTabs[tab]} — $w ${date.dayOfMonth} $mo ${date.year}"
+            val relative = when (java.time.temporal.ChronoUnit.DAYS.between(today, date)) {
+                -1L -> "أمس — "
+                0L -> "اليوم — "
+                1L -> "غدًا — "
+                else -> ""
+            }
+            "$relative$w ${date.dayOfMonth} $mo ${date.year}"
         }
-        DayTabRow(tab, { tab = it }, dayLabel)
-        Spacer(Modifier.height(12.dp))
+        DayStrip(
+            date = date,
+            today = today,
+            canBack = date.isAfter(days.first()),
+            canForward = date.isBefore(days.last()),
+            onStep = { step ->
+                val next = date.plusDays(step.toLong())
+                if (next in days) selected = next
+            },
+            onToday = { selected = today },
+        )
+        Spacer(Modifier.height(10.dp))
         if (dayMatches.isEmpty()) {
             EmptyDayPanel()
         } else {
@@ -226,55 +254,173 @@ private fun AllMatches(allRows: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
     }
 }
 
-/** أمس / اليوم / غدًا: one day on screen at a time. */
+/**
+ * The day strip: a large arrow at each end, one day named in the middle, and the
+ * whole fortnight reachable by pressing.
+ *
+ * His words: «هيبقى في شريط بس في اتجاه يمين واتجاه شمال كبير كده... ومكتوب في اليوم
+ * امس او اليوم او غدا... وفي نفس الوقت بيتقلب الاسبوع اللي ورا والاسبوع اللي قدام».
+ *
+ * Three decisions are made here rather than assumed:
+ *  - each arrow carries the day it would move to, so a press is never blind;
+ *  - the middle keeps his three words for أمس / اليوم / غدًا and uses the weekday and
+ *    the date for anything further out, because «أمس» means nothing for six days ago;
+ *  - «اليوم» sits beside the date whenever he is off today, so one press comes back.
+ */
 @Composable
-private fun DayTabRow(selected: Int, onSelect: (Int) -> Unit, dateLabel: String) {
+internal fun DayStrip(
+    date: java.time.LocalDate,
+    today: java.time.LocalDate,
+    canBack: Boolean,
+    canForward: Boolean,
+    onStep: (Int) -> Unit,
+    onToday: () -> Unit,
+) {
+    val offset = java.time.temporal.ChronoUnit.DAYS.between(today, date)
+    val name = when (offset) {
+        -1L -> "أمس"
+        0L -> "اليوم"
+        1L -> "غدًا"
+        else -> "${ArabicWeekdays[date.dayOfWeek.value - 1]} ${date.dayOfMonth}"
+    }
+    // At the edge the big line already carries the weekday, so the small line
+    // carries the month and the year and does not say the weekday twice.
+    val full = if (offset == -1L || offset == 0L || offset == 1L) {
+        "${ArabicWeekdays[date.dayOfWeek.value - 1]} ${date.dayOfMonth} " +
+            "${ArabicMonths[date.monthValue - 1]} ${date.year}"
+    } else {
+        "${ArabicMonths[date.monthValue - 1]} ${date.year}"
+    }
+    // 104 dp of arrow plus its caption needs more than the 112 dp the old strip
+    // had: at 112 the caption was clipped by the row and only a sliver showed.
     Row(
-        Modifier.fillMaxWidth().height(66.dp),
+        Modifier.fillMaxWidth().height(150.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        DayTabs.forEachIndexed { index, label ->
-            val active = index == selected
-            var focused by remember(index) { mutableStateOf(false) }
-            val shape = RoundedCornerShape(10.dp)
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(
-                    Modifier
-                        .width(132.dp)
-                        .height(46.dp)
-                        .clip(shape)
-                        .background(if (active) Color(0xFF131B2A) else Color.Transparent)
-                        .then(if (focused) Modifier.border(2.dp, Gold, shape) else Modifier)
-                        .onFocusChanged { focused = it.isFocused }
-                        .focusable()
-                        .clickable { onSelect(index) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        label,
-                        color = if (active) Gold else Color(0xFF93A0B8),
-                        fontSize = 20.sp,
-                        fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Bold,
-                    )
-                }
-                // The underline belongs to the active tab only.
-                if (active) {
-                    Spacer(Modifier.height(10.dp))
-                    Box(Modifier.width(76.dp).height(3.dp).background(Gold))
+        // In an RTL row the first child is the rightmost one, and the strip reads
+        // right to left: the right arrow goes back in time and the left arrow goes
+        // forward. He corrected this himself - «الاتجاه يمين» is the past.
+        ArrowButton(
+            pointsLeft = false,
+            caption = dayName(today, date.minusDays(1)),
+            enabled = canBack,
+            onClick = { onStep(-1) },
+        )
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                name,
+                color = Gold,
+                fontSize = 40.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+                softWrap = false,
+            )
+            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(full, color = Color(0xFF93A0B8), fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                if (offset != 0L) {
+                    Spacer(Modifier.width(16.dp))
+                    TodayPill(onToday)
                 }
             }
-            Spacer(Modifier.width(44.dp))
         }
-        Text(
-            dateLabel,
-            color = Color(0xFF93A0B8),
-            fontSize = 17.sp,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.weight(1f),
-            textAlign = androidx.compose.ui.text.style.TextAlign.Start,
+        ArrowButton(
+            pointsLeft = true,
+            caption = dayName(today, date.plusDays(1)),
+            enabled = canForward,
+            onClick = { onStep(1) },
         )
     }
 }
+
+/** أمس / اليوم / غدًا inside the three, the weekday and the number outside them. */
+private fun dayName(today: java.time.LocalDate, day: java.time.LocalDate): String =
+    when (java.time.temporal.ChronoUnit.DAYS.between(today, day)) {
+        -1L -> "أمس"
+        0L -> "اليوم"
+        1L -> "غدًا"
+        else -> "${ArabicWeekdays[day.dayOfWeek.value - 1]} ${day.dayOfMonth}"
+    }
+
+/**
+ * The thing you press. Big, because he said «كبير» twice, and it says where it
+ * goes, so stepping is never blind. At the edge of the fortnight it dims and
+ * takes no focus: a control that looks pressable and does nothing is worse than
+ * one that is visibly finished.
+ */
+@Composable
+private fun ArrowButton(
+    pointsLeft: Boolean,
+    caption: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    var focused by remember(pointsLeft) { mutableStateOf(false) }
+    val shape = RoundedCornerShape(14.dp)
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            Modifier
+                .width(148.dp)
+                .height(104.dp)
+                .clip(shape)
+                .background(Color(0xFF101724))
+                .then(if (focused && enabled) Modifier.border(3.dp, Gold, shape) else Modifier)
+                .onFocusChanged { focused = it.isFocused }
+                .then(if (enabled) Modifier.focusable().clickable { onClick() } else Modifier),
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.foundation.Canvas(Modifier.width(52.dp).height(70.dp)) {
+                val w = size.width
+                val h = size.height
+                val tint = if (enabled) Gold else Color(0xFF3A4457)
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    if (pointsLeft) {
+                        moveTo(w, 0f); lineTo(w, h); lineTo(0f, h / 2f)
+                    } else {
+                        moveTo(0f, 0f); lineTo(0f, h); lineTo(w, h / 2f)
+                    }
+                    close()
+                }
+                drawPath(path, tint)
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+        // The caption stays inside the arrow's own width, so it can never run off
+        // the page edge on the side the arrow sits flush to.
+        Text(
+            caption,
+            color = if (enabled) Color(0xFF93A0B8) else Color(0xFF3A4457),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            softWrap = false,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.width(148.dp),
+        )
+    }
+}
+
+/** One press back to today, from anywhere in the fortnight. */
+@Composable
+private fun TodayPill(onToday: () -> Unit) {
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(10.dp)
+    Box(
+        Modifier
+            .height(38.dp)
+            .clip(shape)
+            .background(Color(0xFF131B2A))
+            .then(if (focused) Modifier.border(2.dp, Gold, shape) else Modifier)
+            .onFocusChanged { focused = it.isFocused }
+            .focusable()
+            .clickable { onToday() }
+            .padding(horizontal = 18.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("اليوم", color = Gold, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
 @Composable
 private fun LeagueHeader(competition: String, round: String?) {
     Row(
@@ -297,6 +443,7 @@ private fun LeagueHeader(competition: String, round: String?) {
         )
     }
 }
+
 @Composable
 private fun EmptyDayPanel() {
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {

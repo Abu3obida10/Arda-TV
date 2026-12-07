@@ -62,6 +62,8 @@ fun WeatherPanel(
     sunset: String?,
     days: List<WeatherDayUi>,
     modifier: Modifier = Modifier,
+    /** Seconds since these values were fetched, or null when they are current. */
+    staleSeconds: Long? = null,
 ) {
     Box(modifier.clip(RoundedCornerShape(18.dp)).background(NavyCard)) {
         // Two rows instead of one crowded band: the city and the current
@@ -74,7 +76,19 @@ fun WeatherPanel(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("الطقس - $city", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("الطقس - $city", color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        // Quiet, small, and only when the values are old: he needs to
+                        // know a reading is from yesterday when the network is gone.
+                        staleSeconds?.let { age ->
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                "قديم " + ageLabel(age),
+                                color = androidx.compose.ui.graphics.Color(0xFFE9B84C).copy(alpha = 0.75f),
+                                fontSize = 15.sp,
+                            )
+                        }
+                    }
                     Text(
                         "الرطوبة $humidity · رياح $wind",
                         color = TextSecondary,
@@ -118,4 +132,12 @@ fun WeatherPanel(
             }
         }
     }
+}
+
+/** «قبل 3 ساعات» style age, in Latin digits. */
+private fun ageLabel(seconds: Long): String = when {
+    seconds < 90 -> "الآن"
+    seconds < 3600 -> "قبل ${seconds / 60} دقيقة"
+    seconds < 86_400 -> "قبل ${seconds / 3600} ساعة"
+    else -> "قبل ${seconds / 86_400} يوم"
 }

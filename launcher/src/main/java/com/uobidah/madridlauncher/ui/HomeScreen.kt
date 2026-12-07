@@ -92,14 +92,21 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
     val apps = remember { InstalledApps.load(context) }
     val repo = remember {
         RemoteImages.install(context.applicationContext)
+        // The offline floor: everything fetched is kept on disk, so a dead network
+        // shows the last good payload with its age instead of an empty screen.
+        com.uobidah.madridlauncher.data.FeedCache.install(context.applicationContext)
         MatchRepository(context.applicationContext)
     }
+    // Flips when the box gets its network back, which is the trigger to refetch now
+    // rather than on the next tick of a five-minute loop.
+    val networkUp = rememberNetworkReturn()
     val scope = rememberCoroutineScope()
     val island by repo.island.collectAsState()
     var weather by remember { mutableStateOf<WeatherNow?>(null) }
     var news by remember { mutableStateOf<List<String>>(emptyList()) }
+    var weatherStale by remember { mutableStateOf<Long?>(null) }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(networkUp) {
         while (true) {
             // A failed refresh keeps the headlines already on screen.
             news = NewsRepository.fetch()?.takeIf { it.isNotEmpty() } ?: news
@@ -123,9 +130,10 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
         }
     }
 
-    LaunchedEffect(Unit) {
+    LaunchedEffect(networkUp) {
         while (true) {
             weather = WeatherRepository.fetch() ?: weather
+            weatherStale = WeatherRepository.staleSeconds
             delay(15 * 60_000L)
         }
     }
@@ -146,6 +154,8 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
         island = island,
         feedMatches = matches,
         allMatches = allMatches,
+        weather = weather,
+        weatherStale = weatherStale,
         slots = slots,
         connectionLabel = when {
             health.lastSuccessAt == null -> "لم تُربط الشبكة"
@@ -153,7 +163,6 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
             else -> "متصل · تحديث حي"
         },
         lastUpdatedLabel = health.lastSuccessAt?.let { "آخر تحديث للمباريات " + MatchJson.kickoffLabelOf(it) } ?: "",
-        weather = weather,
         news = news,
     )
 }
@@ -264,9 +273,11 @@ fun HomeScreen(
     slots: List<com.uobidah.madridlauncher.data.FollowedSlot>? = null,
     initialScreen: String? = null,
     initialDetail: MatchInfo? = null,
+    initialDayOffset: Long = 0L,
     connectionLabel: String = "لم تُربط الشبكة",
     lastUpdatedLabel: String = "",
     weather: WeatherNow? = null,
+    weatherStale: Long? = null,
     news: List<String> = emptyList(),
     /** When the tick that carried the live minute was generated; null when unknown. */
     feedAt: java.time.Instant? = null,
@@ -423,6 +434,7 @@ fun HomeScreen(
             val w = weather
             if (w != null) {
                 WeatherPanel(
+                    staleSeconds = weatherStale,
                     city = "ساقولة - بني مزار",
                     temperature = "${w.tempC}\u00B0",
                     humidity = "${w.humidity}%",
@@ -550,6 +562,7 @@ fun HomeScreen(
                 title = screen!!,
                 matches = allMatches,
                 detail = detail,
+                initialDayOffset = initialDayOffset,
                 onOpenMatch = { detail = it },
                 onBack = { if (detail != null) detail = null else screen = null },
                 modifier = Modifier.fillMaxSize(),
@@ -611,3 +624,27 @@ private val drawerItems = listOf(
 /** 24-hour H:MM, Latin digits only. */
 private fun hhmm(t: LocalTime): String =
     String.format(Locale.US, "%02d:%02d", t.hour, t.minute)
+
+/**
+ * True while the box has a network, and it flips the moment the network comes back.
+ *
+ * He asked for the data to update «أول بأول»: no button, no restart. The fetch loops
+ * take this as a key, so a returning network re-runs them immediately instead of
+ * waiting out the five- or fifteen-minute tick.
+ */
+@androidx.compose.runtime.Composable
+private fun rememberNetworkReturn(): Boolean {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var up by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(true) }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val cm = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE)
+            as? android.net.ConnectivityManager
+        val callback = object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: android.net.Network) { up = true }
+            override fun onLost(network: android.net.Network) { up = false }
+        }
+        runCatching { cm?.registerDefaultNetworkCallback(callback) }
+        onDispose { runCatching { cm?.unregisterNetworkCallback(callback) } }
+    }
+    return up
+}

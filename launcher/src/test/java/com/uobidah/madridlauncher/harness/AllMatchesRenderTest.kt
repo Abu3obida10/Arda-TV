@@ -35,6 +35,46 @@ class AllMatchesRenderTest {
 
     private val apps = listOf(AppEntry("com.example.one", "شاهد"), AppEntry("com.example.two", "نتفليكس"))
 
+    /**
+     * The three states that are easiest to get wrong: the day he is on, a day out
+     * at the back edge where the label must be a date rather than a word, and a
+     * day out at the forward edge where the centre has nothing.
+     */
+    @Test
+    fun dayStripStates() {
+        val offset = androidx.compose.runtime.mutableStateOf(0L)
+        compose.setContent {
+            MadridLauncherTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    HomeScreen(
+                        apps = apps,
+                        allMatches = real,
+                        initialScreen = "كل المباريات",
+                        initialDayOffset = offset.value,
+                    )
+                }
+            }
+        }
+        shoot("daystrip-today")
+        offset.value = -7L
+        shoot("daystrip-edge-back")
+        offset.value = 7L
+        shoot("daystrip-edge-forward")
+    }
+
+    private fun shoot(name: String) {
+        // The home screen behind the drawer carries the moving ticker, which never
+        // idles, so this settles by bounded looper work instead of waiting for quiet.
+        repeat(12) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(40)
+        }
+        val bitmap = RenderHarness.capture(compose.activity.window.decorView, 1920, 1080)
+        RenderHarness.assertRendered(bitmap, name)
+        val file = RenderHarness.save(bitmap, name)
+        println("HARNESS screenshot: ${file.absolutePath} ${bitmap.width}x${bitmap.height}")
+    }
+
     @Test
     fun allMatchesByDay() {
         compose.setContent {
