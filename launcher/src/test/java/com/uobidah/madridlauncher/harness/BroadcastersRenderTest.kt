@@ -20,6 +20,7 @@ import com.uobidah.madridlauncher.ui.screens.MatchDetailScreen
 import java.io.File
 import java.time.Instant
 import org.junit.Rule
+import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -95,5 +96,10 @@ class BroadcastersRenderTest {
         RenderHarness.assertRendered(bitmap, "broadcasters-popup")
         val file = RenderHarness.save(bitmap, "broadcasters-popup")
         println("HARNESS screenshot: ${file.absolutePath} ${bitmap.width}x${bitmap.height}")
+    }
+
+    @After
+    fun clearStagedBook() {
+        com.uobidah.madridlauncher.data.ChannelsBook.resetForTest()
     }
 }

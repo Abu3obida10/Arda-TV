@@ -37,6 +37,9 @@ object ChannelsBook {
         byName = parsed
         if (parsed.isEmpty()) {
             Diagnostics.failure(Diagnostics.CHANNELS, "parsed 0 channels from " + body.length + " B")
+            // A body that parsed to nothing is not a loaded book: leave it open so
+            // the next call tries again instead of staying empty for the process.
+            loaded = false
         } else {
             Diagnostics.success(
                 Diagnostics.CHANNELS,
@@ -89,6 +92,12 @@ object ChannelsBook {
     internal fun setForTest(text: String) {
         byName = runCatching { parse(text) }.getOrDefault(emptyMap())
         loaded = true
+    }
+
+    /** Undo [setForTest], so one test's staged book cannot leak into the next. */
+    internal fun resetForTest() {
+        byName = emptyMap()
+        loaded = false
     }
 
     internal fun parse(text: String): Map<String, List<Sat>> {
