@@ -77,6 +77,25 @@ class TvHomeTest {
         com.uobidah.madridlauncher.ui.screens.MatchDetailScreen(match)
     }
 
+    /**
+     * The sparse case: a finished match whose feed carries only the basic rows.
+     * The card must show the rows it has and must never fill the missing ones
+     * with a zero, because a zero says "it happened and it was nil".
+     */
+    @Test
+    fun tvMatchDetailSparse() = render("tv-1920-detail-sparse") {
+        com.uobidah.madridlauncher.ui.theme.Tokens.install(
+            java.io.File("/downloads/madrid-launcher/design/tokens.json").readText()
+        )
+        val raw = java.io.File("/downloads/match_stats.json").readText()
+        val match = real.filter { it.status == "finished" }
+            .map { it to com.uobidah.madridlauncher.data.StatsBook.parse(raw, com.uobidah.madridlauncher.data.StatsBook.key(it)).size }
+            .filter { it.second in 1..7 }
+            .minByOrNull { it.second }?.first
+            ?: real.first()
+        com.uobidah.madridlauncher.ui.screens.MatchDetailScreen(match)
+    }
+
     @Test
     fun tvHomeEmpty() = render("tv-1920-home-empty") {
         HomeScreen(apps = demoApps, mode = LauncherMode.REPLACEMENT_HOME)
