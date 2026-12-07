@@ -79,8 +79,8 @@ private const val MIDDLE_DOT = "\u00B7"
 private val DayFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.forLanguageTag("ar-EG-u-nu-latn"))
 private val TimeFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.forLanguageTag("ar-EG-u-nu-latn"))
 
-private fun dayOf(i: Instant): String = DayFmt.format(i.atZone(ZoneId.of("Africa/Cairo")))
-private fun timeOf(i: Instant): String = TimeFmt.format(i.atZone(ZoneId.of("Africa/Cairo")))
+private fun dayOf(i: Instant?): String = i?.let { DayFmt.format(it.atZone(ZoneId.of("Africa/Cairo"))) } ?: com.uobidah.madridlauncher.data.MatchJson.UNKNOWN_TIME
+private fun timeOf(i: Instant?): String = i?.let { TimeFmt.format(it.atZone(ZoneId.of("Africa/Cairo"))) } ?: com.uobidah.madridlauncher.data.MatchJson.UNKNOWN_TIME
 
 @Composable
 fun MatchDetailScreen(m: MatchInfo, modifier: Modifier = Modifier) {
@@ -200,6 +200,19 @@ private data class SatChannel(val name: String, val mhz: Double, val polarity: S
 @Composable
 private fun BroadcastersTab(m: MatchInfo, onOpen: () -> Unit) {
     val names = m.broadcasters.map { it.name }.distinct()
+    // Channel, frequency and commentator in one place.
+    val freqLine = com.uobidah.madridlauncher.data.ChannelsBook.frequencyLabel(names.firstOrNull())
+    if (freqLine != null) {
+        Text(
+            freqLine,
+            color = Detail.Secondary,
+            fontSize = 18.sp,
+            modifier = Modifier.padding(bottom = 6.dp),
+        )
+    }
+    m.commentator?.takeUnless { com.uobidah.madridlauncher.data.isUnknownValue(it) }?.let { who ->
+        Text("المعلق: " + who, color = com.uobidah.madridlauncher.ui.theme.Teal, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp))
+    }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(
             Modifier.clip(RoundedCornerShape(10.dp))
@@ -465,9 +478,10 @@ private fun SourceNote(text: String) {
 
 @Composable
 private fun InfoCard(m: MatchInfo, modifier: Modifier = Modifier) {
+    // Match info is about the match: ground and referee. The channel, its
+    // frequency and the commentator belong together in the channels block, which
+    // is where he reads them.
     DetailCard("معلومات المباراة", "", modifier) {
-        ChannelRow(m)
-        InfoRow("المعلق", m.commentator?.takeUnless { com.uobidah.madridlauncher.data.isUnknownValue(it) }, "لم يعلن المعلق بعد")
         InfoRow("الملعب", stadiumOf(m), "لم يعلن الملعب بعد")
         InfoRow("الحكم", refereeOf(m), "لم يعلن الحكم بعد", last = true)
     }
@@ -527,16 +541,14 @@ private fun InfoRow(label: String, value: String?, empty: String, last: Boolean 
 @Composable
 private fun ScorersCard(m: MatchInfo, modifier: Modifier = Modifier) {
     val all: List<Scorer> = m.scorersHome + m.scorersAway
+    // A box that exists only to say it has nothing is worse than a shorter page.
+    if (all.isEmpty()) return
     DetailCard(
         "مسجلو المباراة",
         "مسجلو هذه المباراة فقط. التغطية لا تشمل أرقامًا موسمية، فلا يوجد ترتيب هدافين بعد.",
         modifier,
     ) {
-        if (all.isEmpty()) {
-            Box(Modifier.fillMaxWidth().heightIn(min = 120.dp), contentAlignment = Alignment.Center) {
-                Text("لم يسجل أحد بعد", color = Detail.Secondary, fontSize = 20.sp)
-            }
-        } else {
+        run {
             all.take(6).forEach { scorer ->
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 92.dp)
@@ -587,6 +599,7 @@ private fun RemotePhoto(url: String?, name: String, size: androidx.compose.ui.un
 
 @Composable
 private fun StatsCard(rows: List<StatRow>?) {
+    if (rows.isNullOrEmpty()) return
     DetailCard("أرقام الفريقين", "", Modifier) {
         when {
             rows == null -> EmptyLine("جارٍ تحميل الأرقام")
@@ -633,6 +646,7 @@ private fun EmptyLine(text: String) {
 
 @Composable
 private fun H2hCard(meetings: List<H2hMeeting>?) {
+    if (meetings.isNullOrEmpty()) return
     DetailCard(
         if (meetings == null || meetings.size <= 6) "آخر 6 مواجهات" else "المواجهات المباشرة",
         "",

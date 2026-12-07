@@ -25,7 +25,10 @@ data class DeenMetrics(val scale: Float, val canvasWidth: Float) {
     fun sp(units: Float): TextUnit = (units * scale).sp
 
     /** The reading column: min(0.72 x canvas width, 1400) units, centred. */
-    val readingColumn: Dp get() = dp(minOf(canvasWidth * 0.72f, 1400f))
+    // The screen's full width, with a small inset so text never touches the edge.
+    // A narrow column in the middle of a 1920 screen is dead space either side,
+    // which is what he named: «كبر المساحه خلي كل حاجه تبقى من الشاشه».
+    val readingColumn: Dp get() = dp(canvasWidth * 0.94f)
 
     companion object {
         const val CANVAS_HEIGHT = 1080f

@@ -113,8 +113,9 @@ class MatchRepository(private val appContext: Context) {
     }
 
     private fun inWindow(match: MatchInfo, now: Instant): Boolean {
-        val before = Duration.between(now, match.kickoff).toMinutes()
-        val after = Duration.between(match.kickoff, now).toMinutes()
+        val kickoff = match.kickoff ?: return false
+        val before = Duration.between(now, kickoff).toMinutes()
+        val after = Duration.between(kickoff, now).toMinutes()
         return before <= WINDOW_BEFORE_MIN && after <= WINDOW_AFTER_MIN
     }
 
@@ -238,17 +239,17 @@ class MatchRepository(private val appContext: Context) {
     private fun dayMatches(list: List<MatchInfo>, now: Instant): List<MatchInfo> {
         val today = now.atZone(CairoZone).toLocalDate()
         val todayMatches = list
-            .filter { it.kickoff.atZone(CairoZone).toLocalDate() == today }
-            .sortedBy { it.kickoff }
+            .filter { it.kickoff?.atZone(CairoZone)?.toLocalDate() == today }
+            .sortedBy { it.kickoff ?: java.time.Instant.MAX }
         if (todayMatches.isNotEmpty()) return todayMatches.take(8)
-        return list.filter { it.kickoff.isAfter(now) }.sortedBy { it.kickoff }.take(8)
+        return list.filter { it.kickoff?.isAfter(now) == true }.sortedBy { it.kickoff ?: java.time.Instant.MAX }.take(8)
     }
 
     /** Live first, then the nearest upcoming Madrid match. */
     private fun pickMatch(list: List<MatchInfo>, now: Instant): MatchInfo? {
         val madrid = list.filter { it.home.name == CLUB || it.away.name == CLUB }
         madrid.firstOrNull { inWindow(it, now) }?.let { return it }
-        return madrid.filter { it.kickoff.isAfter(now) }.minByOrNull { it.kickoff }
+        return madrid.filter { it.kickoff?.isAfter(now) == true }.minByOrNull { it.kickoff ?: java.time.Instant.MAX }
     }
 }
 
@@ -270,8 +271,8 @@ fun followedSlots(list: List<MatchInfo>, now: Instant): List<FollowedSlot> =
     FOLLOWED.map { (id, name) ->
         val mine = list.filter { it.home.fotmobId == id || it.away.fotmobId == id }
         val pick = mine.firstOrNull { it.status == "live" }
-            ?: mine.filter { it.status == "finished" && it.kickoff.isAfter(now.minusSeconds(4 * 3600)) }.maxByOrNull { it.kickoff }
-            ?: mine.filter { it.kickoff.isAfter(now) }.minByOrNull { it.kickoff }
-            ?: mine.filter { it.status == "finished" }.maxByOrNull { it.kickoff }
+            ?: mine.filter { it.status == "finished" && it.kickoff?.isAfter(now.minusSeconds(4 * 3600)) == true }.maxByOrNull { it.kickoff ?: java.time.Instant.MIN }
+            ?: mine.filter { it.kickoff?.isAfter(now) == true }.minByOrNull { it.kickoff ?: java.time.Instant.MAX }
+            ?: mine.filter { it.status == "finished" }.maxByOrNull { it.kickoff ?: java.time.Instant.MIN }
         FollowedSlot(id, name, pick)
     }

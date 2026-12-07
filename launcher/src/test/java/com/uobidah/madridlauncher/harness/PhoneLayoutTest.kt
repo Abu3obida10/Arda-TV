@@ -43,7 +43,8 @@ class PhoneLayoutTest {
         com.uobidah.madridlauncher.data.StatsBook.rawOverride = java.io.File("/downloads/match_stats.json").readText()
         com.uobidah.madridlauncher.data.MatchJson.matchList(java.io.File("/downloads/match_center.json").readText())
     }
-    private fun upcoming() = real.filter { it.kickoff.isAfter(java.time.Instant.now().minusSeconds(10800)) }.sortedBy { it.kickoff }
+    private fun upcoming() = real.filter { it.kickoff?.isAfter(java.time.Instant.now().minusSeconds(10800)) == true }
+        .sortedBy { it.kickoff ?: java.time.Instant.MAX }
 
     @Test fun drawer() = render("11-phone-drawer") { HomeScreen(apps = demoApps, initialOverlay = com.uobidah.madridlauncher.ui.Overlay.DRAWER) }
     @Test fun apps() = render("12-phone-apps") { HomeScreen(apps = demoApps, initialOverlay = com.uobidah.madridlauncher.ui.Overlay.APPS) }

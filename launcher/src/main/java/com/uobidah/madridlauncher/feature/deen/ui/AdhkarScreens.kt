@@ -345,8 +345,9 @@ private fun ChapterRow(
                     fontSize = metrics.sp(DeenType.CHAPTER_ROW_TITLE),
                     color = colors.text
                 ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                // A title he cannot read is a row he cannot use. It wraps instead
+                // of ending in an ellipsis.
+                softWrap = true
             )
             BasicText(
                 text = DeenNumbers.chapterItems(itemCount),

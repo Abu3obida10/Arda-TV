@@ -211,7 +211,9 @@ private fun MatchInfo.toCardUi(now: java.time.Instant, feedAt: java.time.Instant
         },
         // Every card carries its date and time; a started match draws the two
         // score digits separately so each side can be one or two digits wide.
-        whenLabel = MatchJson.matchWhenLabel(this),
+        // One statement about the time, not two: when there is no kickoff the
+        // score slot already says «الوقت مش معروف», so this line stays empty.
+        whenLabel = if (kickoff == null) "" else MatchJson.matchWhenLabel(this),
         homeScore = if (started) scoreHome?.toString() else null,
         awayScore = if (started) scoreAway?.toString() else null,
         // One spelling everywhere: the Arabic name when player_names_ar has one,
@@ -290,17 +292,9 @@ fun HomeScreen(
     }
     var verseIndex by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { while (true) { delay(30_000); verseIndex = (verseIndex + 1) % verses.size } }
-    // The ticker runs on its own clock: the headline is a function of elapsed
-    // time, so a rebuild or a return to this screen shows the headline whose
-    // time it is now instead of rewinding or freezing.
-    val ticker = com.uobidah.madridlauncher.data.TickerPosition.shared
-    var newsIndex by remember { mutableStateOf(ticker.indexAt(android.os.SystemClock.elapsedRealtime(), news.size)) }
-    LaunchedEffect(news) {
-        while (news.isNotEmpty()) {
-            newsIndex = ticker.indexAt(android.os.SystemClock.elapsedRealtime(), news.size)
-            delay(com.uobidah.madridlauncher.data.TickerPosition.STEP_MS)
-        }
-    }
+    // The ticker is one line that travels, not a headline that swaps: every
+    // headline in the window rides the same line, in order, with a separator
+    // between them. The travel itself is the marquee's clock, not a timer here.
     // The ticker's empty line has to mean one thing: the feed genuinely has
     // nothing in the window. A failed fetch says it failed and when it last
     // worked, from the same record the diagnostics screen reads.
@@ -308,9 +302,9 @@ fun HomeScreen(
         com.uobidah.madridlauncher.data.Diagnostics.snapshot()
             .firstOrNull { it.name == com.uobidah.madridlauncher.data.Diagnostics.NEWS }
     }
-    val tickerLine = remember(news, newsFeed, newsIndex) {
+    val tickerLine = remember(news, newsFeed) {
         when {
-            news.isNotEmpty() -> news[newsIndex % news.size]
+            news.isNotEmpty() -> news.take(6).joinToString("   •   ")
             newsFeed?.lastError != null -> "الأخبار ما وصلتش، آخر مرة وصلت " +
                 (com.uobidah.madridlauncher.data.Diagnostics.clock(newsFeed.lastSuccessAt))
             newsFeed?.lastSuccessAt != null -> "مفيش أخبار جديدة في آخر 24 ساعة"
@@ -594,7 +588,10 @@ private val drawerItems = listOf(
     DrawerItemUi("حصن المسلم", Sym.Mosque, com.uobidah.madridlauncher.ui.theme.Brand.HisnAlMuslim),
     DrawerItemUi("تلاوات المشايخ", Sym.Headphones, com.uobidah.madridlauncher.ui.theme.Brand.Recitations),
     DrawerItemUi("المصحف", Sym.MenuBook, com.uobidah.madridlauncher.ui.theme.Brand.Shahid),
-    DrawerItemUi("الأذكار", Sym.Star, com.uobidah.madridlauncher.ui.theme.Brand.Adhkar),
+    // «الأذكار» came out: it opened the same حصن المسلم book on its
+    // «الصباح والمساء» occasion, which is one of the occasions inside the book.
+    // Adhkar have one door, and it is حصن المسلم. «المصحف» stays: nothing inside
+    // حصن المسلم reaches the Quran, so it is not a shortcut to the same content.
     DrawerItemUi("كل المباريات", Sym.PlayArrow, com.uobidah.madridlauncher.ui.theme.Brand.AllMatches),
     DrawerItemUi("تنظيف الذاكرة", Sym.Bolt, com.uobidah.madridlauncher.ui.theme.Brand.CleanMemory),
     DrawerItemUi("تحديث البرنامج", Sym.Bolt, com.uobidah.madridlauncher.ui.theme.Brand.Browser),

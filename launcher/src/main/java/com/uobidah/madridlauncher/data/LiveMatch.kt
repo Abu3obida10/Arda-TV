@@ -41,7 +41,13 @@ data class MatchInfo(
     val competition: String?,
     val channel: String?,
     val commentator: String?,
-    val kickoff: Instant,
+    /**
+     * Kickoff, when the feed states one. A postponed fixture, or a fixture
+     * whose time is honestly unknown, carries null: the row still reaches the
+     * screen and draws an unknown time, because a dropped row is
+     * indistinguishable from a fixture that never existed.
+     */
+    val kickoff: Instant?,
     val scorersHome: List<Scorer>,
     val scorersAway: List<Scorer>,
     val status: String = "",
@@ -66,6 +72,12 @@ data class MatchInfo(
      * reads where the channel reads.
      */
     val note: String? = null,
+    /**
+     * Whether this fixture is one he follows, as the feed states it. Null when
+     * the feed says nothing, which is not the same as "no": a list that has no
+     * flags at all must not silently empty itself.
+     */
+    val followed: Boolean? = null,
 )
 
 data class Goal(
@@ -239,7 +251,8 @@ object MatchJson {
                     cleanChannel(arr.optString(i))?.let { if (it !in this) add(it) }
                 }
             },
-            kickoff = Instant.parse(m.getString("kickoff_utc")),
+            kickoff = m.optString("kickoff_utc").takeIf { it.isNotBlank() && it != "null" }
+                ?.let { runCatching { Instant.parse(it) }.getOrNull() },
             scorersHome = parseScorers(scorers?.optJSONArray("home")),
             scorersAway = parseScorers(scorers?.optJSONArray("away")),
             status = m.optString("status"),
@@ -247,6 +260,7 @@ object MatchJson {
             scoreAway = intOrNull(m, "score_away"),
             minute = intOrNull(m, "minute"),
             note = m.optString("note_ar").takeIf { it.isNotBlank() && it != "null" },
+            followed = if (m.has("followed")) m.optBoolean("followed", true) else null,
         )
     }
 
@@ -304,9 +318,12 @@ object MatchJson {
     /** Any instant as Cairo wall clock, Latin digits. */
     fun kickoffLabelOf(instant: Instant): String = instant.atZone(CairoZone).format(KickoffFormat)
 
+    /** What the app says instead of a time it does not have. Never 00:00, never a dash. */
+    const val UNKNOWN_TIME = "الوقت مش معروف"
+
     /** Kickoff as the island writes it: Cairo wall clock, Latin digits. */
     fun kickoffLabel(info: MatchInfo): String =
-        info.kickoff.atZone(CairoZone).format(KickoffFormat)
+        info.kickoff?.atZone(CairoZone)?.format(KickoffFormat) ?: UNKNOWN_TIME
 
     private val ArabicWeekdays = arrayOf(
         "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد",
@@ -321,7 +338,7 @@ object MatchJson {
      * clock, Latin digits. Every match card carries it, whatever its state.
      */
     fun matchWhenLabel(info: MatchInfo): String {
-        val z = info.kickoff.atZone(CairoZone)
+        val z = (info.kickoff ?: return UNKNOWN_TIME).atZone(CairoZone)
         val weekday = ArabicWeekdays[z.dayOfWeek.value - 1]
         val month = ArabicMonths[z.monthValue - 1]
         return "$weekday ${z.dayOfMonth} $month \u00B7 ${z.format(KickoffFormat)}"
@@ -333,7 +350,7 @@ object MatchJson {
      */
     fun resolve(info: MatchInfo?, tick: LiveTick?, now: Instant, showPreFromMinutes: Long = 20): IslandState? {
         if (info == null) return null
-        val minutesToKickoff = java.time.Duration.between(now, info.kickoff).toMinutes()
+        val minutesToKickoff = java.time.Duration.between(now, info.kickoff ?: return null).toMinutes()
         if (tick == null || tick.status == null) {
             return if (minutesToKickoff in 0..showPreFromMinutes) IslandState.Pre(info) else null
         }

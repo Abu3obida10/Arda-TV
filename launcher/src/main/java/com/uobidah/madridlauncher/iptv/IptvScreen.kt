@@ -33,6 +33,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
@@ -560,6 +562,10 @@ private fun PillButton(label: String, primary: Boolean = false, onClick: () -> U
 @Composable
 private fun AddUrlDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var url by remember { mutableStateOf("") }
+    // A dialog the remote cannot reach is the same as no dialog. The field
+    // takes focus the moment the dialog is composed.
+    val field = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
     Dialog(onDismissRequest = onDismiss) {
         Column(
             Modifier.width(1200.dp).clip(RoundedCornerShape(20.dp)).background(NavyCard)
@@ -589,7 +595,7 @@ private fun AddUrlDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
                         fontFamily = Tajawal,
                     ),
                     cursorBrush = SolidColor(Gold),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().focusRequester(field),
                     decorationBox = { inner ->
                         if (url.isEmpty()) Text("http://…/playlist.m3u8", color = TextSecondary, fontSize = 24.sp)
                         inner()

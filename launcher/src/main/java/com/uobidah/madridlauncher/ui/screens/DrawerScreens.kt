@@ -69,8 +69,8 @@ val ScreenTitles = setOf(
 private val DayFmt = DateTimeFormatter.ofPattern("EEEE d/M", LatinDigitsLocale)
 private val TimeFmt = DateTimeFormatter.ofPattern("HH:mm", LatinDigitsLocale)
 
-private fun day(i: Instant) = i.atZone(CairoZone).format(DayFmt)
-private fun hm(i: Instant) = i.atZone(CairoZone).format(TimeFmt)
+private fun day(i: Instant?) = i?.let { it.atZone(CairoZone).format(DayFmt) } ?: com.uobidah.madridlauncher.data.MatchJson.UNKNOWN_TIME
+private fun hm(i: Instant?) = i?.let { it.atZone(CairoZone).format(TimeFmt) } ?: com.uobidah.madridlauncher.data.MatchJson.UNKNOWN_TIME
 private fun hasScore(m: MatchInfo) = m.scoreHome != null && m.scoreAway != null
 
 @Composable
@@ -175,7 +175,15 @@ private val DayTabs = listOf("أمس", "اليوم", "غدًا")
  * satellite frequency; a team with no crest in the feed draws nothing at all.
  */
 @Composable
-private fun AllMatches(matches: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
+private fun AllMatches(allRows: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
+    // The list shows what he follows, and the flag comes from the data, not
+    // from a league list compiled into the APK: changing it must not need a
+    // build. When no row carries a flag, nothing is filtered, because an empty
+    // list would be a worse answer than an unfiltered one.
+    val matches = remember(allRows) {
+        val flagged = allRows.filter { it.followed != null }
+        if (flagged.isEmpty()) allRows else allRows.filter { it.followed == true }
+    }
     if (matches.isEmpty()) { EmptyState("كل المباريات"); return }
     var tab by remember { mutableStateOf(1) }
     val today = java.time.LocalDate.now(CairoZone)
@@ -185,7 +193,7 @@ private fun AllMatches(matches: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
         else -> today.plusDays(1)
     }
     val dayMatches = remember(matches, date) {
-        matches.filter { it.kickoff.atZone(CairoZone).toLocalDate() == date }.sortedBy { it.kickoff }
+        matches.filter { it.kickoff?.atZone(CairoZone)?.toLocalDate() == date }.sortedBy { it.kickoff ?: java.time.Instant.MAX }
     }
     Column(Modifier.fillMaxSize()) {
         val dayLabel = remember(date) {
@@ -565,7 +573,7 @@ private fun Team(name: String, crest: String?, scorers: List<Scorer>, modifier: 
 private fun Channels(matches: List<MatchInfo>) {
     val now = Instant.now()
     val rows = remember(matches) {
-        matches.filter { !it.channel.isNullOrBlank() && it.kickoff.isAfter(now.minusSeconds(3 * 3600)) }
+        matches.filter { !it.channel.isNullOrBlank() && (it.kickoff?.isAfter(now.minusSeconds(3 * 3600)) == true) }
             .groupBy { it.channel!! }
             .map { (ch, ms) ->
                 Triple(ch, ms.mapNotNull { it.commentator }.distinct(), ms.size)

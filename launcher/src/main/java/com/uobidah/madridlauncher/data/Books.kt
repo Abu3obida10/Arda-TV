@@ -86,7 +86,8 @@ object StatsBook {
 
     fun key(m: MatchInfo): String =
         java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd|HH:mm")
-            .withZone(java.time.ZoneOffset.UTC).format(m.kickoff) + "|ys:${m.home.ysId}|ys:${m.away.ysId}"
+            .withZone(java.time.ZoneOffset.UTC)
+            .format(m.kickoff ?: java.time.Instant.EPOCH) + "|ys:${m.home.ysId}|ys:${m.away.ysId}"
 
     suspend fun load(m: MatchInfo): List<StatRow> = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val k = key(m)
