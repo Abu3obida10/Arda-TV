@@ -317,8 +317,12 @@ fun HomeScreen(
     // the only place the strip's words change, so it costs one recomposition every
     // twenty-two seconds rather than one per frame.
     var tickerLine by remember { mutableStateOf("") }
+    // True while the strip carries a sentence rather than a list: a sentence is
+    // drawn once, centred, and never tiled across the width.
+    var tickerStill by remember { mutableStateOf(true) }
     LaunchedEffect(news, newsFeed) {
         while (true) {
+            tickerStill = news.isEmpty()
             tickerLine = when {
             news.isNotEmpty() -> com.uobidah.madridlauncher.data.TickerLine.lineAt(
                 com.uobidah.madridlauncher.data.TickerClock.nowMs() - com.uobidah.madridlauncher.data.TickerClock.anchorMs,
@@ -468,7 +472,7 @@ fun HomeScreen(
                 Spacer(Modifier.height(12.dp))
                 QuickActions(actions = quickActions, onAction = onQuick, columns = 3, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
-                NewsTicker(headlines = tickerLine, modifier = Modifier.fillMaxWidth().height(40.dp))
+                NewsTicker(headlines = tickerLine, modifier = Modifier.fillMaxWidth().height(40.dp), still = tickerStill)
             }
         } else {
             // TV layout is positioned from the measured tokens, not from weights:
@@ -519,7 +523,7 @@ fun HomeScreen(
                 Spacer(Modifier.weight(1f))
                 VerseBar(verse = verses[verseIndex], modifier = Modifier.fillMaxWidth().height(39.dp))
                 Spacer(Modifier.height(31.dp))
-                NewsTicker(headlines = tickerLine, modifier = Modifier.fillMaxWidth().height(tickerH))
+                NewsTicker(headlines = tickerLine, modifier = Modifier.fillMaxWidth().height(tickerH), still = tickerStill)
                 Spacer(Modifier.height(20.dp))
             }
         }

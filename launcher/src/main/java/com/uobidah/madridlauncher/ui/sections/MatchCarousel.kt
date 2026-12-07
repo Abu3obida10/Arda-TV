@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -162,7 +163,7 @@ private fun CarouselBody(
                 matches.forEachIndexed { index, match ->
                     MatchCard(
                         match,
-                        Modifier.width(cardWidth).height(cardHeight),
+                        Modifier.width(cardWidth).height(cardHeight).testTag("match-card-$index"),
                         forceFocused = com.uobidah.madridlauncher.ui.PreviewFocus.cardIndex == index,
                     ) { onOpen?.invoke(match) }
                 }
@@ -223,10 +224,10 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
         Column(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 18.dp, vertical = 14.dp)) {
             Text(
                 match.competition,
-                color = com.uobidah.madridlauncher.ui.theme.Tokens.color("competition_grey", Color(0xFFCBD0D6)),
+                color = com.uobidah.madridlauncher.ui.theme.Tokens.color("competition_grey", Color(0xFF8C9BAF)),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().testTag("match-competition"),
                 textAlign = TextAlign.End,
             )
             // The approved render puts the state at the top of the card, above

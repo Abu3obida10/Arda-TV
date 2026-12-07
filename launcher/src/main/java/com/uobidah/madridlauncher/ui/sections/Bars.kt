@@ -2,6 +2,8 @@ package com.uobidah.madridlauncher.ui.sections
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -60,8 +62,14 @@ fun VerseBar(verse: String, modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * One strip, two kinds of line. Headlines travel, because there is a list and the
+ * strip shows it in order. A status sentence - the feed has not arrived, here is
+ * when it last did - stands still and is drawn once, centred: tiling a sentence
+ * to fill the width printed it twice side by side, which read as a bug.
+ */
 @Composable
-fun NewsTicker(headlines: String, modifier: Modifier = Modifier) {
+fun NewsTicker(headlines: String, modifier: Modifier = Modifier, still: Boolean = false) {
     Box(modifier.clip(RoundedCornerShape(14.dp)).background(NavyCardAlt.copy(alpha = 0.6f))) {
         Row(
             Modifier.fillMaxSize().padding(horizontal = 14.dp),
@@ -73,7 +81,18 @@ fun NewsTicker(headlines: String, modifier: Modifier = Modifier) {
                 Text("عاجل", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.width(14.dp))
-            Marquee(headlines, Modifier.weight(1f).fillMaxHeight())
+            if (still) {
+                Text(
+                    headlines,
+                    color = TextPrimary,
+                    fontSize = 15.sp,
+                    maxLines = 1,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f).fillMaxHeight().wrapContentHeight(Alignment.CenterVertically),
+                )
+            } else {
+                Marquee(headlines, Modifier.weight(1f).fillMaxHeight())
+            }
         }
     }
 }

@@ -65,6 +65,49 @@ class ScorerFitRenderTest {
 
     private fun scorers(m: MatchInfo): Int = maxOf(m.scorersHome.size, m.scorersAway.size)
 
+    private fun cards(): List<MatchInfo> {
+        val five = all.first { scorers(it) >= 5 }
+        val others = all.filter { it.key != five.key && scorers(it) >= 2 }.take(2)
+        return listOf(others[0], five, others[1])
+    }
+
+    private fun renderCards(name: String, news: List<String>) {
+        val cards = cards()
+        com.uobidah.madridlauncher.ui.PreviewFocus.cardIndex = 1
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            MadridLauncherTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    HomeScreen(apps = apps, allMatches = cards, feedMatches = cards, news = news)
+                }
+            }
+        }
+        compose.mainClock.advanceTimeBy(1_200)
+        shadowOf(Looper.getMainLooper()).idle()
+        val bitmap = RenderHarness.capture(compose.activity.window.decorView, 1920, 1080)
+        RenderHarness.assertRendered(bitmap, name)
+        val file = RenderHarness.save(bitmap, name)
+        println("HARNESS screenshot: ${file.absolutePath} ${bitmap.width}x${bitmap.height}")
+    }
+
+    /** The strip with the real feed behind it: RTL, long Arabic titles, one line. */
+    @Test
+    fun cardsWithRealHeadlines() {
+        val ctx = RuntimeEnvironment.getApplication()
+        com.uobidah.madridlauncher.data.FeedCache.install(ctx)
+        com.uobidah.madridlauncher.data.FeedCache.write("news", File("/tmp/news-live.json").readText())
+        val news = com.uobidah.madridlauncher.data.NewsRepository.cachedItems()
+        println("HARNESS headlines=${news?.size} first=\"${news?.firstOrNull()}\"")
+        assertTrue("no cached headlines", !news.isNullOrEmpty())
+        renderCards("cards-with-headlines", news.orEmpty())
+    }
+
+    /** Nothing arrived at all: one sentence, drawn once, centred. */
+    @Test
+    fun cardsWithNoNews() {
+        renderCards("cards-no-news", emptyList())
+    }
+
     @Test
     fun aFiveGoalSideFitsTheCard() {
         // The breaking shape: five names on one side, so the block has more than
