@@ -96,8 +96,20 @@ object StatsBook {
             val rows = runCatching { decode(file.readText()) }.getOrNull()
             if (rows != null) { memory.put(k, rows); return@withContext rows }
         }
-        val raw = rawOverride ?: download() ?: return@withContext emptyList()
+        val raw = rawOverride ?: download()
+        if (raw == null) {
+            // A feed that can fail and leaves no trace is the thing the
+            // diagnostics screen exists to prevent. match_stats renders a match
+            // detail, so its failures belong on that screen too.
+            Diagnostics.failure(Diagnostics.MATCH_STATS, "fetch failed for " + m.key)
+            return@withContext emptyList()
+        }
         val rows = parse(raw, k)
+        if (rows.isEmpty()) {
+            Diagnostics.failure(Diagnostics.MATCH_STATS, "no stats for " + m.key)
+        } else {
+            Diagnostics.success(Diagnostics.MATCH_STATS, version = "rows " + rows.size, bytes = raw.length)
+        }
         if (file != null && rows.isNotEmpty()) runCatching { file.parentFile?.mkdirs(); file.writeText(encode(rows)) }
         if (rows.isNotEmpty()) memory.put(k, rows)
         rows
