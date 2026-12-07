@@ -3,6 +3,9 @@ package com.uobidah.madridlauncher.data
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * The live channels_frequencies.json writes the transponder as `frequency`
@@ -10,6 +13,8 @@ import org.junit.Test
  * file wrote `frequency_mhz`. The book has to read both, or it loads nothing
  * and every match shows a channel with no frequency.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [30])
 class ChannelsBookFeedShapeTest {
 
     private val live = """
