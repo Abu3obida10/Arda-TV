@@ -107,7 +107,14 @@ android {
 }
 
 tasks.withType(Test).configureEach {
-    maxHeapSize = '640m'
+    // Every render test captures a 1920x1080 ARGB bitmap, 8.3 MB before the
+    // composition's own state. At 640m the later classes in a run spend their
+    // time in GC and Compose misses its 60-second idle budget, which reports as
+    // a failure in the app when it is the test machine. Give the worker room,
+    // and give each class its own JVM so one class's bitmaps and caches cannot
+    // slow the next one into a false red.
+    maxHeapSize = '1536m'
+    forkEvery = 1
 }
 
 dependencies {
