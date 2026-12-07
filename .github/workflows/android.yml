@@ -13,9 +13,11 @@ on:
 permissions:
   contents: write
 
+# cancel-in-progress is true so a corrected workflow can actually run: with false, a first run that hangs on a
+# step queues every later run behind it until the six-hour job timeout.
 concurrency:
   group: build
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   apk:
@@ -34,10 +36,14 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      # setup-android installs the packages itself and accepts the licences on the way in. The separate
+      # `sdkmanager --install` step this replaces would sit on an unaccepted-licence prompt and never conclude,
+      # which is the one failure mode on our side that looks like a hang rather than an error.
       - uses: android-actions/setup-android@v3
-
-      - name: android platform 35
-        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+        with:
+          packages: |
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: assembleDebug
         run: gradle :launcher:assembleDebug --no-daemon --stacktrace
