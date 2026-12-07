@@ -573,6 +573,10 @@ private fun AdhkarDhikrScreen(
 
     LaunchedEffect(index) { scroll.scrollTo(0) }
     RequestFocusOnStart(focusRequester)
+    val dhikrTaps = rememberDeenPageTaps(
+        onNext = { if (index + 1 < items.size) onSelectItem(index + 1) },
+        onPrevious = { if (index > 0) onSelectItem(index - 1) }
+    )
 
     Box(
         modifier = Modifier
@@ -600,7 +604,8 @@ private fun AdhkarDhikrScreen(
                     else -> false
                 }
             }
-            .focusable(),
+            .focusable()
+            .then(dhikrTaps),
         contentAlignment = Alignment.TopCenter
     ) {
         Column(

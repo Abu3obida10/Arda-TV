@@ -57,8 +57,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.TextUnit
 import com.uobidah.madridlauncher.feature.deen.data.AssetManagerDeenAssets
 import com.uobidah.madridlauncher.feature.deen.data.DeenContent
 import com.uobidah.madridlauncher.feature.deen.data.QuranText
@@ -360,6 +360,10 @@ private fun QuranPageScreen(
 
     LaunchedEffect(pageNumber) { scroll.scrollTo(0) }
     RequestFocusOnStart(focusRequester)
+    val pageTaps = rememberDeenPageTaps(
+        onNext = { if (pageNumber < quran.pageCount) onPage(pageNumber + 1) },
+        onPrevious = { if (pageNumber > 1) onPage(pageNumber - 1) }
+    )
 
     Box(
         modifier = Modifier
@@ -387,7 +391,8 @@ private fun QuranPageScreen(
                     else -> false
                 }
             }
-            .focusable(),
+            .focusable()
+            .then(pageTaps),
         contentAlignment = Alignment.TopCenter
     ) {
         Column(

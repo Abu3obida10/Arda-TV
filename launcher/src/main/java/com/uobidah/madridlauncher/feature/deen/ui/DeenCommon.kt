@@ -3,7 +3,9 @@ package com.uobidah.madridlauncher.feature.deen.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +40,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -45,10 +49,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
 /**
- * A focusable row for a D-pad.
+ * A row that answers to both the D-pad and a finger.
  *
- * It is deliberately not `clickable`: a TV has no pointer, the ring is drawn here, and the centre
- * key is handled here, so there is exactly one path to the click and no ripple dependency.
+ * One [onClick] behind two paths: the centre/Enter key for the remote, and `clickable` for touch.
+ * The focus ring is drawn here, not by `clickable`, so a TV screen looks the same as it did; the
+ * ripple only ever shows under a finger. Every deen tile, chip, chapter row and back button goes
+ * through this function, so a screen added later cannot be remote-only by accident.
  */
 @Composable
 fun TvRow(
@@ -81,8 +87,31 @@ fun TvRow(
                 }
             }
             .focusable()
+            // الريموت بيدوس Enter واللمس بيدوس بإصبعه — نفس الفعل، مسارين على نفس المربع.
+            .clickable { onClick() }
     ) {
         content(focused)
+    }
+}
+
+/**
+ * قلب الصفحات باللمس في القارئين (المصحف والأذكار): نفس اتجاه الريموت.
+ * الصفحة التالية على الشمال لأن الكتاب عربي — نفس ما يقوله [DeenPaging.NEXT_KEY].
+ */
+@Composable
+fun rememberDeenPageTaps(
+    onNext: () -> Unit,
+    onPrevious: () -> Unit
+): Modifier {
+    val next by rememberUpdatedState(onNext)
+    val previous by rememberUpdatedState(onPrevious)
+    return Modifier.pointerInput(Unit) {
+        detectTapGestures { offset ->
+            when {
+                offset.x < size.width / 3f -> next()
+                offset.x > size.width * 2f / 3f -> previous()
+            }
+        }
     }
 }
 
