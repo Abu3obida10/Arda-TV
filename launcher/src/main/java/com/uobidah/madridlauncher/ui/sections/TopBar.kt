@@ -68,16 +68,6 @@ fun TopBar(
             Spacer(Modifier.width(10.dp))
             CircleIconButton(Sym.Menu, onClick = onMenuClick)
         }
-        if (verse.isNotEmpty() && !compact) {
-            // Small rotating verse, right of the clock, never competing with it.
-            Text(
-                verse,
-                color = TextSecondary,
-                fontSize = 17.sp,
-                maxLines = 2,
-                modifier = Modifier.align(Alignment.CenterStart).padding(start = 140.dp).width(430.dp),
-            )
-        }
         Column(modifier = Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(now.format(TimeFormat), color = TextPrimary, fontSize = if (compact) 40.sp else 56.sp, fontWeight = FontWeight.ExtraBold)
             Text("$gregorian · $hijri هـ", color = TextSecondary, fontSize = if (compact) 13.sp else 16.sp)

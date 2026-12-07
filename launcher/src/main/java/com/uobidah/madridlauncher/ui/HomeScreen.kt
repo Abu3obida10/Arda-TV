@@ -422,8 +422,14 @@ fun HomeScreen(
                 }
                 Spacer(Modifier.height(appsTopGap))
                 QuickActions(actions = quickActions, onAction = onQuick, modifier = Modifier.fillMaxWidth())
-                Spacer(Modifier.height(tickerTopGap))
+                // The verse keeps its own full-width strip above the ticker, and
+                // both sit at the bottom of the page where the render puts them:
+                // verse 951..990, ticker 1021..1060.
+                Spacer(Modifier.weight(1f))
+                VerseBar(verse = verses[verseIndex], modifier = Modifier.fillMaxWidth().height(39.dp))
+                Spacer(Modifier.height(31.dp))
                 NewsTicker(headlines = if (news.isEmpty()) "لا توجد أخبار حالياً" else news[newsIndex % news.size], modifier = Modifier.fillMaxWidth().height(tickerH))
+                Spacer(Modifier.height(20.dp))
             }
         }
 
