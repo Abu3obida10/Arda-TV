@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -245,43 +246,101 @@ private fun MatchTile(m: MatchInfo, modifier: Modifier = Modifier, onClick: () -
     var focused by remember(m.key) { mutableStateOf(false) }
     val shape = RoundedCornerShape(14.dp)
     Column(
-        modifier.height(150.dp)
+        modifier.height(116.dp)
             .clip(shape)
-            .background(if (focused) Color(0xFF161C2A) else com.uobidah.madridlauncher.ui.theme.NavyCard)
-            .then(if (focused) Modifier.border(2.dp, Gold, shape) else Modifier)
+            .background(if (focused) Color(0xFF1E2B4E) else Color(0xFF101724))
+            .then(if (focused) Modifier.border(3.dp, Gold, shape) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
             .clickable { onClick() }
-            .padding(horizontal = 18.dp, vertical = 12.dp),
+            .padding(horizontal = 20.dp, vertical = 10.dp),
     ) {
-        Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            TeamSideTile(m.home.crestUrl, m.home.name)
-            Box(Modifier.width(110.dp), contentAlignment = Alignment.Center) {
-                if (hasScore(m)) ScoreRow(m, 26.sp)
-                else Text(hm(m.kickoff), color = Gold, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+        // Teams row: names outward, crests inward, the centre value between them.
+        Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    m.home.name, color = Color(0xFFE9EFFA), fontSize = 19.sp, fontWeight = FontWeight.Bold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.width(10.dp))
+                TileCrest(m.home.crestUrl, 36.dp)
             }
-            TeamSideTile(m.away.crestUrl, m.away.name, alignEnd = true)
+            Box(Modifier.width(150.dp), contentAlignment = Alignment.Center) {
+                if (hasScore(m)) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            "${m.scoreHome} - ${m.scoreAway}", color = Gold, fontSize = 21.sp,
+                            fontWeight = FontWeight.ExtraBold, fontFamily = LatinFamily,
+                            style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                        )
+                        Text(hm(m.kickoff), color = Color(0xFF7E8CA6), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                } else {
+                    Text(hm(m.kickoff), color = Gold, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, fontFamily = LatinFamily)
+                }
+            }
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                TileCrest(m.away.crestUrl, 36.dp)
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    m.away.name, color = Color(0xFFE9EFFA), fontSize = 19.sp, fontWeight = FontWeight.Bold,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            val freq = com.uobidah.madridlauncher.data.ChannelsBook.frequencyLabel(m.channel)
+        Spacer(Modifier.height(8.dp))
+        // Meta line: channel, commentator, 26E with the transponder. All three always
+        // render, so the line never reflows.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             Text(
-                listOfNotNull(m.channel ?: "القناة غير معلنة", freq).joinToString(" \u00B7 "),
-                color = if (freq == null) TextSecondary else Gold,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
+                m.channel ?: "القناة غير معلنة",
+                color = Color(0xFFE9EFFA), fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1,
             )
-            Spacer(Modifier.weight(1f))
+            MetaDot()
             Text(
-                "المعلق: ${m.commentator ?: "لم يُعلن المعلق بعد"}",
-                color = TextSecondary,
-                fontSize = 15.sp,
-                maxLines = 1,
+                m.commentator ?: "غير معروف",
+                color = Color(0xFFB9C4D6), fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1,
+            )
+            MetaDot()
+            Text("26E", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = LatinFamily)
+            Spacer(Modifier.width(6.dp))
+            Text(
+                com.uobidah.madridlauncher.data.ChannelsBook.transponderLabel(m.channel) ?: "—",
+                color = Color(0xFF8E9AB1), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                fontFamily = LatinFamily,
+                style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
             )
         }
     }
 }
 
+private val LatinFamily = androidx.compose.ui.text.font.FontFamily.SansSerif
+
+/** 3px dot, 10px each side. */
+@Composable
+private fun MetaDot() {
+    Spacer(Modifier.width(10.dp))
+    Box(Modifier.size(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0xFF2C3A57)))
+    Spacer(Modifier.width(10.dp))
+}
+
+/** A crest, or nothing at all: the 36px slot is kept either way. */
+@Composable
+private fun TileCrest(url: String?, size: androidx.compose.ui.unit.Dp) {
+    var bmp by remember(url) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    LaunchedEffect(url) { bmp = url?.let { com.uobidah.madridlauncher.data.RemoteImages.load(it) } }
+    val image = bmp
+    if (image != null) {
+        androidx.compose.foundation.Image(
+            bitmap = image.asImageBitmap(),
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+            modifier = Modifier.size(size),
+        )
+    } else {
+        Box(Modifier.size(size))
+    }
+}
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.TeamSideTile(
     crestUrl: String?,

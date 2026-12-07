@@ -53,6 +53,16 @@ object ChannelsBook {
         return "$mhz ${sat.polarity} " + MIDDLE_DOT + " ${sat.position}"
     }
 
+    /** "10810 H" for the card's 26E slot; the card prints 26E itself. */
+    fun transponderLabel(channelAr: String?): String? {
+        val key = channelAr?.trim().orEmpty()
+        if (key.isEmpty()) return null
+        val sat = preferred(byName[key] ?: return null) ?: return null
+        val mhz = if (kotlin.math.abs(sat.mhz - sat.mhz.toLong()) < 0.05) sat.mhz.toLong().toString()
+        else String.format(java.util.Locale.US, "%.1f", sat.mhz)
+        return if (sat.polarity.isBlank()) mhz else "$mhz ${sat.polarity}"
+    }
+
     /** Every satellite this channel is carried on; null when the feed has no entry. */
     internal fun satellitesFor(channelAr: String?): List<Sat>? {
         val key = channelAr?.trim().orEmpty()
