@@ -180,10 +180,14 @@ private fun MatchInfo.toCardUi(): MatchCardUi {
     val s = status.lowercase()
     val isLive = s == "live"
     val isFinished = s == "finished"
+    val isPostponed = s == "postponed"
     val started = isLive || isFinished
     val label = when {
         isLive -> minute?.let { "مباشر · $it\u2032" } ?: "مباشر"
         isFinished -> "النهاية"
+        // A postponed fixture is not a fixture still to come: its announced
+        // time has been voided, so it never reads «لم تبدأ».
+        isPostponed -> "مؤجلة"
         else -> "لم تبدأ"
     }
     return MatchCardUi(

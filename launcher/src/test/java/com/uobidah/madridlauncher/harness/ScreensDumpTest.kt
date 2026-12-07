@@ -91,10 +91,46 @@ class ScreensDumpTest {
      * sits under the right-hand team is the whole question, so the dump is the
      * evidence rather than the code reading.
      */
+    /**
+     * One live card and one finished card side by side: the two states have to
+     * be separable at TV distance, and the channel and commentator have to be
+     * two different colours from each other and from the body text.
+     */
+    @Test
+    fun cardLiveVsFinished() {
+        val live = real.first { it.channel != null }.copy(
+            status = "live",
+            minute = 67,
+            scoreHome = 1,
+            scoreAway = 0,
+            commentator = "عصام الشوالي",
+            scorersHome = emptyList(),
+            scorersAway = emptyList(),
+        )
+        val finished = real.first { it.channel != null }.copy(
+            status = "finished",
+            minute = null,
+            scoreHome = 2,
+            scoreAway = 1,
+            commentator = "رؤوف خليف",
+            scorersHome = emptyList(),
+            scorersAway = emptyList(),
+        )
+        val postponed = real.first { it.channel != null }.copy(
+            status = "postponed", minute = null, scoreHome = null, scoreAway = null,
+        )
+        compose.setContent {
+            MadridLauncherTheme { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { HomeScreen(apps = apps, allMatches = listOf(live, finished, postponed), feedMatches = listOf(live, finished, postponed)) } }
+        }
+        dump("dump-card-states")
+    }
+
     @Test
     fun cardScoreOrder() {
         val scored = real.mapIndexed { i, m ->
-            if (i == 0) m.copy(status = "finished", scoreHome = 2, scoreAway = 1) else m
+            // The staged score drops the feed's scorers: a render whose numbers
+            // came from the harness must not sit next to feed numbers.
+            if (i == 0) m.copy(status = "finished", scoreHome = 2, scoreAway = 1, scorersHome = emptyList(), scorersAway = emptyList()) else m
         }
         compose.setContent {
             MadridLauncherTheme { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { HomeScreen(apps = apps, allMatches = scored, feedMatches = scored) } }

@@ -124,7 +124,14 @@ object ChannelsBook {
                 // The live feed writes `frequency`; an older copy of the same
                 // file wrote `frequency_mhz`. Both shapes are read, so the book
                 // does not go empty when the feed changes its key.
-                val mhz = s.optDouble("frequency_mhz", s.optDouble("frequency", 0.0))
+                // The tune value is the number a viewer types into a receiver;
+                // the registry's exact centre frequency can differ in the last
+                // digit. The card shows what he can copy, so tune wins when the
+                // feed publishes it.
+                val mhz = s.optDouble(
+                    "frequency_tune_mhz",
+                    s.optDouble("frequency_mhz", s.optDouble("frequency", 0.0)),
+                )
                 val pos = s.optString("position").trim()
                 val pol = s.optString("polarity").trim()
                 val sat = s.optString("satellite").trim()

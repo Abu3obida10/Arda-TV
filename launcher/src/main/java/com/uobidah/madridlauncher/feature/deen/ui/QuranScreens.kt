@@ -67,6 +67,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** Margin on every side of a mushaf page, in design units. */
+private const val DEEN_PAGE_MARGIN = 72f
+
 private sealed interface QuranLoadState {
     object Loading : QuranLoadState
     data class Ready(val quran: QuranText) : QuranLoadState
@@ -193,7 +196,13 @@ private fun SuraIndexScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .fillMaxHeight()
-                .padding(horizontal = metrics.dp(28f), vertical = metrics.dp(24f))
+                // A real margin on all four sides, not a hairline: the fit is
+                // measured against this inner box, so a page that fills the
+                // screen still cannot touch or cross an edge.
+                .padding(
+                    horizontal = metrics.dp(DEEN_PAGE_MARGIN),
+                    vertical = metrics.dp(DEEN_PAGE_MARGIN),
+                )
         ) {
             DeenHeader(
                 title = "المصحف",
@@ -380,9 +389,15 @@ private fun QuranPageScreen(
     ) {
         Column(
             modifier = Modifier
-                .width(metrics.readingColumn)
+                .fillMaxWidth()
                 .fillMaxHeight()
-                .padding(vertical = metrics.dp(36f))
+                // A real margin on all four sides: the fit is measured against
+                // this inner box, so a page that fills the screen still cannot
+                // touch or cross an edge.
+                .padding(
+                    horizontal = metrics.dp(DEEN_PAGE_MARGIN),
+                    vertical = metrics.dp(DEEN_PAGE_MARGIN),
+                )
         ) {
             // The block is centred in the well rather than hung from the top, so a
             // short page reads as a page instead of a fragment at the top of a
@@ -398,6 +413,9 @@ private fun QuranPageScreen(
                 // mushaf page is one page on one screen: a short page earns a
                 // big face, the densest page earns a small one, and neither
                 // leaves a band of empty screen under it.
+                // Both dimensions are constraints, not just the height: the
+                // largest size that fits the inner box wins, and a page that
+                // would need more lines than the box allows steps down.
                 val fitted = remember(body, widthPx, heightPx, fontFamily) {
                     var chosen = DeenType.AYAH_FIT_MIN
                     var size = DeenType.AYAH_FIT_MAX

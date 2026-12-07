@@ -34,6 +34,19 @@ object NewsRepository {
 
     internal data class Feed(val generated: Instant?, val items: List<String>)
 
+    /** One news channel the ticker draws from, as news.json reports it this run. */
+    data class Source(val name: String, val handle: String, val items: Int, val ok: Boolean)
+
+    /** The last sources[] the feed published. Empty until a fetch succeeds. */
+    @Volatile
+    var sources: List<Source> = emptyList()
+        private set
+
+    /** True once news.json has been read at all, so settings can tell "none" from "not reported". */
+    @Volatile
+    var reported: Boolean = false
+        private set
+
     /**
      * suspend and off the main thread: a raw HttpURLConnection on the main
      * dispatcher throws NetworkOnMainThreadException, which the catch below
@@ -98,6 +111,27 @@ object NewsRepository {
             lines.add(line)
             if (lines.size == MAX_ITEMS) break
         }
+        // sources[] is the ticker's own account of which channel delivered this
+        // run. Absent means the feed has not reported, which settings says in
+        // words rather than drawing an empty list.
+        val parsedSources = ArrayList<Source>()
+        root.optJSONArray("sources")?.let { arr ->
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val name = o.optString("name_ar").ifBlank { o.optString("name") }
+                if (name.isBlank()) continue
+                parsedSources.add(
+                    Source(
+                        name = name,
+                        handle = o.optString("handle"),
+                        items = o.optInt("items"),
+                        ok = o.optBoolean("ok", true),
+                    ),
+                )
+            }
+        }
+        sources = parsedSources
+        reported = true
         return Feed(generated, lines)
     }
 }

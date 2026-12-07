@@ -500,6 +500,7 @@ private fun ScoreRow(m: MatchInfo, size: androidx.compose.ui.unit.TextUnit) {
 private fun stateText(m: MatchInfo): String = when (m.status) {
     "live" -> "مباشر" + (m.minute?.let { " · $it\u2032" } ?: "")
     "finished" -> "النهاية"
+    "postponed" -> "مؤجلة"
     else -> "لم تبدأ"
 }
 

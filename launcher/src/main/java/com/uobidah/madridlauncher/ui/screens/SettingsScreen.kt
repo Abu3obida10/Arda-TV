@@ -146,6 +146,29 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             Spacer(Modifier.height(12.dp))
         }
 
+        // مكان المصادر: every source the app actually draws from, in one list.
+        // The credits live here rather than on the surfaces that show content.
+        Spacer(Modifier.height(20.dp))
+        Text("المصادر", color = Gold, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+        Spacer(Modifier.height(10.dp))
+        SourceLine("النص القرآني", "مشروع تنزيل (Tanzil.net) — رواية حفص عن عاصم، الرسم العثماني — رخصة CC-BY")
+        SourceLine("حصن المسلم", "د. سعيد بن علي بن وهف القحطاني — إصدار IslamHouse، مطبعة سفير")
+        SourceLine("المباريات والقنوات", "تغذية match_center و channels_frequencies و team_crests")
+        val newsSources = com.uobidah.madridlauncher.data.NewsRepository.sources
+        if (!com.uobidah.madridlauncher.data.NewsRepository.reported) {
+            SourceLine("الأخبار", "لم تُبلّغ تغذية الأخبار عن مصادرها بعد")
+        } else if (newsSources.isEmpty()) {
+            SourceLine("الأخبار", "التغذية لا تحمل قائمة مصادر")
+        } else {
+            newsSources.forEach { src ->
+                SourceLine(
+                    src.name,
+                    if (src.ok) latinDigitsOf(src.items.toString()) + " خبراً هذه المرة" else "تعذّر القراءة هذه المرة",
+                )
+            }
+        }
+        Spacer(Modifier.height(20.dp))
+
         Row {
             SettingsButton("التشخيص") { pane = 1 }
             Spacer(Modifier.width(12.dp))
@@ -193,6 +216,17 @@ private fun BackRow(title: String, onBack: () -> Unit) {
                 Text("رجوع", color = Gold, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
+    }
+}
+
+@Composable
+private fun SourceLine(name: String, detail: String) {
+    Row(
+        Modifier.width(ROW_WIDTH).padding(bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(name, color = TextPrimary, fontSize = 18.sp, modifier = Modifier.width(360.dp))
+        Text(detail, color = TextSecondary, fontSize = 17.sp)
     }
 }
 

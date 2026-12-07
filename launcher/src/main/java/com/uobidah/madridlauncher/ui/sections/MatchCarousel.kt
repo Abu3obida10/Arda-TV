@@ -274,9 +274,13 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.weight(1f))
+            // The channel is gold and the commentator teal: two existing
+            // palette values, far enough apart to separate at TV distance and
+            // both distinct from the card's body text.
             Text(
                 if (!com.uobidah.madridlauncher.data.isUnknownValue(match.commentator)) "المعلق: ${match.commentator.trim()}" else "لم يعلن المعلق بعد",
-                color = TextPrimary, fontSize = 15.sp,
+                color = com.uobidah.madridlauncher.ui.theme.Teal, fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
             )
         }
     }
