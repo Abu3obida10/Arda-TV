@@ -12,6 +12,7 @@ import com.uobidah.madridlauncher.ui.HomeScreen
 import com.uobidah.madridlauncher.ui.screens.MatchDetailScreen
 import com.uobidah.madridlauncher.ui.theme.MadridLauncherTheme
 import java.io.File
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,6 +36,18 @@ class ScreensDumpTest {
         com.uobidah.madridlauncher.data.MatchJson.matchList(File("/downloads/match_center.json").readText())
     }
     private val apps = listOf(AppEntry("com.example.one", "شاهد"), AppEntry("com.example.two", "نتفليكس"))
+
+    /**
+     * The app installs the design tokens from assets in MainActivity, so a dump
+     * that skips this draws the compiled fallbacks instead of the colours the
+     * TV will actually show.
+     */
+    @Before
+    fun installTokens() {
+        com.uobidah.madridlauncher.ui.theme.Tokens.load(
+            org.robolectric.RuntimeEnvironment.getApplication(),
+        )
+    }
 
     private fun dump(name: String) {
         compose.waitForIdle()
