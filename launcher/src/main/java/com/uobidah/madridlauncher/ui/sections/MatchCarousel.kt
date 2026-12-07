@@ -413,11 +413,15 @@ private fun TeamSide(name: String, crestUrl: String?, scorers: List<String>, mod
         )
         // Goals ladder: one name per line, as the approved render shows them.
         scorers.forEach { scorer ->
+            // A clipped Arabic name is a different person. The name wraps to a
+            // second line rather than being cut: «طاهر محمد طاهر» must read the
+            // same on the second goal as on the first.
             Text(
                 scorer,
                 color = TextPrimary.copy(alpha = 0.85f),
                 fontSize = 15.sp,
-                maxLines = 1,
+                maxLines = 2,
+                softWrap = true,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )

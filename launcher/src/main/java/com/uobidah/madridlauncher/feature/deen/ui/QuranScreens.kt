@@ -236,12 +236,6 @@ private fun SuraIndexScreen(
                 DeenReaderControls(ui = ui, metrics = metrics)
             }
             Spacer(Modifier.height(metrics.dp(12f)))
-            DeenSourceLine(
-                text = AnnotatedString(DeenSource.QURAN),
-                metrics = metrics,
-                colors = colors,
-                fontFamily = fontFamily
-            )
         }
     }
 }

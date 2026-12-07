@@ -282,7 +282,6 @@ fun BroadcastersPopup(m: MatchInfo, onClose: () -> Unit) {
                 } else {
                     satelliteGroups.forEach { (head, rows) -> SatelliteSection(head, rows) }
                     if (localRows.isNotEmpty()) SatelliteSection(SatHead("محلي", ""), localRows)
-                    SourceNote("المصدر: التغذية وقائمة القنوات والترددات. لا يُطبع تردد لم يأت منها.")
                 }
             }
         }
@@ -463,7 +462,7 @@ private fun SourceNote(text: String) {
 
 @Composable
 private fun InfoCard(m: MatchInfo, modifier: Modifier = Modifier) {
-    DetailCard("معلومات المباراة", "المصدر: التغذية", modifier) {
+    DetailCard("معلومات المباراة", "", modifier) {
         ChannelRow(m)
         InfoRow("المعلق", m.commentator?.takeUnless { com.uobidah.madridlauncher.data.isUnknownValue(it) }, "لم يعلن المعلق بعد")
         InfoRow("الملعب", stadiumOf(m), "لم يعلن الملعب بعد")
@@ -544,7 +543,7 @@ private fun ScorersCard(m: MatchInfo, modifier: Modifier = Modifier) {
                 ) {
                     RemotePhoto(scorer.photo, scorer.name, 72.dp)
                     Spacer(Modifier.width(18.dp))
-                    Text(scorer.name, color = Detail.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text(scorer.name, color = Detail.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold, softWrap = true, maxLines = 2, modifier = Modifier.weight(1f))
                     scorer.minute?.let {
                         Box(
                             Modifier.clip(RoundedCornerShape(999.dp)).background(Detail.Badge)
@@ -585,7 +584,7 @@ private fun RemotePhoto(url: String?, name: String, size: androidx.compose.ui.un
 
 @Composable
 private fun StatsCard(rows: List<StatRow>?) {
-    DetailCard("أرقام الفريقين", "المصدر: التغذية", Modifier) {
+    DetailCard("أرقام الفريقين", "", Modifier) {
         when {
             rows == null -> EmptyLine("جارٍ تحميل الأرقام")
             rows.isEmpty() -> EmptyLine("لا توجد أرقام لهذه المباراة بعد")
@@ -633,7 +632,7 @@ private fun EmptyLine(text: String) {
 private fun H2hCard(meetings: List<H2hMeeting>?) {
     DetailCard(
         if (meetings == null || meetings.size <= 6) "آخر 6 مواجهات" else "المواجهات المباشرة",
-        "المصدر: التغذية",
+        "",
         Modifier,
     ) {
         when {

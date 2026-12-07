@@ -295,12 +295,6 @@ private fun AdhkarIndex(
                 DeenReaderControls(ui = ui, metrics = metrics)
             }
             Spacer(Modifier.height(metrics.dp(12f)))
-            DeenSourceLine(
-                text = AnnotatedString(DeenSource.ADHKAR),
-                metrics = metrics,
-                colors = colors,
-                fontFamily = fontFamily
-            )
         }
     }
 }
@@ -416,12 +410,6 @@ private fun AdhkarChapterScreen(
             }
             RequestFocusOnStart(firstRow)
             Spacer(Modifier.height(metrics.dp(12f)))
-            DeenSourceLine(
-                text = AnnotatedString(DeenSource.ADHKAR),
-                metrics = metrics,
-                colors = colors,
-                fontFamily = fontFamily
-            )
         }
     }
 }
@@ -475,8 +463,7 @@ private fun DhikrRow(
                     color = colors.text,
                     textAlign = TextAlign.Start
                 ),
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
+                softWrap = true,
             )
             if (dhikr.repeat.showsBadge) {
                 DeenBadge(
@@ -583,7 +570,7 @@ private fun AdhkarDhikrScreen(
                             textAlign = TextAlign.Start
                         )
                     )
-                    if (dhikr.repeat.count != null && !dhikr.repeat.inText && dhikr.repeat.label != null) {
+                    if (dhikr.repeat.showsBadge) {
                         Spacer(Modifier.height(metrics.dp(18f)))
                         BasicText(
                             text = dhikr.repeat.label.orEmpty(),
@@ -597,12 +584,6 @@ private fun AdhkarDhikrScreen(
                 }
             }
             Spacer(Modifier.height(metrics.dp(12f)))
-            DeenSourceLine(
-                text = AnnotatedString(DeenSource.ADHKAR),
-                metrics = metrics,
-                colors = colors,
-                fontFamily = fontFamily
-            )
         }
     }
 }
