@@ -16,6 +16,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         com.uobidah.madridlauncher.ui.theme.Tokens.load(this)
+        pinDesignResolution()
         // Draw under the status bar, navigation bar and any display cutout so the
         // window is the whole screen: the design is then centred on the real
         // display and the bars on either side are equal and black.
@@ -37,6 +38,48 @@ class MainActivity : ComponentActivity() {
                     HomeScreenRoute(modifier = Modifier.fillMaxSize())
                 }
             }
+        }
+    }
+
+    /**
+     * The design surface is 1080 units tall and one unit is one physical pixel,
+     * so the panel's height decides whether the smallest text is the size the
+     * design measured. Below 1080 the whole design shrinks: at 720p the 15px
+     * floor becomes 10px. Rather than let that happen quietly, log what the
+     * panel reports and, if it is short, ask for a 1920x1080 mode once. If the
+     * box refuses, that is logged too.
+     */
+    private fun pinDesignResolution() {
+        val display = window.decorView.display ?: run {
+            android.util.Log.w("ArdaDisplay", "no display attached; leaving the output as it is")
+            return
+        }
+        val mode = display.mode
+        val hPx = mode?.physicalHeight ?: resources.displayMetrics.heightPixels
+        val wPx = mode?.physicalWidth ?: resources.displayMetrics.widthPixels
+        val designDensity = hPx / 1080f
+        android.util.Log.i("ArdaDisplay", "panel " + wPx + "x" + hPx + "px, designDensity " + designDensity)
+        if (designDensity >= 1f) return
+        val target = display.supportedModes.firstOrNull {
+            it.physicalWidth == 1920 && it.physicalHeight == 1080
+        }
+        if (target == null) {
+            android.util.Log.w(
+                "ArdaDisplay",
+                "panel is " + hPx + "px tall and no 1920x1080 mode is offered; " +
+                    "the design draws at " + designDensity + " scale",
+            )
+            return
+        }
+        window.attributes = window.attributes.apply { preferredDisplayModeId = target.modeId }
+        android.util.Log.i("ArdaDisplay", "requested 1920x1080 (mode " + target.modeId + ")")
+        window.decorView.post {
+            val after = window.decorView.display
+            android.util.Log.i(
+                "ArdaDisplay",
+                "after the request the panel reports " +
+                    after?.mode?.physicalWidth + "x" + after?.mode?.physicalHeight + "px",
+            )
         }
     }
 

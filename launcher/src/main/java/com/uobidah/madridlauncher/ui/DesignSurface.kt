@@ -36,9 +36,23 @@ fun DesignSurface(
         val hPx = with(density) { maxHeight.toPx() }
         val designDensity = if (hPx.isFinite() && hPx > 0f) hPx / designHeight else density.density
         val canvasWidth = if (wPx.isFinite() && wPx > 0f) wPx / designDensity else designWidth.toFloat()
+        // The design is the contract on this screen: its line boxes are declared
+        // in design units. A system font scale above 1.0 grows every sp past the
+        // box it was measured for, so text clips or overlaps and the screen looks
+        // broken rather than the setting looking wrong. Pin it at 1.0 and log
+        // what was overridden, once, so the override is visible rather than silent.
+        val deviceFontScale = density.fontScale
+        androidx.compose.runtime.LaunchedEffect(designDensity, deviceFontScale) {
+            android.util.Log.i(
+                "ArdaDesign",
+                "design surface: window " + wPx.toInt() + "x" + hPx.toInt() + "px, " +
+                    "designDensity " + designDensity + ", device density " + density.density +
+                    ", device fontScale " + deviceFontScale + " -> pinned 1.0",
+            )
+        }
         androidx.compose.runtime.CompositionLocalProvider(
             androidx.compose.ui.platform.LocalDensity provides
-                androidx.compose.ui.unit.Density(designDensity, density.fontScale),
+                androidx.compose.ui.unit.Density(designDensity, 1f),
         ) {
             Box(Modifier.requiredSize(canvasWidth.dp, designHeight.dp)) { content() }
         }
