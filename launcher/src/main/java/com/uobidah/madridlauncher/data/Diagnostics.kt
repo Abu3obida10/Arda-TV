@@ -113,7 +113,7 @@ object Diagnostics {
         writeIfDue()
     }
 
-    fun snapshot(): List<Feed> = synchronized(lock) { feeds.values.toList() }
+    fun snapshot(): List<Feed> = synchronized(lock) { feeds.values.sortedBy { it.name } }
 
     /** A version string for a feed body: its own schema when it has one, plus size. */
     fun versionOf(raw: String, bytes: Int): String {
@@ -126,6 +126,10 @@ object Diagnostics {
 
     fun clock(i: Instant?): String = i?.let { stamp.format(it) } ?: "—"
 
+    /** The file carries the same clock as the screen: local time with its offset. */
+    private fun local(i: Instant?): String? =
+        i?.let { java.time.OffsetDateTime.ofInstant(it, ZoneId.systemDefault()).toString() }
+
     /** Written to app storage after every refresh so it can be read from outside. */
     fun write(context: Context): File? = runCatching {
         val out = JSONArray()
@@ -133,9 +137,9 @@ object Diagnostics {
             out.put(
                 JSONObject()
                     .put("feed", f.name)
-                    .put("last_success", f.lastSuccessAt?.toString() ?: JSONObject.NULL)
+                    .put("last_success", local(f.lastSuccessAt) ?: JSONObject.NULL)
                     .put("last_error", f.lastError ?: JSONObject.NULL)
-                    .put("last_error_at", f.lastErrorAt?.toString() ?: JSONObject.NULL)
+                    .put("last_error_at", local(f.lastErrorAt) ?: JSONObject.NULL)
                     .put("version", f.version ?: JSONObject.NULL)
                     .put("bytes", f.bytes ?: JSONObject.NULL)
                     .put("successes", f.successes)
@@ -144,7 +148,7 @@ object Diagnostics {
         }
         val root = JSONObject()
             .put("schema", "arda-diagnostics/1")
-            .put("written_at", Instant.now().toString())
+            .put("written_at", local(Instant.now()))
             .put("app_version_code", Updater.currentVersionCode(context))
             .put("app_version_name", Updater.currentVersionName(context))
             .put("feeds", out)

@@ -180,9 +180,9 @@ fun UpdateScreen(modifier: Modifier = Modifier) {
         FocusableBox(
             modifier = Modifier.width(BUTTON_WIDTH).height(56.dp),
             shape = RoundedCornerShape(14.dp),
-            // A dark card on a dark page reads as disabled. A lighter surface and
-            // a real edge make it read as pressable but secondary.
-            background = NavyCardAlt,
+            // Same fill as the divider token, a real edge and bold text: the card
+            // behind it is NavyCard, so without these it read as disabled.
+            background = com.uobidah.madridlauncher.ui.theme.NavyBorder,
             borderColor = TextSecondary,
             onClick = {
                 busy = true
@@ -194,7 +194,7 @@ fun UpdateScreen(modifier: Modifier = Modifier) {
             },
         ) {
             Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
-                Text("تحقق الآن", color = TextPrimary, fontSize = 20.sp)
+                Text("تحقق الآن", color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
         }
         message?.let {
