@@ -41,7 +41,9 @@ object WeatherRepository {
         "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد",
     )
 
-    fun fetch(): WeatherNow? = try {
+    /** suspend and off the main thread, for the same reason as NewsRepository. */
+    suspend fun fetch(): WeatherNow? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        try {
         val conn = (URL(URL_STR).openConnection() as HttpURLConnection).apply {
             connectTimeout = 8_000
             readTimeout = 8_000
@@ -58,9 +60,10 @@ object WeatherRepository {
                 Diagnostics.success(Diagnostics.WEATHER, version = "days " + it.days.size)
             }
         }
-    } catch (t: Throwable) {
-        Diagnostics.failure(Diagnostics.WEATHER, t.message ?: t.javaClass.simpleName)
-        null
+        } catch (t: Throwable) {
+            Diagnostics.failure(Diagnostics.WEATHER, t.javaClass.simpleName + ": " + (t.message ?: ""))
+            null
+        }
     }
 
     /** Open-Meteo returns 2026-12-06T06:25; the panel shows 06:25. */

@@ -34,14 +34,19 @@ object NewsRepository {
 
     internal data class Feed(val generated: Instant?, val items: List<String>)
 
-    fun fetch(): List<String>? {
+    /**
+     * suspend and off the main thread: a raw HttpURLConnection on the main
+     * dispatcher throws NetworkOnMainThreadException, which the catch below
+     * would swallow into null and the strip would read as a quiet day.
+     */
+    suspend fun fetch(): List<String>? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val feed = FeedReader.stable(fetch = { fetchText(LIVE_URL) }, parse = ::parse)
         if (feed == null) {
             Diagnostics.failure(Diagnostics.NEWS, "fetch failed")
             return null
         }
         Diagnostics.success(Diagnostics.NEWS, version = "items " + feed.items.size)
-        return feed.items.takeIf { it.isNotEmpty() }
+        feed.items.takeIf { it.isNotEmpty() }
     }
 
     private fun fetchText(url: String): String? = try {
@@ -60,6 +65,9 @@ object NewsRepository {
             text
         }
     } catch (t: Throwable) {
+        // A dead fetch must not look like a quiet news day: the reason is kept
+        // where the diagnostics screen and file can show it.
+        Diagnostics.failure(Diagnostics.NEWS, t.javaClass.simpleName + ": " + (t.message ?: ""))
         null
     }
 
