@@ -14,6 +14,9 @@ object DeenType {
     const val AYAH_FIT_MIN = 22f
     const val REFERENCE = 20f
     const val AYAH_NUMBER = 20f
+
+    /** The ayah marker as a share of the fitted page size. */
+    const val MARKER_SCALE = 0.86f
     const val META = 18f
     const val FOOTER = 17f
     const val TILE_NAME = 26f

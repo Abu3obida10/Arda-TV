@@ -68,7 +68,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Margin on every side of a mushaf page, in design units. */
-private const val DEEN_PAGE_MARGIN = 72f
+private const val DEEN_PAGE_MARGIN = 24f
 
 private sealed interface QuranLoadState {
     object Loading : QuranLoadState
@@ -345,11 +345,16 @@ private fun QuranPageScreen(
     val stepPx = with(LocalDensity.current) { metrics.dp(260f).roundToPx() }
 
     val page = remember(quran, pageNumber) { quran.page(pageNumber) }
-    val body = remember(page, fontFamily, colors, highlight) {
+    // The ayah marker is not a fixed size any more: it is built from the same
+    // fitted size as the page, so it grows on a short page and shrinks on a
+    // dense one, and it never reads as a speck beside the verse. It is set a
+    // touch under the verse size and in the verse colour, because a muted gold
+    // at a small size was the thing that made it invisible on a TV.
+    val bodyFor: (Float) -> AnnotatedString = { size ->
         buildPageText(
             page = page,
-            markerSize = metrics.sp(DeenType.AYAH_NUMBER),
-            markerColor = colors.ayahMarker,
+            markerSize = metrics.sp(size * DeenType.MARKER_SCALE),
+            markerColor = colors.text,
             highlight = highlight,
             highlightColor = colors.badgeBackground
         )
@@ -416,12 +421,12 @@ private fun QuranPageScreen(
                 // Both dimensions are constraints, not just the height: the
                 // largest size that fits the inner box wins, and a page that
                 // would need more lines than the box allows steps down.
-                val fitted = remember(body, widthPx, heightPx, fontFamily) {
+                val fitted = remember(page, widthPx, heightPx, fontFamily, highlight) {
                     var chosen = DeenType.AYAH_FIT_MIN
                     var size = DeenType.AYAH_FIT_MAX
                     while (size >= DeenType.AYAH_FIT_MIN) {
                         val laid = measurer.measure(
-                            text = body,
+                            text = bodyFor(size),
                             style = TextStyle(
                                 fontFamily = fontFamily,
                                 fontSize = metrics.sp(size),
@@ -442,7 +447,7 @@ private fun QuranPageScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     BasicText(
-                        text = body,
+                        text = bodyFor(fitted),
                         style = TextStyle(
                             fontFamily = fontFamily,
                             fontSize = metrics.sp(fitted),
