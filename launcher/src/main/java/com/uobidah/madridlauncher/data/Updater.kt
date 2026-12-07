@@ -34,6 +34,8 @@ import org.json.JSONObject
  */
 object Updater {
 
+    private val HOSTS = setOf("raw.githubusercontent.com")
+
     val MANIFESTS = listOf(
         "https://raw.githubusercontent.com/Abu3obida10/Arda-Launcher-Updates/main/update.json",
         "https://raw.githubusercontent.com/Abu3obida10/Madrid-Releases/apk/update.json",
@@ -74,12 +76,16 @@ object Updater {
         val code = o.optInt("versionCode", 0)
         val name = o.optString("versionName").trim()
         val url = (o.optString("apkUrl").ifBlank { o.optString("apk_url") }).trim()
-        if (code <= 0 || url.isEmpty()) null
+        val hash = o.optString("sha256").trim().lowercase()
+        // No hash, no install: an unverified APK is not worth the risk of a
+        // truncated download or a swapped file.
+        if (hash.length != 64 || !hash.all { it in "0123456789abcdef" }) null
+        else if (code <= 0 || !allowed(url)) null
         else Release(
             versionCode = code,
             versionName = name.ifEmpty { code.toString() },
             apkUrl = url,
-            sha256 = o.optString("sha256").trim().ifEmpty { null },
+            sha256 = hash,
             notes = o.optString("notes").trim().ifEmpty { null },
         )
     }.getOrNull()
@@ -115,13 +121,11 @@ object Updater {
         try {
             val bytes = getBytes(release.apkUrl)
                 ?: throw IllegalStateException("التنزيل فشل")
-            val want = release.sha256?.lowercase()
-            if (want != null) {
-                val got = MessageDigest.getInstance("SHA-256").digest(bytes)
-                    .joinToString("") { "%02x".format(it) }
-                if (got != want) throw IllegalStateException("البصمة لا تطابق الملف")
-            }
-            val file = File(context.cacheDir, "arda-" + release.versionName + ".apk")
+            val want = release.sha256 ?: throw IllegalStateException("الملف من غير بصمة")
+            val got = MessageDigest.getInstance("SHA-256").digest(bytes)
+                .joinToString("") { "%02x".format(it) }
+            if (got != want) throw IllegalStateException("البصمة لا تطابق الملف")
+            val file = File(context.cacheDir, "arda-" + safeName(release.versionName) + ".apk")
             file.writeBytes(bytes)
             Diagnostics.success(Diagnostics.UPDATER, version = "downloaded " + release.versionName, bytes = bytes.size)
             state = state.copy(busy = false, downloaded = file)
@@ -161,13 +165,28 @@ object Updater {
         }
     }
 
+    /**
+     * Only https on the one host the manifests and APKs live on. Anything else -
+     * plain http, another host, a redirect that leaves the host - is refused, so
+     * a tampered manifest cannot point the app at a server of its choosing.
+     */
+    private fun allowed(url: String): Boolean = runCatching {
+        val u = java.net.URI(url)
+        u.scheme == "https" && u.host in HOSTS && u.userInfo == null
+    }.getOrDefault(false)
+
+    /** versionName becomes part of a file name, so nothing but plain characters survive. */
+    private fun safeName(v: String): String =
+        v.map { if (it.isLetterOrDigit() || it == '.' || it == '-' || it == '_') it else '_' }
+            .joinToString("").take(32).ifEmpty { "update" }
+
     private fun get(url: String): String? = getBytes(url)?.toString(Charsets.UTF_8)
 
-    private fun getBytes(url: String): ByteArray? = try {
+    private fun getBytes(url: String): ByteArray? = if (!allowed(url)) null else try {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
             readTimeout = 20_000
-            instanceFollowRedirects = true
+            instanceFollowRedirects = false
         }
         if (conn.responseCode !in 200..299) {
             conn.disconnect()

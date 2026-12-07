@@ -16,6 +16,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         com.uobidah.madridlauncher.ui.theme.Tokens.load(this)
+        // The diagnostics file exists from the first second, so it can be read
+        // off the device before any feed has had a chance to run.
+        com.uobidah.madridlauncher.data.Diagnostics.write(this)
         pinDesignResolution()
         // Draw under the status bar, navigation bar and any display cutout so the
         // window is the whole screen: the design is then centred on the real

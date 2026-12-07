@@ -65,7 +65,11 @@ fun DiagnosticsScreen(modifier: Modifier = Modifier) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(f.name, color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.width(16.dp))
-                        Text("نجح " + Diagnostics.clock(f.lastSuccessAt), color = TextPrimary, fontSize = 17.sp)
+                        Text(
+                            if (f.lastSuccessAt == null) "لسه ما نجحش"
+                            else "نجح " + Diagnostics.clock(f.lastSuccessAt),
+                            color = TextPrimary, fontSize = 17.sp,
+                        )
                         Spacer(Modifier.width(16.dp))
                         Text("مرات " + f.successes + " · فشل " + f.failures, color = TextSecondary, fontSize = 17.sp)
                     }
@@ -73,12 +77,15 @@ fun DiagnosticsScreen(modifier: Modifier = Modifier) {
                         Text("النسخة المحمّلة " + f.version, color = TextSecondary, fontSize = 17.sp)
                     }
                     f.lastError?.let {
-                        Text("آخر خطأ " + Diagnostics.clock(f.lastErrorAt) + " · " + it, color = TextPrimary, fontSize = 17.sp)
+                        val when_ = if (f.lastErrorAt == null) "" else Diagnostics.clock(f.lastErrorAt) + " · "
+                        Text("آخر خطأ " + when_ + it, color = TextPrimary, fontSize = 17.sp)
                     }
                 }
             }
         }
         Spacer(Modifier.height(10.dp))
+        Text("مصدر التحديث: " + Updater.MANIFESTS.first(), color = TextSecondary, fontSize = 15.sp)
+        Spacer(Modifier.height(6.dp))
         Text(
             "يُكتب السجل في ملف diagnostics.json داخل مساحة التطبيق بعد كل تحديث.",
             color = TextSecondary, fontSize = 15.sp,
@@ -104,8 +111,6 @@ fun UpdateScreen(modifier: Modifier = Modifier) {
             "الإصدار المثبّت " + Updater.currentVersionName(context),
             color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold,
         )
-        Spacer(Modifier.height(8.dp))
-        Text("المصدر: " + Updater.MANIFESTS.first(), color = TextSecondary, fontSize = 15.sp)
         Spacer(Modifier.height(18.dp))
 
         val release = state.available

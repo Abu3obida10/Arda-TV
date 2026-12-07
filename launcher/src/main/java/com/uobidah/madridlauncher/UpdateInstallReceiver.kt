@@ -12,6 +12,22 @@ class UpdateInstallReceiver : BroadcastReceiver() {
         val status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -999)
         val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
         val version = intent.getStringExtra(EXTRA_VERSION) ?: "?"
+        if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            // The platform does not open its own confirmation screen. It hands the
+            // app an intent and the app has to launch it, or the session sits
+            // pending forever and the user sees nothing. This is the one tap.
+            @Suppress("DEPRECATION")
+            val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+            if (confirm != null) {
+                confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(confirm) }
+                    .onFailure { Diagnostics.failure(Diagnostics.UPDATER, "confirm: " + (it.message ?: "launch failed")) }
+                Diagnostics.success(Diagnostics.UPDATER, version = "waiting for the user's confirmation")
+            } else {
+                Diagnostics.failure(Diagnostics.UPDATER, "pending with no confirmation intent")
+            }
+            return
+        }
         if (status == PackageInstaller.STATUS_SUCCESS) {
             Diagnostics.success(Diagnostics.UPDATER, version = "installed $version")
         } else {
