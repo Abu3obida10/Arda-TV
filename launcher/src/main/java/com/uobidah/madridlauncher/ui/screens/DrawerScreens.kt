@@ -344,12 +344,20 @@ private fun MatchTile(m: MatchInfo, modifier: Modifier = Modifier, onClick: () -
                 color = if (commentatorText == null) Color(0xFF8E9BB3) else Color(0xFFB9C4D6),
                 fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1,
             )
-            com.uobidah.madridlauncher.data.ChannelsBook.transponderLabel(m.channel)?.let { tp ->
+            // The position is the channel's own, from the book: this line used to
+            // print a hard-coded 26E beside any transponder, which claimed a
+            // satellite for channels that are not on it.
+            val position = com.uobidah.madridlauncher.data.ChannelsBook.positionLabel(m.channel)
+            val transponder = com.uobidah.madridlauncher.data.ChannelsBook.transponderLabel(m.channel)
+            if (position != null && transponder != null) {
                 MetaDot()
-                Text("26E", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = LatinFamily)
+                Text(
+                    position.replace(".0E", "E"),
+                    color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = LatinFamily,
+                )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    tp,
+                    transponder,
                     color = Color(0xFF8E9AB1), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                     fontFamily = LatinFamily,
                     style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),

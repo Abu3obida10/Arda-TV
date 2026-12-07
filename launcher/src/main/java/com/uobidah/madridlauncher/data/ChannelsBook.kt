@@ -76,6 +76,14 @@ object ChannelsBook {
         return if (sat.polarity.isBlank()) mhz else "$mhz ${sat.polarity}"
     }
 
+    /** The position the preferred satellite sits at, e.g. "26.0E"; null when unknown. */
+    fun positionLabel(channelAr: String?): String? {
+        val key = channelAr?.trim().orEmpty()
+        if (key.isEmpty()) return null
+        val sat = preferred(byName[key] ?: return null) ?: return null
+        return sat.position.trim().takeIf { it.isNotEmpty() }
+    }
+
     /** Every satellite this channel is carried on; null when the feed has no entry. */
     internal fun satellitesFor(channelAr: String?): List<Sat>? {
         val key = channelAr?.trim().orEmpty()
