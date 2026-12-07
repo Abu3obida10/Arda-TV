@@ -7,7 +7,7 @@ val NavyDeep = Color(0xFF080D24)
 val NavyMid = Color(0xFF111838)
 val NavyCard = Color(0xFF0C1526)
 val NavyCardAlt = Color(0xFF101D33)
-val NavyBorder = Color(0xFF2A3358)
+val NavyBorder = Color(0xFF1C2740)   // tokens.json divider: the design has one border value
 
 // Screen backdrop, sampled from the approved design render (backdrop-v13.png):
 // a flat base with a soft glow in the top-right. Both are exact pixel values.
@@ -40,4 +40,25 @@ val TextSecondary = Color(0xFF8E9BB3)
 // Added with the token layer: the design has a blue and one border value, and
 // the app had neither.
 val Blue = Color(0xFF4C8DF6)
-val Divider = Color(0xFF1C2740)
+val Divider = NavyBorder
+
+// Other companies' identities. These are not design colours and a palette change
+// must never touch them; they are named so they stop being anonymous literals
+// inside composables and so the census can tell a brand from a stray value.
+object Brand {
+    val Settings = Color(0xFF8FA0C4)
+    val Files = Color(0xFF8FA0C4)
+    val Music = Color(0xFFE0457B)
+    val Browser = Color(0xFF2F6BFF)
+    val Shahid = Color(0xFF12A594)
+    val Netflix = Color(0xFFE4403F)
+    val YouTube = Color(0xFFE4403F)
+    val QuranRadio = Color(0xFF12A594)
+    val Iptv = Color(0xFF6B3FE0)
+    val HisnAlMuslim = Color(0xFFB4570C)
+    val Recitations = Color(0xFFC2185B)
+    val Mushaf = Color(0xFF12A594)
+    val Adhkar = Color(0xFF1E4FC2)
+    val AllMatches = Color(0xFFC1121F)
+    val CleanMemory = Color(0xFF3E4A6B)
+}

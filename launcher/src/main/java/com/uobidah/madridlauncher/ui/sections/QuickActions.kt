@@ -39,13 +39,13 @@ data class QuickActionUi(
 val DefaultQuickActions: List<QuickActionUi> = listOf(
     QuickActionUi("إضافة", Sym.Add, TextPrimary),
     QuickActionUi("كل التطبيقات", Sym.Apps, TextPrimary),
-    QuickActionUi("الإعدادات", Sym.Settings, Color(0xFF8FA0C4)),
-    QuickActionUi("موسيقى", Sym.Headphones, Color(0xFFE0457B)),
-    QuickActionUi("الملفات", Sym.Folder, Color(0xFF8FA0C4)),
-    QuickActionUi("المتصفح", Sym.Public, Color(0xFF2F6BFF)),
-    QuickActionUi("شاهد", Sym.LiveTv, Color(0xFF12A594)),
-    QuickActionUi("نتفليكس", Sym.PlayArrow, Color(0xFFE4403F)),
-    QuickActionUi("يوتيوب", Sym.PlayArrow, Color(0xFFE4403F)),
+    QuickActionUi("الإعدادات", Sym.Settings, com.uobidah.madridlauncher.ui.theme.Brand.Settings),
+    QuickActionUi("موسيقى", Sym.Headphones, com.uobidah.madridlauncher.ui.theme.Brand.Music),
+    QuickActionUi("الملفات", Sym.Folder, com.uobidah.madridlauncher.ui.theme.Brand.Settings),
+    QuickActionUi("المتصفح", Sym.Public, com.uobidah.madridlauncher.ui.theme.Brand.Browser),
+    QuickActionUi("شاهد", Sym.LiveTv, com.uobidah.madridlauncher.ui.theme.Brand.Shahid),
+    QuickActionUi("نتفليكس", Sym.PlayArrow, com.uobidah.madridlauncher.ui.theme.Brand.Netflix),
+    QuickActionUi("يوتيوب", Sym.PlayArrow, com.uobidah.madridlauncher.ui.theme.Brand.Netflix),
 )
 
 @Composable

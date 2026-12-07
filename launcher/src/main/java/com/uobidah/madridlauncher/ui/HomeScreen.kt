@@ -503,26 +503,26 @@ private val followedClubsEmpty = listOf(
 
 private val quickActions = listOf(
     QuickActionUi("كل التطبيقات", Sym.Apps, TextSecondary),
-    QuickActionUi("الإعدادات", Sym.Settings, Color(0xFF8FA0C4)),
-    QuickActionUi("موسيقى", Sym.Headphones, Color(0xFFE0457B)),
-    QuickActionUi("الملفات", Sym.Folder, Color(0xFF8FA0C4)),
-    QuickActionUi("المتصفح", Sym.Public, Color(0xFF2F6BFF)),
-    QuickActionUi("شاهد", Sym.LiveTv, Color(0xFF12A594)),
-    QuickActionUi("نتفليكس", Sym.PlayArrow, Color(0xFFE4403F)),
-    QuickActionUi("يوتيوب", Sym.PlayArrow, Color(0xFFE4403F)),
+    QuickActionUi("الإعدادات", Sym.Settings, com.uobidah.madridlauncher.ui.theme.Brand.Settings),
+    QuickActionUi("موسيقى", Sym.Headphones, com.uobidah.madridlauncher.ui.theme.Brand.Music),
+    QuickActionUi("الملفات", Sym.Folder, com.uobidah.madridlauncher.ui.theme.Brand.Settings),
+    QuickActionUi("المتصفح", Sym.Public, com.uobidah.madridlauncher.ui.theme.Brand.Browser),
+    QuickActionUi("شاهد", Sym.LiveTv, com.uobidah.madridlauncher.ui.theme.Brand.Shahid),
+    QuickActionUi("نتفليكس", Sym.PlayArrow, com.uobidah.madridlauncher.ui.theme.Brand.Netflix),
+    QuickActionUi("يوتيوب", Sym.PlayArrow, com.uobidah.madridlauncher.ui.theme.Brand.Netflix),
     // The approved render puts إضافة last, at the far left of the row.
     QuickActionUi("إضافة", Sym.Add, TextSecondary),
 )
 
 private val drawerItems = listOf(
-    DrawerItemUi("إذاعة القرآن", Sym.Radio, Color(0xFF12A594), selected = true),
-    DrawerItemUi("IPTV", Sym.LiveTv, Color(0xFF6B3FE0)),
-    DrawerItemUi("حصن المسلم", Sym.Mosque, Color(0xFFB4570C)),
-    DrawerItemUi("تلاوات المشايخ", Sym.Headphones, Color(0xFFC2185B)),
-    DrawerItemUi("المصحف", Sym.MenuBook, Color(0xFF12A594)),
-    DrawerItemUi("الأذكار", Sym.Star, Color(0xFF1E4FC2)),
-    DrawerItemUi("كل المباريات", Sym.PlayArrow, Color(0xFFC1121F)),
-    DrawerItemUi("تنظيف الذاكرة", Sym.Bolt, Color(0xFF3E4A6B)),
+    DrawerItemUi("إذاعة القرآن", Sym.Radio, com.uobidah.madridlauncher.ui.theme.Brand.Shahid, selected = true),
+    DrawerItemUi("IPTV", Sym.LiveTv, com.uobidah.madridlauncher.ui.theme.Brand.Iptv),
+    DrawerItemUi("حصن المسلم", Sym.Mosque, com.uobidah.madridlauncher.ui.theme.Brand.HisnAlMuslim),
+    DrawerItemUi("تلاوات المشايخ", Sym.Headphones, com.uobidah.madridlauncher.ui.theme.Brand.Recitations),
+    DrawerItemUi("المصحف", Sym.MenuBook, com.uobidah.madridlauncher.ui.theme.Brand.Shahid),
+    DrawerItemUi("الأذكار", Sym.Star, com.uobidah.madridlauncher.ui.theme.Brand.Adhkar),
+    DrawerItemUi("كل المباريات", Sym.PlayArrow, com.uobidah.madridlauncher.ui.theme.Brand.AllMatches),
+    DrawerItemUi("تنظيف الذاكرة", Sym.Bolt, com.uobidah.madridlauncher.ui.theme.Brand.CleanMemory),
 )
 
 /** 24-hour H:MM, Latin digits only. */
