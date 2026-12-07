@@ -340,16 +340,20 @@ fun HomeScreen(
             )
         }
         val weatherPanel: @Composable (Modifier) -> Unit = { m ->
-            WeatherPanel(
-                city = "ساقولة - بني مزار",
-                temperature = weather?.let { "${it.tempC}°" } ?: "—°",
-                humidity = weather?.let { "${it.humidity}%" } ?: "—",
-                wind = weather?.let { "${it.windKmh}" } ?: "—",
-                sunrise = weather?.sunrise ?: "—",
-                sunset = weather?.sunset ?: "—",
-                days = weather?.days?.map { WeatherDayUi(it.first, "${it.second}° / ${it.third}°") } ?: placeholderDays,
-                modifier = m,
-            )
+            // No weather means no card: no dashes, no placeholder week.
+            val w = weather
+            if (w != null) {
+                WeatherPanel(
+                    city = "ساقولة - بني مزار",
+                    temperature = "${w.tempC}\u00B0",
+                    humidity = "${w.humidity}%",
+                    wind = "${w.windKmh}",
+                    sunrise = w.sunrise,
+                    sunset = w.sunset,
+                    days = w.days.map { WeatherDayUi(it.first, "${it.second}\u00B0 / ${it.third}\u00B0") },
+                    modifier = m,
+                )
+            }
         }
         if (compact) {
             // Phone: one scrolling column, every block full width, nothing fixed to a TV height.
@@ -532,13 +536,6 @@ private val placeholderPrayers = listOf(
     PrayerUi("العشاء", "—:—"),
 )
 
-private val placeholderDays = listOf(
-    WeatherDayUi("الخميس", "— / —"),
-    WeatherDayUi("الجمعة", "— / —"),
-    WeatherDayUi("السبت", "— / —"),
-    WeatherDayUi("الأحد", "— / —"),
-    WeatherDayUi("الاثنين", "— / —"),
-)
 
 private val quickActions = listOf(
     QuickActionUi("كل التطبيقات", Sym.Apps, TextSecondary),
