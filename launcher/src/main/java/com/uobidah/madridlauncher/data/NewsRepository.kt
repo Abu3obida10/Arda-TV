@@ -34,10 +34,15 @@ object NewsRepository {
 
     internal data class Feed(val generated: Instant?, val items: List<String>)
 
-    fun fetch(): List<String>? =
-        FeedReader.stable(fetch = { fetchText(LIVE_URL) }, parse = ::parse)
-            ?.items
-            ?.takeIf { it.isNotEmpty() }
+    fun fetch(): List<String>? {
+        val feed = FeedReader.stable(fetch = { fetchText(LIVE_URL) }, parse = ::parse)
+        if (feed == null) {
+            Diagnostics.failure(Diagnostics.NEWS, "fetch failed")
+            return null
+        }
+        Diagnostics.success(Diagnostics.NEWS, version = "items " + feed.items.size)
+        return feed.items.takeIf { it.isNotEmpty() }
+    }
 
     private fun fetchText(url: String): String? = try {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {

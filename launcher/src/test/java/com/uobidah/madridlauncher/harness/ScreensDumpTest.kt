@@ -49,6 +49,13 @@ class ScreensDumpTest {
         )
     }
 
+    private fun dumpNow(name: String) {
+        shadowOf(Looper.getMainLooper()).idle()
+        val bitmap = RenderHarness.capture(compose.activity.window.decorView, 1920, 1080)
+        val file = RenderHarness.save(bitmap, name)
+        println("HARNESS screenshot: ${file.absolutePath} ${bitmap.width}x${bitmap.height}")
+    }
+
     private fun dump(name: String) {
         compose.waitForIdle()
         shadowOf(Looper.getMainLooper()).idle()
@@ -79,6 +86,38 @@ class ScreensDumpTest {
             MadridLauncherTheme { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { MatchDetailScreen(real.first { it.channel != null }) } }
         }
         dump("dump-matchdetail")
+    }
+
+    /**
+     * The diagnostics screen refreshes itself every two seconds, so it is never
+     * "idle" in the harness sense. The clock is held and advanced by hand so the
+     * dump shows the screen instead of waiting forever for it to settle.
+     */
+    @Test
+    fun diagnostics() {
+        com.uobidah.madridlauncher.data.Diagnostics.success(
+            com.uobidah.madridlauncher.data.Diagnostics.MATCH_CENTER, version = "arda-centre/1 · 128 B", bytes = 128,
+        )
+        com.uobidah.madridlauncher.data.Diagnostics.success(
+            com.uobidah.madridlauncher.data.Diagnostics.CHANNELS, version = "68244 B", bytes = 68244,
+        )
+        com.uobidah.madridlauncher.data.Diagnostics.failure(
+            com.uobidah.madridlauncher.data.Diagnostics.NEWS, "HTTP 502",
+        )
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            MadridLauncherTheme { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { HomeScreen(apps = apps, allMatches = real, initialScreen = "التشخيص") } }
+        }
+        compose.mainClock.advanceTimeBy(120)
+        dumpNow("dump-diagnostics")
+    }
+
+    @Test
+    fun updateScreen() {
+        compose.setContent {
+            MadridLauncherTheme { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { HomeScreen(apps = apps, allMatches = real, initialScreen = "تحديث البرنامج") } }
+        }
+        dump("dump-update")
     }
 
     @Test

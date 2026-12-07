@@ -59,6 +59,7 @@ import java.time.format.DateTimeFormatter
 /** Drawer rows that open an in-app screen. Quran radio is not one of them. */
 val ScreenTitles = setOf(
     "كل المباريات", "IPTV", "حصن المسلم", "تلاوات المشايخ", "المصحف", "الأذكار", "تنظيف الذاكرة",
+    "التشخيص", "تحديث البرنامج",
 )
 
 private val DayFmt = DateTimeFormatter.ofPattern("EEEE d/M", LatinDigitsLocale)
@@ -107,6 +108,8 @@ fun DrawerScreen(
         when {
             detail != null -> com.uobidah.madridlauncher.ui.screens.MatchDetailScreen(detail)
             title == "كل المباريات" -> AllMatches(matches, onOpenMatch)
+            title == "التشخيص" -> DiagnosticsScreen(Modifier.fillMaxSize())
+            title == "تحديث البرنامج" -> UpdateScreen(Modifier.fillMaxSize())
             title == "IPTV" -> com.uobidah.madridlauncher.iptv.IptvScreen(
                 onBack = onBack,
                 modifier = Modifier.fillMaxSize(),

@@ -1,0 +1,179 @@
+package com.uobidah.madridlauncher.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.uobidah.madridlauncher.data.Diagnostics
+import com.uobidah.madridlauncher.data.Updater
+import com.uobidah.madridlauncher.ui.components.FocusableBox
+import com.uobidah.madridlauncher.ui.theme.Gold
+import com.uobidah.madridlauncher.ui.theme.NavyCard
+import com.uobidah.madridlauncher.ui.theme.TextPrimary
+import com.uobidah.madridlauncher.ui.theme.TextSecondary
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * The diagnostics channel: three questions answered on screen without him doing
+ * anything. When did each feed last succeed, what was the last error, and which
+ * version of each file is loaded.
+ */
+@Composable
+fun DiagnosticsScreen(modifier: Modifier = Modifier) {
+    var tick by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            tick++
+            delay(2_000)
+        }
+    }
+    val feeds = remember(tick) { Diagnostics.snapshot() }
+    Column(modifier.verticalScroll(rememberScrollState())) {
+        Text("وقت الجهاز الآن " + Diagnostics.clock(java.time.Instant.now()), color = TextSecondary, fontSize = 17.sp)
+        Spacer(Modifier.height(14.dp))
+        if (feeds.isEmpty()) {
+            Text("لا يوجد سجل بعد: لم تُقرأ أي تغذية منذ التشغيل", color = TextSecondary, fontSize = 20.sp)
+        }
+        feeds.forEach { f ->
+            Box(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp)).background(NavyCard)) {
+                Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(f.name, color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.width(16.dp))
+                        Text("نجح " + Diagnostics.clock(f.lastSuccessAt), color = TextPrimary, fontSize = 17.sp)
+                        Spacer(Modifier.width(16.dp))
+                        Text("مرات " + f.successes + " · فشل " + f.failures, color = TextSecondary, fontSize = 17.sp)
+                    }
+                    if (!f.version.isNullOrBlank()) {
+                        Text("النسخة المحمّلة " + f.version, color = TextSecondary, fontSize = 17.sp)
+                    }
+                    f.lastError?.let {
+                        Text("آخر خطأ " + Diagnostics.clock(f.lastErrorAt) + " · " + it, color = TextPrimary, fontSize = 17.sp)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            "يُكتب السجل في ملف diagnostics.json داخل مساحة التطبيق بعد كل تحديث.",
+            color = TextSecondary, fontSize = 15.sp,
+        )
+    }
+}
+
+/**
+ * The updater: reads the release manifest, downloads the APK, checks the hash
+ * and hands it to the system installer. Android always shows its own one-tap
+ * confirmation; there is no silent path and this screen does not pretend there is.
+ */
+@Composable
+fun UpdateScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var state by remember { mutableStateOf(Updater.state) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+
+    Column(modifier.verticalScroll(rememberScrollState())) {
+        Text(
+            "الإصدار المثبّت " + Updater.currentVersionName(context),
+            color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text("المصدر: " + Updater.MANIFESTS.first(), color = TextSecondary, fontSize = 15.sp)
+        Spacer(Modifier.height(18.dp))
+
+        val release = state.available
+        when {
+            busy -> Text("جارٍ العمل…", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            state.error != null -> Text("تعذر التحقق: " + state.error, color = TextPrimary, fontSize = 18.sp)
+            release == null -> Text(
+                if (state.checkedAt == null) "لم يُتحقق بعد" else "لا يوجد تحديث أحدث",
+                color = TextPrimary, fontSize = 22.sp,
+            )
+            else -> {
+                Text("تحديث متاح " + release.versionName, color = Gold, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                release.notes?.let {
+                    Spacer(Modifier.height(8.dp))
+                    Text(it, color = TextSecondary, fontSize = 17.sp)
+                }
+                Spacer(Modifier.height(16.dp))
+                FocusableBox(
+                    modifier = Modifier.height(64.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    background = NavyCard,
+                    onClick = {
+                        busy = true
+                        message = null
+                        scope.launch {
+                            runCatching {
+                                val file = Updater.download(context, release)
+                                Updater.install(context, file)
+                                message = "وافق على شاشة التثبيت التي ستظهر الآن"
+                            }.onFailure { message = it.message ?: "فشل التحديث" }
+                            busy = false
+                            state = Updater.state
+                        }
+                    },
+                ) {
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 28.dp), contentAlignment = Alignment.Center) {
+                        Text("تحميل وتثبيت", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+        FocusableBox(
+            modifier = Modifier.height(56.dp),
+            shape = RoundedCornerShape(14.dp),
+            background = NavyCard,
+            onClick = {
+                busy = true
+                scope.launch {
+                    Updater.check(context)
+                    busy = false
+                    state = Updater.state
+                }
+            },
+        ) {
+            Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
+                Text("تحقق الآن", color = TextPrimary, fontSize = 20.sp)
+            }
+        }
+        message?.let {
+            Spacer(Modifier.height(14.dp))
+            Text(it, color = TextSecondary, fontSize = 17.sp)
+        }
+        Spacer(Modifier.height(10.dp))
+        Text(
+            "أندرويد يطلب موافقتك مرة واحدة على شاشة التثبيت، ولا يسمح بالتثبيت الصامت.",
+            color = TextSecondary, fontSize = 15.sp,
+        )
+    }
+}

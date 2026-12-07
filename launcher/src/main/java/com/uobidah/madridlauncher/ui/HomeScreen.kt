@@ -112,6 +112,17 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
 
     LaunchedEffect(Unit) { com.uobidah.madridlauncher.data.PlayerNames.loadOnce() }
 
+    // The updater checks on launch and then on the app's own six-hour timer. It
+    // never assumes the upstream cron is prompt: an unchanged manifest is "no
+    // update", not an error.
+    LaunchedEffect(Unit) {
+        while (true) {
+            runCatching { com.uobidah.madridlauncher.data.Updater.check(context) }
+            com.uobidah.madridlauncher.data.Diagnostics.write(context)
+            delay(6 * 60 * 60_000L)
+        }
+    }
+
     LaunchedEffect(Unit) {
         while (true) {
             weather = WeatherRepository.fetch() ?: weather
@@ -523,6 +534,8 @@ private val drawerItems = listOf(
     DrawerItemUi("الأذكار", Sym.Star, com.uobidah.madridlauncher.ui.theme.Brand.Adhkar),
     DrawerItemUi("كل المباريات", Sym.PlayArrow, com.uobidah.madridlauncher.ui.theme.Brand.AllMatches),
     DrawerItemUi("تنظيف الذاكرة", Sym.Bolt, com.uobidah.madridlauncher.ui.theme.Brand.CleanMemory),
+    DrawerItemUi("تحديث البرنامج", Sym.Bolt, com.uobidah.madridlauncher.ui.theme.Brand.Browser),
+    DrawerItemUi("التشخيص", Sym.Settings, com.uobidah.madridlauncher.ui.theme.Brand.Settings),
 )
 
 /** 24-hour H:MM, Latin digits only. */

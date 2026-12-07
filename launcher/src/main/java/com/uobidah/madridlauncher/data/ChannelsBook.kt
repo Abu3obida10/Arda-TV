@@ -33,7 +33,17 @@ object ChannelsBook {
             loaded = false
             return
         }
-        byName = runCatching { parse(body) }.getOrDefault(emptyMap())
+        val parsed = runCatching { parse(body) }.getOrDefault(emptyMap())
+        byName = parsed
+        if (parsed.isEmpty()) {
+            Diagnostics.failure(Diagnostics.CHANNELS, "parsed 0 channels from " + body.length + " B")
+        } else {
+            Diagnostics.success(
+                Diagnostics.CHANNELS,
+                version = Diagnostics.versionOf(body, body.length),
+                bytes = body.length,
+            )
+        }
     }
 
     /**

@@ -7,6 +7,11 @@
     <!-- Needed to list every installed app in the launcher grid. -->
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 
+    <!-- The in-app updater hands the downloaded APK to the system installer.
+         Android still shows its own confirmation screen and one tap; this
+         permission only allows the hand-off. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- Android TV: leanback is declared optional so the APK also installs on
          AOSP TV boxes that do not advertise the leanback feature. -->
     <uses-feature android:name="android.software.leanback" android:required="false" />
@@ -66,5 +71,11 @@
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density"
             android:theme="@style/Theme.MadridLauncher" />
 
+
+        <!-- The system installer reports success or refusal back here, so a
+             failed update is a recorded fact rather than silence. -->
+        <receiver
+            android:name=".UpdateInstallReceiver"
+            android:exported="false" />
     </application>
 </manifest>

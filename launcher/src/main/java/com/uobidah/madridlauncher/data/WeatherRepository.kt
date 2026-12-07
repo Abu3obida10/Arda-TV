@@ -54,9 +54,12 @@ object WeatherRepository {
                 InputStreamReader(conn.inputStream, Charsets.UTF_8),
             ).use { it.readText() }
             conn.disconnect()
-            parse(text)
+            parse(text).also {
+                Diagnostics.success(Diagnostics.WEATHER, version = "days " + it.days.size)
+            }
         }
     } catch (t: Throwable) {
+        Diagnostics.failure(Diagnostics.WEATHER, t.message ?: t.javaClass.simpleName)
         null
     }
 

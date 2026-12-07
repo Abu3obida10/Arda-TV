@@ -151,8 +151,17 @@ class MatchRepository(private val appContext: Context) {
     private fun refreshCenter(): Boolean {
         refreshBooks()
         val res = feed.fetch(MATCH_CENTER_URL, "match_center", feed.etag("match_center"))
-        countRequest(res)
+        countRequest(res, Diagnostics.MATCH_CENTER)
         val body = res.body ?: feed.cached("match_center") ?: return false
+        if (res.error == null && res.body != null) {
+            Diagnostics.success(
+                Diagnostics.MATCH_CENTER,
+                version = Diagnostics.versionOf(res.body, res.body.length),
+                bytes = res.body.length,
+            )
+        } else if (res.error != null) {
+            Diagnostics.failure(Diagnostics.MATCH_CENTER, res.error)
+        }
         val list = runCatching { MatchJson.matchList(body) }.getOrElse {
             Log.w(TAG, "match_center parse failed: ${it.message}")
             return false
@@ -168,7 +177,16 @@ class MatchRepository(private val appContext: Context) {
 
     private fun refreshTicks(): Boolean {
         val res = feed.fetch(LIVE_TICKS_URL, "live_ticks", feed.etag("live_ticks"))
-        countRequest(res)
+        countRequest(res, Diagnostics.LIVE_TICKS)
+        if (res.error == null && res.body != null) {
+            Diagnostics.success(
+                Diagnostics.LIVE_TICKS,
+                version = Diagnostics.versionOf(res.body, res.body.length),
+                bytes = res.body.length,
+            )
+        } else if (res.error != null) {
+            Diagnostics.failure(Diagnostics.LIVE_TICKS, res.error)
+        }
         val body = res.body ?: if (res.notModified) feed.cached("live_ticks") else null
         if (body != null && info != null) {
             runCatching { MatchJson.liveTick(body, info!!.key) }.getOrNull()?.let { tick = it }
@@ -176,7 +194,7 @@ class MatchRepository(private val appContext: Context) {
         return res.error == null
     }
 
-    private fun countRequest(res: MatchFeed.Response) {
+    private fun countRequest(res: MatchFeed.Response, name: String) {
         val h = _health.value
         _health.value = h.copy(
             requests = h.requests + 1,
