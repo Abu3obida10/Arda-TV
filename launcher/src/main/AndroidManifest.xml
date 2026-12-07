@@ -65,6 +65,13 @@
              surface, and so back leaves the stream without touching the launcher. -->
         <!-- The Quran radio plays inside the app. It used to be a browser
              intent, which on a TV with no browser is a tap that does nothing. -->
+        <!-- The in-app browser. Every URL opens here; nothing leaves the app. -->
+        <activity
+            android:name=".ui.BrowserActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:theme="@style/Theme.MadridLauncher" />
         <activity
             android:name=".radio.RadioActivity"
             android:exported="false"

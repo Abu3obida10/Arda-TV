@@ -24,7 +24,9 @@ object Actions {
     fun quick(c: Context, label: String): Boolean {
         val ok = when (label) {
             "الإعدادات" -> start(c, Intent(Settings.ACTION_SETTINGS))
-            "المتصفح" -> start(c, Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com")))
+            // Inside the app, through the one router. He said no link may leave
+            // the app, including one he brings in himself.
+            "المتصفح" -> LinkRouter.open(c, "https://www.google.com")
             "الملفات" -> pkg(c, "com.google.android.apps.nbu.files", "com.android.documentsui", "com.google.android.documentsui", "com.mediatek.filemanager", "com.android.fileexplorer") ||
                 start(c, Intent(Intent.ACTION_GET_CONTENT).setType("*/*"))
             "موسيقى" -> start(c, Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_MUSIC))
