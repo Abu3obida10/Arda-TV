@@ -49,8 +49,6 @@ class FilmPlayerDumpTest {
             positionMs = 2L * 3600_000 + 37 * 60_000 + 30_000,
             durationMs = 3L * 3600_000 + 24 * 60_000 + 13_000,
             isPlaying = true,
-            qualityLabel = "1080",
-            audioLabel = "عربي",
             subtitlesOn = false,
         )
         compose.setContent {
