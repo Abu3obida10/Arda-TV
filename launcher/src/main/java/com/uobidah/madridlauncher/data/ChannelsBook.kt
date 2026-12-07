@@ -94,7 +94,10 @@ object ChannelsBook {
             val list = ArrayList<Sat>(sats.length())
             for (j in 0 until sats.length()) {
                 val s = sats.optJSONObject(j) ?: continue
-                val mhz = s.optDouble("frequency_mhz", 0.0)
+                // The live feed writes `frequency`; an older copy of the same
+                // file wrote `frequency_mhz`. Both shapes are read, so the book
+                // does not go empty when the feed changes its key.
+                val mhz = s.optDouble("frequency_mhz", s.optDouble("frequency", 0.0))
                 val pos = s.optString("position").trim()
                 val pol = s.optString("polarity").trim()
                 val sat = s.optString("satellite").trim()

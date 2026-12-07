@@ -200,8 +200,9 @@ private fun ScoreRow(info: MatchInfo, tick: LiveTick, px: (Float) -> Dp, label: 
 
 private fun scoreText(tick: LiveTick): String {
     // Home first, always: the same side the home crest sits on.
-    val h = tick.homeGoals ?: return "—"
-    val a = tick.awayGoals ?: return "—"
+    // Unknown goals mean no score at all: the field is removed, never a dash.
+    val h = tick.homeGoals ?: return ""
+    val a = tick.awayGoals ?: return ""
     return "$h - $a"
 }
 
@@ -239,13 +240,15 @@ private fun GoalContent(info: MatchInfo, tick: LiveTick, goal: Goal, px: (Float)
         Face(goal.photo, px(64f))
         Column {
             Text("هدف", color = Gold, fontFamily = Tajawal, fontWeight = FontWeight.Bold, fontSize = px(24f).value.sp)
-            Text(
-                goal.player?.let { com.uobidah.madridlauncher.data.PlayerNames.ar(it) } ?: "—",
-                color = TextPrimary,
-                fontFamily = Tajawal,
-                fontWeight = FontWeight.Bold,
-                fontSize = px(24f).value.sp,
-            )
+            goal.player?.let { p ->
+                Text(
+                    com.uobidah.madridlauncher.data.PlayerNames.ar(p),
+                    color = TextPrimary,
+                    fontFamily = Tajawal,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = px(24f).value.sp,
+                )
+            }
             Text(
                 listOfNotNull(goal.minute?.let { "$it′" }, scoreText(tick)).joinToString(" · "),
                 color = TextSecondary,
@@ -263,14 +266,16 @@ private fun SummaryContent(info: MatchInfo, tick: LiveTick, px: (Float) -> Dp) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(px(14f))) {
             Crest(info.home.crestUrl, px(34f))
             Text(info.home.name, color = TextPrimary, fontFamily = Tajawal, fontWeight = FontWeight.Bold, fontSize = px(20f).value.sp, maxLines = 1)
-            Text(
-                scoreText(tick),
-                color = TextPrimary,
-                fontWeight = FontWeight.Bold,
-                fontSize = px(34f).value.sp,
-                maxLines = 1,
-                modifier = Modifier.padding(horizontal = px(10f)),
-            )
+            if (scoreText(tick).isNotBlank()) {
+                Text(
+                    scoreText(tick),
+                    color = TextPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = px(34f).value.sp,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = px(10f)),
+                )
+            }
             Text(info.away.name, color = TextPrimary, fontFamily = Tajawal, fontWeight = FontWeight.Bold, fontSize = px(20f).value.sp, maxLines = 1)
             Crest(info.away.crestUrl, px(34f))
         }
@@ -291,8 +296,9 @@ private fun SummaryContent(info: MatchInfo, tick: LiveTick, px: (Float) -> Dp) {
 
 private fun scorersFor(fromFeed: List<Scorer>, fromTicks: List<Goal>, goals: Int?): List<Scorer> {
     if (fromFeed.isNotEmpty()) return fromFeed
-    return fromTicks.sortedBy { it.minute ?: 0 }.map {
-        Scorer(name = it.player ?: "—", minute = it.minute, photo = it.photo)
+    // A goal with no player name contributes no row, rather than a dash.
+    return fromTicks.sortedBy { it.minute ?: 0 }.mapNotNull { g ->
+        g.player?.let { Scorer(name = it, minute = g.minute, photo = g.photo) }
     }
 }
 

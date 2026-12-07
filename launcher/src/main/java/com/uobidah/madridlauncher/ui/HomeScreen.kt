@@ -141,7 +141,7 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
             health.consecutiveFailures > 0 -> "الشبكة متقطعة"
             else -> "متصل · تحديث حي"
         },
-        lastUpdatedLabel = "آخر تحديث للمباريات " + (health.lastSuccessAt?.let { MatchJson.kickoffLabelOf(it) } ?: "—"),
+        lastUpdatedLabel = health.lastSuccessAt?.let { "آخر تحديث للمباريات " + MatchJson.kickoffLabelOf(it) } ?: "",
         weather = weather,
         news = news,
     )
@@ -203,8 +203,9 @@ private fun MatchInfo.toCardUi(): MatchCardUi {
             val n = com.uobidah.madridlauncher.data.PlayerNames.ar(s.name)
             s.minute?.let { "$n $it′" } ?: n
         },
-        broadcaster = channel ?: "—",
-        commentator = commentator ?: "—",
+        // Blank, not a dash: the card prints its own "not announced yet" line.
+        broadcaster = channel.orEmpty(),
+        commentator = commentator.orEmpty(),
         isLive = isLive,
         homeCrest = home.crestUrl,
         awayCrest = away.crestUrl,
@@ -226,7 +227,7 @@ fun HomeScreen(
     initialScreen: String? = null,
     initialDetail: MatchInfo? = null,
     connectionLabel: String = "لم تُربط الشبكة",
-    lastUpdatedLabel: String = "آخر تحديث للمباريات —",
+    lastUpdatedLabel: String = "",
     weather: WeatherNow? = null,
     news: List<String> = emptyList(),
 ) {
@@ -497,50 +498,7 @@ private val followedClubsEmpty = listOf(
     emptyClubCard("ريال مدريد"),
 )
 
-private val placeholderMatches = listOf(
-    MatchCardUi(
-        competition = "الدوري المصري",
-        stateLabel = "انتهت",
-        homeName = "المستضيف",
-        awayName = "الضيف",
-        homeColor = TeamRed,
-        awayColor = TeamRedDark,
-        score = "— - —",
-        broadcaster = "—",
-        commentator = "—",
-    ),
-    MatchCardUi(
-        competition = "الدوري الإسباني",
-        stateLabel = "مباشر",
-        homeName = "المستضيف",
-        awayName = "الضيف",
-        homeColor = TeamBlue,
-        awayColor = TeamBlueDark,
-        score = "— - —",
-        broadcaster = "—",
-        commentator = "—",
-        isLive = true,
-    ),
-    MatchCardUi(
-        competition = "الدوري الإنجليزي",
-        stateLabel = "اليوم —:—",
-        homeName = "المستضيف",
-        awayName = "الضيف",
-        homeColor = TeamAmber,
-        awayColor = TeamAmberDark,
-        score = "— - —",
-        broadcaster = "—",
-        commentator = "—",
-    ),
-)
 
-private val placeholderPrayers = listOf(
-    PrayerUi("الفجر", "—:—"),
-    PrayerUi("الظهر", "—:—"),
-    PrayerUi("العصر", "—:—", highlighted = true),
-    PrayerUi("المغرب", "—:—"),
-    PrayerUi("العشاء", "—:—"),
-)
 
 
 private val quickActions = listOf(

@@ -106,8 +106,6 @@ fun MatchDetailScreen(m: MatchInfo, modifier: Modifier = Modifier) {
             ScorersCard(m, Modifier.weight(1f))
         }
         StatsCard(stats)
-        LineupsEmpty()
-        TeamsInfoEmpty()
         H2hCard(h2h)
     }
     if (showBroadcasters) {
@@ -283,7 +281,7 @@ fun BroadcastersPopup(m: MatchInfo, onClose: () -> Unit) {
                     EmptyLine("لا توجد قنوات معلنة لهذه المباراة")
                 } else {
                     satelliteGroups.forEach { (head, rows) -> SatelliteSection(head, rows) }
-                    if (localRows.isNotEmpty()) SatelliteSection(SatHead("LOCAL", ""), localRows)
+                    if (localRows.isNotEmpty()) SatelliteSection(SatHead("محلي", ""), localRows)
                     SourceNote("المصدر: التغذية وقائمة القنوات والترددات. لا يُطبع تردد لم يأت منها.")
                 }
             }
@@ -631,20 +629,6 @@ private fun EmptyLine(text: String) {
 }
 
 @Composable
-private fun LineupsEmpty() {
-    DetailCard("التشكيلة والبدلاء", "المصدر: التغذية", Modifier) {
-        EmptyLine("لم تعلن التشكيلة بعد — تُعلن عادة قبل انطلاق المباراة بساعة")
-    }
-}
-
-@Composable
-private fun TeamsInfoEmpty() {
-    DetailCard("معلومات الفريقين", "المصدر: التغذية", Modifier) {
-        EmptyLine("بيانات الفريقين (المدرب، القائمة، القيمة السوقية، آخر 5 نتائج) لسه مش في التغذية")
-    }
-}
-
-@Composable
 private fun H2hCard(meetings: List<H2hMeeting>?) {
     DetailCard(
         if (meetings == null || meetings.size <= 6) "آخر 6 مواجهات" else "المواجهات المباشرة",
@@ -660,7 +644,7 @@ private fun H2hCard(meetings: List<H2hMeeting>?) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        meet.dateUtc?.take(10) ?: "—",
+                        meet.dateUtc?.take(10).orEmpty(),
                         color = Detail.Secondary, fontSize = 17.sp, fontWeight = FontWeight.Medium,
                         fontFamily = CairoLatin, modifier = Modifier.width(120.dp),
                     )
@@ -669,7 +653,11 @@ private fun H2hCard(meetings: List<H2hMeeting>?) {
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(220.dp),
                     )
                     Text(
-                        "${meet.home ?: "—"}  ${meet.homeGoals ?: "-"} — ${meet.awayGoals ?: "-"}  ${meet.away ?: "—"}",
+                        listOfNotNull(
+                            meet.home,
+                            if (meet.homeGoals != null && meet.awayGoals != null) "${meet.homeGoals} - ${meet.awayGoals}" else null,
+                            meet.away,
+                        ).joinToString("  "),
                         color = Detail.Strong, fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
                     )
