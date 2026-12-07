@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -134,9 +135,10 @@ private val ArabicMonths = arrayOf(
 )
 
 /**
- * Every match, grouped by the day it is played: one section per Cairo day with
- * its own header, never one long undifferentiated list. Each row carries the
- * channel, the commentator and the satellite position on the row itself.
+ * Every match, grouped by the day it is played, to the approved render: one
+ * section per Cairo day with its own header, every row carrying the channel,
+ * the commentator and the satellite frequency on the row itself, and an
+ * explicit panel on a day with nothing scheduled.
  */
 @Composable
 private fun AllMatches(matches: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
@@ -147,89 +149,152 @@ private fun AllMatches(matches: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
             .ifEmpty { matches.sortedByDescending { it.kickoff } }
     }
     val byDay = remember(sorted) {
-        sorted.take(120).groupBy { it.kickoff.atZone(CairoZone).toLocalDate() }
+        sorted.take(160).groupBy { it.kickoff.atZone(CairoZone).toLocalDate() }
     }
-    LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        byDay.forEach { (date, dayMatches) ->
-            item(key = "day-$date") { DayHeader(date, dayMatches.size) }
-            items(dayMatches, key = { it.key.ifEmpty { it.hashCode().toString() } }) { m ->
-                MatchRow(m) { onOpen(m) }
+    val days = remember(byDay) {
+        val first = byDay.keys.minOrNull()
+        val last = byDay.keys.maxOrNull()
+        if (first == null || last == null) emptyList()
+        else generateSequence(first) { it.plusDays(1) }.takeWhile { !it.isAfter(last) }.toList()
+    }
+    LazyColumn(
+        Modifier.fillMaxSize().padding(horizontal = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        days.forEach { date ->
+            item(key = "day-$date") { DayHeader(date) }
+            val dayMatches = byDay[date].orEmpty()
+            if (dayMatches.isEmpty()) {
+                item(key = "empty-$date") { EmptyDayPanel() }
+            } else {
+                items(dayMatches, key = { it.key.ifEmpty { it.hashCode().toString() } }) { m ->
+                    MatchRow(m) { onOpen(m) }
+                }
             }
         }
     }
 }
 
+/** "الأحد 6 ديسمبر 2026" with a hairline under it. */
 @Composable
-private fun DayHeader(date: java.time.LocalDate, count: Int) {
-    Row(
-        Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            "${ArabicWeekdays[date.dayOfWeek.value - 1]} ${date.dayOfMonth} ${ArabicMonths[date.monthValue - 1]}",
-            color = Gold,
-            fontSize = 26.sp,
-            fontWeight = FontWeight.Bold,
-        )
-        Spacer(Modifier.width(14.dp))
-        Text("$count مباراة", color = TextSecondary, fontSize = 18.sp)
-        Spacer(Modifier.weight(1f))
-        Box(Modifier.fillMaxWidth(0.62f).height(1.dp).background(com.uobidah.madridlauncher.ui.theme.NavyBorder))
+private fun DayHeader(date: java.time.LocalDate) {
+    Column(Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                ArabicWeekdays[date.dayOfWeek.value - 1],
+                color = TextPrimary,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                "${date.dayOfMonth} ${ArabicMonths[date.monthValue - 1]} ${date.year}",
+                color = TextSecondary,
+                fontSize = 16.sp,
+            )
+        }
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(com.uobidah.madridlauncher.ui.theme.NavyBorder))
     }
 }
+
+/** A scheduled day with nothing on it, as the approved render shows it. */
+@Composable
+private fun EmptyDayPanel() {
+    Box(
+        Modifier.fillMaxWidth().height(320.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(com.uobidah.madridlauncher.ui.theme.NavyCard),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("لا مباريات في هذا اليوم", color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(6.dp))
+            Text("تظهر هنا فور نشر مواعيدها في التغذية", color = TextSecondary, fontSize = 16.sp)
+        }
+    }
+}
+
+private val UnknownLabel = "غير معروف"
 
 @Composable
 private fun MatchRow(m: MatchInfo, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(10.dp)
     Row(
-        Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(14.dp)).background(NavyCard)
-            .then(if (focused) Modifier.border(2.dp, Gold, RoundedCornerShape(14.dp)) else Modifier)
+        Modifier.fillMaxWidth().height(48.dp)
+            .clip(shape)
+            .background(if (focused) Color(0xFF161C2A) else com.uobidah.madridlauncher.ui.theme.NavyCard)
+            .then(if (focused) Modifier.border(1.dp, Gold, shape) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
-            .clickable { onClick() }.padding(horizontal = 24.dp),
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.width(260.dp)) {
-            Text(day(m.kickoff), color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text(hm(m.kickoff), color = TextSecondary, fontSize = 18.sp)
+        Text(hm(m.kickoff), color = Gold, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.width(18.dp))
+        TeamSideRow(m.home.crestUrl, m.home.name)
+        Box(Modifier.width(96.dp), contentAlignment = Alignment.Center) {
+            if (hasScore(m)) ScoreRow(m, 17.sp)
+            else Text("لم تبدأ", color = TextSecondary, fontSize = 15.sp)
         }
-        // Home first: the right-hand side in RTL, same as every card.
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            Crest(m.home.crestUrl, 52.dp, m.home.name)
-            Spacer(Modifier.width(12.dp))
-            Text(m.home.name, color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold,
-                maxLines = 1, modifier = Modifier.weight(1f))
-            Box(Modifier.width(130.dp), contentAlignment = Alignment.Center) {
-                if (hasScore(m)) ScoreRow(m, 28.sp) else Text("vs", color = Gold, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
-            }
-            Text(m.away.name, color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold,
-                maxLines = 1, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
-            Spacer(Modifier.width(12.dp))
-            Crest(m.away.crestUrl, 52.dp, m.away.name)
+        TeamSideRow(m.away.crestUrl, m.away.name, alignEnd = true)
+        Spacer(Modifier.width(18.dp))
+        Text(
+            m.channel ?: UnknownLabel,
+            color = if (m.channel.isNullOrBlank()) TextSecondary else TextPrimary,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            modifier = Modifier.width(190.dp),
+            textAlign = TextAlign.End,
+        )
+        Text(
+            m.commentator ?: UnknownLabel,
+            color = TextSecondary,
+            fontSize = 15.sp,
+            maxLines = 1,
+            modifier = Modifier.width(150.dp),
+            textAlign = TextAlign.End,
+        )
+        val freq = com.uobidah.madridlauncher.data.ChannelsBook.frequencyLabel(m.channel)
+        Text(
+            freq ?: "—",
+            color = if (freq == null) TextSecondary else Gold,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            modifier = Modifier.width(150.dp),
+            textAlign = TextAlign.Start,
+        )
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.TeamSideRow(
+    crestUrl: String?,
+    name: String,
+    alignEnd: Boolean = false,
+) {
+    Row(
+        Modifier.weight(1f),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = if (alignEnd) Arrangement.Start else Arrangement.End,
+    ) {
+        if (crestUrl != null) {
+            Crest(crestUrl, 26.dp, name)
+            Spacer(Modifier.width(8.dp))
         }
-        // Channel, satellite position and commentator ride on the row itself.
-        Column(Modifier.width(320.dp), horizontalAlignment = Alignment.End) {
-            Text(m.competition ?: "", color = TextSecondary, fontSize = 16.sp, maxLines = 1)
-            // Channel from the row, frequency and satellite from
-            // channels_frequencies.json; no entry means no frequency, never a
-            // made-up number.
-            Text(
-                listOfNotNull(
-                    m.channel ?: "القناة غير معلنة",
-                    com.uobidah.madridlauncher.data.ChannelsBook.frequencyLabel(m.channel),
-                ).joinToString(" \u00B7 "),
-                color = Gold,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-            )
-            Text(
-                "المعلق: ${m.commentator ?: "لم يُعلن المعلق بعد"}",
-                color = TextPrimary,
-                fontSize = 16.sp,
-                maxLines = 1,
-            )
-        }
+        Text(
+            name,
+            color = TextPrimary,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            textAlign = if (alignEnd) TextAlign.Start else TextAlign.End,
+            modifier = Modifier.weight(1f, fill = false),
+        )
     }
 }
 
