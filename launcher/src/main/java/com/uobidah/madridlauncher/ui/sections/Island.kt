@@ -148,9 +148,9 @@ private fun PreContent(info: MatchInfo, px: (Float) -> Dp) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(px(28f))) {
         TeamBlock(info.home, px)
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(px(230f))) {
-            Text(kickoffText(info), color = TextPrimary, fontFamily = Tajawal, fontWeight = FontWeight.Bold, fontSize = px(26f).value.sp, maxLines = 1)
+            Text(kickoffText(info), color = TextPrimary, fontFamily = Tajawal, fontWeight = FontWeight.Bold, fontSize = px(24f).value.sp, maxLines = 1)
             info.competition?.let {
-                Text(it, color = TextSecondary, fontFamily = Tajawal, fontSize = px(18f).value.sp, maxLines = 1)
+                Text(it, color = TextSecondary, fontFamily = Tajawal, fontSize = px(17f).value.sp, maxLines = 1)
             }
         }
         TeamBlock(info.away, px)
@@ -174,7 +174,7 @@ private fun ScoreRow(info: MatchInfo, tick: LiveTick, px: (Float) -> Dp, label: 
             text = scoreText(tick),
             color = TextPrimary,
             fontWeight = FontWeight.Bold,
-            fontSize = px(25f).value.sp,
+            fontSize = px(24f).value.sp,
             maxLines = 1,
             style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr),
         )
@@ -187,7 +187,7 @@ private fun ScoreRow(info: MatchInfo, tick: LiveTick, px: (Float) -> Dp, label: 
                 color = if (label == null) Gold else TextSecondary,
                 fontFamily = Tajawal,
                 fontWeight = FontWeight.Bold,
-                fontSize = px(25f).value.sp,
+                fontSize = px(24f).value.sp,
                 maxLines = 1,
             )
         }
@@ -244,12 +244,12 @@ private fun GoalContent(info: MatchInfo, tick: LiveTick, goal: Goal, px: (Float)
                 color = TextPrimary,
                 fontFamily = Tajawal,
                 fontWeight = FontWeight.Bold,
-                fontSize = px(26f).value.sp,
+                fontSize = px(24f).value.sp,
             )
             Text(
                 listOfNotNull(goal.minute?.let { "$it′" }, scoreText(tick)).joinToString(" · "),
                 color = TextSecondary,
-                fontSize = px(18f).value.sp,
+                fontSize = px(17f).value.sp,
             )
         }
     }
@@ -313,7 +313,7 @@ private fun ScorerColumn(scorers: List<Scorer>, px: (Float) -> Dp) {
                 Text(
                     scorer.minute?.let { "$it′" } ?: "",
                     color = TextSecondary,
-                    fontSize = px(18f).value.sp,
+                    fontSize = px(17f).value.sp,
                 )
             }
             Spacer(Modifier.height(px(2f)))

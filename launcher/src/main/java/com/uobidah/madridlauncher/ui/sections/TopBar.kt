@@ -69,8 +69,8 @@ fun TopBar(
             CircleIconButton(Sym.Menu, onClick = onMenuClick)
         }
         Column(modifier = Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(now.format(TimeFormat), color = TextPrimary, fontSize = if (compact) 40.sp else 56.sp, fontWeight = FontWeight.ExtraBold)
-            Text("$gregorian · $hijri هـ", color = TextSecondary, fontSize = if (compact) 13.sp else 16.sp)
+            Text(now.format(TimeFormat), color = TextPrimary, fontSize = if (compact) 44.sp else 56.sp, fontWeight = FontWeight.ExtraBold)
+            Text("$gregorian · $hijri هـ", color = TextSecondary, fontSize = if (compact) 15.sp else 15.sp)
         }
         // On a phone the four chips would push the clock off centre, so the
         // top bar keeps the clock and the two icons and drops the chips.
