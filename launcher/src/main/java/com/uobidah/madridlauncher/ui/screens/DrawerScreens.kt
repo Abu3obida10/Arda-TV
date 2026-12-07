@@ -125,9 +125,6 @@ private fun EmptyState(title: String) {
     }
 }
 
-/** Where his sports channels sit; printed on every row, as he reads it there. */
-private const val SatellitePosition = "26E"
-
 private val ArabicWeekdays = arrayOf(
     "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد",
 )
@@ -213,8 +210,14 @@ private fun MatchRow(m: MatchInfo, onClick: () -> Unit) {
         // Channel, satellite position and commentator ride on the row itself.
         Column(Modifier.width(320.dp), horizontalAlignment = Alignment.End) {
             Text(m.competition ?: "", color = TextSecondary, fontSize = 16.sp, maxLines = 1)
+            // Channel from the row, frequency and satellite from
+            // channels_frequencies.json; no entry means no frequency, never a
+            // made-up number.
             Text(
-                listOf(m.channel ?: "القناة غير معلنة", SatellitePosition).joinToString(" \u00B7 "),
+                listOfNotNull(
+                    m.channel ?: "القناة غير معلنة",
+                    com.uobidah.madridlauncher.data.ChannelsBook.frequencyLabel(m.channel),
+                ).joinToString(" \u00B7 "),
                 color = Gold,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
