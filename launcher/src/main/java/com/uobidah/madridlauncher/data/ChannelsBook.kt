@@ -62,7 +62,18 @@ object ChannelsBook {
                 if (mhz <= 0 || pos.isEmpty()) continue
                 list.add(Sat(pos, mhz, pol))
             }
-            if (list.isNotEmpty()) out[name] = list
+            if (list.isNotEmpty()) {
+                out[name] = list
+                // A channel row can also answer to other spellings; the feed
+                // lists them in aliases_ar and rows arrive with any of them.
+                val aliases = c.optJSONArray("aliases_ar")
+                if (aliases != null) {
+                    for (k in 0 until aliases.length()) {
+                        val alias = aliases.optString(k).trim()
+                        if (alias.isNotEmpty()) out.putIfAbsent(alias, list)
+                    }
+                }
+            }
         }
         return out
     }
