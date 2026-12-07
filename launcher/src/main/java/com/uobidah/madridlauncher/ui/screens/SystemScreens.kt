@@ -1,10 +1,12 @@
 package com.uobidah.madridlauncher.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -33,6 +35,7 @@ import com.uobidah.madridlauncher.data.Updater
 import com.uobidah.madridlauncher.ui.components.FocusableBox
 import com.uobidah.madridlauncher.ui.theme.Gold
 import com.uobidah.madridlauncher.ui.theme.NavyCard
+import com.uobidah.madridlauncher.ui.theme.NavyCardAlt
 import com.uobidah.madridlauncher.ui.theme.TextPrimary
 import com.uobidah.madridlauncher.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
@@ -59,7 +62,10 @@ fun DiagnosticsScreen(modifier: Modifier = Modifier) {
     val feeds = remember(tick) { Diagnostics.snapshot() }
     val context = LocalContext.current
     LaunchedEffect(Unit) { Diagnostics.write(context) }
-    Column(modifier.verticalScroll(rememberScrollState())) {
+    Column(
+        modifier.verticalScroll(rememberScrollState()).fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+    ) {
         Text("وقت الجهاز الآن " + Diagnostics.clock(java.time.Instant.now()), color = TextSecondary, fontSize = 17.sp)
         Spacer(Modifier.height(14.dp))
         if (feeds.isEmpty()) {
@@ -97,11 +103,11 @@ fun DiagnosticsScreen(modifier: Modifier = Modifier) {
         }
         }
         Spacer(Modifier.height(10.dp))
-        Text("مصدر التحديث: " + Updater.MANIFESTS.first(), color = TextSecondary, fontSize = 17.sp)
+        Text("مصدر التحديث: " + Updater.MANIFESTS.first(), color = TextPrimary, fontSize = 17.sp)
         Spacer(Modifier.height(6.dp))
         Text(
             "يُكتب السجل في ملف diagnostics.json داخل مساحة التطبيق بعد كل تحديث.",
-            color = TextSecondary, fontSize = 17.sp,
+            color = TextPrimary, fontSize = 17.sp,
         )
     }
 }
@@ -119,7 +125,11 @@ fun UpdateScreen(modifier: Modifier = Modifier) {
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
-    Column(modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.Start) {
+    Column(
+        modifier.verticalScroll(rememberScrollState()).fillMaxSize(),
+        horizontalAlignment = Alignment.Start,
+        verticalArrangement = Arrangement.Center,
+    ) {
         Text(
             "الإصدار المثبّت " + Updater.currentVersionName(context),
             color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold,
@@ -170,7 +180,10 @@ fun UpdateScreen(modifier: Modifier = Modifier) {
         FocusableBox(
             modifier = Modifier.width(BUTTON_WIDTH).height(56.dp),
             shape = RoundedCornerShape(14.dp),
-            background = NavyCard,
+            // A dark card on a dark page reads as disabled. A lighter surface and
+            // a real edge make it read as pressable but secondary.
+            background = NavyCardAlt,
+            borderColor = TextSecondary,
             onClick = {
                 busy = true
                 scope.launch {
@@ -191,7 +204,7 @@ fun UpdateScreen(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(10.dp))
         Text(
             "أندرويد يطلب موافقتك مرة واحدة على شاشة التثبيت، ولا يسمح بالتثبيت الصامت.",
-            color = TextSecondary, fontSize = 17.sp,
+            color = TextPrimary, fontSize = 17.sp,
         )
     }
 }
