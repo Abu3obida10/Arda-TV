@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.wrapContentWidth
 import android.os.SystemClock
 import com.uobidah.madridlauncher.data.TickerClock
+import com.uobidah.madridlauncher.data.TickerLine
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -105,7 +106,7 @@ private fun Marquee(text: String, modifier: Modifier = Modifier) {
             withFrameNanos {
                 // Wall clock, not frame count: this is what keeps the line moving
                 // while he is on another screen.
-                val elapsed = SystemClock.elapsedRealtime() - TickerClock.anchorMs
+                val elapsed = TickerLine.phaseMs(TickerClock.nowMs() - TickerClock.anchorMs)
                 offset.floatValue = TickerClock.offsetPx(elapsed, periodPx, speedPxPerSec)
             }
         }

@@ -302,13 +302,23 @@ fun HomeScreen(
         com.uobidah.madridlauncher.data.Diagnostics.snapshot()
             .firstOrNull { it.name == com.uobidah.madridlauncher.data.Diagnostics.NEWS }
     }
-    val tickerLine = remember(news, newsFeed) {
-        when {
-            news.isNotEmpty() -> news.take(6).joinToString("   •   ")
+    // One segment at a time, chosen by the clock against the list in hand. This is
+    // the only place the strip's words change, so it costs one recomposition every
+    // twenty-two seconds rather than one per frame.
+    var tickerLine by remember { mutableStateOf("") }
+    LaunchedEffect(news, newsFeed) {
+        while (true) {
+            tickerLine = when {
+            news.isNotEmpty() -> com.uobidah.madridlauncher.data.TickerLine.lineAt(
+                com.uobidah.madridlauncher.data.TickerClock.nowMs() - com.uobidah.madridlauncher.data.TickerClock.anchorMs,
+                news,
+            )
             newsFeed?.lastError != null -> "الأخبار ما وصلتش، آخر مرة وصلت " +
                 (com.uobidah.madridlauncher.data.Diagnostics.clock(newsFeed.lastSuccessAt))
             newsFeed?.lastSuccessAt != null -> "مفيش أخبار جديدة في آخر 24 ساعة"
             else -> "الأخبار ما وصلتش لسه"
+            }
+            kotlinx.coroutines.delay(com.uobidah.madridlauncher.data.TickerLine.SEGMENT_MS)
         }
     }
     val prayerList = remember(prayerDay, prayerNext.name) {

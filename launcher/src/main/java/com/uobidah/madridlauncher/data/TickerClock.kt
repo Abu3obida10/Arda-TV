@@ -24,8 +24,15 @@ object TickerClock {
      */
     const val SPEED_DP_PER_SEC = 60f
 
+    /**
+     * The clock the line reads. A lambda rather than a direct call so a test can
+     * hold it still or move it and prove the line follows, which is the only way
+     * to measure motion without a device.
+     */
+    var nowMs: () -> Long = { SystemClock.elapsedRealtime() }
+
     /** Process-wide start, so the line keeps its place across navigation. */
-    val anchorMs: Long by lazy { SystemClock.elapsedRealtime() }
+    val anchorMs: Long by lazy { nowMs() }
 
     /**
      * Where the line sits at [elapsedMs], given one loop of [periodPx].
