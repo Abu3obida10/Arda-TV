@@ -37,6 +37,8 @@ data class MatchInfo(
     val minute: Int? = null,
     val stadium: String? = null,
     val referee: String? = null,
+    /** Round as the feed names it, e.g. "الجولة 13"; null when unpublished. */
+    val round: String? = null,
 )
 
 data class Goal(
@@ -150,6 +152,7 @@ object MatchJson {
             commentator = cleanCommentator(m.optString("commentator_ar"), m.optString("channel_ar")),
             stadium = m.optString("stadium_ar").takeIf { it.isNotBlank() && it != "null" },
             referee = m.optString("referee_ar").takeIf { it.isNotBlank() && it != "null" },
+            round = m.optString("round_ar").takeIf { it.isNotBlank() && it != "null" },
             kickoff = Instant.parse(m.getString("kickoff_utc")),
             scorersHome = parseScorers(scorers?.optJSONArray("home")),
             scorersAway = parseScorers(scorers?.optJSONArray("away")),
