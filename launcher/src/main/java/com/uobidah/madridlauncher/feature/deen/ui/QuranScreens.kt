@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import com.uobidah.madridlauncher.feature.deen.data.AssetManagerDeenAssets
 import com.uobidah.madridlauncher.feature.deen.data.DeenContent
 import com.uobidah.madridlauncher.feature.deen.data.QuranText
