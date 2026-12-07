@@ -1,0 +1,885 @@
+{
+ "screen": "home_companion",
+ "file": "02-home-companion-efb8cfb0.png",
+ "title_ar": "الرئيسية (مرافق)",
+ "canvas": [
+  1920,
+  1080
+ ],
+ "background": {
+  "base": "#101731",
+  "shades": [
+   "#111837",
+   "#0D1330",
+   "#080D24"
+  ],
+  "note": "تدرّج خفيف: أفتح أعلى (#111837) وأغمق أسفل (#080D24)"
+ },
+ "grid": {
+  "note": "لا شبكة ملصقات؛ الصفحة 4 نطاقات أفقية: شريط علوي 0-105، بطاقات 106-665، لوحان 676-807، دوك 819-912، شرائط 952-1043",
+  "content_margins": {
+   "left": 18,
+   "right": 19
+  }
+ },
+ "elements": [
+  {
+   "id": "companion-panel",
+   "role": "panel-solid",
+   "x": 18,
+   "y": 106,
+   "w": 1884,
+   "h": 560,
+   "radius": 18,
+   "fill": "#F3F5F9",
+   "title": {
+    "text": "المباريات",
+    "x": 1782,
+    "y": 126,
+    "w": 98,
+    "h": 20,
+    "font": {
+     "size_px": 22,
+     "ink_h": 20,
+     "weight": 700
+    },
+    "color": "#152039",
+    "align": "right"
+   },
+   "subtitle": {
+    "text": "افتح داخل تطبيق Madrid TV الحالي. هذا المشغّل يعمل بجانبه",
+    "x": 1505,
+    "y": 163,
+    "w": 376,
+    "h": 9,
+    "font": {
+     "size_px": 13,
+     "ink_h": 12,
+     "weight": 400
+    },
+    "color": "#5A6478",
+    "align": "right"
+   },
+   "link": {
+    "text": "← افتح تطبيق Madrid TV",
+    "x": 1683,
+    "y": 205,
+    "w": 197,
+    "h": 19,
+    "font": {
+     "size_px": 21,
+     "ink_h": 19,
+     "weight": 600
+    },
+    "color": "#152039",
+    "align": "right"
+   },
+   "internal_empty_pct": 95.5
+  },
+  {
+   "id": "search-btn",
+   "role": "icon-button",
+   "x": 18,
+   "y": 31,
+   "w": 44,
+   "h": 44,
+   "radius": 22,
+   "fill": "#16203F",
+   "icon": {
+    "name": "magnifier",
+    "x": 32,
+    "y": 42,
+    "w": 20,
+    "h": 21
+   }
+  },
+  {
+   "id": "signal-btn",
+   "role": "icon-button",
+   "x": 72,
+   "y": 31,
+   "w": 44,
+   "h": 44,
+   "radius": 22,
+   "fill": "#16203F",
+   "icon": {
+    "name": "wifi-box",
+    "x": 85,
+    "y": 40,
+    "w": 18,
+    "h": 22
+   }
+  },
+  {
+   "id": "nav-1",
+   "role": "nav-pill",
+   "x": 126,
+   "y": 36,
+   "w": 77,
+   "h": 34,
+   "radius": 17,
+   "fill": "#16203F",
+   "text": "إعدادات",
+   "font": {
+    "size_px": 16,
+    "ink_h": 14,
+    "weight": 500
+   },
+   "color": "#E9EDF3",
+   "align": "center"
+  },
+  {
+   "id": "nav-2",
+   "role": "nav-pill",
+   "x": 211,
+   "y": 36,
+   "w": 59,
+   "h": 34,
+   "radius": 17,
+   "fill": "#16203F",
+   "text": "بحث",
+   "font": {
+    "size_px": 16,
+    "ink_h": 14,
+    "weight": 500
+   },
+   "color": "#E9EDF3",
+   "align": "center"
+  },
+  {
+   "id": "nav-3",
+   "role": "nav-pill",
+   "x": 278,
+   "y": 36,
+   "w": 77,
+   "h": 34,
+   "radius": 17,
+   "fill": "#16203F",
+   "text": "HDMI 2",
+   "font": {
+    "size_px": 16,
+    "ink_h": 14,
+    "weight": 500
+   },
+   "color": "#E9EDF3",
+   "align": "center"
+  },
+  {
+   "id": "nav-4",
+   "role": "nav-pill",
+   "x": 363,
+   "y": 36,
+   "w": 76,
+   "h": 34,
+   "radius": 17,
+   "fill": "#16203F",
+   "text": "HDMI 1",
+   "font": {
+    "size_px": 16,
+    "ink_h": 14,
+    "weight": 500
+   },
+   "color": "#E9EDF3",
+   "align": "center"
+  },
+  {
+   "id": "next-prayer-pill",
+   "role": "status-pill",
+   "x": 845,
+   "y": 27,
+   "w": 269,
+   "h": 52,
+   "radius": 26,
+   "fill": "#16203F",
+   "parts": [
+    {
+     "text": "العصر",
+     "color": "#F1AF1D",
+     "font": {
+      "size_px": 14,
+      "ink_h": 13,
+      "weight": 700
+     },
+     "x": 1051,
+     "y": 45
+    },
+    {
+     "text": "--:--",
+     "color": "#F2F5FA",
+     "font": {
+      "size_px": 14,
+      "ink_h": 13,
+      "weight": 600
+     },
+     "x": 1011
+    },
+    {
+     "text": "منقضي --:--",
+     "color": "#8B95A8",
+     "font": {
+      "size_px": 12,
+      "ink_h": 11,
+      "weight": 400
+     },
+     "x": 945
+    }
+   ],
+   "note": "محتوى الحبة على اليمين (العصر) ثم الوقت ثم «منقضي»، وكلها في النصف الأيسر من الحبة — النصف الأيمن فارغ"
+  },
+  {
+   "id": "clock",
+   "role": "clock",
+   "x": 1560,
+   "y": 9,
+   "w": 89,
+   "h": 26,
+   "text": "07:03",
+   "font": {
+    "size_px": 29,
+    "ink_h": 26,
+    "weight": 700
+   },
+   "color": "#F2F5FA",
+   "align": "right"
+  },
+  {
+   "id": "date-line",
+   "role": "date",
+   "x": 1571,
+   "y": 52,
+   "w": 78,
+   "h": 11,
+   "text": "الأحد 6 ديسمبر",
+   "font": {
+    "size_px": 12,
+    "ink_h": 11,
+    "weight": 400
+   },
+   "color": "#77839C",
+   "align": "right"
+  },
+  {
+   "id": "hijri-line",
+   "role": "date",
+   "x": 1520,
+   "y": 77,
+   "w": 129,
+   "h": 10,
+   "text": "26 جمادى الآخرة 1448 هـ",
+   "font": {
+    "size_px": 11,
+    "ink_h": 10,
+    "weight": 400
+   },
+   "color": "#7C87A0",
+   "align": "right"
+  },
+  {
+   "id": "brand",
+   "role": "brand",
+   "x": 1672,
+   "y": 40,
+   "w": 120,
+   "h": 17,
+   "text": "Madrid TV",
+   "font": {
+    "size_px": 19,
+    "ink_h": 17,
+    "weight": 700
+   },
+   "color": "#F2F5FA"
+  },
+  {
+   "id": "star-badge",
+   "role": "badge",
+   "x": 1804,
+   "y": 32,
+   "w": 42,
+   "h": 42,
+   "radius": 10,
+   "fill": "#F2B01E",
+   "icon": {
+    "name": "star",
+    "x": 1817,
+    "y": 45,
+    "w": 16,
+    "h": 16,
+    "color": "#111827"
+   }
+  },
+  {
+   "id": "menu-btn",
+   "role": "icon-button",
+   "x": 1858,
+   "y": 31,
+   "w": 44,
+   "h": 44,
+   "radius": 22,
+   "fill": "#16203F",
+   "icon": {
+    "name": "hamburger",
+    "x": 1870,
+    "y": 46,
+    "w": 20,
+    "h": 13
+   }
+  },
+  {
+   "id": "weather-panel",
+   "role": "panel",
+   "x": 18,
+   "y": 676,
+   "w": 871,
+   "h": 132,
+   "radius": 16,
+   "border": "#1B2340",
+   "fill": "transparent",
+   "title": {
+    "text": "ساقولة - بني مزار",
+    "x": 760,
+    "y": 719,
+    "w": 114,
+    "h": 17,
+    "font": {
+     "size_px": 19,
+     "ink_h": 17,
+     "weight": 700
+    },
+    "color": "#E3E7ED",
+    "align": "right"
+   },
+   "subtitle": {
+    "text": "الرطوبة - رياح -",
+    "x": 794,
+    "y": 750,
+    "w": 80,
+    "h": 11,
+    "font": {
+     "size_px": 12,
+     "ink_h": 11,
+     "weight": 400
+    },
+    "color": "#646F87",
+    "align": "right"
+   },
+   "days": {
+    "labels": [
+     "الخميس",
+     "الجمعة",
+     "السبت",
+     "الأحد",
+     "الاثنين"
+    ],
+    "y_label": 714,
+    "y_icon": 730,
+    "y_value": 758,
+    "x_from": 33,
+    "x_to": 249,
+    "pitch": 43,
+    "icons": "أيقونة سحابة/مطر رمادية 18×18 لكل يوم",
+    "value": "--"
+   },
+   "indicator": {
+    "x": 34,
+    "y": 725,
+    "w": 7,
+    "h": 7,
+    "ring": "#F2B01E",
+    "bar": {
+     "x": 44,
+     "y": 736,
+     "w": 17,
+     "h": 4,
+     "color": "#F2B01E"
+    }
+   }
+  },
+  {
+   "id": "prayer-panel",
+   "role": "panel",
+   "x": 901,
+   "y": 676,
+   "w": 1001,
+   "h": 132,
+   "radius": 16,
+   "border": "#1B2340",
+   "fill": "transparent",
+   "prayers": [
+    {
+     "text": "الفجر",
+     "x": 1779,
+     "y": 690,
+     "w": 27,
+     "h": 9
+    },
+    {
+     "text": "الظهر",
+     "x": 1581,
+     "y": 690,
+     "w": 29,
+     "h": 9
+    },
+    {
+     "text": "العصر",
+     "x": 1383,
+     "y": 707,
+     "w": 31,
+     "h": 9,
+     "selected": true
+    },
+    {
+     "text": "المغرب",
+     "x": 1189,
+     "y": 690,
+     "w": 34,
+     "h": 9
+    },
+    {
+     "text": "العشاء",
+     "x": 994,
+     "y": 690,
+     "w": 34,
+     "h": 9
+    }
+   ],
+   "pitch": 195.5,
+   "label_color": "#6E7A93",
+   "label_font": {
+    "size_px": 13,
+    "ink_h": 12,
+    "weight": 500
+   },
+   "value_color": "#F2F5FA",
+   "value_font": {
+    "size_px": 13,
+    "ink_h": 12,
+    "weight": 600
+   },
+   "value_text": "--:--",
+   "value_y": 726,
+   "selected_box": {
+    "x": 1306,
+    "y": 684,
+    "w": 189,
+    "h": 80,
+    "radius": 12,
+    "border": "#F2B01E",
+    "width": 1
+   },
+   "next_label": {
+    "text": "الصلاة القادمة: --",
+    "x": 1807,
+    "y": 768,
+    "w": 82,
+    "h": 14,
+    "color": "#68738B",
+    "font": {
+     "size_px": 16,
+     "ink_h": 14,
+     "weight": 400
+    }
+   },
+   "remaining": {
+    "text": "متبقي --:--",
+    "x": 915,
+    "y": 768,
+    "w": 57,
+    "h": 14,
+    "color": "#D39B1F",
+    "font": {
+     "size_px": 16,
+     "ink_h": 14,
+     "weight": 700
+    }
+   }
+  },
+  {
+   "id": "dock-1",
+   "role": "dock-tile",
+   "x": 19,
+   "y": 819,
+   "w": 197,
+   "h": 94,
+   "radius": 12,
+   "fill": "#16203F",
+   "text": "إضافة",
+   "icon": {
+    "name": "+",
+    "color": "#F2F5FA",
+    "x": 89,
+    "y": 826,
+    "w": 28,
+    "h": 28
+   },
+   "label": {
+    "x": 19,
+    "y": 926,
+    "w": 197,
+    "h": 13,
+    "font": {
+     "size_px": 14,
+     "ink_h": 13,
+     "weight": 500
+    },
+    "color": "#B6BAC4",
+    "align": "center"
+   }
+  },
+  {
+   "id": "dock-2",
+   "role": "dock-tile",
+   "x": 230,
+   "y": 819,
+   "w": 197,
+   "h": 94,
+   "radius": 12,
+   "fill": "#16203F",
+   "text": "كل التطبيقات",
+   "icon": {
+    "name": "grid",
+    "color": "#8E9AB5",
+    "x": 300,
+    "y": 826,
+    "w": 28,
+    "h": 28
+   },
+   "label": {
+    "x": 230,
+    "y": 926,
+    "w": 197,
+    "h": 13,
+    "font": {
+     "size_px": 14,
+     "ink_h": 13,
+     "weight": 500
+    },
+    "color": "#B6BAC4",
+    "align": "center"
+   }
+  },
+  {
+   "id": "dock-3",
+   "role": "dock-tile",
+   "x": 441,
+   "y": 819,
+   "w": 197,
+   "h": 94,
+   "radius": 12,
+   "fill": "#16203F",
+   "text": "الإعدادات",
+   "icon": {
+    "name": "gear",
+    "color": "#8E9AB5",
+    "x": 511,
+    "y": 826,
+    "w": 28,
+    "h": 28
+   },
+   "label": {
+    "x": 441,
+    "y": 926,
+    "w": 197,
+    "h": 13,
+    "font": {
+     "size_px": 14,
+     "ink_h": 13,
+     "weight": 500
+    },
+    "color": "#B6BAC4",
+    "align": "center"
+   }
+  },
+  {
+   "id": "dock-4",
+   "role": "dock-tile",
+   "x": 652,
+   "y": 819,
+   "w": 197,
+   "h": 94,
+   "radius": 12,
+   "fill": "#16203F",
+   "text": "موسيقى",
+   "icon": {
+    "name": "headphones",
+    "color": "#FF2D78",
+    "x": 722,
+    "y": 826,
+    "w": 28,
+    "h": 28
+   },
+   "label": {
+    "x": 652,
+    "y": 926,
+    "w": 197,
+    "h": 13,
+    "font": {
+     "size_px": 14,
+     "ink_h": 13,
+     "weight": 500
+    },
+    "color": "#B6BAC4",
+    "align": "center"
+   }
+  },
+  {
+   "id": "dock-5",
+   "role": "dock-tile",
+   "x": 863,
+   "y": 819,
+   "w": 197,
+   "h": 94,
+   "radius": 12,
+   "fill": "#16203F",
+   "text": "الملفات",
+   "icon": {
+    "name": "folder",
+    "color": "#8FA3C8",
+    "x": 933,
+    "y": 826,
+    "w": 28,
+    "h": 28
+   },
+   "label": {
+    "x": 863,
+    "y": 926,
+    "w": 197,
+    "h": 13,
+    "font": {
+     "size_px": 14,
+     "ink_h": 13,
+     "weight": 500
+    },
+    "color": "#B6BAC4",
+    "align": "center"
+   }
+  },
+  {
+   "id": "dock-6",
+   "role": "dock-tile",
+   "x": 1074,
+   "y": 819,
+   "w": 197,
+   "h": 94,
+   "radius": 12,
+   "fill": "#16203F",
+   "text": "المتصفح",
+   "icon": {
+    "name": "globe",
+    "color": "#2F6BFF",
+    "x": 1144,
+    "y": 826,
+    "w": 28,
+    "h": 28
+   },
+   "label": {
+    "x": 1074,
+    "y": 926,
+    "w": 197,
+    "h": 13,
+    "font": {
+     "size_px": 14,
+     "ink_h": 13,
+     "weight": 500
+    },
+    "color": "#B6BAC4",
+    "align": "center"
+   }
+  },
+  {
+   "id": "dock-7",
+   "role": "dock-tile",
+   "x": 1285,
+   "y": 819,
+   "w": 197,
+   "h": 94,
+   "radius": 12,
+   "fill": "#16203F",
+   "text": "شاهد",
+   "icon": {
+    "name": "play",
+    "color": "#00C2A8",
+    "x": 1355,
+    "y": 826,
+    "w": 28,
+    "h": 28
+   },
+   "label": {
+    "x": 1285,
+    "y": 926,
+    "w": 197,
+    "h": 13,
+    "font": {
+     "size_px": 14,
+     "ink_h": 13,
+     "weight": 500
+    },
+    "color": "#B6BAC4",
+    "align": "center"
+   }
+  },
+  {
+   "id": "dock-8",
+   "role": "dock-tile",
+   "x": 1495,
+   "y": 819,
+   "w": 197,
+   "h": 94,
+   "radius": 12,
+   "fill": "#16203F",
+   "text": "نتفليكس",
+   "icon": {
+    "name": "play",
+    "color": "#E50914",
+    "x": 1565,
+    "y": 826,
+    "w": 28,
+    "h": 28
+   },
+   "label": {
+    "x": 1495,
+    "y": 926,
+    "w": 197,
+    "h": 13,
+    "font": {
+     "size_px": 14,
+     "ink_h": 13,
+     "weight": 500
+    },
+    "color": "#B6BAC4",
+    "align": "center"
+   }
+  },
+  {
+   "id": "dock-9",
+   "role": "dock-tile",
+   "x": 1705,
+   "y": 819,
+   "w": 197,
+   "h": 94,
+   "radius": 12,
+   "fill": "#16203F",
+   "text": "يوتيوب",
+   "icon": {
+    "name": "play",
+    "color": "#FF0000",
+    "x": 1775,
+    "y": 826,
+    "w": 28,
+    "h": 28
+   },
+   "label": {
+    "x": 1705,
+    "y": 926,
+    "w": 197,
+    "h": 13,
+    "font": {
+     "size_px": 14,
+     "ink_h": 13,
+     "weight": 500
+    },
+    "color": "#B6BAC4",
+    "align": "center"
+   }
+  },
+  {
+   "id": "ticker",
+   "role": "bar",
+   "x": 18,
+   "y": 952,
+   "w": 1884,
+   "h": 46,
+   "radius": 12,
+   "fill": "#16203F",
+   "chip": {
+    "text": "آية",
+    "x": 1844,
+    "y": 959,
+    "w": 40,
+    "h": 32,
+    "radius": 16,
+    "fill": "#F2B01E",
+    "color": "#3A2A06",
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 700
+    }
+   },
+   "text": "﴿ أَلا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾",
+   "text_x": 1619,
+   "text_w": 216,
+   "font": {
+    "size_px": 27,
+    "ink_h": 24,
+    "weight": 500
+   },
+   "color": "#F2F5FA",
+   "align": "right"
+  },
+  {
+   "id": "news-bar",
+   "role": "bar",
+   "x": 18,
+   "y": 1004,
+   "w": 1884,
+   "h": 40,
+   "radius": 10,
+   "fill": "#111935",
+   "chip": {
+    "text": "عاجل",
+    "x": 1840,
+    "y": 1009,
+    "w": 48,
+    "h": 30,
+    "radius": 15,
+    "fill": "#E5484D",
+    "color": "#FFFFFF",
+    "font": {
+     "size_px": 17,
+     "ink_h": 15,
+     "weight": 700
+    }
+   },
+   "text": "شريط الأخبار - لا توجد عناوين بعد",
+   "text_x": 1633,
+   "text_w": 202,
+   "font": {
+    "size_px": 19,
+    "ink_h": 17,
+    "weight": 500
+   },
+   "color": "#F2F5FA",
+   "align": "right"
+  },
+  {
+   "id": "footer",
+   "role": "footer",
+   "x": 1545,
+   "y": 1052,
+   "w": 356,
+   "h": 16,
+   "text": "Madrid TV v0.1.0-shell • لم تُرتب الشبكة • آخر تحديث للمباريات -",
+   "font": {
+    "size_px": 18,
+    "ink_h": 16,
+    "weight": 400
+   },
+   "color": "#545E75",
+   "align": "right"
+  }
+ ],
+ "issues": [
+  "لوحة بيضاء 1884×560 (#F3F5F9) تغطي 50.9% من الشاشة وفيها ٣ أسطر نص فقط في ركنها العلوي الأيمن؛ نحو 96% من اللوحة فراغ أبيض صريح.",
+  "اللوحة البيضاء تحلّ محل بطاقات المباريات الثلاث بنفس المقاس تمامًا (18,106,1884,560) لكن بدون أي إطار أو ظل، فتبدو كلوح لصق فوق الواجهة الداكنة.",
+  "الرابط «← افتح تطبيق Madrid TV» نص فقط بلا زر ولا حدود ولا لون تمييز (نفس لون العنوان #152039) — لا يبدو قابلًا للنقر.",
+  "النصوص الثلاثة كلها محاذاة يمين على 1879-1880 بينما اللوحة تنتهي عند 1901 (فراغ 21px) ولا يوجد أي محتوى في بقية اللوحة.",
+  "المشغّل يُطلب فتحه «بجانبه» لكن اللوحة تأخذ نصف الشاشة كاملًا بدل أن تكون شريطًا جانبيًا."
+ ],
+ "notes": [
+  "النطاقات الرأسية: شريط علوي 0-105، بطاقات 106-665، لوحان 676-807، دوك 819-912، تسميات 926-938، شريط آية 952-997، شريط أخبار 1004-1043، فوتر 1052-1067.",
+  "البطاقات: ارتفاع 560 وعرض 438 (نسبة 0.78) — أقرب إلى مربع منها إلى 16:9.",
+  "باقي الشاشة مطابق تمامًا لشاشة الرئيسية (بديل): نفس الدوك والشرائط واللوحين."
+ ],
+ "empty_pct": 19.2,
+ "occupied_pct": 80.8
+}

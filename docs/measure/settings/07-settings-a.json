@@ -1,0 +1,1485 @@
+{
+  "screen_id": "07-settings-f034eda4",
+  "source_png": "/downloads/07-settings-f034eda4.png",
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "origin": "top-left",
+    "units": "px",
+    "tolerance": "±1px (حدود anti-aliasing)"
+  },
+  "measurement_method": "قياس بكسلي مباشر على ملف PNG الأصلي: تحديد الحواف بعتبة فرق لوني، فصل الأسطر بمسقط الصفوف، قياس سماكة الحد الأدنى للسطر لتقدير الوزن. أحجام الخطوط تقديرية (±2px) لأن الملف صورة ولا يحتوي بيانات خطوط.",
+  "background": {
+    "left_area": "صورة خلفية مموّهة (blur) من الملصق",
+    "panel": "#080c15"
+  },
+  "regions": [
+    {
+      "id": "left_area",
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "w": 1240,
+        "h": 1080,
+        "x2": 1239,
+        "y2": 1079
+      },
+      "role": "backdrop"
+    },
+    {
+      "id": "panel",
+      "bbox": {
+        "x": 1240,
+        "y": 0,
+        "w": 680,
+        "h": 1080,
+        "x2": 1919,
+        "y2": 1079
+      },
+      "role": "settings panel"
+    }
+  ],
+  "layout_metrics": {
+    "panel_width_px": 680,
+    "panel_padding_px": 44,
+    "content_column": {
+      "x": 1284,
+      "right": 1875,
+      "width": 592
+    },
+    "card": {
+      "width": 592,
+      "height": 104,
+      "radius_px": 20,
+      "pitch_px": 118,
+      "gap_px": 14,
+      "first_top_px": 196,
+      "last_bottom_px": 889,
+      "icon_square": 56,
+      "icon_radius_px": 14,
+      "icon_inset_top_px": 24,
+      "icon_inset_right_px": 20,
+      "text_block_right_edge_px": 1780
+    },
+    "header": {
+      "circle_top_px": 50,
+      "title_ink_top_px": 62,
+      "subtitle_ink_top_px": 136,
+      "cards_start_px": 196
+    },
+    "footer": {
+      "chips_top_px": 910,
+      "chips_bottom_px": 954,
+      "bottom_margin_px": 126
+    }
+  },
+  "elements": [
+    {
+      "id": "panel",
+      "role": "settings side panel",
+      "bbox": {
+        "x": 1240,
+        "y": 0,
+        "w": 680,
+        "h": 1080,
+        "x2": 1919,
+        "y2": 1079
+      },
+      "fill_hex": "#080c15",
+      "fill_hex_samples": {
+        "top": "#070b15",
+        "mid": "#090d15",
+        "bottom": "#070b14"
+      },
+      "notes": "لوحة يمينية بعرض 680px تغطي 35.41% من الشاشة"
+    },
+    {
+      "id": "panel.top_accent",
+      "role": "top accent bar",
+      "bbox": {
+        "x": 1526,
+        "y": 0,
+        "w": 394,
+        "h": 4,
+        "x2": 1919,
+        "y2": 3
+      },
+      "fill_hex": "linear-gradient(90deg,#f7d77e,#e1ab32)",
+      "notes": "يبدأ فجأة عند x=1526 وينتهي بحد الشاشة"
+    },
+    {
+      "id": "panel.top_hairline",
+      "role": "top hairline",
+      "bbox": {
+        "x": 1240,
+        "y": 0,
+        "w": 286,
+        "h": 4,
+        "x2": 1525,
+        "y2": 3
+      },
+      "fill_hex": "#1a1e26"
+    },
+    {
+      "id": "header.icon_circle",
+      "role": "round icon button",
+      "bbox": {
+        "x": 1284,
+        "y": 50,
+        "w": 64,
+        "h": 64,
+        "x2": 1347,
+        "y2": 113
+      },
+      "fill_hex": "#efc35d",
+      "fill_hex_samples": {
+        "center": "#f6d47c",
+        "edge": "#e9b33d",
+        "glow_ring": "#1b1b1b"
+      },
+      "radius_px": 32,
+      "notes": "هالة خارجية داكنة (#1b1b1b) بعرض ~6px"
+    },
+    {
+      "id": "header.icon",
+      "role": "icon glyph",
+      "bbox": {
+        "x": 1302,
+        "y": 68,
+        "w": 26,
+        "h": 26,
+        "x2": 1327,
+        "y2": 93
+      },
+      "stroke_hex": "#2b2418",
+      "icon": "سطوع/شمس: دائرة صغيرة + 8 نقاط حولها"
+    },
+    {
+      "id": "header.title",
+      "role": "screen title",
+      "bbox": {
+        "x": 1580,
+        "y": 62,
+        "w": 295,
+        "h": 47,
+        "x2": 1874,
+        "y2": 108
+      },
+      "text": "إعدادات التشغيل",
+      "text_hex": "#ffffff",
+      "font": {
+        "size_px_est": 48,
+        "size_range": [
+          44,
+          52
+        ],
+        "weight_est": 700,
+        "ink_h": 47,
+        "stroke_px": 6.0,
+        "align": "right",
+        "dir": "rtl"
+      }
+    },
+    {
+      "id": "header.subtitle",
+      "role": "now-playing line",
+      "bbox": {
+        "x": 1632,
+        "y": 136,
+        "w": 245,
+        "h": 20,
+        "x2": 1876,
+        "y2": 155
+      },
+      "text": "الفيل الأزرق ٢ • ١٢:٤٧ من ٢:٠٣:٣٢",
+      "text_hex": "#b7c1d7",
+      "font": {
+        "size_px_est": 20,
+        "size_range": [
+          18,
+          22
+        ],
+        "weight_est": 400,
+        "ink_h": 20,
+        "stroke_px": 2.0,
+        "align": "right",
+        "dir": "rtl"
+      }
+    },
+    {
+      "id": "card1",
+      "role": "setting row",
+      "bbox": {
+        "x": 1284,
+        "y": 196,
+        "w": 592,
+        "h": 104,
+        "x2": 1875,
+        "y2": 299
+      },
+      "spacing": {
+        "pitch_from_previous_px": 0,
+        "gap_to_previous_px": 0,
+        "icon_inset_top_px": 24,
+        "icon_inset_right_px": 20,
+        "text_right_edge_px": 1780,
+        "gap_text_to_icon_px": 20,
+        "label_ink_top_inset_px": 25,
+        "label_to_sublabel_gap_px": 19,
+        "sublabel_bottom_inset_px": 16
+      },
+      "children": [
+        {
+          "id": "card1.bg",
+          "role": "card background",
+          "bbox": {
+            "x": 1284,
+            "y": 196,
+            "w": 592,
+            "h": 104,
+            "x2": 1875,
+            "y2": 299
+          },
+          "fill_hex": "#151f34",
+          "radius_px": 20,
+          "notes": ""
+        },
+        {
+          "id": "card1.icon_square",
+          "role": "icon container",
+          "bbox": {
+            "x": 1800,
+            "y": 220,
+            "w": 56,
+            "h": 56,
+            "x2": 1855,
+            "y2": 275
+          },
+          "fill_hex": "#262e41",
+          "radius_px": 14
+        },
+        {
+          "id": "card1.icon",
+          "role": "icon glyph",
+          "bbox": {
+            "x": 1817,
+            "y": 239,
+            "w": 22,
+            "h": 18,
+            "x2": 1838,
+            "y2": 256
+          },
+          "stroke_hex": "#dfe6f4",
+          "icon": "translate (rounded square + A/ع)"
+        },
+        {
+          "id": "card1.label",
+          "role": "label (title)",
+          "bbox": {
+            "x": 1710,
+            "y": 221,
+            "w": 70,
+            "h": 24,
+            "x2": 1779,
+            "y2": 244
+          },
+          "text": "الترجمة",
+          "text_hex": "#ffffff",
+          "font": {
+            "size_px_est": 26,
+            "size_range": [
+              24,
+              28
+            ],
+            "weight_est": 600,
+            "ink_h": 24,
+            "stroke_px": 3.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card1.sublabel",
+          "role": "label (subtitle)",
+          "bbox": {
+            "x": 1659,
+            "y": 264,
+            "w": 122,
+            "h": 19,
+            "x2": 1780,
+            "y2": 282
+          },
+          "text": "اللغة وحجم الخط",
+          "text_hex": "#b7c1d7",
+          "font": {
+            "size_px_est": 20,
+            "size_range": [
+              18,
+              21
+            ],
+            "weight_est": 400,
+            "ink_h": 19,
+            "stroke_px": 2.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card1.value",
+          "role": "value text",
+          "bbox": {
+            "x": 1325,
+            "y": 240,
+            "w": 58,
+            "h": 21,
+            "x2": 1382,
+            "y2": 260
+          },
+          "text": "العربية",
+          "text_hex": "#e9eefa",
+          "font": {
+            "size_px_est": 22,
+            "size_range": [
+              20,
+              24
+            ],
+            "weight_est": 600,
+            "ink_h": 21,
+            "stroke_px": 3.0,
+            "align": "left",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card1.chevron",
+          "role": "chevron (‹)",
+          "bbox": {
+            "x": 1302,
+            "y": 246,
+            "w": 11,
+            "h": 10,
+            "x2": 1312,
+            "y2": 255
+          },
+          "stroke_hex": "#7e8aa6",
+          "icon": "سهم صغير متجه لليسار، سماكة ~2px"
+        }
+      ]
+    },
+    {
+      "id": "card2",
+      "role": "setting row",
+      "bbox": {
+        "x": 1284,
+        "y": 314,
+        "w": 592,
+        "h": 104,
+        "x2": 1875,
+        "y2": 417
+      },
+      "spacing": {
+        "pitch_from_previous_px": 118,
+        "gap_to_previous_px": 14,
+        "icon_inset_top_px": 24,
+        "icon_inset_right_px": 20,
+        "text_right_edge_px": 1780,
+        "gap_text_to_icon_px": 20,
+        "label_ink_top_inset_px": 25,
+        "label_to_sublabel_gap_px": 19,
+        "sublabel_bottom_inset_px": 17
+      },
+      "children": [
+        {
+          "id": "card2.bg",
+          "role": "card background",
+          "bbox": {
+            "x": 1284,
+            "y": 314,
+            "w": 592,
+            "h": 104,
+            "x2": 1875,
+            "y2": 417
+          },
+          "fill_hex": "#151f34",
+          "radius_px": 20,
+          "notes": ""
+        },
+        {
+          "id": "card2.icon_square",
+          "role": "icon container",
+          "bbox": {
+            "x": 1800,
+            "y": 338,
+            "w": 56,
+            "h": 56,
+            "x2": 1855,
+            "y2": 393
+          },
+          "fill_hex": "#262e41",
+          "radius_px": 14
+        },
+        {
+          "id": "card2.icon",
+          "role": "icon glyph",
+          "bbox": {
+            "x": 1818,
+            "y": 357,
+            "w": 17,
+            "h": 18,
+            "x2": 1834,
+            "y2": 374
+          },
+          "stroke_hex": "#dfe6f4",
+          "icon": "speaker (مكبّر صوت)"
+        },
+        {
+          "id": "card2.label",
+          "role": "label (title)",
+          "bbox": {
+            "x": 1715,
+            "y": 339,
+            "w": 65,
+            "h": 24,
+            "x2": 1779,
+            "y2": 362
+          },
+          "text": "الصوت",
+          "text_hex": "#ffffff",
+          "font": {
+            "size_px_est": 26,
+            "size_range": [
+              24,
+              28
+            ],
+            "weight_est": 600,
+            "ink_h": 24,
+            "stroke_px": 3.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card2.sublabel",
+          "role": "label (subtitle)",
+          "bbox": {
+            "x": 1675,
+            "y": 382,
+            "w": 106,
+            "h": 18,
+            "x2": 1780,
+            "y2": 399
+          },
+          "text": "المسار الصوتي",
+          "text_hex": "#b7c1d7",
+          "font": {
+            "size_px_est": 20,
+            "size_range": [
+              18,
+              21
+            ],
+            "weight_est": 400,
+            "ink_h": 18,
+            "stroke_px": 2.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card2.value",
+          "role": "value text",
+          "bbox": {
+            "x": 1323,
+            "y": 357,
+            "w": 95,
+            "h": 23,
+            "x2": 1417,
+            "y2": 379
+          },
+          "text": "العربية ٥.١",
+          "text_hex": "#e9eefa",
+          "font": {
+            "size_px_est": 22,
+            "size_range": [
+              20,
+              24
+            ],
+            "weight_est": 600,
+            "ink_h": 23,
+            "stroke_px": 3.0,
+            "align": "left",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card2.chevron",
+          "role": "chevron (‹)",
+          "bbox": {
+            "x": 1302,
+            "y": 364,
+            "w": 11,
+            "h": 10,
+            "x2": 1312,
+            "y2": 373
+          },
+          "stroke_hex": "#7e8aa6",
+          "icon": "سهم صغير متجه لليسار، سماكة ~2px"
+        }
+      ]
+    },
+    {
+      "id": "card3",
+      "role": "setting row",
+      "bbox": {
+        "x": 1284,
+        "y": 432,
+        "w": 592,
+        "h": 104,
+        "x2": 1875,
+        "y2": 535
+      },
+      "spacing": {
+        "pitch_from_previous_px": 118,
+        "gap_to_previous_px": 14,
+        "icon_inset_top_px": 24,
+        "icon_inset_right_px": 20,
+        "text_right_edge_px": 1780,
+        "gap_text_to_icon_px": 20,
+        "label_ink_top_inset_px": 25,
+        "label_to_sublabel_gap_px": 14,
+        "sublabel_bottom_inset_px": 17
+      },
+      "children": [
+        {
+          "id": "card3.bg",
+          "role": "card background",
+          "bbox": {
+            "x": 1284,
+            "y": 432,
+            "w": 592,
+            "h": 104,
+            "x2": 1875,
+            "y2": 535
+          },
+          "fill_hex": "#28261f",
+          "radius_px": 20,
+          "notes": "حالة مختارة: توهّج خارجي #1b1c1b يمتد 8px فوق وتحت و5px يمين ويسار"
+        },
+        {
+          "id": "card3.icon_square",
+          "role": "icon container",
+          "bbox": {
+            "x": 1800,
+            "y": 456,
+            "w": 56,
+            "h": 56,
+            "x2": 1855,
+            "y2": 511
+          },
+          "fill_hex": "#4c432a",
+          "radius_px": 14
+        },
+        {
+          "id": "card3.icon",
+          "role": "icon glyph",
+          "bbox": {
+            "x": 1817,
+            "y": 475,
+            "w": 22,
+            "h": 20,
+            "x2": 1838,
+            "y2": 494
+          },
+          "stroke_hex": "#b8994b",
+          "icon": "monitor (شاشة)"
+        },
+        {
+          "id": "card3.label",
+          "role": "label (title)",
+          "bbox": {
+            "x": 1714,
+            "y": 457,
+            "w": 66,
+            "h": 24,
+            "x2": 1779,
+            "y2": 480
+          },
+          "text": "الجودة",
+          "text_hex": "#ffffff",
+          "font": {
+            "size_px_est": 26,
+            "size_range": [
+              24,
+              28
+            ],
+            "weight_est": 600,
+            "ink_h": 24,
+            "stroke_px": 3.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card3.sublabel",
+          "role": "label (subtitle)",
+          "bbox": {
+            "x": 1672,
+            "y": 495,
+            "w": 110,
+            "h": 23,
+            "x2": 1781,
+            "y2": 517
+          },
+          "text": "تلقائي أو يدوي",
+          "text_hex": "#b7c1d7",
+          "font": {
+            "size_px_est": 20,
+            "size_range": [
+              18,
+              21
+            ],
+            "weight_est": 400,
+            "ink_h": 23,
+            "stroke_px": 2.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card3.value",
+          "role": "value text",
+          "bbox": {
+            "x": 1327,
+            "y": 477,
+            "w": 41,
+            "h": 20,
+            "x2": 1367,
+            "y2": 496
+          },
+          "text": "١٠٨٠p",
+          "text_hex": "#efc55e",
+          "font": {
+            "size_px_est": 22,
+            "size_range": [
+              20,
+              24
+            ],
+            "weight_est": 600,
+            "ink_h": 20,
+            "stroke_px": 3.0,
+            "align": "left",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card3.chevron",
+          "role": "chevron (‹)",
+          "bbox": {
+            "x": 1302,
+            "y": 478,
+            "w": 11,
+            "h": 10,
+            "x2": 1312,
+            "y2": 487
+          },
+          "stroke_hex": "#efc55e",
+          "icon": "سهم صغير متجه لليسار، سماكة ~2px"
+        }
+      ]
+    },
+    {
+      "id": "card4",
+      "role": "setting row",
+      "bbox": {
+        "x": 1284,
+        "y": 550,
+        "w": 592,
+        "h": 104,
+        "x2": 1875,
+        "y2": 653
+      },
+      "spacing": {
+        "pitch_from_previous_px": 118,
+        "gap_to_previous_px": 14,
+        "icon_inset_top_px": 24,
+        "icon_inset_right_px": 20,
+        "text_right_edge_px": 1780,
+        "gap_text_to_icon_px": 20,
+        "label_ink_top_inset_px": 23,
+        "label_to_sublabel_gap_px": 19,
+        "sublabel_bottom_inset_px": 17
+      },
+      "children": [
+        {
+          "id": "card4.bg",
+          "role": "card background",
+          "bbox": {
+            "x": 1284,
+            "y": 550,
+            "w": 592,
+            "h": 104,
+            "x2": 1875,
+            "y2": 653
+          },
+          "fill_hex": "#151f34",
+          "radius_px": 20,
+          "notes": ""
+        },
+        {
+          "id": "card4.icon_square",
+          "role": "icon container",
+          "bbox": {
+            "x": 1800,
+            "y": 574,
+            "w": 56,
+            "h": 56,
+            "x2": 1855,
+            "y2": 629
+          },
+          "fill_hex": "#262e41",
+          "radius_px": 14
+        },
+        {
+          "id": "card4.icon",
+          "role": "icon glyph",
+          "bbox": {
+            "x": 1819,
+            "y": 592,
+            "w": 17,
+            "h": 20,
+            "x2": 1835,
+            "y2": 611
+          },
+          "stroke_hex": "#dfe6f4",
+          "icon": "lightning (برق)"
+        },
+        {
+          "id": "card4.label",
+          "role": "label (title)",
+          "bbox": {
+            "x": 1638,
+            "y": 573,
+            "w": 143,
+            "h": 26,
+            "x2": 1780,
+            "y2": 598
+          },
+          "text": "سرعة التشغيل",
+          "text_hex": "#ffffff",
+          "font": {
+            "size_px_est": 26,
+            "size_range": [
+              24,
+              28
+            ],
+            "weight_est": 600,
+            "ink_h": 26,
+            "stroke_px": 3.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card4.sublabel",
+          "role": "label (subtitle)",
+          "bbox": {
+            "x": 1671,
+            "y": 618,
+            "w": 110,
+            "h": 18,
+            "x2": 1780,
+            "y2": 635
+          },
+          "text": "من ٠.٥× حتى ٢×",
+          "text_hex": "#b7c1d7",
+          "font": {
+            "size_px_est": 20,
+            "size_range": [
+              18,
+              21
+            ],
+            "weight_est": 400,
+            "ink_h": 18,
+            "stroke_px": 2.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card4.value",
+          "role": "value text",
+          "bbox": {
+            "x": 1325,
+            "y": 594,
+            "w": 48,
+            "h": 16,
+            "x2": 1372,
+            "y2": 609
+          },
+          "text": "عادية",
+          "text_hex": "#e9eefa",
+          "font": {
+            "size_px_est": 22,
+            "size_range": [
+              20,
+              24
+            ],
+            "weight_est": 600,
+            "ink_h": 16,
+            "stroke_px": 3.0,
+            "align": "left",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card4.chevron",
+          "role": "chevron (‹)",
+          "bbox": {
+            "x": 1302,
+            "y": 596,
+            "w": 11,
+            "h": 10,
+            "x2": 1312,
+            "y2": 605
+          },
+          "stroke_hex": "#7e8aa6",
+          "icon": "سهم صغير متجه لليسار، سماكة ~2px"
+        }
+      ]
+    },
+    {
+      "id": "card5",
+      "role": "setting row",
+      "bbox": {
+        "x": 1284,
+        "y": 668,
+        "w": 592,
+        "h": 104,
+        "x2": 1875,
+        "y2": 771
+      },
+      "spacing": {
+        "pitch_from_previous_px": 118,
+        "gap_to_previous_px": 14,
+        "icon_inset_top_px": 24,
+        "icon_inset_right_px": 20,
+        "text_right_edge_px": 1780,
+        "gap_text_to_icon_px": 20,
+        "label_ink_top_inset_px": 24,
+        "label_to_sublabel_gap_px": 16,
+        "sublabel_bottom_inset_px": 17
+      },
+      "children": [
+        {
+          "id": "card5.bg",
+          "role": "card background",
+          "bbox": {
+            "x": 1284,
+            "y": 668,
+            "w": 592,
+            "h": 104,
+            "x2": 1875,
+            "y2": 771
+          },
+          "fill_hex": "#151f34",
+          "radius_px": 20,
+          "notes": ""
+        },
+        {
+          "id": "card5.icon_square",
+          "role": "icon container",
+          "bbox": {
+            "x": 1800,
+            "y": 692,
+            "w": 56,
+            "h": 56,
+            "x2": 1855,
+            "y2": 747
+          },
+          "fill_hex": "#262e41",
+          "radius_px": 14
+        },
+        {
+          "id": "card5.icon",
+          "role": "icon glyph",
+          "bbox": {
+            "x": 1817,
+            "y": 710,
+            "w": 21,
+            "h": 21,
+            "x2": 1837,
+            "y2": 730
+          },
+          "stroke_hex": "#dfe6f4",
+          "icon": "moon (هلال)"
+        },
+        {
+          "id": "card5.label",
+          "role": "label (title)",
+          "bbox": {
+            "x": 1663,
+            "y": 692,
+            "w": 118,
+            "h": 27,
+            "x2": 1780,
+            "y2": 718
+          },
+          "text": "مؤقت النوم",
+          "text_hex": "#ffffff",
+          "font": {
+            "size_px_est": 26,
+            "size_range": [
+              24,
+              28
+            ],
+            "weight_est": 600,
+            "ink_h": 27,
+            "stroke_px": 3.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card5.sublabel",
+          "role": "label (subtitle)",
+          "bbox": {
+            "x": 1656,
+            "y": 735,
+            "w": 126,
+            "h": 19,
+            "x2": 1781,
+            "y2": 753
+          },
+          "text": "إيقاف تلقائي بعد",
+          "text_hex": "#b7c1d7",
+          "font": {
+            "size_px_est": 20,
+            "size_range": [
+              18,
+              21
+            ],
+            "weight_est": 400,
+            "ink_h": 19,
+            "stroke_px": 2.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card5.value",
+          "role": "value text",
+          "bbox": {
+            "x": 1325,
+            "y": 712,
+            "w": 55,
+            "h": 16,
+            "x2": 1379,
+            "y2": 727
+          },
+          "text": "إيقاف",
+          "text_hex": "#e9eefa",
+          "font": {
+            "size_px_est": 22,
+            "size_range": [
+              20,
+              24
+            ],
+            "weight_est": 600,
+            "ink_h": 16,
+            "stroke_px": 3.0,
+            "align": "left",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card5.chevron",
+          "role": "chevron (‹)",
+          "bbox": {
+            "x": 1302,
+            "y": 714,
+            "w": 11,
+            "h": 10,
+            "x2": 1312,
+            "y2": 723
+          },
+          "stroke_hex": "#7e8aa6",
+          "icon": "سهم صغير متجه لليسار، سماكة ~2px"
+        }
+      ]
+    },
+    {
+      "id": "card6",
+      "role": "setting row",
+      "bbox": {
+        "x": 1284,
+        "y": 786,
+        "w": 592,
+        "h": 104,
+        "x2": 1875,
+        "y2": 889
+      },
+      "spacing": {
+        "pitch_from_previous_px": 118,
+        "gap_to_previous_px": 14,
+        "icon_inset_top_px": 24,
+        "icon_inset_right_px": 20,
+        "text_right_edge_px": 1780,
+        "gap_text_to_icon_px": 20,
+        "label_ink_top_inset_px": 25,
+        "label_to_sublabel_gap_px": 17,
+        "sublabel_bottom_inset_px": 17
+      },
+      "children": [
+        {
+          "id": "card6.bg",
+          "role": "card background",
+          "bbox": {
+            "x": 1284,
+            "y": 786,
+            "w": 592,
+            "h": 104,
+            "x2": 1875,
+            "y2": 889
+          },
+          "fill_hex": "#151f34",
+          "radius_px": 20,
+          "notes": ""
+        },
+        {
+          "id": "card6.icon_square",
+          "role": "icon container",
+          "bbox": {
+            "x": 1800,
+            "y": 810,
+            "w": 56,
+            "h": 56,
+            "x2": 1855,
+            "y2": 865
+          },
+          "fill_hex": "#262e41",
+          "radius_px": 14
+        },
+        {
+          "id": "card6.icon",
+          "role": "icon glyph",
+          "bbox": {
+            "x": 1818,
+            "y": 828,
+            "w": 20,
+            "h": 20,
+            "x2": 1837,
+            "y2": 847
+          },
+          "stroke_hex": "#dfe6f4",
+          "icon": "fullscreen (أقواس توسيع)"
+        },
+        {
+          "id": "card6.label",
+          "role": "label (title)",
+          "bbox": {
+            "x": 1659,
+            "y": 811,
+            "w": 122,
+            "h": 26,
+            "x2": 1780,
+            "y2": 836
+          },
+          "text": "وضع الصورة",
+          "text_hex": "#ffffff",
+          "font": {
+            "size_px_est": 26,
+            "size_range": [
+              24,
+              28
+            ],
+            "weight_est": 600,
+            "ink_h": 26,
+            "stroke_px": 3.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card6.sublabel",
+          "role": "label (subtitle)",
+          "bbox": {
+            "x": 1648,
+            "y": 854,
+            "w": 133,
+            "h": 18,
+            "x2": 1780,
+            "y2": 871
+          },
+          "text": "ملء، مطابق، قص",
+          "text_hex": "#b7c1d7",
+          "font": {
+            "size_px_est": 20,
+            "size_range": [
+              18,
+              21
+            ],
+            "weight_est": 400,
+            "ink_h": 18,
+            "stroke_px": 2.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card6.value",
+          "role": "value text",
+          "bbox": {
+            "x": 1326,
+            "y": 828,
+            "w": 115,
+            "h": 24,
+            "x2": 1440,
+            "y2": 851
+          },
+          "text": "ملء الشاشة",
+          "text_hex": "#e9eefa",
+          "font": {
+            "size_px_est": 22,
+            "size_range": [
+              20,
+              24
+            ],
+            "weight_est": 600,
+            "ink_h": 24,
+            "stroke_px": 3.0,
+            "align": "left",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "card6.chevron",
+          "role": "chevron (‹)",
+          "bbox": {
+            "x": 1302,
+            "y": 832,
+            "w": 11,
+            "h": 10,
+            "x2": 1312,
+            "y2": 841
+          },
+          "stroke_hex": "#7e8aa6",
+          "icon": "سهم صغير متجه لليسار، سماكة ~2px"
+        }
+      ]
+    },
+    {
+      "id": "footer",
+      "role": "key hints row",
+      "bbox": {
+        "x": 1373,
+        "y": 910,
+        "w": 417,
+        "h": 45,
+        "x2": 1789,
+        "y2": 954
+      },
+      "notes": "صف تلميحات المفاتيح: شرائح 45px ارتفاع، صف واحد",
+      "children": [
+        {
+          "id": "footer.label_cancel",
+          "role": "hint label",
+          "bbox": {
+            "x": 1373,
+            "y": 926,
+            "w": 39,
+            "h": 18,
+            "x2": 1411,
+            "y2": 943
+          },
+          "text": "إلغاء",
+          "text_hex": "#7f8ba7",
+          "font": {
+            "size_px_est": 18,
+            "size_range": [
+              16,
+              20
+            ],
+            "weight_est": 500,
+            "ink_h": 18,
+            "stroke_px": 2.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "footer.dot1",
+          "role": "separator dot",
+          "bbox": {
+            "x": 1492,
+            "y": 932,
+            "w": 9,
+            "h": 5,
+            "x2": 1500,
+            "y2": 936
+          },
+          "fill_hex": "#7f8ba7"
+        },
+        {
+          "id": "footer.label_select",
+          "role": "hint label",
+          "bbox": {
+            "x": 1502,
+            "y": 926,
+            "w": 39,
+            "h": 17,
+            "x2": 1540,
+            "y2": 942
+          },
+          "text": "اختيار",
+          "text_hex": "#7f8ba7",
+          "font": {
+            "size_px_est": 18,
+            "size_range": [
+              16,
+              20
+            ],
+            "weight_est": 500,
+            "ink_h": 17,
+            "stroke_px": 2.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "footer.dot2",
+          "role": "separator dot",
+          "bbox": {
+            "x": 1612,
+            "y": 932,
+            "w": 9,
+            "h": 5,
+            "x2": 1620,
+            "y2": 936
+          },
+          "fill_hex": "#7f8ba7"
+        },
+        {
+          "id": "footer.label_nav",
+          "role": "hint label",
+          "bbox": {
+            "x": 1623,
+            "y": 926,
+            "w": 47,
+            "h": 18,
+            "x2": 1669,
+            "y2": 943
+          },
+          "text": "التنقل",
+          "text_hex": "#7f8ba7",
+          "font": {
+            "size_px_est": 18,
+            "size_range": [
+              16,
+              20
+            ],
+            "weight_est": 500,
+            "ink_h": 18,
+            "stroke_px": 2.0,
+            "align": "right",
+            "dir": "rtl"
+          }
+        },
+        {
+          "id": "footer.chip_back",
+          "role": "key chip",
+          "bbox": {
+            "x": 1418,
+            "y": 910,
+            "w": 67,
+            "h": 45,
+            "x2": 1484,
+            "y2": 954
+          },
+          "fill_hex": "#1d2129",
+          "radius_px": 12,
+          "text": "رجوع",
+          "text_hex": "#dfe6f4",
+          "font": {
+            "size_px_est": 18,
+            "size_range": [
+              16,
+              20
+            ],
+            "weight_est": 500,
+            "ink_h": 18,
+            "stroke_px": 2.0
+          }
+        },
+        {
+          "id": "footer.chip_ok",
+          "role": "key chip",
+          "bbox": {
+            "x": 1548,
+            "y": 910,
+            "w": 57,
+            "h": 45,
+            "x2": 1604,
+            "y2": 954
+          },
+          "fill_hex": "#1d2129",
+          "radius_px": 12,
+          "text": "OK",
+          "text_hex": "#dfe6f4",
+          "font": {
+            "size_px_est": 18,
+            "size_range": [
+              16,
+              20
+            ],
+            "weight_est": 500,
+            "ink_h": 18,
+            "stroke_px": 2.0
+          }
+        },
+        {
+          "id": "footer.chip_down",
+          "role": "key chip",
+          "bbox": {
+            "x": 1678,
+            "y": 910,
+            "w": 54,
+            "h": 45,
+            "x2": 1731,
+            "y2": 954
+          },
+          "fill_hex": "#1d2129",
+          "radius_px": 12,
+          "icon": "مثلث لأسفل",
+          "text_hex": "#dfe6f4"
+        },
+        {
+          "id": "footer.chip_up",
+          "role": "key chip",
+          "bbox": {
+            "x": 1735,
+            "y": 910,
+            "w": 55,
+            "h": 45,
+            "x2": 1789,
+            "y2": 954
+          },
+          "fill_hex": "#1d2129",
+          "radius_px": 12,
+          "icon": "مثلث لأعلى",
+          "text_hex": "#dfe6f4"
+        }
+      ]
+    },
+    {
+      "id": "overlay.note_left",
+      "role": "render annotation (not UI)",
+      "bbox": {
+        "x": 24,
+        "y": 20,
+        "w": 81,
+        "h": 16,
+        "x2": 104,
+        "y2": 35
+      },
+      "text": "بيانات تجريبية",
+      "text_hex": "#575f6e",
+      "font": {
+        "size_px_est": 16,
+        "size_range": [
+          14,
+          18
+        ],
+        "weight_est": 400,
+        "ink_h": 16,
+        "stroke_px": 1.0
+      }
+    },
+    {
+      "id": "overlay.note_center",
+      "role": "render annotation (not UI)",
+      "bbox": {
+        "x": 801,
+        "y": 19,
+        "w": 317,
+        "h": 19,
+        "x2": 1117,
+        "y2": 37
+      },
+      "text": "هوا اب • عرض تصميم مقترح — إعدادات التشغيل",
+      "text_hex": "#676e7f",
+      "font": {
+        "size_px_est": 18,
+        "size_range": [
+          16,
+          20
+        ],
+        "weight_est": 400,
+        "ink_h": 19,
+        "stroke_px": 2.0
+      }
+    },
+    {
+      "id": "backdrop.poster",
+      "role": "poster image",
+      "bbox": {
+        "x": 450,
+        "y": 280,
+        "w": 340,
+        "h": 486,
+        "x2": 789,
+        "y2": 765
+      },
+      "notes": "ملصق الفيل الأزرق ٢ داخل الصورة نفسها (Synergyfilm أعلى يسار، vodafone أعلى يمين). نسبة 0.70 وليست 2:3."
+    },
+    {
+      "id": "backdrop.caption",
+      "role": "caption under poster",
+      "bbox": {
+        "x": 551,
+        "y": 802,
+        "w": 137,
+        "h": 18,
+        "x2": 687,
+        "y2": 819
+      },
+      "text": "إثارة • دراما • ٢٠١٩",
+      "text_hex": "#b7c1d7",
+      "font": {
+        "size_px_est": 18,
+        "size_range": [
+          16,
+          20
+        ],
+        "weight_est": 400,
+        "ink_h": 18,
+        "stroke_px": 2.0,
+        "align": "center",
+        "dir": "rtl"
+      }
+    }
+  ],
+  "empty_space": {
+    "screen_area_px": 2073600,
+    "no_element_pct": 56.14,
+    "panel_area_px": 734400,
+    "panel_share_pct": 35.42,
+    "panel_empty_pct": 43.66,
+    "panel_flat_background_pct": 44.23,
+    "left_backdrop_share_pct": 64.58,
+    "definition": "no_element_pct = نسبة البكسلات التي لا يدخلها أي صندوق عنصر. panel_empty_pct = نسبة اللوحة غير المغطاة بأي عنصر داخلها. panel_flat_background_pct = نسبة بكسلات لونها = خلفية اللوحة ±8.",
+    "poster_px": 165240,
+    "notes": "المنطقة اليسرى: ملصق 340×486 + كابشن. اللوحة اليمنى مطابقة للنسخة الأولى بكسلبكسل."
+  },
+  "issues": [
+    "الفراغ أسفل اللوحة: 126px تحت صف التلميحات (y954→1080) بدون أي عنصر، فالصف مش مثبّت على القاع.",
+    "المسافة بين شريحة ▼ (1678-1731) وشريحة ▲ (1735-1789) = 3px فقط، بينما باقي الفراغات 15-16px: الشريحتان ملتصقتان.",
+    "شريط الذهب العلوي يبدأ بحد حاد عند x=1526 داخل اللوحة (مش من حافة اللوحة 1240)، فبيبان كعنصر مقصوص.",
+    "توهّج الكرت المختار (#1b1c1b) يمتد 8px فوق/تحت داخل فراغ 14px، فالفراغ الفعلي بين الكروت بيبان 6px حوالين الكرت المختار.",
+    "محاذاة يمين العنوان متسقة: حبر العنوان بينتهي عند x=1874 والكروت عند 1875 (فرق 1px، مش مؤثر).",
+    "عنوان الشاشة عند x1580-1876 بينما نصوص الكروت بتنتهي عند 1780: الفرق 96px بسبب مربّع الأيقونة (مقصود، لكنه مش خط شبكة واحد).",
+    "مفيش أي عنصر مقصوص داخل اللوحة: كل النصوص عندها ≥17px من حدود الكرت.",
+    "الملصق 340×486 (نسبة 0.70) بينما ملصقات الشاشة التالتة 340×510 (0.67): نفس العمود بعرض واحد وارتفاعين مختلفين.",
+    "كابشن الملصق (y802-819) متمركز أفقيًا على 619.5 = مركز المنطقة اليسرى، ومتمركز تحت الملصق صح.",
+    "المسافة بين قاع الملصق (765) والكابشن (802) = 37px."
+  ],
+  "diff_vs_other_version": "**اللوحة اليمنى متطابقة 100% بين النسختين**: مقارنة بكسلبكسل للمنطقة x=1240→1920 طلعت فرق أقصى = 0 وعدد البكسلات المتغيّرة = 0. الفرق كله في المنطقة اليسرى (229,249 بكسل متغيّر):\n- نسخة `07-settings-45038359`: خلفية مموّهة فاضية، مفيش ملصق ولا كابشن.\n- نسخة `07-settings-f034eda4`: ملصق 340×486 عند (450,280) + كابشن «إثارة • دراما • ٢٠١٩» عند (551,802).\nيعني النسخة التانية = الأولى + عنصر الملصق والكابشن بس، وكل قياسات اللوحة تنطبق على الاتنين."
+}

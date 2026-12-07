@@ -1,0 +1,718 @@
+{
+ "screen": "صفحة البقرة ٣ من ٤٢",
+ "key": "BAQARA3",
+ "source_file": "/downloads/quran_reader_al_baqara_page_3_2560x1183-cabb464f.png",
+ "canvas": {
+  "w": 2560,
+  "h": 1183
+ },
+ "background": "#0f1a39",
+ "empty": {
+  "empty_pct": 66.64,
+  "ink_pct": 33.36,
+  "empty_pct_incl_background_texture": 38.15,
+  "content_area_pct": 55.96,
+  "all_boxes_area_pct": 84.57,
+  "method": "content ink = pixels deviating from a 30px box-blur local background by >60 (RGB sum, visible content only). empty_pct = 100 - content ink. content_area_pct = union of non-frame element boxes."
+ },
+ "palette": [
+  {
+   "hex": "#0e1a3a",
+   "share_pct": 65.95
+  },
+  {
+   "hex": "#060a1a",
+   "share_pct": 7.45
+  },
+  {
+   "hex": "#0e1632",
+   "share_pct": 6.37
+  },
+  {
+   "hex": "#0a122e",
+   "share_pct": 4.41
+  },
+  {
+   "hex": "#f6f2ea",
+   "share_pct": 3.75
+  },
+  {
+   "hex": "#121e3e",
+   "share_pct": 1.52
+  },
+  {
+   "hex": "#f2ca62",
+   "share_pct": 0.89
+  },
+  {
+   "hex": "#060a1e",
+   "share_pct": 0.41
+  }
+ ],
+ "element_count": 26,
+ "elements": [
+  {
+   "id": "app_header",
+   "kind": "panel",
+   "box": [
+    41,
+    21,
+    2478,
+    83
+   ],
+   "fill": "#0d1632",
+   "radius_px": 12,
+   "notes": "top app bar (rounded, full width)"
+  },
+  {
+   "id": "header_divider",
+   "kind": "line",
+   "box": [
+    65,
+    105,
+    2430,
+    3
+   ],
+   "fill": "#3b445e",
+   "notes": "hairline under the app bar"
+  },
+  {
+   "id": "back_button",
+   "kind": "button",
+   "box": [
+    59,
+    33,
+    151,
+    59
+   ],
+   "fill": "#132045",
+   "radius_px": 29,
+   "label_ar": "رجوع",
+   "notes": "pill, back arrow area"
+  },
+  {
+   "id": "back_button_label",
+   "kind": "text",
+   "box": [
+    130,
+    44,
+    72,
+    34
+   ],
+   "fill": null,
+   "text_ar": "رجوع",
+   "ink_color": "#f5f2e9",
+   "font_px_est": 24,
+   "ink_h": 26,
+   "notes": "label inside back pill"
+  },
+  {
+   "id": "header_title",
+   "kind": "text",
+   "box": [
+    2247,
+    54,
+    245,
+    44
+   ],
+   "text_ar": "القرآن الكريم",
+   "ink_h": 44,
+   "ink_w": 245,
+   "ink_px": 6633,
+   "ink_color": "#f5f2e9",
+   "stroke_px": 18.48,
+   "cover": 0.615,
+   "fill": null,
+   "font_px_est": 34,
+   "weight_ratio": 0.42,
+   "weight_est": "bold"
+  },
+  {
+   "id": "header_meta",
+   "kind": "text",
+   "box": [
+    2032,
+    57,
+    203,
+    34
+   ],
+   "text_ar": "١١٤ سورة · ٤٤٢ قارئًا",
+   "ink_h": 34,
+   "ink_w": 203,
+   "ink_px": 1043,
+   "ink_color": "#94a1c0",
+   "stroke_px": 3.55,
+   "cover": 0.151,
+   "fill": null,
+   "font_px_est": 27,
+   "weight_ratio": 0.104,
+   "weight_est": "semibold"
+  },
+  {
+   "id": "nav_tabs",
+   "kind": "group",
+   "box": [
+    1539,
+    120,
+    955,
+    66
+   ],
+   "children": [
+    {
+     "id": "tab_1",
+     "kind": "tab",
+     "box": [
+      1539,
+      120,
+      179,
+      66
+     ],
+     "fill": "#deb849",
+     "label_ar": "المصحف",
+     "radius_px": 33,
+     "notes": "nav pill 5/5 (right to left)",
+     "fill_candidates": [
+      [
+       "#eac65e",
+       5.98
+      ],
+      [
+       "#16120a",
+       5.56
+      ],
+      [
+       "#e2be52",
+       5.3
+      ]
+     ],
+     "state": "active: gold gradient #eec864 -> #cda62d",
+     "label_box": {
+      "id": "tab_1_label",
+      "kind": "text",
+      "box": [
+       1551,
+       126,
+       156,
+       56
+      ],
+      "text_ar": "المصحف",
+      "ink_h": 46,
+      "ink_w": 105,
+      "ink_px": 2519,
+      "ink_color": "#17110a",
+      "stroke_px": 9.96,
+      "cover": 0.522,
+      "fill": null,
+      "font_px_est": 36,
+      "weight_ratio": 0.217,
+      "weight_est": "bold"
+     }
+    },
+    {
+     "id": "tab_2",
+     "kind": "tab",
+     "box": [
+      1733,
+      120,
+      179,
+      66
+     ],
+     "fill": "#111c3d",
+     "label_ar": "المفضلة",
+     "radius_px": 33,
+     "notes": "nav pill 4/5 (right to left)",
+     "fill_candidates": [
+      [
+       "#121e3e",
+       85.97
+      ],
+      [
+       "#f6f2ea",
+       6.33
+      ],
+      [
+       "#060a1a",
+       2.32
+      ]
+     ],
+     "label_box": {
+      "id": "tab_2_label",
+      "kind": "text",
+      "box": [
+       1745,
+       133,
+       131,
+       49
+      ],
+      "text_ar": "المفضلة",
+      "ink_h": 49,
+      "ink_w": 105,
+      "ink_px": 4944,
+      "ink_color": "#f5f2e9",
+      "stroke_px": 39.87,
+      "cover": 0.961,
+      "fill": null,
+      "font_px_est": 38,
+      "weight_ratio": 0.814,
+      "weight_est": "bold"
+     }
+    },
+    {
+     "id": "tab_3",
+     "kind": "tab",
+     "box": [
+      1926,
+      120,
+      180,
+      66
+     ],
+     "fill": "#111c3d",
+     "label_ar": "بحث",
+     "radius_px": 33,
+     "notes": "nav pill 3/5 (right to left)",
+     "fill_candidates": [
+      [
+       "#121e3e",
+       92.22
+      ],
+      [
+       "#060a1a",
+       2.55
+      ],
+      [
+       "#f6f2ea",
+       2.41
+      ]
+     ],
+     "label_box": {
+      "id": "tab_3_label",
+      "kind": "text",
+      "box": [
+       1975,
+       139,
+       69,
+       43
+      ],
+      "text_ar": "بحث",
+      "ink_h": 43,
+      "ink_w": 47,
+      "ink_px": 1497,
+      "ink_color": "#f5f2e9",
+      "stroke_px": 17.41,
+      "cover": 0.741,
+      "fill": null,
+      "font_px_est": 34,
+      "weight_ratio": 0.405,
+      "weight_est": "bold"
+     }
+    },
+    {
+     "id": "tab_4",
+     "kind": "tab",
+     "box": [
+      2120,
+      120,
+      180,
+      66
+     ],
+     "fill": "#111c3d",
+     "label_ar": "القراء",
+     "radius_px": 33,
+     "notes": "nav pill 2/5 (right to left)",
+     "fill_candidates": [
+      [
+       "#121e3e",
+       88.78
+      ],
+      [
+       "#f6f2ea",
+       4.21
+      ],
+      [
+       "#060a1a",
+       2.56
+      ]
+     ],
+     "label_box": {
+      "id": "tab_4_label",
+      "kind": "text",
+      "box": [
+       2164,
+       130,
+       80,
+       52
+      ],
+      "text_ar": "القراء",
+      "ink_h": 52,
+      "ink_w": 70,
+      "ink_px": 3282,
+      "ink_color": "#f5f2e9",
+      "stroke_px": 24.49,
+      "cover": 0.902,
+      "fill": null,
+      "font_px_est": 41,
+      "weight_ratio": 0.471,
+      "weight_est": "bold"
+     }
+    },
+    {
+     "id": "tab_5",
+     "kind": "tab",
+     "box": [
+      2314,
+      120,
+      180,
+      66
+     ],
+     "fill": "#111c3d",
+     "label_ar": "السور",
+     "radius_px": 33,
+     "notes": "nav pill 1/5 (right to left)",
+     "fill_candidates": [
+      [
+       "#121e3e",
+       89.39
+      ],
+      [
+       "#f6f2ea",
+       4.03
+      ],
+      [
+       "#060a1a",
+       2.57
+      ]
+     ],
+     "label_box": {
+      "id": "tab_5_label",
+      "kind": "text",
+      "box": [
+       2348,
+       134,
+       91,
+       48
+      ],
+      "text_ar": "السور",
+      "ink_h": 48,
+      "ink_w": 73,
+      "ink_px": 3112,
+      "ink_color": "#f5f2e9",
+      "stroke_px": 31.43,
+      "cover": 0.888,
+      "fill": null,
+      "font_px_est": 37,
+      "weight_ratio": 0.655,
+      "weight_est": "bold"
+     }
+    }
+   ],
+   "notes": "5 pills; right->left: السور | القراء | بحث | المفضلة | المصحف"
+  },
+  {
+   "id": "page_frame",
+   "kind": "frame",
+   "box": [
+    37,
+    208,
+    2486,
+    918
+   ],
+   "fill": "#0f1a39",
+   "border": {
+    "width_px": 4,
+    "color": "#f0c860"
+   },
+   "radius_px": 35,
+   "notes": "content card: 4px gold border + soft outer glow"
+  },
+  {
+   "id": "surah_title",
+   "kind": "text",
+   "box": [
+    2266,
+    264,
+    219,
+    50
+   ],
+   "text_ar": "سورة البقرة",
+   "ink_h": 50,
+   "ink_w": 219,
+   "ink_px": 8161,
+   "ink_color": "#f5f2e9",
+   "stroke_px": 23.18,
+   "cover": 0.745,
+   "fill": null,
+   "font_px_est": 39,
+   "weight_ratio": 0.464,
+   "weight_est": "bold"
+  },
+  {
+   "id": "surah_meta",
+   "kind": "text",
+   "box": [
+    2042,
+    310,
+    445,
+    35
+   ],
+   "text_ar": "مدنية · ٢٨٦ آية · صفحات المصحف ٢-٤٩",
+   "ink_h": 35,
+   "ink_w": 445,
+   "ink_px": 3024,
+   "ink_color": "#f2cd6b",
+   "stroke_px": 5.31,
+   "cover": 0.194,
+   "fill": null,
+   "font_px_est": 27,
+   "weight_ratio": 0.152,
+   "weight_est": "bold"
+  },
+  {
+   "id": "body_block",
+   "kind": "group",
+   "box": [
+    70,
+    357,
+    2443,
+    673
+   ],
+   "children": [
+    {
+     "id": "line_01",
+     "kind": "text",
+     "box": [
+      70,
+      357,
+      2443,
+      98
+     ],
+     "ink_h": 96,
+     "ink_w": 2429,
+     "ink_px": 160551,
+     "ink_color": "#f5f2e9",
+     "stroke_px": 64.43,
+     "cover": 0.689,
+     "fill": null,
+     "font_px_est": 75,
+     "weight_ratio": 0.671,
+     "weight_est": "bold"
+    },
+    {
+     "id": "line_02",
+     "kind": "text",
+     "box": [
+      99,
+      458,
+      2414,
+      99
+     ],
+     "ink_h": 99,
+     "ink_w": 2402,
+     "ink_px": 159242,
+     "ink_color": "#f5f2e9",
+     "stroke_px": 59.87,
+     "cover": 0.67,
+     "fill": null,
+     "font_px_est": 77,
+     "weight_ratio": 0.605,
+     "weight_est": "bold"
+    },
+    {
+     "id": "line_03",
+     "kind": "text",
+     "box": [
+      95,
+      551,
+      2418,
+      96
+     ],
+     "ink_h": 92,
+     "ink_w": 2405,
+     "ink_px": 160663,
+     "ink_color": "#f5f2e9",
+     "stroke_px": 58.53,
+     "cover": 0.726,
+     "fill": null,
+     "font_px_est": 72,
+     "weight_ratio": 0.636,
+     "weight_est": "bold"
+    },
+    {
+     "id": "line_04",
+     "kind": "text",
+     "box": [
+      172,
+      654,
+      2341,
+      96
+     ],
+     "ink_h": 96,
+     "ink_w": 2328,
+     "ink_px": 154067,
+     "ink_color": "#f5f2e9",
+     "stroke_px": 62.81,
+     "cover": 0.689,
+     "fill": null,
+     "font_px_est": 75,
+     "weight_ratio": 0.654,
+     "weight_est": "bold"
+    },
+    {
+     "id": "line_05",
+     "kind": "text",
+     "box": [
+      135,
+      746,
+      2378,
+      92
+     ],
+     "ink_h": 90,
+     "ink_w": 2364,
+     "ink_px": 155840,
+     "ink_color": "#f5f2e9",
+     "stroke_px": 60.05,
+     "cover": 0.732,
+     "fill": null,
+     "font_px_est": 70,
+     "weight_ratio": 0.667,
+     "weight_est": "bold"
+    },
+    {
+     "id": "line_06",
+     "kind": "text",
+     "box": [
+      240,
+      847,
+      2273,
+      94
+     ],
+     "ink_h": 94,
+     "ink_w": 2259,
+     "ink_px": 145665,
+     "ink_color": "#f5f2e9",
+     "stroke_px": 64.6,
+     "cover": 0.686,
+     "fill": null,
+     "font_px_est": 73,
+     "weight_ratio": 0.687,
+     "weight_est": "bold"
+    },
+    {
+     "id": "line_07",
+     "kind": "text",
+     "box": [
+      81,
+      943,
+      2432,
+      87
+     ],
+     "ink_h": 87,
+     "ink_w": 2418,
+     "ink_px": 161862,
+     "ink_color": "#f5f2e9",
+     "stroke_px": 72.07,
+     "cover": 0.769,
+     "fill": null,
+     "font_px_est": 68,
+     "weight_ratio": 0.828,
+     "weight_est": "bold"
+    }
+   ],
+   "notes": "mushaf lines, right-aligned"
+  },
+  {
+   "id": "footer_hint",
+   "kind": "text",
+   "box": [
+    71,
+    1071,
+    679,
+    31
+   ],
+   "text_ar": "OK قائمة السور · أعلى وأسفل الصفحات · يمين ويسار السور",
+   "ink_h": 31,
+   "ink_w": 679,
+   "ink_px": 3826,
+   "ink_color": "#94a1c0",
+   "stroke_px": 3.8,
+   "cover": 0.182,
+   "fill": null,
+   "font_px_est": 24,
+   "weight_ratio": 0.123,
+   "weight_est": "bold"
+  },
+  {
+   "id": "page_indicator",
+   "kind": "text",
+   "box": [
+    2320,
+    1075,
+    150,
+    25
+   ],
+   "text_ar": "صفحة ٣ من ٤٢",
+   "ink_h": 25,
+   "ink_w": 150,
+   "ink_px": 982,
+   "ink_color": "#f2cd6b",
+   "stroke_px": 5.17,
+   "cover": 0.262,
+   "fill": null,
+   "font_px_est": 20,
+   "weight_ratio": 0.207,
+   "weight_est": "bold"
+  },
+  {
+   "id": "render_caption",
+   "kind": "text",
+   "box": [
+    13,
+    1165,
+    300,
+    10
+   ],
+   "text_ar": "harness render · fixture data · not a device screenshot",
+   "ink_h": 10,
+   "ink_w": 300,
+   "ink_px": 1011,
+   "ink_color": "#8a97a8",
+   "stroke_px": 2.04,
+   "cover": 0.337,
+   "fill": null,
+   "font_px_est": 14,
+   "weight_ratio": 0.204,
+   "weight_est": "bold"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "بسيط",
+   "element": "body_block",
+   "issue_ar": "السطور غير مضبوطة (غير justified): بدايات السطور اليسرى متفاوتة بمقدار يصل إلى ١٧٠px (السطر ٤ يبدأ من x=172 والسطر ٦ من x=240)."
+  },
+  {
+   "severity": "بسيط",
+   "element": "body_line_07",
+   "issue_ar": "آخر سطر ينتهي عند «…مَّا فِي الْأَرْضِ» في منتصف الآية ٢٨ وغير ممتلئ للحافة اليسرى، فبيبان قطع مش انتقال صفحة طبيعي."
+  },
+  {
+   "severity": "بسيط",
+   "element": "header_meta",
+   "issue_ar": "نفس مشكلة تباعد الأرقام في السطر الفرعي."
+  },
+  {
+   "severity": "بسيط",
+   "element": "surah_meta",
+   "issue_ar": "سطر «صفحات المصحف ٢-٤٩» يتعارض مع المؤشر «صفحة ٣ من ٤٢» في عدد الصفحات."
+  },
+  {
+   "severity": "بسيط",
+   "element": "footer_hint",
+   "issue_ar": "تلميح الفوتر قريب جدًا من الحد السفلي للكارت."
+  }
+ ],
+ "notes_ar": [
+  "كل الأرقام بالبكسل على مقاس الرندر الأصلي (2560x1183).",
+  "حجم الخط مُقدَّر من ارتفاع الحبر (ink_h): عربي ≈ ink_h×0.78، لاتيني ≈ ink_h×1.38، التقدير ±2px.",
+  "الوزن (weight) تقديري من نسبة سماكة الحبر لأن الخطوط العربية متصلة."
+ ]
+}

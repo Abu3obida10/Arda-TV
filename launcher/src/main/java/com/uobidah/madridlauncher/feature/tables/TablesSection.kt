@@ -1,0 +1,454 @@
+package com.uobidah.madridlauncher.feature.tables
+
+import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.uobidah.madridlauncher.ui.theme.Gold
+import com.uobidah.madridlauncher.ui.theme.NavyCard
+import com.uobidah.madridlauncher.ui.theme.NavyCardAlt
+import com.uobidah.madridlauncher.ui.theme.TextPrimary
+import com.uobidah.madridlauncher.ui.theme.TextSecondary
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+
+/**
+ * ترتيب البطولات والهدافون, read from the feed's own files:
+ * `competition_standings.json` and `competition_scorers.json`.
+ *
+ * The feed is the authority, so the shape here is the feed's shape: a map of
+ * competitions, each standings entry carrying one or more `tables` (a league has
+ * one, a cup has groups), and each scorers entry carrying a `scorers` list and an
+ * `assists` list. Nothing is recomputed: a rank, a points total and a goal count
+ * are printed as published. A competition the feed lists with no table shows
+ * nothing rather than an empty grid.
+ */
+data class StandingRow(
+    val rank: Int?,
+    val nameAr: String,
+    val played: Int?,
+    val won: Int?,
+    val drawn: Int?,
+    val lost: Int?,
+    val goalsFor: Int?,
+    val goalsAgainst: Int?,
+    val points: Int?,
+)
+
+data class StandingTable(val nameAr: String?, val kind: String, val rows: List<StandingRow>)
+
+data class CompetitionTable(val nameAr: String, val tables: List<StandingTable>)
+
+data class ScorerRow(
+    val rank: Int?,
+    val playerAr: String,
+    val teamAr: String?,
+    val value: Int?,
+)
+
+data class CompetitionScorers(
+    val nameAr: String,
+    val scorers: List<ScorerRow>,
+    val assists: List<ScorerRow>,
+)
+
+object TablesRepository {
+    const val STANDINGS_ASSET = "competition_standings.json"
+    const val SCORERS_ASSET = "competition_scorers.json"
+
+    fun standingsFromAssets(context: Context): List<CompetitionTable> =
+        context.assets.open(STANDINGS_ASSET).use { parseStandings(it.reader(Charsets.UTF_8).readText()) }
+
+    fun scorersFromAssets(context: Context): List<CompetitionScorers> =
+        context.assets.open(SCORERS_ASSET).use { parseScorers(it.reader(Charsets.UTF_8).readText()) }
+
+    fun parseStandings(raw: String): List<CompetitionTable> {
+        val comps = JSONObject(raw).optJSONObject("competitions") ?: return emptyList()
+        val out = ArrayList<CompetitionTable>()
+        for (name in comps.keys()) {
+            val c = comps.optJSONObject(name) ?: continue
+            val tables = ArrayList<StandingTable>()
+            val arr = c.optJSONArray("tables")
+            if (arr != null) {
+                for (i in 0 until arr.length()) {
+                    val t = arr.optJSONObject(i) ?: continue
+                    val rows = ArrayList<StandingRow>()
+                    val rs = t.optJSONArray("rows")
+                    if (rs != null) {
+                        for (j in 0 until rs.length()) {
+                            val r = rs.optJSONObject(j) ?: continue
+                            val team = r.optString("name_ar").trim()
+                            if (team.isEmpty()) continue
+                            rows.add(
+                                StandingRow(
+                                    rank = intOrNull(r, "rank"),
+                                    nameAr = team,
+                                    played = intOrNull(r, "played"),
+                                    won = intOrNull(r, "won"),
+                                    drawn = intOrNull(r, "drawn"),
+                                    lost = intOrNull(r, "lost"),
+                                    goalsFor = intOrNull(r, "goals_for"),
+                                    goalsAgainst = intOrNull(r, "goals_against"),
+                                    points = intOrNull(r, "points"),
+                                ),
+                            )
+                        }
+                    }
+                    if (rows.isEmpty()) continue
+                    tables.add(
+                        StandingTable(
+                            nameAr = t.optString("name_ar").takeIf { it.isNotBlank() && it != "null" },
+                            kind = t.optString("kind").ifBlank { "league" },
+                            rows = rows,
+                        ),
+                    )
+                }
+            }
+            if (tables.isEmpty()) continue
+            out.add(CompetitionTable(nameAr = name, tables = tables))
+        }
+        return out.sortedBy { it.nameAr }
+    }
+
+    fun parseScorers(raw: String): List<CompetitionScorers> {
+        val comps = JSONObject(raw).optJSONObject("competitions") ?: return emptyList()
+        val out = ArrayList<CompetitionScorers>()
+        for (name in comps.keys()) {
+            val c = comps.optJSONObject(name) ?: continue
+            val scorers = rows(c.optJSONArray("scorers"))
+            val assists = rows(c.optJSONArray("assists"))
+            if (scorers.isEmpty() && assists.isEmpty()) continue
+            out.add(CompetitionScorers(nameAr = name, scorers = scorers, assists = assists))
+        }
+        return out.sortedBy { it.nameAr }
+    }
+
+    private fun rows(arr: org.json.JSONArray?): List<ScorerRow> {
+        if (arr == null) return emptyList()
+        val out = ArrayList<ScorerRow>()
+        for (i in 0 until arr.length()) {
+            val r = arr.optJSONObject(i) ?: continue
+            val player = r.optString("player_ar").trim()
+            if (player.isEmpty()) continue
+            out.add(
+                ScorerRow(
+                    rank = intOrNull(r, "rank"),
+                    playerAr = player,
+                    teamAr = r.optString("team_ar").takeIf { it.isNotBlank() && it != "null" },
+                    value = intOrNull(r, "value"),
+                ),
+            )
+        }
+        return out
+    }
+
+    private fun intOrNull(o: JSONObject, key: String): Int? =
+        if (o.has(key) && !o.isNull(key)) o.optInt(key) else null
+}
+
+@Composable
+fun StandingsSection(
+    onExit: () -> Unit,
+    load: (suspend () -> List<CompetitionTable>)? = null,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    var all by remember { mutableStateOf<List<CompetitionTable>?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var open by remember { mutableStateOf<CompetitionTable?>(null) }
+
+    LaunchedEffect(Unit) {
+        val loader = load ?: { TablesRepository.standingsFromAssets(context) }
+        runCatching { withContext(Dispatchers.IO) { loader() } }
+            .onSuccess { all = it }
+            .onFailure { error = it.message ?: it::class.java.simpleName }
+    }
+
+    Column(modifier.fillMaxSize().padding(horizontal = 44.dp, vertical = 20.dp)) {
+        Header(
+            title = open?.nameAr ?: "ترتيب البطولات",
+            subtitle = if (open == null) (all?.size?.toString()?.plus(" بطولة") ?: "") else "",
+            backLabel = if (open == null) "رجوع" else "كل البطولات",
+            onBack = { if (open == null) onExit() else open = null },
+        )
+        Spacer(Modifier.height(16.dp))
+        val list = all
+        when {
+            error != null -> CenterLine("تعذّر قراءة الترتيب: " + error)
+            list == null -> CenterLine("جارٍ التحميل")
+            list.isEmpty() -> CenterLine("ملف الترتيب رجع فاضي")
+            open != null -> TableView(open!!)
+            else -> CompetitionGrid(list.map { it.nameAr }) { name -> open = list.first { it.nameAr == name } }
+        }
+    }
+}
+
+@Composable
+fun ScorersSection(
+    onExit: () -> Unit,
+    load: (suspend () -> List<CompetitionScorers>)? = null,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    var all by remember { mutableStateOf<List<CompetitionScorers>?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var open by remember { mutableStateOf<CompetitionScorers?>(null) }
+    var assists by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        val loader = load ?: { TablesRepository.scorersFromAssets(context) }
+        runCatching { withContext(Dispatchers.IO) { loader() } }
+            .onSuccess { all = it }
+            .onFailure { error = it.message ?: it::class.java.simpleName }
+    }
+
+    Column(modifier.fillMaxSize().padding(horizontal = 44.dp, vertical = 20.dp)) {
+        Header(
+            title = open?.nameAr ?: "الهدافون والأسيستات",
+            subtitle = if (open == null) (all?.size?.toString()?.plus(" بطولة") ?: "") else "",
+            backLabel = if (open == null) "رجوع" else "كل البطولات",
+            onBack = { if (open == null) onExit() else open = null },
+        )
+        Spacer(Modifier.height(12.dp))
+        val list = all
+        val current = open
+        when {
+            error != null -> CenterLine("تعذّر قراءة الهدافين: " + error)
+            list == null -> CenterLine("جارٍ التحميل")
+            list.isEmpty() -> CenterLine("ملف الهدافين رجع فاضي")
+            current != null -> {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Tab("الهدافون", !assists) { assists = false }
+                    Tab("الأسيستات", assists) { assists = true }
+                }
+                Spacer(Modifier.height(12.dp))
+                val rows = if (assists) current.assists else current.scorers
+                if (rows.isEmpty()) {
+                    CenterLine(if (assists) "لا أسيستات منشورة لهذه البطولة" else "لا هدافين منشورين لهذه البطولة")
+                } else {
+                    // A header row, so the number on the left is never read as a
+                    // rank: the rank is the right-hand column here too.
+                    Row(
+                        Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(8.dp))
+                            .background(NavyCardAlt).padding(horizontal = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Cell("#", w(52), TextSecondary, 17, bold = true)
+                        Cell("اللاعب", Modifier.weight(1f), TextSecondary, 17, bold = true, start = true)
+                        Cell(if (assists) "أسيست" else "أهداف", w(90), TextSecondary, 17, bold = true)
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(rows) { r -> ScorerLine(r) }
+                    }
+                }
+            }
+            else -> CompetitionGrid(list.map { it.nameAr }) { name -> open = list.first { it.nameAr == name } }
+        }
+    }
+}
+
+@Composable
+private fun Header(title: String, subtitle: String, backLabel: String, onBack: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            title, color = TextPrimary, fontSize = 42.sp, fontWeight = FontWeight.ExtraBold,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false),
+        )
+        Spacer(Modifier.width(18.dp))
+        Text(subtitle, color = TextSecondary, fontSize = 22.sp)
+        Spacer(Modifier.weight(1f))
+        Box(
+            Modifier.height(62.dp).clip(RoundedCornerShape(14.dp)).background(NavyCardAlt)
+                .clickable { onBack() }.padding(horizontal = 26.dp),
+            contentAlignment = Alignment.Center,
+        ) { Text(backLabel, color = Gold, fontSize = 24.sp, fontWeight = FontWeight.Bold) }
+    }
+}
+
+@Composable
+private fun CompetitionGrid(names: List<String>, onOpen: (String) -> Unit) {
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        items(names.chunked(3)) { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                row.forEach { name ->
+                    Box(
+                        Modifier.weight(1f).height(88.dp).clip(RoundedCornerShape(14.dp))
+                            .background(NavyCard).border(1.dp, NavyCardAlt, RoundedCornerShape(14.dp))
+                            .clickable { onOpen(name) }.padding(horizontal = 18.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            name, color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold,
+                            maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TableView(comp: CompetitionTable) {
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        comp.tables.forEach { table ->
+            item {
+                // A cup's table carries its group name; a league's has none, and
+                // an absent name draws no line.
+                table.nameAr?.let {
+                    Text(
+                        it, color = Gold, fontSize = 26.sp, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
+                    )
+                }
+            }
+            item { TableHeader() }
+            items(table.rows) { r -> TableRow(r) }
+        }
+    }
+}
+
+@Composable
+private fun TableHeader() {
+    Row(
+        Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(8.dp))
+            .background(NavyCardAlt).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Cell("#", w(52), TextSecondary, 17, bold = true)
+        Cell("الفريق", Modifier.weight(1f), TextSecondary, 17, bold = true, start = true)
+        Cell("لعب", w(70), TextSecondary, 17, bold = true)
+        Cell("فاز", w(70), TextSecondary, 17, bold = true)
+        Cell("تعادل", w(80), TextSecondary, 17, bold = true)
+        Cell("خسر", w(70), TextSecondary, 17, bold = true)
+        Cell("له", w(60), TextSecondary, 17, bold = true)
+        Cell("عليه", w(70), TextSecondary, 17, bold = true)
+        Cell("النقاط", w(90), TextSecondary, 17, bold = true)
+    }
+}
+
+@Composable
+private fun TableRow(r: StandingRow) {
+    Row(
+        Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(10.dp))
+            .background(NavyCard).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Cell(r.rank?.toString() ?: "", w(52), TextSecondary, 19)
+        Cell(r.nameAr, Modifier.weight(1f), TextPrimary, 21, bold = true, start = true)
+        Cell(r.played?.toString() ?: "", w(70), TextPrimary, 19)
+        Cell(r.won?.toString() ?: "", w(70), TextPrimary, 19)
+        Cell(r.drawn?.toString() ?: "", w(80), TextPrimary, 19)
+        Cell(r.lost?.toString() ?: "", w(70), TextPrimary, 19)
+        Cell(r.goalsFor?.toString() ?: "", w(60), TextPrimary, 19)
+        Cell(r.goalsAgainst?.toString() ?: "", w(70), TextPrimary, 19)
+        Cell(r.points?.toString() ?: "", w(90), Gold, 21, bold = true)
+    }
+}
+
+@Composable
+private fun Cell(
+    text: String,
+    modifier: Modifier,
+    color: androidx.compose.ui.graphics.Color,
+    size: Int,
+    bold: Boolean = false,
+    start: Boolean = false,
+) {
+    Text(
+        text, color = color, fontSize = size.sp,
+        fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium,
+        maxLines = 1, overflow = TextOverflow.Ellipsis,
+        textAlign = if (start) TextAlign.Start else TextAlign.Center,
+        modifier = modifier,
+    )
+}
+
+private fun w(dp: Int): Modifier = Modifier.width(dp.dp)
+
+@Composable
+private fun ScorerLine(r: ScorerRow) {
+    Row(
+        Modifier.fillMaxWidth().height(64.dp).clip(RoundedCornerShape(10.dp))
+            .background(NavyCard).padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                r.playerAr, color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            r.teamAr?.let {
+                Text(it, color = TextSecondary, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Text(
+            r.value?.toString() ?: "", color = Gold, fontSize = 24.sp,
+            fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center,
+            modifier = Modifier.width(90.dp),
+        )
+        // The rank closes the row, which in RTL puts it at the left edge with the
+        // name at the right. It used to open the row, so the number sat right of
+        // the name; the owner asked for one order on every row.
+        Text(
+            r.rank?.toString() ?: "", color = TextSecondary, fontSize = 19.sp,
+            textAlign = TextAlign.Center, modifier = Modifier.width(52.dp),
+        )
+    }
+}
+
+@Composable
+private fun Tab(label: String, selected: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.height(54.dp).clip(RoundedCornerShape(12.dp))
+            .background(if (selected) Gold else NavyCardAlt)
+            .clickable { onClick() }.padding(horizontal = 24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            label, color = if (selected) com.uobidah.madridlauncher.ui.theme.NavyDeep else TextPrimary,
+            fontSize = 22.sp, fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+private fun CenterLine(text: String) {
+    Box(Modifier.fillMaxWidth().fillMaxHeight(), contentAlignment = Alignment.Center) {
+        Text(text, color = TextSecondary, fontSize = 24.sp, textAlign = TextAlign.Center)
+    }
+}

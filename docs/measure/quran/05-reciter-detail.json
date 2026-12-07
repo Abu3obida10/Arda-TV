@@ -1,0 +1,759 @@
+{
+ "screen": "تفاصيل قارئ (المنشاوي)",
+ "key": "RDETAIL",
+ "source_file": "/downloads/quran-b1-03f5cdfe.png",
+ "canvas": {
+  "w": 1920,
+  "h": 1080
+ },
+ "background": "#070c17",
+ "empty": {
+  "empty_pct": 82.13,
+  "ink_pct": 17.87,
+  "empty_pct_incl_background_texture": 72.66,
+  "content_area_pct": 27.32,
+  "all_boxes_area_pct": 30.52,
+  "method": "content ink = pixels deviating from a 30px box-blur local background by >60 (RGB sum, visible content only). empty_pct = 100 - content ink. content_area_pct = union of non-frame element boxes."
+ },
+ "palette": [
+  {
+   "hex": "#060e16",
+   "share_pct": 34.59
+  },
+  {
+   "hex": "#0a0e1a",
+   "share_pct": 15.02
+  },
+  {
+   "hex": "#0e121a",
+   "share_pct": 11.95
+  },
+  {
+   "hex": "#0a0e16",
+   "share_pct": 6.05
+  },
+  {
+   "hex": "#12161a",
+   "share_pct": 5.12
+  },
+  {
+   "hex": "#060a16",
+   "share_pct": 2.97
+  },
+  {
+   "hex": "#12121a",
+   "share_pct": 1.88
+  },
+  {
+   "hex": "#16161a",
+   "share_pct": 1.69
+  }
+ ],
+ "element_count": 23,
+ "elements": [
+  {
+   "id": "nav_bar",
+   "kind": "group",
+   "box": [
+    1290,
+    38,
+    620,
+    44
+   ],
+   "children": [
+    {
+     "id": "nav_1",
+     "kind": "text",
+     "box": [
+      1774,
+      48,
+      56,
+      22
+     ],
+     "text_ar": "القراء",
+     "notes": "active (gold)",
+     "ink_h": 22,
+     "ink_w": 56,
+     "ink_px": 823,
+     "ink_color": "#f2cc66",
+     "stroke_px": 9.14,
+     "cover": 0.668,
+     "fill": null,
+     "font_px_est": 17,
+     "weight_ratio": 0.415,
+     "weight_est": "bold"
+    },
+    {
+     "id": "nav_2",
+     "kind": "text",
+     "box": [
+      1639,
+      48,
+      89,
+      22
+     ],
+     "text_ar": "الابتهالات",
+     "ink_h": 22,
+     "ink_w": 88,
+     "ink_px": 510,
+     "ink_color": "#7d8aa1",
+     "stroke_px": 3.13,
+     "cover": 0.263,
+     "fill": null,
+     "font_px_est": 17,
+     "weight_ratio": 0.142,
+     "weight_est": "bold"
+    },
+    {
+     "id": "nav_3",
+     "kind": "text",
+     "box": [
+      1469,
+      44,
+      124,
+      26
+     ],
+     "text_ar": "إذاعات القرآن",
+     "ink_h": 26,
+     "ink_w": 124,
+     "ink_px": 709,
+     "ink_color": "#7d8aa1",
+     "stroke_px": 3.18,
+     "cover": 0.22,
+     "fill": null,
+     "font_px_est": 20,
+     "weight_ratio": 0.122,
+     "weight_est": "bold"
+    },
+    {
+     "id": "nav_4",
+     "kind": "text",
+     "box": [
+      1290,
+      45,
+      132,
+      24
+     ],
+     "text_ar": "المصحف والأذكار",
+     "ink_h": 24,
+     "ink_w": 132,
+     "ink_px": 739,
+     "ink_color": "#7d8aa1",
+     "stroke_px": 3.77,
+     "cover": 0.233,
+     "fill": null,
+     "font_px_est": 19,
+     "weight_ratio": 0.157,
+     "weight_est": "bold"
+    }
+   ],
+   "notes": "top nav, right to left"
+  },
+  {
+   "id": "page_subtitle",
+   "kind": "text",
+   "box": [
+    1574,
+    216,
+    258,
+    34
+   ],
+   "text_ar": "١٢ قارئًا · اختر من الرفّ أسفل الشاشة",
+   "ink_h": 34,
+   "ink_w": 246,
+   "ink_px": 2645,
+   "ink_color": "#8b97ad",
+   "stroke_px": 6.17,
+   "cover": 0.316,
+   "fill": null,
+   "font_px_est": 27,
+   "weight_ratio": 0.181,
+   "weight_est": "bold"
+  },
+  {
+   "id": "hero_eyebrow",
+   "kind": "text",
+   "box": [
+    1344,
+    259,
+    75,
+    18
+   ],
+   "text_ar": "مختار الآن",
+   "notes": "gold label",
+   "ink_h": 18,
+   "ink_w": 75,
+   "ink_px": 391,
+   "ink_color": "#c9a227",
+   "stroke_px": 3.34,
+   "cover": 0.29,
+   "fill": null,
+   "font_px_est": 14,
+   "weight_ratio": 0.186,
+   "weight_est": "bold"
+  },
+  {
+   "id": "hero_name",
+   "kind": "text",
+   "box": [
+    804,
+    294,
+    620,
+    78
+   ],
+   "text_ar": "محمد صديق المنشاوي",
+   "ink_h": 78,
+   "ink_w": 620,
+   "ink_px": 38409,
+   "ink_color": "#ffffff",
+   "stroke_px": 48.74,
+   "cover": 0.794,
+   "fill": null,
+   "font_px_est": 61,
+   "weight_ratio": 0.625,
+   "weight_est": "bold"
+  },
+  {
+   "id": "hero_desc",
+   "kind": "text",
+   "box": [
+    589,
+    372,
+    831,
+    36
+   ],
+   "text_ar": "تلاوات كاملة برواية حفص عن عاصم، جودة عالية، مع إمكانية التنقل بين السور والاستئناف من آخر موضع",
+   "ink_h": 36,
+   "ink_w": 831,
+   "ink_px": 4499,
+   "ink_color": "#9aa7bc",
+   "stroke_px": 3.58,
+   "cover": 0.15,
+   "fill": null,
+   "font_px_est": 28,
+   "weight_ratio": 0.099,
+   "weight_est": "semibold"
+  },
+  {
+   "id": "chip_full_mushaf",
+   "kind": "chip",
+   "box": [
+    1203,
+    428,
+    217,
+    50
+   ],
+   "label_ar": "المصحف كامل ١١٤ سورة",
+   "fill": "#1f1e1d",
+   "fill_candidates": [
+    [
+     "#1e1e1e",
+     50.91
+    ],
+    [
+     "#12161a",
+     10.51
+    ],
+    [
+     "#16161a",
+     9.12
+    ],
+    [
+     "#221e1e",
+     7.59
+    ]
+   ],
+   "border": {
+    "width_px": 1,
+    "color": "#282621"
+   },
+   "radius_px": 0,
+   "label_box": {
+    "id": "chip_full_mushaf_label",
+    "kind": "text",
+    "box": [
+     1203,
+     434,
+     217,
+     38
+    ],
+    "text_ar": "المصحف كامل ١١٤ سورة",
+    "ink_h": 38,
+    "ink_w": 217,
+    "ink_px": 2109,
+    "ink_color": "#ffffff",
+    "stroke_px": 6.96,
+    "cover": 0.256,
+    "fill": null,
+    "font_px_est": 30,
+    "weight_ratio": 0.183,
+    "weight_est": "bold"
+   }
+  },
+  {
+   "id": "chip_riwaya",
+   "kind": "chip",
+   "box": [
+    960,
+    429,
+    229,
+    49
+   ],
+   "label_ar": "الرواية حفص عن عاصم",
+   "fill": "#1f1f1e",
+   "fill_candidates": [
+    [
+     "#1e1e1e",
+     44.73
+    ],
+    [
+     "#12161a",
+     15.16
+    ],
+    [
+     "#221e1e",
+     8.96
+    ],
+    [
+     "#16161a",
+     8.49
+    ]
+   ],
+   "border": {
+    "width_px": 12,
+    "color": "#1e1d1d"
+   },
+   "radius_px": 0,
+   "label_box": {
+    "id": "chip_riwaya_label",
+    "kind": "text",
+    "box": [
+     968,
+     434,
+     221,
+     38
+    ],
+    "text_ar": "الرواية حفص عن عاصم",
+    "ink_h": 38,
+    "ink_w": 221,
+    "ink_px": 2945,
+    "ink_color": "#ffffff",
+    "stroke_px": 7.42,
+    "cover": 0.351,
+    "fill": null,
+    "font_px_est": 30,
+    "weight_ratio": 0.195,
+    "weight_est": "bold"
+   }
+  },
+  {
+   "id": "chip_last",
+   "kind": "chip",
+   "box": [
+    776,
+    428,
+    194,
+    50
+   ],
+   "label_ar": "آخر استماع الكهف ١٢",
+   "fill": "#1c1c1c",
+   "fill_candidates": [
+    [
+     "#1e1e1e",
+     39.9
+    ],
+    [
+     "#1a1a1e",
+     12.36
+    ],
+    [
+     "#1e1a1e",
+     10.61
+    ],
+    [
+     "#0e121a",
+     7.82
+    ]
+   ],
+   "border": {
+    "width_px": 1,
+    "color": "#23221f"
+   },
+   "radius_px": 0,
+   "label_box": {
+    "id": "chip_last_label",
+    "kind": "text",
+    "box": [
+     776,
+     434,
+     188,
+     38
+    ],
+    "text_ar": "آخر استماع الكهف ١٢",
+    "ink_h": 38,
+    "ink_w": 188,
+    "ink_px": 2327,
+    "ink_color": "#ffffff",
+    "stroke_px": 7.78,
+    "cover": 0.326,
+    "fill": null,
+    "font_px_est": 30,
+    "weight_ratio": 0.205,
+    "weight_est": "bold"
+   }
+  },
+  {
+   "id": "btn_listen",
+   "kind": "button",
+   "box": [
+    1240,
+    505,
+    180,
+    75
+   ],
+   "label_ar": "استمع",
+   "notes": "primary: gold fill",
+   "fill": "#dfb949",
+   "fill_candidates": [
+    [
+     "#deb646",
+     6.4
+    ],
+    [
+     "#e6be52",
+     5.8
+    ],
+    [
+     "#d6ae3a",
+     5.64
+    ],
+    [
+     "#16161a",
+     4.41
+    ]
+   ],
+   "border": {
+    "width_px": 7,
+    "color": "#1b1c1b"
+   },
+   "radius_px": 90,
+   "label_box": {
+    "id": "btn_listen_label",
+    "kind": "text",
+    "box": [
+     1248,
+     511,
+     166,
+     63
+    ],
+    "text_ar": "استمع",
+    "ink_h": 63,
+    "ink_w": 166,
+    "ink_px": 8001,
+    "ink_color": "#e1ba4c",
+    "stroke_px": 34.94,
+    "cover": 0.765,
+    "fill": null,
+    "font_px_est": 49,
+    "weight_ratio": 0.555,
+    "weight_est": "bold"
+   }
+  },
+  {
+   "id": "btn_surahs",
+   "kind": "button",
+   "box": [
+    1110,
+    510,
+    125,
+    70
+   ],
+   "label_ar": "السور",
+   "notes": "secondary",
+   "fill": "#c9d3e4",
+   "fill_candidates": [
+    [
+     "#1a1e22",
+     51.84
+    ],
+    [
+     "#12161a",
+     19.29
+    ],
+    [
+     "#0e121a",
+     6.87
+    ],
+    [
+     "#12121a",
+     6.61
+    ]
+   ],
+   "border": {
+    "width_px": 6,
+    "color": "#191d22"
+   },
+   "radius_px": 85,
+   "label_box": {
+    "id": "btn_surahs_label",
+    "kind": "text",
+    "box": [
+     1133,
+     515,
+     96,
+     59
+    ],
+    "text_ar": "السور",
+    "ink_h": 59,
+    "ink_w": 96,
+    "ink_px": 503,
+    "ink_color": "#c9d3e4",
+    "stroke_px": 2.63,
+    "cover": 0.089,
+    "fill": null,
+    "font_px_est": 46,
+    "weight_ratio": 0.045,
+    "weight_est": "regular"
+   }
+  },
+  {
+   "id": "btn_fav",
+   "kind": "button",
+   "box": [
+    994,
+    515,
+    111,
+    64
+   ],
+   "label_ar": "المفضّلة",
+   "notes": "secondary",
+   "fill": "#191c22",
+   "fill_candidates": [
+    [
+     "#1a1e22",
+     60.7
+    ],
+    [
+     "#1a1a22",
+     17.27
+    ],
+    [
+     "#0e121a",
+     3.31
+    ],
+    [
+     "#161a22",
+     2.96
+    ]
+   ],
+   "border": {
+    "width_px": 1,
+    "color": "#3a3d43"
+   },
+   "radius_px": 0,
+   "label_box": {
+    "id": "btn_fav_label",
+    "kind": "text",
+    "box": [
+     994,
+     515,
+     105,
+     59
+    ],
+    "text_ar": "المفضّلة",
+    "ink_h": 59,
+    "ink_w": 105,
+    "ink_px": 1362,
+    "ink_color": "#c9d3e4",
+    "stroke_px": 7.06,
+    "cover": 0.22,
+    "fill": null,
+    "font_px_est": 46,
+    "weight_ratio": 0.12,
+    "weight_est": "bold"
+   }
+  },
+  {
+   "id": "hero_portrait",
+   "kind": "image",
+   "box": [
+    1490,
+    230,
+    347,
+    390
+   ],
+   "notes": "large arch portrait (photo)",
+   "fill": "#9a9fb0",
+   "fill_candidates": [
+    [
+     "#0a0e16",
+     6.98
+    ],
+    [
+     "#fefefe",
+     5.86
+    ],
+    [
+     "#0e121a",
+     4.47
+    ],
+    [
+     "#36363a",
+     4.37
+    ]
+   ]
+  },
+  {
+   "id": "carousel_label",
+   "kind": "text",
+   "box": [
+    1771,
+    708,
+    60,
+    18
+   ],
+   "text_ar": "بقية القراء",
+   "ink_h": 17,
+   "ink_w": 60,
+   "ink_px": 217,
+   "ink_color": "#7d8aa1",
+   "stroke_px": 2.13,
+   "cover": 0.213,
+   "fill": null,
+   "font_px_est": 13,
+   "weight_ratio": 0.125,
+   "weight_est": "bold"
+  },
+  {
+   "id": "carousel",
+   "kind": "group",
+   "box": [
+    40,
+    735,
+    1860,
+    165
+   ],
+   "children": [
+    {
+     "id": "car_01",
+     "kind": "group",
+     "box": [
+      90,
+      735,
+      1764,
+      160
+     ],
+     "children": [
+      {
+       "id": "car_01_avatar",
+       "kind": "image",
+       "box": [
+        91,
+        743,
+        1762,
+        107
+       ],
+       "fill": "#070b16",
+       "fill_candidates": [
+        [
+         "#060e16",
+         43.34
+        ],
+        [
+         "#0a0e16",
+         6.3
+        ],
+        [
+         "#0a0e1a",
+         4.09
+        ],
+        [
+         "#0e1626",
+         2.98
+        ]
+       ]
+      },
+      {
+       "id": "car_01_name",
+       "kind": "text",
+       "box": [
+        108,
+        860,
+        1739,
+        40
+       ],
+       "text_ar": "محمد رفعت",
+       "ink_h": 40,
+       "ink_w": 1738,
+       "ink_px": 37866,
+       "ink_color": "#d0cecc",
+       "stroke_px": 8.88,
+       "cover": 0.545,
+       "fill": null,
+       "font_px_est": 31,
+       "weight_ratio": 0.222,
+       "weight_est": "bold"
+      }
+     ],
+     "notes": ""
+    }
+   ],
+   "notes": "12 circular avatars, right to left: محمد رفعت | عبد الباسط | ماهر المعيقلي | محمد المنشاوي | خليل الحصري | مشاري العفاسي | أحمد نعينع | ناصر القطامي | صلاح البدير | علي العجمي | سعود الشريم | سعد الغامدي"
+  },
+  {
+   "id": "bottom_bar",
+   "kind": "group",
+   "box": [
+    1422,
+    1018,
+    410,
+    45
+   ],
+   "children": [
+    {
+     "id": "bb_01",
+     "kind": "text",
+     "box": [
+      1422,
+      1018,
+      410,
+      45
+     ],
+     "ink_h": 45,
+     "ink_w": 410,
+     "ink_px": 1991,
+     "ink_color": "#f2cc66",
+     "stroke_px": 3.43,
+     "cover": 0.108,
+     "fill": null,
+     "font_px_est": 35,
+     "weight_ratio": 0.076,
+     "weight_est": "medium"
+    }
+   ],
+   "notes": "remote-control hints: OK · BACK · شاشة · تنقّل · رجوع"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "متوسط",
+   "element": "hero_portrait",
+   "issue_ar": "صورة القارئ أبيض وأسود بينما صور الرف أسفلها ملونة — عدم اتساق في المعالجة."
+  },
+  {
+   "severity": "بسيط",
+   "element": "carousel",
+   "issue_ar": "الرف السفلي بياخد مساحة كبيرة والفراغ تحته (y≈900→1000) غير مستغل."
+  },
+  {
+   "severity": "بسيط",
+   "element": "hero_desc",
+   "issue_ar": "سطر الوصف طويل ويبدأ من x=589 بدون هامش متساوي مع باقي العناصر."
+  }
+ ],
+ "notes_ar": [
+  "كل الأرقام بالبكسل على مقاس الرندر الأصلي (1920x1080).",
+  "حجم الخط مُقدَّر من ارتفاع الحبر (ink_h): عربي ≈ ink_h×0.78، لاتيني ≈ ink_h×1.38، التقدير ±2px.",
+  "الوزن (weight) تقديري من نسبة سماكة الحبر لأن الخطوط العربية متصلة."
+ ]
+}

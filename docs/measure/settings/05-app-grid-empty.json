@@ -1,0 +1,142 @@
+{
+  "screen_id": "05-app-grid-empty-9c266994",
+  "source_png": "/downloads/05-app-grid-empty-9c266994.png",
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "origin": "top-left",
+    "units": "px",
+    "tolerance": "±1px"
+  },
+  "measurement_method": "قياس بكسلي مباشر على PNG. أحجام الخطوط تقديرية ±2px.",
+  "background": {
+    "type": "لون واحد",
+    "hex": "#080d24",
+    "share_pct": 99.87
+  },
+  "regions": [
+    {
+      "id": "full_canvas",
+      "bbox": {
+        "x": 0,
+        "y": 0,
+        "w": 1920,
+        "h": 1080,
+        "x2": 1919,
+        "y2": 1079
+      },
+      "role": "خلفية موحّدة"
+    }
+  ],
+  "layout_metrics": {
+    "header_right_edge_px": 1887,
+    "header_top_ink_px": 23,
+    "header_title_to_count_gap_px": 7,
+    "empty_message_center": {
+      "x": 960,
+      "y": 575
+    },
+    "screen_center": {
+      "x": 960,
+      "y": 540
+    },
+    "offset_from_center_px": 35
+  },
+  "elements": [
+    {
+      "id": "header.title",
+      "role": "page title",
+      "bbox": {
+        "x": 1720,
+        "y": 23,
+        "w": 167,
+        "h": 26,
+        "x2": 1886,
+        "y2": 48
+      },
+      "text": "كل التطبيقات",
+      "text_hex": "#f2f5fa",
+      "font": {
+        "size_px_est": 28,
+        "size_range": [
+          26,
+          30
+        ],
+        "weight_est": 700,
+        "ink_h": 26,
+        "stroke_px": 5.0,
+        "dir": "rtl",
+        "align": "right"
+      }
+    },
+    {
+      "id": "header.count",
+      "role": "count subtitle",
+      "bbox": {
+        "x": 1843,
+        "y": 57,
+        "w": 45,
+        "h": 15,
+        "x2": 1887,
+        "y2": 71
+      },
+      "text": "0 تطبيقًا",
+      "text_hex": "#8d9ab1",
+      "font": {
+        "size_px_est": 16,
+        "size_range": [
+          14,
+          17
+        ],
+        "weight_est": 400,
+        "ink_h": 15,
+        "stroke_px": 2.0,
+        "dir": "rtl",
+        "align": "right"
+      },
+      "notes": "الرقم «0» لاتيني، بينما باقي الشاشات بتستخدم الأرقام العربية-الهندية (١٠٨٠، ٧٢٪، ٢٠١٦)"
+    },
+    {
+      "id": "empty.message",
+      "role": "empty state message",
+      "bbox": {
+        "x": 882,
+        "y": 566,
+        "w": 157,
+        "h": 18,
+        "x2": 1038,
+        "y2": 583
+      },
+      "text": "لا توجد تطبيقات مثبتة",
+      "text_hex": "#99a6bd",
+      "font": {
+        "size_px_est": 18,
+        "size_range": [
+          16,
+          20
+        ],
+        "weight_est": 400,
+        "ink_h": 18,
+        "stroke_px": 2.0,
+        "dir": "rtl",
+        "align": "center"
+      }
+    }
+  ],
+  "empty_space": {
+    "screen_area_px": 2073600,
+    "no_element_pct": 99.62,
+    "exact_bg_pct": 99.87,
+    "definition": "no_element_pct = بكسلات مش داخلة في أي صندوق عنصر. exact_bg_pct = بكسلات لونها #080d24 ±2."
+  },
+  "issues": [
+    "الشاشة شبه فاضية تمامًا: 99.87% من البكسلات لونها #080d24 بالظبط.",
+    "هامش اليمين 33px فقط (x1887) بينما شاشة الإعدادات بتستخدم 44px وشاشة الحالات 89px: هوامش الشاشات مش موحّدة.",
+    "أعلى العنوان عند y=22-23: 22px بس من حافة الشاشة (خطر overscan على تلفزيون).",
+    "رسالة الفراغ مركزها الرأسي 575px بينما مركز الشاشة 540px → نازلة 35px تحت المنتصف.",
+    "مفيش أيقونة أو رسم مصاحب لرسالة الفراغ، والمساحة من y=73 لحد y=1080 فاضية بالكامل.",
+    "مفيش شريط علوي ولا زر رجوع في الهيدر، بعكس شاشة الإعدادات اللي فيها أيقونة دائرية.",
+    "«0 تطبيقًا» بترتيب RTL بيظهر الرقم على الشمال، والمسافة بينه وبين العنوان 7px فقط (ملتصق)."
+  ],
+  "diff_vs_other_version": "شاشة مستقلة (شبكة تطبيقات فاضية)."
+}

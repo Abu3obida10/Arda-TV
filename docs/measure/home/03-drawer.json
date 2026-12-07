@@ -1,0 +1,297 @@
+{
+ "screen": "drawer",
+ "file": "03-drawer-90013d07.png",
+ "title_ar": "القائمة الجانبية",
+ "canvas": [
+  1920,
+  1080
+ ],
+ "background": {
+  "base": "#080D24",
+  "shades": [
+   "#0B1020",
+   "#080C19"
+  ],
+  "note": "لوحة القائمة #080D24؛ ما خلفها (الصفحة الرئيسية) معتّم بـ scrim حتى x=1490"
+ },
+ "grid": {
+  "panel": {
+   "x": 1490,
+   "y": 0,
+   "w": 430,
+   "h": 1080
+  },
+  "row_pitch": 66,
+  "row_h": 38,
+  "icon_size": 38,
+  "right_inset": 30,
+  "selected_box": {
+   "x": 1508,
+   "y": 64,
+   "w": 394,
+   "h": 58
+  }
+ },
+ "elements": [
+  {
+   "id": "panel",
+   "role": "panel",
+   "x": 1490,
+   "y": 0,
+   "w": 430,
+   "h": 1080,
+   "fill": "#080D24"
+  },
+  {
+   "id": "panel-title",
+   "role": "panel-title",
+   "x": 1821,
+   "y": 17,
+   "w": 79,
+   "h": 21,
+   "text": "القائمة",
+   "font": {
+    "size_px": 23,
+    "ink_h": 21,
+    "weight": 700
+   },
+   "color": "#F2F5FA",
+   "align": "right"
+  },
+  {
+   "id": "row-1",
+   "role": "drawer-row",
+   "x": 1508,
+   "y": 64,
+   "w": 394,
+   "h": 58,
+   "text": "إذاعة القرآن",
+   "font": {
+    "size_px": 27,
+    "ink_h": 24,
+    "weight": 700
+   },
+   "color": "#F2B01E",
+   "align": "right",
+   "label_right_x": 1840,
+   "icon": {
+    "x": 1851,
+    "y": 64,
+    "w": 38,
+    "h": 38,
+    "radius": 10,
+    "fill": "#14A89E",
+    "name": "book"
+   },
+   "state": "selected",
+   "border": {
+    "color": "#F2B01E",
+    "width": 1,
+    "radius": 12
+   }
+  },
+  {
+   "id": "row-2",
+   "role": "drawer-row",
+   "x": 1508,
+   "y": 140,
+   "w": 394,
+   "h": 38,
+   "text": "IPTV",
+   "font": {
+    "size_px": 24,
+    "ink_h": 22,
+    "weight": 500
+   },
+   "color": "#C2C5CD",
+   "align": "right",
+   "label_right_x": 1840,
+   "icon": {
+    "x": 1851,
+    "y": 140,
+    "w": 38,
+    "h": 38,
+    "radius": 10,
+    "fill": "#7C4DFF",
+    "name": "play"
+   },
+   "state": "idle"
+  },
+  {
+   "id": "row-3",
+   "role": "drawer-row",
+   "x": 1508,
+   "y": 206,
+   "w": 394,
+   "h": 38,
+   "text": "حصّن المسلم",
+   "font": {
+    "size_px": 24,
+    "ink_h": 22,
+    "weight": 500
+   },
+   "color": "#C2C5CD",
+   "align": "right",
+   "label_right_x": 1840,
+   "icon": {
+    "x": 1851,
+    "y": 206,
+    "w": 38,
+    "h": 38,
+    "radius": 10,
+    "fill": "#E8730C",
+    "name": "mosque"
+   },
+   "state": "idle"
+  },
+  {
+   "id": "row-4",
+   "role": "drawer-row",
+   "x": 1508,
+   "y": 272,
+   "w": 394,
+   "h": 38,
+   "text": "تلاوات المشايخ",
+   "font": {
+    "size_px": 24,
+    "ink_h": 22,
+    "weight": 500
+   },
+   "color": "#C2C5CD",
+   "align": "right",
+   "label_right_x": 1840,
+   "icon": {
+    "x": 1851,
+    "y": 272,
+    "w": 38,
+    "h": 38,
+    "radius": 10,
+    "fill": "#C2185B",
+    "name": "headphones"
+   },
+   "state": "idle"
+  },
+  {
+   "id": "row-5",
+   "role": "drawer-row",
+   "x": 1508,
+   "y": 338,
+   "w": 394,
+   "h": 38,
+   "text": "المصحف",
+   "font": {
+    "size_px": 24,
+    "ink_h": 22,
+    "weight": 500
+   },
+   "color": "#C2C5CD",
+   "align": "right",
+   "label_right_x": 1840,
+   "icon": {
+    "x": 1851,
+    "y": 338,
+    "w": 38,
+    "h": 38,
+    "radius": 10,
+    "fill": "#14A89E",
+    "name": "book"
+   },
+   "state": "idle"
+  },
+  {
+   "id": "row-6",
+   "role": "drawer-row",
+   "x": 1508,
+   "y": 404,
+   "w": 394,
+   "h": 38,
+   "text": "الأذكار",
+   "font": {
+    "size_px": 24,
+    "ink_h": 22,
+    "weight": 500
+   },
+   "color": "#C2C5CD",
+   "align": "right",
+   "label_right_x": 1840,
+   "icon": {
+    "x": 1851,
+    "y": 404,
+    "w": 38,
+    "h": 38,
+    "radius": 10,
+    "fill": "#2F6BFF",
+    "name": "star"
+   },
+   "state": "idle"
+  },
+  {
+   "id": "row-7",
+   "role": "drawer-row",
+   "x": 1508,
+   "y": 470,
+   "w": 394,
+   "h": 38,
+   "text": "كل المباريات",
+   "font": {
+    "size_px": 24,
+    "ink_h": 22,
+    "weight": 500
+   },
+   "color": "#C2C5CD",
+   "align": "right",
+   "label_right_x": 1840,
+   "icon": {
+    "x": 1851,
+    "y": 470,
+    "w": 38,
+    "h": 38,
+    "radius": 10,
+    "fill": "#E53935",
+    "name": "play"
+   },
+   "state": "idle"
+  },
+  {
+   "id": "row-8",
+   "role": "drawer-row",
+   "x": 1508,
+   "y": 545,
+   "w": 394,
+   "h": 38,
+   "text": "تنظيف الذاكرة",
+   "font": {
+    "size_px": 24,
+    "ink_h": 22,
+    "weight": 500
+   },
+   "color": "#C2C5CD",
+   "align": "right",
+   "label_right_x": 1840,
+   "icon": {
+    "x": 1851,
+    "y": 545,
+    "w": 38,
+    "h": 38,
+    "radius": 10,
+    "fill": "#2A3A5C",
+    "name": "bolt"
+   },
+   "state": "idle"
+  }
+ ],
+ "issues": [
+  "اللوحة تغطي 430px من يمين الشاشة فقط، والصفحة الرئيسية تحتها معتّمة ومقصوصة عند x=1490 — البطاقة الثالثة (الدوري المصري) تظهر منها شريحة 26px فقط.",
+  "الصفوف السبعة الأولى متباعدة 66px ثم الصف الثامن (تنظيف الذاكرة) عند 545 بفاصل 75px بدون فاصل مرئي يبرر الفرق — إيقاع غير متساوٍ.",
+  "الصف المحدد «إذاعة القرآن» صندوقه 394×58 (أطول من بقية الصفوف 38px) وحدوده ذهبية 1px بينما لا يوجد أي تحديد للتركيز على التلفاز سوى هذا الإطار.",
+  "أيقونات الصفوف 38×38 بنفس الحجم لكن ألوانها الثمانية مختلفة تمامًا (تركوازي، بنفسجي، برتقالي، وردي، تركوازي مكرر، أزرق، أحمر، كحلي) بلا نظام لوني.",
+  "تحت الصف الثامن (620) تبقى 460px فارغة من اللوحة — 43% من اللوحة فراغ.",
+  "عناوين الصفوف تنتهي عند 1840 والأيقونات تبدأ عند 1851 (فاصل 11px) بينما الهامش الأيمن للأيقونات 30px — تباعد غير متناسب."
+ ],
+ "notes": [
+  "اللوحة على اليمين لأن الواجهة RTL.",
+  "ألوان الأيقونات مقيسة من الصورة."
+ ],
+ "empty_pct": 77.21,
+ "occupied_pct": 22.79
+}

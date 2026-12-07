@@ -1,0 +1,781 @@
+{
+ "screen": "مقارنة خطوط المصحف",
+ "key": "FONTS",
+ "source_file": "/downloads/quran-faces-cda63bbe.png",
+ "canvas": {
+  "w": 1920,
+  "h": 1080
+ },
+ "background": "#070c17",
+ "empty": {
+  "empty_pct": 83.98,
+  "ink_pct": 16.02,
+  "empty_pct_incl_background_texture": 60.16,
+  "content_area_pct": 37.32,
+  "all_boxes_area_pct": 71.6,
+  "method": "content ink = pixels deviating from a 30px box-blur local background by >60 (RGB sum, visible content only). empty_pct = 100 - content ink. content_area_pct = union of non-frame element boxes."
+ },
+ "palette": [
+  {
+   "hex": "#060e16",
+   "share_pct": 88.73
+  },
+  {
+   "hex": "#0e121a",
+   "share_pct": 3.03
+  },
+  {
+   "hex": "#f2eee2",
+   "share_pct": 1.52
+  },
+  {
+   "hex": "#0a0e1a",
+   "share_pct": 1.38
+  },
+  {
+   "hex": "#0a0e16",
+   "share_pct": 0.45
+  },
+  {
+   "hex": "#12161a",
+   "share_pct": 0.42
+  },
+  {
+   "hex": "#2a2a22",
+   "share_pct": 0.31
+  },
+  {
+   "hex": "#12121a",
+   "share_pct": 0.23
+  }
+ ],
+ "element_count": 41,
+ "elements": [
+  {
+   "id": "eyebrow",
+   "kind": "text",
+   "box": [
+    1727,
+    46,
+    112,
+    20
+   ],
+   "text_ar": "مصحف المدينة",
+   "ink_h": 20,
+   "ink_w": 112,
+   "ink_px": 626,
+   "ink_color": "#c9a227",
+   "stroke_px": 4.17,
+   "cover": 0.279,
+   "fill": null,
+   "font_px_est": 16,
+   "weight_ratio": 0.208,
+   "weight_est": "bold"
+  },
+  {
+   "id": "page_title",
+   "kind": "text",
+   "box": [
+    1527,
+    63,
+    311,
+    65
+   ],
+   "text_ar": "خطوط المصحف",
+   "ink_h": 65,
+   "ink_w": 311,
+   "ink_px": 9989,
+   "ink_color": "#ffffff",
+   "stroke_px": 37.13,
+   "cover": 0.494,
+   "fill": null,
+   "font_px_est": 51,
+   "weight_ratio": 0.571,
+   "weight_est": "bold"
+  },
+  {
+   "id": "page_subtitle",
+   "kind": "text",
+   "box": [
+    1532,
+    132,
+    306,
+    27
+   ],
+   "text_ar": "البقرة ١-٤ · نفس النص ونفس الحجم في الأربعة · الحركات كاملة",
+   "ink_h": 25,
+   "ink_w": 306,
+   "ink_px": 6608,
+   "ink_color": "#070c17",
+   "stroke_px": 129.57,
+   "cover": 0.864,
+   "fill": null,
+   "font_px_est": 20,
+   "weight_ratio": 5.183,
+   "weight_est": "bold"
+  },
+  {
+   "id": "font_rows",
+   "kind": "group",
+   "box": [
+    70,
+    235,
+    1760,
+    800
+   ],
+   "children": [
+    {
+     "id": "font_block_1",
+     "kind": "group",
+     "box": [
+      70,
+      225,
+      1760,
+      190
+     ],
+     "children": [
+      {
+       "id": "font_row_1",
+       "kind": "group",
+       "box": [
+        78,
+        268,
+        1282,
+        152
+       ],
+       "children": [
+        {
+         "id": "sample_01",
+         "kind": "text",
+         "box": [
+          78,
+          268,
+          1282,
+          88
+         ],
+         "ink_h": 88,
+         "ink_w": 1282,
+         "ink_px": 81702,
+         "ink_color": "#cbc8bf",
+         "stroke_px": 31.16,
+         "cover": 0.724,
+         "fill": null,
+         "font_px_est": 69,
+         "weight_ratio": 0.354,
+         "weight_est": "bold"
+        },
+        {
+         "id": "sample_02",
+         "kind": "text",
+         "box": [
+          83,
+          339,
+          1277,
+          81
+         ],
+         "ink_h": 81,
+         "ink_w": 1020,
+         "ink_px": 56382,
+         "ink_color": "#d9d6cc",
+         "stroke_px": 31.0,
+         "cover": 0.682,
+         "fill": null,
+         "font_px_est": 63,
+         "weight_ratio": 0.383,
+         "weight_est": "bold"
+        }
+       ],
+       "notes": "sample text: Amiri Quran"
+      },
+      {
+       "id": "label_1",
+       "kind": "group",
+       "box": [
+        1650,
+        255,
+        250,
+        100
+       ],
+       "children": [
+        {
+         "id": "font_name_1",
+         "kind": "text",
+         "box": [
+          1735,
+          261,
+          105,
+          17
+         ],
+         "text_ar": "Amiri Quran",
+         "ink_h": 17,
+         "ink_w": 105,
+         "ink_px": 815,
+         "ink_color": "#f2cc66",
+         "stroke_px": 5.36,
+         "cover": 0.457,
+         "fill": null,
+         "font_px_est": 23,
+         "weight_ratio": 0.315,
+         "weight_est": "bold"
+        },
+        {
+         "id": "font_meta1_1",
+         "kind": "text",
+         "box": [
+          1692,
+          299,
+          146,
+          16
+         ],
+         "text_ar": "SIL OFL 1.1 · خط مصحفي",
+         "ink_h": 16,
+         "ink_w": 146,
+         "ink_px": 402,
+         "ink_color": "#8b97ad",
+         "stroke_px": 2.53,
+         "cover": 0.172,
+         "fill": null,
+         "font_px_est": 12,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "font_meta2_1",
+         "kind": "text",
+         "box": [
+          1703,
+          328,
+          136,
+          15
+         ],
+         "text_ar": "الحجم 40px · نفس النص",
+         "ink_h": 15,
+         "ink_w": 136,
+         "ink_px": 360,
+         "ink_color": "#5d6a80",
+         "stroke_px": 1.82,
+         "cover": 0.176,
+         "fill": null,
+         "font_px_est": 12,
+         "weight_ratio": 0.121,
+         "weight_est": "bold"
+        }
+       ],
+       "notes": "right-hand label column"
+      }
+     ],
+     "notes": "font comparison row 1"
+    },
+    {
+     "id": "font_block_2",
+     "kind": "group",
+     "box": [
+      70,
+      425,
+      1760,
+      190
+     ],
+     "children": [
+      {
+       "id": "font_row_2",
+       "kind": "group",
+       "box": [
+        81,
+        465,
+        1279,
+        147
+       ],
+       "children": [
+        {
+         "id": "sample_03",
+         "kind": "text",
+         "box": [
+          81,
+          465,
+          1279,
+          71
+         ],
+         "ink_h": 70,
+         "ink_w": 1279,
+         "ink_px": 63810,
+         "ink_color": "#d1cec5",
+         "stroke_px": 29.41,
+         "cover": 0.713,
+         "fill": null,
+         "font_px_est": 55,
+         "weight_ratio": 0.42,
+         "weight_est": "bold"
+        },
+        {
+         "id": "sample_04",
+         "kind": "text",
+         "box": [
+          488,
+          539,
+          872,
+          73
+         ],
+         "ink_h": 72,
+         "ink_w": 872,
+         "ink_px": 43678,
+         "ink_color": "#cdc9c0",
+         "stroke_px": 28.49,
+         "cover": 0.696,
+         "fill": null,
+         "font_px_est": 56,
+         "weight_ratio": 0.396,
+         "weight_est": "bold"
+        }
+       ],
+       "notes": "sample text: KFGQPC Uthman Taha Naskh"
+      },
+      {
+       "id": "label_2",
+       "kind": "group",
+       "box": [
+        1650,
+        455,
+        250,
+        100
+       ],
+       "children": [
+        {
+         "id": "font_name_2",
+         "kind": "text",
+         "box": [
+          1650,
+          467,
+          190,
+          14
+         ],
+         "text_ar": "KFGQPC Uthman Taha Naskh",
+         "ink_h": 14,
+         "ink_w": 190,
+         "ink_px": 2471,
+         "ink_color": "#f2cc66",
+         "stroke_px": 13.96,
+         "cover": 0.929,
+         "fill": null,
+         "font_px_est": 19,
+         "weight_ratio": 0.997,
+         "weight_est": "bold"
+        },
+        {
+         "id": "font_meta1_2",
+         "kind": "text",
+         "box": [
+          1694,
+          505,
+          145,
+          14
+         ],
+         "text_ar": "مجمع الملك فهد · مجاني",
+         "ink_h": 14,
+         "ink_w": 145,
+         "ink_px": 426,
+         "ink_color": "#8b97ad",
+         "stroke_px": 2.35,
+         "cover": 0.21,
+         "fill": null,
+         "font_px_est": 11,
+         "weight_ratio": 0.168,
+         "weight_est": "bold"
+        },
+        {
+         "id": "font_meta2_2",
+         "kind": "text",
+         "box": [
+          1695,
+          517,
+          144,
+          32
+         ],
+         "text_ar": "الحجم 40px · نفس النص",
+         "ink_h": 32,
+         "ink_w": 144,
+         "ink_px": 386,
+         "ink_color": "#5d6a80",
+         "stroke_px": 1.89,
+         "cover": 0.084,
+         "fill": null,
+         "font_px_est": 25,
+         "weight_ratio": 0.059,
+         "weight_est": "regular"
+        }
+       ],
+       "notes": "right-hand label column"
+      }
+     ],
+     "notes": "font comparison row 2"
+    },
+    {
+     "id": "font_block_3",
+     "kind": "group",
+     "box": [
+      70,
+      630,
+      1760,
+      190
+     ],
+     "children": [
+      {
+       "id": "font_row_3",
+       "kind": "group",
+       "box": [
+        81,
+        669,
+        1279,
+        152
+       ],
+       "children": [
+        {
+         "id": "sample_05",
+         "kind": "text",
+         "box": [
+          81,
+          669,
+          1279,
+          89
+         ],
+         "ink_h": 89,
+         "ink_w": 1278,
+         "ink_px": 72344,
+         "ink_color": "#d1cec5",
+         "stroke_px": 36.06,
+         "cover": 0.636,
+         "fill": null,
+         "font_px_est": 69,
+         "weight_ratio": 0.405,
+         "weight_est": "bold"
+        },
+        {
+         "id": "sample_06",
+         "kind": "text",
+         "box": [
+          171,
+          743,
+          1189,
+          78
+         ],
+         "ink_h": 78,
+         "ink_w": 1189,
+         "ink_px": 63433,
+         "ink_color": "#d2d0c6",
+         "stroke_px": 29.1,
+         "cover": 0.684,
+         "fill": null,
+         "font_px_est": 61,
+         "weight_ratio": 0.373,
+         "weight_est": "bold"
+        }
+       ],
+       "notes": "sample text: Scheherazade New"
+      },
+      {
+       "id": "label_3",
+       "kind": "group",
+       "box": [
+        1650,
+        660,
+        250,
+        100
+       ],
+       "children": [
+        {
+         "id": "font_name_3",
+         "kind": "text",
+         "box": [
+          1672,
+          673,
+          168,
+          14
+         ],
+         "text_ar": "Scheherazade New",
+         "ink_h": 14,
+         "ink_w": 168,
+         "ink_px": 2103,
+         "ink_color": "#f2cc66",
+         "stroke_px": 10.36,
+         "cover": 0.894,
+         "fill": null,
+         "font_px_est": 19,
+         "weight_ratio": 0.74,
+         "weight_est": "bold"
+        },
+        {
+         "id": "font_meta1_3",
+         "kind": "text",
+         "box": [
+          1747,
+          712,
+          93,
+          9
+         ],
+         "text_ar": "SIL OFL 1.1 · SIL",
+         "ink_h": 9,
+         "ink_w": 93,
+         "ink_px": 723,
+         "ink_color": "#8792a8",
+         "stroke_px": 6.63,
+         "cover": 0.864,
+         "fill": null,
+         "font_px_est": 7,
+         "weight_ratio": 0.737,
+         "weight_est": "bold"
+        },
+        {
+         "id": "font_meta2_3",
+         "kind": "text",
+         "box": [
+          1703,
+          740,
+          136,
+          14
+         ],
+         "text_ar": "الحجم 40px · نفس النص",
+         "ink_h": 14,
+         "ink_w": 136,
+         "ink_px": 359,
+         "ink_color": "#5d6a80",
+         "stroke_px": 1.82,
+         "cover": 0.189,
+         "fill": null,
+         "font_px_est": 11,
+         "weight_ratio": 0.13,
+         "weight_est": "bold"
+        }
+       ],
+       "notes": "right-hand label column"
+      }
+     ],
+     "notes": "font comparison row 3"
+    },
+    {
+     "id": "font_block_4",
+     "kind": "group",
+     "box": [
+      70,
+      830,
+      1760,
+      190
+     ],
+     "children": [
+      {
+       "id": "font_row_4",
+       "kind": "group",
+       "box": [
+        76,
+        873,
+        1284,
+        149
+       ],
+       "children": [
+        {
+         "id": "sample_07",
+         "kind": "text",
+         "box": [
+          76,
+          873,
+          1284,
+          86
+         ],
+         "ink_h": 86,
+         "ink_w": 1284,
+         "ink_px": 70985,
+         "ink_color": "#e2dfd3",
+         "stroke_px": 40.33,
+         "cover": 0.643,
+         "fill": null,
+         "font_px_est": 67,
+         "weight_ratio": 0.469,
+         "weight_est": "bold"
+        },
+        {
+         "id": "sample_08",
+         "kind": "text",
+         "box": [
+          283,
+          945,
+          1077,
+          77
+         ],
+         "ink_h": 73,
+         "ink_w": 1077,
+         "ink_px": 59692,
+         "ink_color": "#dcd9ce",
+         "stroke_px": 35.81,
+         "cover": 0.759,
+         "fill": null,
+         "font_px_est": 57,
+         "weight_ratio": 0.491,
+         "weight_est": "bold"
+        }
+       ],
+       "notes": "sample text: Noto Naskh Arabic"
+      },
+      {
+       "id": "label_4",
+       "kind": "group",
+       "box": [
+        1650,
+        860,
+        250,
+        100
+       ],
+       "children": [
+        {
+         "id": "font_name_4",
+         "kind": "text",
+         "box": [
+          1677,
+          879,
+          163,
+          14
+         ],
+         "text_ar": "Noto Naskh Arabic",
+         "ink_h": 14,
+         "ink_w": 163,
+         "ink_px": 2057,
+         "ink_color": "#f2cc66",
+         "stroke_px": 10.18,
+         "cover": 0.901,
+         "fill": null,
+         "font_px_est": 19,
+         "weight_ratio": 0.727,
+         "weight_est": "bold"
+        },
+        {
+         "id": "font_meta1_4",
+         "kind": "text",
+         "box": [
+          1724,
+          917,
+          116,
+          7
+         ],
+         "text_ar": "SIL OFL 1.1 · Google",
+         "ink_h": 7,
+         "ink_w": 115,
+         "ink_px": 192,
+         "ink_color": "#8995aa",
+         "stroke_px": 1.94,
+         "cover": 0.239,
+         "fill": null,
+         "font_px_est": 5,
+         "weight_ratio": 0.277,
+         "weight_est": "bold"
+        },
+        {
+         "id": "font_meta2_4",
+         "kind": "text",
+         "box": [
+          1703,
+          922,
+          137,
+          32
+         ],
+         "text_ar": "الحجم 40px · نفس النص",
+         "ink_h": 32,
+         "ink_w": 136,
+         "ink_px": 365,
+         "ink_color": "#8b97ad",
+         "stroke_px": 1.55,
+         "cover": 0.084,
+         "fill": null,
+         "font_px_est": 25,
+         "weight_ratio": 0.048,
+         "weight_est": "regular"
+        }
+       ],
+       "notes": "right-hand label column"
+      }
+     ],
+     "notes": "font comparison row 4"
+    }
+   ],
+   "notes": "4 comparison rows separated by hairlines; identical text and size in all four"
+  },
+  {
+   "id": "sep_1",
+   "kind": "line",
+   "box": [
+    60,
+    226,
+    1840,
+    2
+   ],
+   "fill": "#1e2637",
+   "notes": "row separator hairline"
+  },
+  {
+   "id": "sep_2",
+   "kind": "line",
+   "box": [
+    60,
+    423,
+    1840,
+    2
+   ],
+   "fill": "#1e2637",
+   "notes": "row separator hairline"
+  },
+  {
+   "id": "sep_3",
+   "kind": "line",
+   "box": [
+    60,
+    620,
+    1840,
+    2
+   ],
+   "fill": "#1e2637",
+   "notes": "row separator hairline"
+  },
+  {
+   "id": "sep_4",
+   "kind": "line",
+   "box": [
+    60,
+    820,
+    1840,
+    2
+   ],
+   "fill": "#1e2637",
+   "notes": "row separator hairline"
+  },
+  {
+   "id": "sep_5",
+   "kind": "line",
+   "box": [
+    60,
+    1015,
+    1840,
+    2
+   ],
+   "fill": "#1e2637",
+   "notes": "row separator hairline"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "بسيط",
+   "element": "font_block_4",
+   "issue_ar": "نص خط Noto Naskh أوسع من الباقي وبيوصل لـ x≈1360 فيقرب من عمود الأسماء (x=1650)."
+  },
+  {
+   "severity": "بسيط",
+   "element": "font_rows",
+   "issue_ar": "الحواف اليسرى لنصوص الخطوط الأربعة غير مستوية (78 / 81 / 81 / 76) فالمقارنة البصرية غير عادلة."
+  },
+  {
+   "severity": "بسيط",
+   "element": "label_2",
+   "issue_ar": "سطر ترخيص الخط الثاني بلون أغمق من باقي الصفوف (تباين غير متساوي)."
+  }
+ ],
+ "notes_ar": [
+  "كل الأرقام بالبكسل على مقاس الرندر الأصلي (1920x1080).",
+  "حجم الخط مُقدَّر من ارتفاع الحبر (ink_h): عربي ≈ ink_h×0.78، لاتيني ≈ ink_h×1.38، التقدير ±2px.",
+  "الوزن (weight) تقديري من نسبة سماكة الحبر لأن الخطوط العربية متصلة."
+ ]
+}

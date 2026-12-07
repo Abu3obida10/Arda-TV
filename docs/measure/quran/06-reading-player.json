@@ -1,0 +1,685 @@
+{
+ "screen": "مشغّل القراءة (الحصري)",
+ "key": "READING",
+ "source_file": "/downloads/quran-c2o-c4377b0e.png",
+ "canvas": {
+  "w": 1920,
+  "h": 1080
+ },
+ "background": "#060a11",
+ "empty": {
+  "empty_pct": 94.97,
+  "ink_pct": 5.03,
+  "empty_pct_incl_background_texture": 85.55,
+  "content_area_pct": 54.24,
+  "all_boxes_area_pct": 78.92,
+  "method": "content ink = pixels deviating from a 30px box-blur local background by >60 (RGB sum, visible content only). empty_pct = 100 - content ink. content_area_pct = union of non-frame element boxes."
+ },
+ "palette": [
+  {
+   "hex": "#060a12",
+   "share_pct": 40.17
+  },
+  {
+   "hex": "#0a0e1a",
+   "share_pct": 11.43
+  },
+  {
+   "hex": "#060a0e",
+   "share_pct": 6.87
+  },
+  {
+   "hex": "#0a121e",
+   "share_pct": 6.83
+  },
+  {
+   "hex": "#0a0a12",
+   "share_pct": 6.52
+  },
+  {
+   "hex": "#0e1222",
+   "share_pct": 3.58
+  },
+  {
+   "hex": "#0a0e12",
+   "share_pct": 3.42
+  },
+  {
+   "hex": "#06060e",
+   "share_pct": 3.35
+  }
+ ],
+ "element_count": 36,
+ "elements": [
+  {
+   "id": "surah_title",
+   "kind": "text",
+   "box": [
+    1913,
+    10,
+    7,
+    11
+   ],
+   "text_ar": "سورة البقرة",
+   "notes": "almost entirely clipped off the top edge: only a ~10px sliver is visible",
+   "ink_h": 11,
+   "ink_w": 6,
+   "ink_px": 51,
+   "ink_color": "#80848c",
+   "stroke_px": 4.64,
+   "cover": 0.773,
+   "fill": null,
+   "font_px_est": 9,
+   "weight_ratio": 0.422,
+   "weight_est": "bold"
+  },
+  {
+   "id": "title_underline",
+   "kind": "line",
+   "box": [
+    1300,
+    74,
+    620,
+    3
+   ],
+   "fill": "#2a2f3a",
+   "notes": "faint rule where the title underline sits"
+  },
+  {
+   "id": "body_block",
+   "kind": "group",
+   "box": [
+    150,
+    107,
+    1650,
+    660
+   ],
+   "children": [
+    {
+     "id": "line_01",
+     "kind": "text",
+     "box": [
+      208,
+      107,
+      1509,
+      90
+     ],
+     "ink_h": 90,
+     "ink_w": 1509,
+     "ink_px": 2215,
+     "ink_color": "#6e6e6b",
+     "stroke_px": 2.99,
+     "cover": 0.016,
+     "fill": null,
+     "font_px_est": 70,
+     "weight_ratio": 0.033,
+     "weight_est": "regular",
+     "text_ar": "الم ﴿١﴾ ذَلِكَ الْكِتَابُ لَا رَيْبَ فِيهِ هُدًى لِّلْمُتَّقِينَ ﴿٢﴾"
+    },
+    {
+     "id": "line_02",
+     "kind": "text",
+     "box": [
+      198,
+      192,
+      1523,
+      102
+     ],
+     "ink_h": 102,
+     "ink_w": 1523,
+     "ink_px": 12630,
+     "ink_color": "#696967",
+     "stroke_px": 4.33,
+     "cover": 0.081,
+     "fill": null,
+     "font_px_est": 80,
+     "weight_ratio": 0.042,
+     "weight_est": "regular",
+     "text_ar": "وَالَّذِينَ يُؤْمِنُونَ بِالْغَيْبِ وَيُقِيمُونَ الصَّلَاةَ وَمِمَّا رَزَقْنَاهُمْ يُنفِقُونَ ﴿٣﴾"
+    },
+    {
+     "id": "line_03",
+     "kind": "text",
+     "box": [
+      202,
+      290,
+      1522,
+      102
+     ],
+     "ink_h": 102,
+     "ink_w": 1521,
+     "ink_px": 12632,
+     "ink_color": "#5c5d5c",
+     "stroke_px": 4.2,
+     "cover": 0.081,
+     "fill": null,
+     "font_px_est": 80,
+     "weight_ratio": 0.041,
+     "weight_est": "regular",
+     "text_ar": "وَالَّذِينَ يُؤْمِنُونَ بِمَا أُنزِلَ إِلَيْكَ وَمَا أُنزِلَ مِن قَبْلِكَ وَبِالْآخِرَةِ هُمْ يُوقِنُونَ ﴿٤﴾"
+    },
+    {
+     "id": "line_04",
+     "kind": "text",
+     "box": [
+      199,
+      387,
+      1525,
+      102
+     ],
+     "ink_h": 102,
+     "ink_w": 1525,
+     "ink_px": 12183,
+     "ink_color": "#515252",
+     "stroke_px": 4.04,
+     "cover": 0.078,
+     "fill": null,
+     "font_px_est": 80,
+     "weight_ratio": 0.04,
+     "weight_est": "regular",
+     "text_ar": "أُولَئِكَ عَلَىٰ هُدًى مِّن رَّبِّهِمْ ۖ وَأُولَئِكَ هُمُ الْمُفْلِحُونَ ﴿٥﴾"
+    },
+    {
+     "id": "line_05",
+     "kind": "text",
+     "box": [
+      199,
+      485,
+      1518,
+      101
+     ],
+     "ink_h": 101,
+     "ink_w": 1518,
+     "ink_px": 10332,
+     "ink_color": "#434546",
+     "stroke_px": 4.09,
+     "cover": 0.067,
+     "fill": null,
+     "font_px_est": 79,
+     "weight_ratio": 0.04,
+     "weight_est": "regular",
+     "text_ar": "إِنَّ الَّذِينَ كَفَرُوا سَوَاءٌ عَلَيْهِمْ أَأَنذَرْتَهُمْ أَمْ"
+    },
+    {
+     "id": "line_06",
+     "kind": "text",
+     "box": [
+      192,
+      582,
+      1529,
+      102
+     ],
+     "ink_h": 102,
+     "ink_w": 1527,
+     "ink_px": 8026,
+     "ink_color": "#37383a",
+     "stroke_px": 3.42,
+     "cover": 0.052,
+     "fill": null,
+     "font_px_est": 80,
+     "weight_ratio": 0.034,
+     "weight_est": "regular",
+     "text_ar": "لَمْ تُنذِرْهُمْ لَا يُؤْمِنُونَ ﴿٦﴾ خَتَمَ اللَّهُ عَلَىٰ قُلُوبِهِمْ وَعَلَىٰ سَمْعِهِمْ ۖ وَعَلَىٰ أَبْصَارِهِمْ غِشَاوَةٌ ۖ وَلَهُم"
+    },
+    {
+     "id": "line_07",
+     "kind": "text",
+     "box": [
+      150,
+      679,
+      1650,
+      88
+     ],
+     "ink_h": 88,
+     "ink_w": 1650,
+     "ink_px": 1952,
+     "ink_color": "#4f462b",
+     "stroke_px": 28.29,
+     "cover": 0.013,
+     "fill": null,
+     "font_px_est": 69,
+     "weight_ratio": 0.321,
+     "weight_est": "bold",
+     "text_ar": "عَذَابٌ عَظِيمٌ ﴿٧﴾ وَمِنَ النَّاسِ مَن يَقُولُ آمَنَّا بِاللَّهِ وَبِالْيَوْمِ الْآخِرِ وَمَا هُم بِمُؤْمِنِينَ ﴿٨﴾"
+    }
+   ],
+   "notes": "mushaf lines (very low contrast); first line clipped at the top, last lines cut by the control panel"
+  },
+  {
+   "id": "control_panel",
+   "kind": "panel",
+   "box": [
+    0,
+    745,
+    1920,
+    303
+   ],
+   "fill": "#0c1320",
+   "notes": "bottom control sheet"
+  },
+  {
+   "id": "playlist_pill",
+   "kind": "chip",
+   "box": [
+    56,
+    801,
+    149,
+    55
+   ],
+   "label_ar": "قائمة التشغيل ١٣",
+   "fill": "#1c1f23",
+   "fill_candidates": [
+    [
+     "#1e1e22",
+     72.17
+    ],
+    [
+     "#0a121e",
+     10.14
+    ],
+    [
+     "#72623a",
+     2.87
+    ],
+    [
+     "#f2ce66",
+     2.04
+    ]
+   ],
+   "border": {
+    "width_px": 1,
+    "color": "#615635"
+   },
+   "radius_px": 147
+  },
+  {
+   "id": "progress_track",
+   "kind": "line",
+   "box": [
+    242,
+    802,
+    1000,
+    6
+   ],
+   "fill": "#3a4257",
+   "notes": "unfilled track"
+  },
+  {
+   "id": "progress_fill",
+   "kind": "line",
+   "box": [
+    930,
+    802,
+    312,
+    6
+   ],
+   "fill": "#e8c46a",
+   "notes": "gold progress"
+  },
+  {
+   "id": "progress_knob",
+   "kind": "icon",
+   "box": [
+    936,
+    792,
+    30,
+    30
+   ],
+   "fill": "#f5f2e9",
+   "notes": "white knob"
+  },
+  {
+   "id": "time_left",
+   "kind": "text",
+   "box": [
+    242,
+    829,
+    26,
+    10
+   ],
+   "text_ar": "٧:٤٠",
+   "ink_h": 10,
+   "ink_w": 25,
+   "ink_px": 63,
+   "ink_color": "#8b97ad",
+   "stroke_px": 1.85,
+   "cover": 0.252,
+   "fill": null,
+   "font_px_est": 8,
+   "weight_ratio": 0.185,
+   "weight_est": "bold"
+  },
+  {
+   "id": "time_right",
+   "kind": "text",
+   "box": [
+    1225,
+    829,
+    24,
+    10
+   ],
+   "text_ar": "٢:٤٦",
+   "ink_h": 10,
+   "ink_w": 24,
+   "ink_px": 160,
+   "ink_color": "#8b97ad",
+   "stroke_px": 3.64,
+   "cover": 0.667,
+   "fill": null,
+   "font_px_est": 8,
+   "weight_ratio": 0.364,
+   "weight_est": "bold"
+  },
+  {
+   "id": "ayah_indicator",
+   "kind": "text",
+   "box": [
+    1359,
+    797,
+    201,
+    23
+   ],
+   "text_ar": "الآية ٤ من ١٣",
+   "ink_h": 23,
+   "ink_w": 201,
+   "ink_px": 635,
+   "ink_color": "#f2cc66",
+   "stroke_px": 3.14,
+   "cover": 0.137,
+   "fill": null,
+   "font_px_est": 18,
+   "weight_ratio": 0.137,
+   "weight_est": "bold"
+  },
+  {
+   "id": "reciter_name",
+   "kind": "text",
+   "box": [
+    1294,
+    820,
+    266,
+    36
+   ],
+   "text_ar": "الشيخ محمود خليل الحصري",
+   "ink_h": 36,
+   "ink_w": 266,
+   "ink_px": 807,
+   "ink_color": "#8b97ac",
+   "stroke_px": 2.22,
+   "cover": 0.084,
+   "fill": null,
+   "font_px_est": 28,
+   "weight_ratio": 0.062,
+   "weight_est": "regular"
+  },
+  {
+   "id": "loop_1",
+   "kind": "icon",
+   "box": [
+    1464,
+    796,
+    44,
+    44
+   ],
+   "fill": null,
+   "notes": "round repeat control (circular arrow + count)"
+  },
+  {
+   "id": "loop_2",
+   "kind": "icon",
+   "box": [
+    1548,
+    796,
+    44,
+    44
+   ],
+   "fill": null,
+   "notes": "round repeat control (circular arrow + count)"
+  },
+  {
+   "id": "loop_3",
+   "kind": "icon",
+   "box": [
+    1632,
+    796,
+    44,
+    44
+   ],
+   "fill": null,
+   "notes": "round repeat control (circular arrow + count)"
+  },
+  {
+   "id": "loop_4",
+   "kind": "icon",
+   "box": [
+    1716,
+    796,
+    44,
+    44
+   ],
+   "fill": null,
+   "notes": "round repeat control (circular arrow + count)"
+  },
+  {
+   "id": "play_button",
+   "kind": "button",
+   "box": [
+    1770,
+    772,
+    95,
+    95
+   ],
+   "fill": "#e8c46a",
+   "radius_px": 48,
+   "notes": "primary play: gold circle + dark triangle"
+  },
+  {
+   "id": "chip_1",
+   "kind": "chip",
+   "box": [
+    374,
+    886,
+    85,
+    58
+   ],
+   "label_ar": "تلقائي: التالي",
+   "fill": "#090f1b",
+   "notes": "option chip (RTL position 7 of 7)"
+  },
+  {
+   "id": "chip_2",
+   "kind": "chip",
+   "box": [
+    468,
+    886,
+    112,
+    58
+   ],
+   "label_ar": "تحميل دون اتصال",
+   "fill": "#090f1b",
+   "notes": "option chip (RTL position 6 of 7)"
+  },
+  {
+   "id": "chip_3",
+   "kind": "chip",
+   "box": [
+    589,
+    886,
+    75,
+    58
+   ],
+   "label_ar": "المفضلة",
+   "fill": "#0a101c",
+   "notes": "option chip (RTL position 5 of 7)"
+  },
+  {
+   "id": "chip_4",
+   "kind": "chip",
+   "box": [
+    674,
+    886,
+    95,
+    58
+   ],
+   "label_ar": "مؤقّت النوم ١٥ د",
+   "fill": "#090f1b",
+   "notes": "option chip (RTL position 4 of 7)"
+  },
+  {
+   "id": "chip_5",
+   "kind": "chip",
+   "box": [
+    774,
+    886,
+    85,
+    58
+   ],
+   "label_ar": "مقطّع أ-ب",
+   "fill": "#090f1b",
+   "notes": "option chip (RTL position 3 of 7)"
+  },
+  {
+   "id": "chip_6",
+   "kind": "chip",
+   "box": [
+    874,
+    886,
+    85,
+    58
+   ],
+   "label_ar": "• تكرار الكل",
+   "fill": "#090f1b",
+   "notes": "option chip (RTL position 2 of 7)"
+  },
+  {
+   "id": "chip_7",
+   "kind": "chip",
+   "box": [
+    963,
+    886,
+    112,
+    58
+   ],
+   "label_ar": "سرعة ١.٢٥x",
+   "fill": "#0a101c",
+   "notes": "option chip (RTL position 1 of 7)"
+  },
+  {
+   "id": "panel_divider",
+   "kind": "line",
+   "box": [
+    60,
+    988,
+    1800,
+    2
+   ],
+   "fill": "#2a3350"
+  },
+  {
+   "id": "status_text",
+   "kind": "text",
+   "box": [
+    145,
+    1023,
+    195,
+    16
+   ],
+   "text_ar": "موضع القراءة محفوظ · الآية ٤",
+   "ink_h": 16,
+   "ink_w": 195,
+   "ink_px": 689,
+   "ink_color": "#8b97ad",
+   "stroke_px": 2.39,
+   "cover": 0.221,
+   "fill": null,
+   "font_px_est": 12,
+   "weight_ratio": 0.149,
+   "weight_est": "bold"
+  },
+  {
+   "id": "bottom_bar",
+   "kind": "group",
+   "box": [
+    1053,
+    1004,
+    723,
+    42
+   ],
+   "children": [
+    {
+     "id": "bb_01",
+     "kind": "text",
+     "box": [
+      1053,
+      1004,
+      723,
+      30
+     ],
+     "ink_h": 30,
+     "ink_w": 723,
+     "ink_px": 11905,
+     "ink_color": "#939a66",
+     "stroke_px": 13.96,
+     "cover": 0.549,
+     "fill": null,
+     "font_px_est": 23,
+     "weight_ratio": 0.465,
+     "weight_est": "bold"
+    },
+    {
+     "id": "bb_02",
+     "kind": "text",
+     "box": [
+      1053,
+      1008,
+      723,
+      38
+     ],
+     "ink_h": 38,
+     "ink_w": 723,
+     "ink_px": 3452,
+     "ink_color": "#f2cc66",
+     "stroke_px": 3.37,
+     "cover": 0.126,
+     "fill": null,
+     "font_px_est": 30,
+     "weight_ratio": 0.089,
+     "weight_est": "medium"
+    }
+   ],
+   "notes": "remote-control hints"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "حرج",
+   "element": "body_block",
+   "issue_ar": "نص المصحف شبه غير مقروء: لون النص حوالي #4a4a4a على خلفية #060a11، والتباين بيقل كل ما تنزل لتحت (آخر سطر لونه #282a2d)."
+  },
+  {
+   "severity": "حرج",
+   "element": "surah_title",
+   "issue_ar": "عنوان السورة مقطوع من أعلى الشاشة: الظاهر منه شريط حوالي ١٠px في أقصى اليمين فقط."
+  },
+  {
+   "severity": "حرج",
+   "element": "body_block",
+   "issue_ar": "السطور بتخرج من الحافة اليسرى: النص بيبدأ من x=185..214 والكلمات الأولى مقصوصة."
+  },
+  {
+   "severity": "متوسط",
+   "element": "control_panel",
+   "issue_ar": "لوحة التحكم بتغطي آخر سطرين من النص (من y=745) بدون fade أو مساحة."
+  },
+  {
+   "severity": "بسيط",
+   "element": "time_left",
+   "issue_ar": "تسمية الوقت «٧:٤٠» صغيرة جدًا (٢٦×١٠px) مقارنة بـ«٢:٤٦»."
+  }
+ ],
+ "notes_ar": [
+  "كل الأرقام بالبكسل على مقاس الرندر الأصلي (1920x1080).",
+  "حجم الخط مُقدَّر من ارتفاع الحبر (ink_h): عربي ≈ ink_h×0.78، لاتيني ≈ ink_h×1.38، التقدير ±2px.",
+  "الوزن (weight) تقديري من نسبة سماكة الحبر لأن الخطوط العربية متصلة."
+ ]
+}

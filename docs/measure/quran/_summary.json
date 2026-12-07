@@ -1,0 +1,82 @@
+[
+ {
+  "key": "FATIHA",
+  "screen": "شاشة الفاتحة (قارئ القرآن)",
+  "w": 2560,
+  "h": 1183,
+  "empty_pct": 83.64,
+  "content_area_pct": 22.09,
+  "elements": 21,
+  "defects": 5
+ },
+ {
+  "key": "BAQARA3",
+  "screen": "صفحة البقرة ٣ من ٤٢",
+  "w": 2560,
+  "h": 1183,
+  "empty_pct": 66.64,
+  "content_area_pct": 55.96,
+  "elements": 26,
+  "defects": 5
+ },
+ {
+  "key": "MUSHAF",
+  "screen": "وضع المصحف (قراءة)",
+  "w": 1920,
+  "h": 1080,
+  "empty_pct": 90.93,
+  "content_area_pct": 63.56,
+  "elements": 18,
+  "defects": 3
+ },
+ {
+  "key": "RECITERS",
+  "screen": "شاشة القراء (شبكة ١٢ قارئ)",
+  "w": 1920,
+  "h": 1080,
+  "empty_pct": 81.23,
+  "content_area_pct": 28.63,
+  "elements": 60,
+  "defects": 3
+ },
+ {
+  "key": "RDETAIL",
+  "screen": "تفاصيل قارئ (المنشاوي)",
+  "w": 1920,
+  "h": 1080,
+  "empty_pct": 82.13,
+  "content_area_pct": 27.32,
+  "elements": 23,
+  "defects": 3
+ },
+ {
+  "key": "READING",
+  "screen": "مشغّل القراءة (الحصري)",
+  "w": 1920,
+  "h": 1080,
+  "empty_pct": 94.97,
+  "content_area_pct": 54.24,
+  "elements": 36,
+  "defects": 5
+ },
+ {
+  "key": "FONTS",
+  "screen": "مقارنة خطوط المصحف",
+  "w": 1920,
+  "h": 1080,
+  "empty_pct": 83.98,
+  "content_area_pct": 37.32,
+  "elements": 41,
+  "defects": 3
+ },
+ {
+  "key": "INDEX",
+  "screen": "فهرس السور (١١٤)",
+  "w": 1920,
+  "h": 1080,
+  "empty_pct": 96.94,
+  "content_area_pct": 40.78,
+  "elements": 139,
+  "defects": 3
+ }
+]

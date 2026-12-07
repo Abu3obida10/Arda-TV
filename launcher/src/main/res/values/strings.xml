@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Madrid Home</string>
+    <string name="brand">Madrid TV</string>
+    <string name="settings">الإعدادات</string>
+    <string name="category">الفئة</string>
+    <string name="prayer">الصلاة</string>
+    <string name="verse_of_day">آية اليوم</string>
+    <string name="breaking">عاجل</string>
+    <string name="apps">التطبيقات</string>
+    <string name="channels">القنوات</string>
+    <string name="add">إضافة</string>
+    <string name="all_apps">كل التطبيقات</string>
+</resources>

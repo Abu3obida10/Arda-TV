@@ -1,0 +1,434 @@
+{
+ "screen": "وضع المصحف (قراءة)",
+ "key": "MUSHAF",
+ "source_file": "/downloads/mushaf_reading_1920x1080-aecc0330.png",
+ "canvas": {
+  "w": 1920,
+  "h": 1080
+ },
+ "background": "#111821",
+ "empty": {
+  "empty_pct": 90.93,
+  "ink_pct": 9.07,
+  "empty_pct_incl_background_texture": 63.71,
+  "content_area_pct": 63.56,
+  "all_boxes_area_pct": 68.7,
+  "method": "content ink = pixels deviating from a 30px box-blur local background by >60 (RGB sum, visible content only). empty_pct = 100 - content ink. content_area_pct = union of non-frame element boxes."
+ },
+ "palette": [
+  {
+   "hex": "#121a22",
+   "share_pct": 55.71
+  },
+  {
+   "hex": "#0a0e16",
+   "share_pct": 31.3
+  },
+  {
+   "hex": "#3e3a32",
+   "share_pct": 7.27
+  },
+  {
+   "hex": "#eee2ca",
+   "share_pct": 1.49
+  },
+  {
+   "hex": "#4a3e26",
+   "share_pct": 0.46
+  },
+  {
+   "hex": "#5e563e",
+   "share_pct": 0.41
+  },
+  {
+   "hex": "#2e2e22",
+   "share_pct": 0.23
+  },
+  {
+   "hex": "#eee2c6",
+   "share_pct": 0.11
+  }
+ ],
+ "element_count": 18,
+ "elements": [
+  {
+   "id": "page_frame",
+   "kind": "frame",
+   "box": [
+    288,
+    10,
+    1344,
+    1060
+   ],
+   "fill": "#111821",
+   "border": {
+    "width_px": 2,
+    "color": "#4a3f24"
+   },
+   "radius_px": 0,
+   "notes": "mushaf page: 2px gold rule; page fill #111821 on a #0b0f14 background"
+  },
+  {
+   "id": "body_block",
+   "kind": "group",
+   "box": [
+    307,
+    33,
+    1304,
+    1006
+   ],
+   "children": [
+    {
+     "id": "line_01",
+     "kind": "text",
+     "box": [
+      310,
+      33,
+      1299,
+      63
+     ],
+     "ink_h": 63,
+     "ink_w": 1299,
+     "ink_px": 4957,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.13,
+     "cover": 0.061,
+     "fill": null,
+     "font_px_est": 49,
+     "weight_ratio": 0.066,
+     "weight_est": "regular",
+     "text_ar": "مَثَلُهُمْ كَمَثَلِ الَّذِي اسْتَوْقَدَ نَارًا فَلَمَّا أَضَاءَتْ مَا حَوْلَهُ"
+    },
+    {
+     "id": "line_02",
+     "kind": "text",
+     "box": [
+      307,
+      93,
+      1302,
+      70
+     ],
+     "ink_h": 70,
+     "ink_w": 1302,
+     "ink_px": 5208,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.27,
+     "cover": 0.057,
+     "fill": null,
+     "font_px_est": 55,
+     "weight_ratio": 0.061,
+     "weight_est": "regular",
+     "text_ar": "ذَهَبَ اللَّهُ بِنُورِهِمْ وَتَرَكَهُمْ فِي ظُلُمَاتٍ لَّا يُبْصِرُونَ ﴿١٧﴾"
+    },
+    {
+     "id": "line_03",
+     "kind": "text",
+     "box": [
+      311,
+      161,
+      1297,
+      70
+     ],
+     "ink_h": 70,
+     "ink_w": 1297,
+     "ink_px": 5277,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.5,
+     "cover": 0.058,
+     "fill": null,
+     "font_px_est": 55,
+     "weight_ratio": 0.064,
+     "weight_est": "regular",
+     "text_ar": "بُكْمٌ عُمْيٌ فَهُمْ لَا يَرْجِعُونَ ﴿١٨﴾ أَوْ كَصَيِّبٍ مِّنَ السَّمَاءِ فِيهِ"
+    },
+    {
+     "id": "line_04",
+     "kind": "text",
+     "box": [
+      311,
+      228,
+      1297,
+      70
+     ],
+     "ink_h": 70,
+     "ink_w": 1297,
+     "ink_px": 5191,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.6,
+     "cover": 0.057,
+     "fill": null,
+     "font_px_est": 55,
+     "weight_ratio": 0.066,
+     "weight_est": "regular",
+     "text_ar": "ظُلُمَاتٌ وَرَعْدٌ وَبَرْقٌ يَجْعَلُونَ أَصَابِعَهُمْ فِي آذَانِهِم مِّنَ"
+    },
+    {
+     "id": "line_05",
+     "kind": "text",
+     "box": [
+      311,
+      296,
+      1300,
+      70
+     ],
+     "ink_h": 70,
+     "ink_w": 1300,
+     "ink_px": 5940,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.31,
+     "cover": 0.065,
+     "fill": null,
+     "font_px_est": 55,
+     "weight_ratio": 0.062,
+     "weight_est": "regular",
+     "text_ar": "الصَّوَاعِقِ حَذَرَ الْمَوْتِ ۚ وَاللَّهُ مُحِيطٌ بِالْكَافِرِينَ ﴿١٩﴾ يَكَادُ الْبَرْقُ"
+    },
+    {
+     "id": "line_06",
+     "kind": "text",
+     "box": [
+      311,
+      363,
+      1298,
+      70
+     ],
+     "ink_h": 70,
+     "ink_w": 1298,
+     "ink_px": 6060,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.45,
+     "cover": 0.067,
+     "fill": null,
+     "font_px_est": 55,
+     "weight_ratio": 0.064,
+     "weight_est": "regular",
+     "text_ar": "يَخْطَفُ أَبْصَارَهُمْ ۖ كُلَّمَا أَضَاءَ لَهُم مَّشَوْا فِيهِ وَإِذَا أَظْلَمَ عَلَيْهِمْ"
+    },
+    {
+     "id": "line_07",
+     "kind": "text",
+     "box": [
+      311,
+      430,
+      1297,
+      70
+     ],
+     "ink_h": 70,
+     "ink_w": 1297,
+     "ink_px": 5545,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.3,
+     "cover": 0.061,
+     "fill": null,
+     "font_px_est": 55,
+     "weight_ratio": 0.061,
+     "weight_est": "regular",
+     "text_ar": "قَامُوا ۚ وَلَوْ شَاءَ اللَّهُ لَذَهَبَ بِسَمْعِهِمْ وَأَبْصَارِهِمْ ۚ إِنَّ اللَّهَ عَلَىٰ"
+    },
+    {
+     "id": "line_08",
+     "kind": "text",
+     "box": [
+      311,
+      498,
+      1300,
+      70
+     ],
+     "ink_h": 70,
+     "ink_w": 1300,
+     "ink_px": 5036,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.0,
+     "cover": 0.055,
+     "fill": null,
+     "font_px_est": 55,
+     "weight_ratio": 0.057,
+     "weight_est": "regular",
+     "text_ar": "كُلِّ شَيْءٍ قَدِيرٌ ﴿٢٠﴾ يَا أَيُّهَا النَّاسُ اعْبُدُوا رَبَّكُمُ الَّذِي"
+    },
+    {
+     "id": "line_09",
+     "kind": "text",
+     "box": [
+      311,
+      565,
+      1297,
+      70
+     ],
+     "ink_h": 70,
+     "ink_w": 1297,
+     "ink_px": 6161,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.4,
+     "cover": 0.068,
+     "fill": null,
+     "font_px_est": 55,
+     "weight_ratio": 0.063,
+     "weight_est": "regular",
+     "text_ar": "خَلَقَكُمْ وَالَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ ﴿٢١﴾ الَّذِي جَعَلَ لَكُمُ"
+    },
+    {
+     "id": "line_10",
+     "kind": "text",
+     "box": [
+      311,
+      633,
+      1300,
+      70
+     ],
+     "ink_h": 70,
+     "ink_w": 1300,
+     "ink_px": 5265,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.12,
+     "cover": 0.058,
+     "fill": null,
+     "font_px_est": 55,
+     "weight_ratio": 0.059,
+     "weight_est": "regular",
+     "text_ar": "الْأَرْضَ فِرَاشًا وَالسَّمَاءَ بِنَاءً وَأَنزَلَ مِنَ السَّمَاءِ مَاءً فَأَخْرَجَ"
+    },
+    {
+     "id": "line_11",
+     "kind": "text",
+     "box": [
+      311,
+      700,
+      1298,
+      70
+     ],
+     "ink_h": 70,
+     "ink_w": 1298,
+     "ink_px": 5249,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.29,
+     "cover": 0.058,
+     "fill": null,
+     "font_px_est": 55,
+     "weight_ratio": 0.061,
+     "weight_est": "regular",
+     "text_ar": "بِهِ مِنَ الثَّمَرَاتِ رِزْقًا لَّكُمْ ۖ فَلَا تَجْعَلُوا لِلَّهِ أَندَادًا وَأَنتُمْ"
+    },
+    {
+     "id": "line_12",
+     "kind": "text",
+     "box": [
+      309,
+      767,
+      1300,
+      70
+     ],
+     "ink_h": 70,
+     "ink_w": 1300,
+     "ink_px": 5229,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.27,
+     "cover": 0.057,
+     "fill": null,
+     "font_px_est": 55,
+     "weight_ratio": 0.061,
+     "weight_est": "regular",
+     "text_ar": "تَعْلَمُونَ ﴿٢٢﴾ وَإِن كُنتُمْ فِي رَيْبٍ مِّمَّا نَزَّلْنَا عَلَىٰ عَبْدِنَا فَأْتُوا"
+    },
+    {
+     "id": "line_13",
+     "kind": "text",
+     "box": [
+      311,
+      835,
+      1298,
+      70
+     ],
+     "ink_h": 70,
+     "ink_w": 1298,
+     "ink_px": 4729,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.26,
+     "cover": 0.052,
+     "fill": null,
+     "font_px_est": 55,
+     "weight_ratio": 0.061,
+     "weight_est": "regular",
+     "text_ar": "بِسُورَةٍ مِّن مِّثْلِهِ وَادْعُوا شُهَدَاءَكُم مِّن دُونِ اللَّهِ إِن"
+    },
+    {
+     "id": "line_14",
+     "kind": "text",
+     "box": [
+      307,
+      902,
+      1302,
+      70
+     ],
+     "ink_h": 70,
+     "ink_w": 1302,
+     "ink_px": 5656,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.18,
+     "cover": 0.062,
+     "fill": null,
+     "font_px_est": 55,
+     "weight_ratio": 0.06,
+     "weight_est": "regular",
+     "text_ar": "كُنتُمْ صَادِقِينَ ﴿٢٣﴾ فَإِن لَّمْ تَفْعَلُوا وَلَن تَفْعَلُوا فَاتَّقُوا النَّارَ"
+    },
+    {
+     "id": "line_15",
+     "kind": "text",
+     "box": [
+      314,
+      970,
+      1297,
+      69
+     ],
+     "ink_h": 69,
+     "ink_w": 1297,
+     "ink_px": 4953,
+     "ink_color": "#efe3c8",
+     "stroke_px": 4.14,
+     "cover": 0.055,
+     "fill": null,
+     "font_px_est": 54,
+     "weight_ratio": 0.06,
+     "weight_est": "regular",
+     "text_ar": "الَّتِي وَقُودُهَا النَّاسُ وَالْحِجَارَةُ أُعِدَّتْ لِلْكَافِرِينَ ﴿٢٤﴾"
+    }
+   ],
+   "notes": "15 mushaf lines on a fixed 67.4px baseline grid; words justified edge to edge"
+  },
+  {
+   "id": "reading_highlight",
+   "kind": "fill",
+   "box": [
+    520,
+    19,
+    810,
+    221
+   ],
+   "fill": "#3c3a30",
+   "notes": "translucent khaki band behind the first two words of the page (current reading position)"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "متوسط",
+   "element": "page_frame",
+   "issue_ar": "صفحة مصحف بدون أي عناصر تحكم (لا شريط تنقل ولا أزرار ولا مؤشر صفحة) — لو ده مقصود في وضع القراءة يبقى تمام."
+  },
+  {
+   "severity": "متوسط",
+   "element": "reading_highlight",
+   "issue_ar": "مستطيل التظليل بيغطي كلمتين من السطر الأول وبينزل تحت السطر، مش متطابق مع حدود الكلمات."
+  },
+  {
+   "severity": "بسيط",
+   "element": "body_block",
+   "issue_ar": "الكلمات متباعدة جدًا داخل السطور (justification بالقوة) فالمسافات بين الكلمات غير متساوية بصريًا."
+  }
+ ],
+ "notes_ar": [
+  "كل الأرقام بالبكسل على مقاس الرندر الأصلي (1920x1080).",
+  "حجم الخط مُقدَّر من ارتفاع الحبر (ink_h): عربي ≈ ink_h×0.78، لاتيني ≈ ink_h×1.38، التقدير ±2px.",
+  "الوزن (weight) تقديري من نسبة سماكة الحبر لأن الخطوط العربية متصلة."
+ ]
+}

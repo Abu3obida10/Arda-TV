@@ -1,0 +1,287 @@
+package com.uobidah.madridlauncher.data
+
+import android.content.Context
+import android.util.Log
+import java.io.File
+import java.time.Duration
+import java.time.Instant
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/** Counters the owner asked for: how often the feed answers 200 vs 304. */
+data class FeedHealth(
+    val requests: Int = 0,
+    val notModified: Int = 0,
+    val ok: Int = 0,
+    val failures: Int = 0,
+    val consecutiveFailures: Int = 0,
+    val lastError: String? = null,
+    val lastSuccessAt: Instant? = null,
+    val tickAgeSeconds: Long? = null,
+    val seededFromCache: Boolean = false,
+) {
+    val conditionalShare: Float
+        get() = if (requests == 0) 0f else notModified.toFloat() / requests
+}
+
+/**
+ * One repository, one StateFlow. Composition never triggers a request: the
+ * polling loop below owns every fetch, the UI only reads the latest state.
+ *
+ * Endpoints (owner's decision, 2026-12-06):
+ *  - /live_ticks.json            root path; updates with kickoff. The /v1/file/
+ *                                copy is a stale cache and is never used.
+ *  - /v1/file/match_center.json  schedule, names, scorers, channel, crest ids.
+ *  - /v1/file/match_live.json    deprecated; not touched.
+ */
+class MatchRepository(private val appContext: Context) {
+
+    companion object {
+        const val BASE = "https://madrid-live.mostafahassan1582000.workers.dev"
+        const val LIVE_TICKS_URL = "$BASE/live_ticks.json"
+        const val MATCH_CENTER_URL = "$BASE/v1/file/match_center.json"
+
+        const val LIVE_INTERVAL_MS = 20_000L
+        const val IDLE_INTERVAL_MS = 600_000L
+        const val MAX_BACKOFF_MS = 300_000L
+        const val CENTER_INTERVAL_MS = 30 * 60_000L
+        const val WINDOW_BEFORE_MIN = 30L
+        const val WINDOW_AFTER_MIN = 160L
+        private const val CLUB = "ريال مدريد"
+        private const val TAG = "MatchRepository"
+    }
+
+    private val feed = MatchFeed(File(appContext.cacheDir, "matchfeed"))
+
+    private val _island = MutableStateFlow<IslandState?>(null)
+    val island: StateFlow<IslandState?> = _island
+
+    /** The clubs the owner follows, in the order his cards must appear. */
+    private val FOLLOWED_CLUBS = listOf(
+        101745, // الأهلي
+        10260,  // مانشستر يونايتد
+        8633,   // ريال مدريد
+    )
+
+    private val _matches = MutableStateFlow<List<MatchInfo>>(emptyList())
+    val matches: StateFlow<List<MatchInfo>> = _matches
+    /** Exactly one slot per followed club, in order. Null until the first feed read. */
+    private val _slots = MutableStateFlow<List<FollowedSlot>?>(null)
+    val slots: StateFlow<List<FollowedSlot>?> = _slots
+    private val _all = MutableStateFlow<List<MatchInfo>>(emptyList())
+    /** Every fixture in the feed, for the full-schedule and channel screens. */
+    val all: StateFlow<List<MatchInfo>> = _all
+
+    private val _health = MutableStateFlow(FeedHealth())
+    val health: StateFlow<FeedHealth> = _health
+
+    private var job: Job? = null
+    private var info: MatchInfo? = null
+    private var tick: LiveTick? = null
+    private var lastCenterAt = 0L
+    private var seenGoalSeq = -1
+
+    fun start(scope: CoroutineScope) {
+        if (job?.isActive == true) return
+        job = scope.launch(Dispatchers.IO) {
+            seedFromCache()
+            var failures = 0
+            while (isActive) {
+                val nowMs = System.currentTimeMillis()
+                if (info == null || nowMs - lastCenterAt > CENTER_INTERVAL_MS) refreshCenter()
+                val ok = refreshTicks()
+                failures = if (ok) 0 else failures + 1
+                publish(Instant.now())
+                val base = if (inWindow(Instant.now())) LIVE_INTERVAL_MS else IDLE_INTERVAL_MS
+                val wait = if (failures >= 3) {
+                    minOf(MAX_BACKOFF_MS, LIVE_INTERVAL_MS shl (failures - 3))
+                } else base
+                delay(wait)
+            }
+        }
+    }
+
+    fun stop() {
+        job?.cancel()
+        job = null
+    }
+
+    private fun inWindow(match: MatchInfo, now: Instant): Boolean {
+        val kickoff = match.kickoff ?: return false
+        val before = Duration.between(now, kickoff).toMinutes()
+        val after = Duration.between(kickoff, now).toMinutes()
+        return before <= WINDOW_BEFORE_MIN && after <= WINDOW_AFTER_MIN
+    }
+
+    private fun inWindow(now: Instant): Boolean = info?.let { inWindow(it, now) } ?: false
+
+    private fun seedFromCache() {
+        feed.cached("team_crests")?.let { runCatching { CrestBook.set(it) } }
+        val centerRaw = feed.cached("match_center")
+        val ticksRaw = feed.cached("live_ticks")
+        if (centerRaw != null) {
+            val list = runCatching { MatchJson.matchList(centerRaw) }.getOrDefault(emptyList())
+            info = pickMatch(list, Instant.now())
+            _all.value = list.map { it.withTick(tick) }
+            _matches.value = clubMatches(list, Instant.now()).mapNotNull { it.match?.withTick(tick) }
+            _slots.value = clubMatches(list, Instant.now())
+                .map { it.copy(match = it.match?.withTick(tick)) }
+            lastCenterAt = 0L
+        }
+        if (ticksRaw != null && info != null) {
+            tick = runCatching { MatchJson.liveTick(ticksRaw, info!!.key) }.getOrNull()
+        }
+        _health.value = _health.value.copy(seededFromCache = centerRaw != null)
+        publish(Instant.now())
+    }
+
+    init { StatsBook.cacheDir = File(appContext.cacheDir, "stats") }
+
+    private fun refreshBooks() {
+        runCatching {
+            val c = feed.fetch("$BASE/v1/file/team_crests.json", "team_crests", feed.etag("team_crests"))
+            (c.body ?: feed.cached("team_crests"))?.let { CrestBook.set(it) }
+        }
+    }
+
+    private fun refreshCenter(): Boolean {
+        refreshBooks()
+        val res = feed.fetch(MATCH_CENTER_URL, "match_center", feed.etag("match_center"))
+        countRequest(res, Diagnostics.MATCH_CENTER)
+        val body = res.body ?: feed.cached("match_center") ?: return false
+        if (res.error == null && res.body != null) {
+            Diagnostics.success(
+                Diagnostics.MATCH_CENTER,
+                version = Diagnostics.versionOf(res.body, res.body.length),
+                bytes = res.body.length,
+            )
+        } else if (res.error != null) {
+            Diagnostics.failure(Diagnostics.MATCH_CENTER, res.error)
+        }
+        val list = runCatching { MatchJson.matchList(body) }.getOrElse {
+            Log.w(TAG, "match_center parse failed: ${it.message}")
+            return false
+        }
+        val picked = pickMatch(list, Instant.now())
+        if (picked != null) info = picked
+        _all.value = list.map { it.withTick(tick) }
+        _matches.value = clubMatches(list, Instant.now()).mapNotNull { it.match?.withTick(tick) }
+        _slots.value = clubMatches(list, Instant.now())
+            .map { it.copy(match = it.match?.withTick(tick)) }
+        lastCenterAt = System.currentTimeMillis()
+        return res.error == null
+    }
+
+    private fun refreshTicks(): Boolean {
+        val res = feed.fetch(LIVE_TICKS_URL, "live_ticks", feed.etag("live_ticks"))
+        countRequest(res, Diagnostics.LIVE_TICKS)
+        if (res.error == null && res.body != null) {
+            Diagnostics.success(
+                Diagnostics.LIVE_TICKS,
+                version = Diagnostics.versionOf(res.body, res.body.length),
+                bytes = res.body.length,
+            )
+        } else if (res.error != null) {
+            Diagnostics.failure(Diagnostics.LIVE_TICKS, res.error)
+        }
+        val body = res.body ?: if (res.notModified) feed.cached("live_ticks") else null
+        if (body != null && info != null) {
+            runCatching { MatchJson.liveTick(body, info!!.key) }.getOrNull()?.let { fresh ->
+                tick = fresh
+                // The card reads the same lists as everything else, so the new
+                // tick has to reach them now, not at the next centre refresh.
+                _all.value = _all.value.map { it.withTick(fresh) }
+                _matches.value = _matches.value.map { it.withTick(fresh) }
+                _slots.value = _slots.value?.map { it.copy(match = it.match?.withTick(fresh)) }
+            }
+        }
+        return res.error == null
+    }
+
+    private fun countRequest(res: MatchFeed.Response, name: String) {
+        val h = _health.value
+        _health.value = h.copy(
+            requests = h.requests + 1,
+            notModified = h.notModified + if (res.notModified) 1 else 0,
+            ok = h.ok + if (res.error == null && !res.notModified) 1 else 0,
+            failures = h.failures + if (res.error != null) 1 else 0,
+            consecutiveFailures = if (res.error == null) 0 else h.consecutiveFailures + 1,
+            lastError = res.error ?: h.lastError,
+            lastSuccessAt = if (res.error == null) Instant.now() else h.lastSuccessAt,
+        )
+    }
+
+    private fun publish(now: Instant) {
+        val match = info
+        val t = tick
+        if (match != null && t != null) {
+            val freshGoal = t.goals.filter { it.seq > seenGoalSeq }
+            val newest = freshGoal.maxByOrNull { it.seq }
+            if (newest != null && seenGoalSeq >= 0) {
+                _island.value = IslandState.GoalMoment(match, t, newest)
+                seenGoalSeq = newest.seq
+                return
+            }
+            seenGoalSeq = maxOf(seenGoalSeq, t.goals.maxOfOrNull { it.seq } ?: -1)
+        }
+        _island.value = MatchJson.resolve(match, t, now)
+        _health.value = _health.value.copy(
+            tickAgeSeconds = t?.generatedUtc?.let { Duration.between(it, now).seconds },
+        )
+    }
+
+    /** Today's fixtures in Cairo, plus the next few if today is empty. */
+    /**
+     * One card per followed club, in this order. For each club: a live match
+     * first, then its next kickoff, then its most recent finished match. Two
+     * followed clubs meeting each other share a single card.
+     */
+    private fun clubMatches(list: List<MatchInfo>, now: Instant): List<FollowedSlot> =
+        followedSlots(list, now)
+
+    private fun dayMatches(list: List<MatchInfo>, now: Instant): List<MatchInfo> {
+        val today = now.atZone(CairoZone).toLocalDate()
+        val todayMatches = list
+            .filter { it.kickoff?.atZone(CairoZone)?.toLocalDate() == today }
+            .sortedBy { it.kickoff ?: java.time.Instant.MAX }
+        if (todayMatches.isNotEmpty()) return todayMatches.take(8)
+        return list.filter { it.kickoff?.isAfter(now) == true }.sortedBy { it.kickoff ?: java.time.Instant.MAX }.take(8)
+    }
+
+    /** Live first, then the nearest upcoming Madrid match. */
+    private fun pickMatch(list: List<MatchInfo>, now: Instant): MatchInfo? {
+        val madrid = list.filter { it.home.name == CLUB || it.away.name == CLUB }
+        madrid.firstOrNull { inWindow(it, now) }?.let { return it }
+        return madrid.filter { it.kickoff?.isAfter(now) == true }.minByOrNull { it.kickoff ?: java.time.Instant.MAX }
+    }
+}
+
+data class FollowedSlot(val clubId: Int, val clubName: String, val match: MatchInfo?)
+
+private val FOLLOWED = listOf(
+    101745 to "الأهلي",
+    10260 to "مانشستر يونايتد",
+    8633 to "ريال مدريد",
+)
+
+/**
+ * Three slots, always the same three clubs in the same order. Per club: a live
+ * match, else one that finished in the last 4 hours, else its next kickoff,
+ * else its latest result. A club with nothing in the feed gets an empty slot.
+ * No slot is ever filled with another club's match.
+ */
+fun followedSlots(list: List<MatchInfo>, now: Instant): List<FollowedSlot> =
+    FOLLOWED.map { (id, name) ->
+        val mine = list.filter { it.home.fotmobId == id || it.away.fotmobId == id }
+        val pick = mine.firstOrNull { it.status == "live" }
+            ?: mine.filter { it.status == "finished" && it.kickoff?.isAfter(now.minusSeconds(4 * 3600)) == true }.maxByOrNull { it.kickoff ?: java.time.Instant.MIN }
+            ?: mine.filter { it.kickoff?.isAfter(now) == true }.minByOrNull { it.kickoff ?: java.time.Instant.MAX }
+            ?: mine.filter { it.status == "finished" }.maxByOrNull { it.kickoff ?: java.time.Instant.MIN }
+        FollowedSlot(id, name, pick)
+    }

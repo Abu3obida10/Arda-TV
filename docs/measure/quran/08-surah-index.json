@@ -1,0 +1,2849 @@
+{
+ "screen": "فهرس السور (١١٤)",
+ "key": "INDEX",
+ "source_file": "/downloads/shot-quran-index-4c3da255.png",
+ "canvas": {
+  "w": 1920,
+  "h": 1080
+ },
+ "background": "#f6efe2",
+ "empty": {
+  "empty_pct": 96.94,
+  "ink_pct": 3.06,
+  "empty_pct_incl_background_texture": 93.28,
+  "content_area_pct": 40.78,
+  "all_boxes_area_pct": 57.15,
+  "method": "content ink = pixels deviating from a 30px box-blur local background by >60 (RGB sum, visible content only). empty_pct = 100 - content ink. content_area_pct = union of non-frame element boxes."
+ },
+ "palette": [
+  {
+   "hex": "#f6eee2",
+   "share_pct": 95.96
+  },
+  {
+   "hex": "#eee6d2",
+   "share_pct": 1.29
+  },
+  {
+   "hex": "#e2d2be",
+   "share_pct": 0.95
+  },
+  {
+   "hex": "#8a6a36",
+   "share_pct": 0.39
+  },
+  {
+   "hex": "#1e1612",
+   "share_pct": 0.13
+  },
+  {
+   "hex": "#c28a3e",
+   "share_pct": 0.1
+  },
+  {
+   "hex": "#eee6d6",
+   "share_pct": 0.04
+  },
+  {
+   "hex": "#d2c2a6",
+   "share_pct": 0.04
+  }
+ ],
+ "element_count": 139,
+ "elements": [
+  {
+   "id": "back_button",
+   "kind": "button",
+   "box": [
+    269,
+    75,
+    56,
+    56
+   ],
+   "notes": "circular back button, top left",
+   "fill": "#f6efe2",
+   "fill_candidates": [
+    [
+     "#f6eee2",
+     85.71
+    ],
+    [
+     "#1e1612",
+     2.1
+    ],
+    [
+     "#eee2ca",
+     0.51
+    ],
+    [
+     "#eadabe",
+     0.38
+    ]
+   ],
+   "border": {
+    "width_px": 1,
+    "color": "#c28f46"
+   },
+   "radius_px": 0
+  },
+  {
+   "id": "page_title",
+   "kind": "text",
+   "box": [
+    1544,
+    73,
+    106,
+    28
+   ],
+   "text_ar": "المصحف",
+   "ink_h": 28,
+   "ink_w": 106,
+   "ink_px": 880,
+   "ink_color": "#1e1710",
+   "stroke_px": 6.42,
+   "cover": 0.296,
+   "fill": null,
+   "font_px_est": 22,
+   "weight_ratio": 0.229,
+   "weight_est": "bold"
+  },
+  {
+   "id": "surah_count",
+   "kind": "text",
+   "box": [
+    1584,
+    148,
+    64,
+    16
+   ],
+   "text_ar": "١١٤ سورة",
+   "ink_h": 15,
+   "ink_w": 64,
+   "ink_px": 149,
+   "ink_color": "#7c6a52",
+   "stroke_px": 2.19,
+   "cover": 0.155,
+   "fill": null,
+   "font_px_est": 12,
+   "weight_ratio": 0.146,
+   "weight_est": "bold"
+  },
+  {
+   "id": "surah_grid",
+   "kind": "group",
+   "box": [
+    265,
+    195,
+    1392,
+    845
+   ],
+   "children": [
+    {
+     "id": "grid_row_1",
+     "kind": "group",
+     "box": [
+      265,
+      195,
+      1392,
+      120
+     ],
+     "children": [
+      {
+       "id": "card_r1c1",
+       "kind": "card",
+       "box": [
+        265,
+        195,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah الأنعام",
+       "children": [
+        {
+         "id": "card_r1c1_num",
+         "kind": "text",
+         "box": [
+          468,
+          222,
+          4,
+          3
+         ],
+         "text_ar": "٦",
+         "ink_h": 3,
+         "ink_w": 3,
+         "ink_px": 7,
+         "ink_color": "#8b6a34",
+         "stroke_px": 1.75,
+         "cover": 0.778,
+         "fill": null,
+         "font_px_est": 2,
+         "weight_ratio": 0.583,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r1c1_type",
+         "kind": "text",
+         "box": [
+          283,
+          217,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r1c1_name",
+         "kind": "text",
+         "box": [
+          422,
+          267,
+          48,
+          36
+         ],
+         "text_ar": "الأنعام",
+         "ink_h": 36,
+         "ink_w": 48,
+         "ink_px": 269,
+         "ink_color": "#1e1710",
+         "stroke_px": 3.02,
+         "cover": 0.156,
+         "fill": null,
+         "font_px_est": 28,
+         "weight_ratio": 0.084,
+         "weight_est": "medium"
+        }
+       ]
+      },
+      {
+       "id": "card_r1c2",
+       "kind": "card",
+       "box": [
+        500,
+        195,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah المائدة",
+       "children": [
+        {
+         "id": "card_r1c2_num",
+         "kind": "text",
+         "box": [
+          701,
+          224,
+          6,
+          7
+         ],
+         "text_ar": "٥",
+         "ink_h": 7,
+         "ink_w": 6,
+         "ink_px": 24,
+         "ink_color": "#8b6a34",
+         "stroke_px": 2.4,
+         "cover": 0.571,
+         "fill": null,
+         "font_px_est": 5,
+         "weight_ratio": 0.343,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r1c2_type",
+         "kind": "text",
+         "box": [
+          515,
+          221,
+          28,
+          13
+         ],
+         "text_ar": "مدنية",
+         "ink_h": 13,
+         "ink_w": 27,
+         "ink_px": 74,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.24,
+         "cover": 0.211,
+         "fill": null,
+         "font_px_est": 10,
+         "weight_ratio": 0.172,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r1c2_name",
+         "kind": "text",
+         "box": [
+          654,
+          274,
+          51,
+          20
+         ],
+         "text_ar": "المائدة",
+         "ink_h": 20,
+         "ink_w": 50,
+         "ink_px": 245,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.72,
+         "cover": 0.245,
+         "fill": null,
+         "font_px_est": 16,
+         "weight_ratio": 0.136,
+         "weight_est": "bold"
+        }
+       ]
+      },
+      {
+       "id": "card_r1c3",
+       "kind": "card",
+       "box": [
+        735,
+        195,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah النساء",
+       "children": [
+        {
+         "id": "card_r1c3_num",
+         "kind": "text",
+         "box": [
+          933,
+          222,
+          5,
+          11
+         ],
+         "text_ar": "٤",
+         "ink_h": 11,
+         "ink_w": 4,
+         "ink_px": 23,
+         "ink_color": "#8b6a34",
+         "stroke_px": 2.09,
+         "cover": 0.523,
+         "fill": null,
+         "font_px_est": 9,
+         "weight_ratio": 0.19,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r1c3_type",
+         "kind": "text",
+         "box": [
+          747,
+          221,
+          28,
+          13
+         ],
+         "text_ar": "مدنية",
+         "ink_h": 13,
+         "ink_w": 27,
+         "ink_px": 74,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.24,
+         "cover": 0.211,
+         "fill": null,
+         "font_px_est": 10,
+         "weight_ratio": 0.172,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r1c3_name",
+         "kind": "text",
+         "box": [
+          894,
+          274,
+          45,
+          19
+         ],
+         "text_ar": "النساء",
+         "ink_h": 19,
+         "ink_w": 44,
+         "ink_px": 327,
+         "ink_color": "#1e1710",
+         "stroke_px": 3.55,
+         "cover": 0.391,
+         "fill": null,
+         "font_px_est": 15,
+         "weight_ratio": 0.187,
+         "weight_est": "bold"
+        }
+       ]
+      },
+      {
+       "id": "card_r1c4",
+       "kind": "card",
+       "box": [
+        970,
+        195,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah آل عمران",
+       "children": [
+        {
+         "id": "card_r1c4_num",
+         "kind": "text",
+         "box": [
+          1164,
+          222,
+          8,
+          10
+         ],
+         "text_ar": "٣",
+         "ink_h": 7,
+         "ink_w": 8,
+         "ink_px": 22,
+         "ink_color": "#8b6a34",
+         "stroke_px": 2.2,
+         "cover": 0.393,
+         "fill": null,
+         "font_px_est": 5,
+         "weight_ratio": 0.314,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r1c4_type",
+         "kind": "text",
+         "box": [
+          979,
+          221,
+          28,
+          13
+         ],
+         "text_ar": "مدنية",
+         "ink_h": 13,
+         "ink_w": 27,
+         "ink_px": 74,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.24,
+         "cover": 0.211,
+         "fill": null,
+         "font_px_est": 10,
+         "weight_ratio": 0.172,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r1c4_name",
+         "kind": "text",
+         "box": [
+          1095,
+          269,
+          78,
+          31
+         ],
+         "text_ar": "آل عمران",
+         "ink_h": 30,
+         "ink_w": 78,
+         "ink_px": 308,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.66,
+         "cover": 0.132,
+         "fill": null,
+         "font_px_est": 23,
+         "weight_ratio": 0.089,
+         "weight_est": "medium"
+        }
+       ]
+      },
+      {
+       "id": "card_r1c5",
+       "kind": "card",
+       "box": [
+        1205,
+        195,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah البقرة",
+       "children": [
+        {
+         "id": "card_r1c5_num",
+         "kind": "text",
+         "box": [
+          1397,
+          222,
+          6,
+          10
+         ],
+         "text_ar": "٢",
+         "ink_h": 10,
+         "ink_w": 6,
+         "ink_px": 34,
+         "ink_color": "#8b6a34",
+         "stroke_px": 2.12,
+         "cover": 0.567,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.212,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r1c5_type",
+         "kind": "text",
+         "box": [
+          1211,
+          221,
+          28,
+          13
+         ],
+         "text_ar": "مدنية",
+         "ink_h": 13,
+         "ink_w": 27,
+         "ink_px": 74,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.24,
+         "cover": 0.211,
+         "fill": null,
+         "font_px_est": 10,
+         "weight_ratio": 0.172,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r1c5_name",
+         "kind": "text",
+         "box": [
+          1360,
+          275,
+          43,
+          25
+         ],
+         "text_ar": "البقرة",
+         "ink_h": 25,
+         "ink_w": 42,
+         "ink_px": 216,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.67,
+         "cover": 0.206,
+         "fill": null,
+         "font_px_est": 20,
+         "weight_ratio": 0.107,
+         "weight_est": "semibold"
+        }
+       ]
+      },
+      {
+       "id": "card_r1c6",
+       "kind": "card",
+       "box": [
+        1440,
+        195,
+        217,
+        120
+       ],
+       "fill": "#efe5d2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah الفاتحة",
+       "state": "selected: gold border + cream fill",
+       "children": [
+        {
+         "id": "card_r1c6_num",
+         "kind": "text",
+         "box": [
+          1631,
+          222,
+          3,
+          10
+         ],
+         "text_ar": "١",
+         "ink_h": 8,
+         "ink_w": 2,
+         "ink_px": 9,
+         "ink_color": "#8b6a35",
+         "stroke_px": 1.12,
+         "cover": 0.562,
+         "fill": null,
+         "font_px_est": 6,
+         "weight_ratio": 0.14,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r1c6_type",
+         "kind": "text",
+         "box": [
+          1446,
+          217,
+          23,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 23,
+         "ink_px": 85,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.66,
+         "cover": 0.205,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.148,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r1c6_name",
+         "kind": "text",
+         "box": [
+          1585,
+          273,
+          50,
+          20
+         ],
+         "text_ar": "الفاتحة",
+         "ink_h": 20,
+         "ink_w": 50,
+         "ink_px": 341,
+         "ink_color": "#1e1710",
+         "stroke_px": 3.04,
+         "cover": 0.341,
+         "fill": null,
+         "font_px_est": 16,
+         "weight_ratio": 0.152,
+         "weight_est": "bold"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "grid_row_2",
+     "kind": "group",
+     "box": [
+      265,
+      340,
+      1392,
+      120
+     ],
+     "children": [
+      {
+       "id": "card_r2c1",
+       "kind": "card",
+       "box": [
+        265,
+        340,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah يوسف",
+       "children": [
+        {
+         "id": "card_r2c1_num",
+         "kind": "text",
+         "box": [
+          461,
+          364,
+          11,
+          10
+         ],
+         "text_ar": "١٢",
+         "ink_h": 10,
+         "ink_w": 11,
+         "ink_px": 93,
+         "ink_color": "#8d6c37",
+         "stroke_px": 4.43,
+         "cover": 0.845,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.443,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r2c1_type",
+         "kind": "text",
+         "box": [
+          283,
+          359,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r2c1_name",
+         "kind": "text",
+         "box": [
+          423,
+          421,
+          47,
+          21
+         ],
+         "text_ar": "يوسف",
+         "ink_h": 21,
+         "ink_w": 47,
+         "ink_px": 175,
+         "ink_color": "#1e1710",
+         "stroke_px": 3.8,
+         "cover": 0.177,
+         "fill": null,
+         "font_px_est": 16,
+         "weight_ratio": 0.181,
+         "weight_est": "bold"
+        }
+       ]
+      },
+      {
+       "id": "card_r2c2",
+       "kind": "card",
+       "box": [
+        500,
+        340,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah هود",
+       "children": [
+        {
+         "id": "card_r2c2_num",
+         "kind": "text",
+         "box": [
+          693,
+          364,
+          13,
+          10
+         ],
+         "text_ar": "١١",
+         "ink_h": 9,
+         "ink_w": 12,
+         "ink_px": 21,
+         "ink_color": "#8b6a34",
+         "stroke_px": 1.17,
+         "cover": 0.194,
+         "fill": null,
+         "font_px_est": 7,
+         "weight_ratio": 0.13,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r2c2_type",
+         "kind": "text",
+         "box": [
+          515,
+          359,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r2c2_name",
+         "kind": "text",
+         "box": [
+          678,
+          424,
+          27,
+          18
+         ],
+         "text_ar": "هود",
+         "ink_h": 18,
+         "ink_w": 27,
+         "ink_px": 131,
+         "ink_color": "#1e1710",
+         "stroke_px": 3.97,
+         "cover": 0.27,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.221,
+         "weight_est": "bold"
+        }
+       ]
+      },
+      {
+       "id": "card_r2c3",
+       "kind": "card",
+       "box": [
+        735,
+        340,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah يونس",
+       "children": [
+        {
+         "id": "card_r2c3_num",
+         "kind": "text",
+         "box": [
+          925,
+          364,
+          12,
+          10
+         ],
+         "text_ar": "١٠",
+         "ink_h": 10,
+         "ink_w": 12,
+         "ink_px": 18,
+         "ink_color": "#8b6a34",
+         "stroke_px": 1.38,
+         "cover": 0.15,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.138,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r2c3_type",
+         "kind": "text",
+         "box": [
+          747,
+          359,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r2c3_name",
+         "kind": "text",
+         "box": [
+          897,
+          418,
+          43,
+          26
+         ],
+         "text_ar": "يونس",
+         "ink_h": 26,
+         "ink_w": 42,
+         "ink_px": 183,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.95,
+         "cover": 0.168,
+         "fill": null,
+         "font_px_est": 20,
+         "weight_ratio": 0.113,
+         "weight_est": "semibold"
+        }
+       ]
+      },
+      {
+       "id": "card_r2c4",
+       "kind": "card",
+       "box": [
+        970,
+        340,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah التوبة",
+       "children": [
+        {
+         "id": "card_r2c4_num",
+         "kind": "text",
+         "box": [
+          1165,
+          364,
+          6,
+          10
+         ],
+         "text_ar": "٩",
+         "ink_h": 10,
+         "ink_w": 6,
+         "ink_px": 27,
+         "ink_color": "#8b6a34",
+         "stroke_px": 2.25,
+         "cover": 0.45,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.225,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r2c4_type",
+         "kind": "text",
+         "box": [
+          979,
+          363,
+          28,
+          13
+         ],
+         "text_ar": "مدنية",
+         "ink_h": 13,
+         "ink_w": 27,
+         "ink_px": 74,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.24,
+         "cover": 0.211,
+         "fill": null,
+         "font_px_est": 10,
+         "weight_ratio": 0.172,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r2c4_name",
+         "kind": "text",
+         "box": [
+          1131,
+          417,
+          40,
+          25
+         ],
+         "text_ar": "التوبة",
+         "ink_h": 25,
+         "ink_w": 40,
+         "ink_px": 196,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.55,
+         "cover": 0.196,
+         "fill": null,
+         "font_px_est": 20,
+         "weight_ratio": 0.102,
+         "weight_est": "semibold"
+        }
+       ]
+      },
+      {
+       "id": "card_r2c5",
+       "kind": "card",
+       "box": [
+        1205,
+        340,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah الأنفال",
+       "children": [
+        {
+         "id": "card_r2c5_num",
+         "kind": "text",
+         "box": [
+          1396,
+          364,
+          8,
+          10
+         ],
+         "text_ar": "٨",
+         "ink_h": 9,
+         "ink_w": 8,
+         "ink_px": 19,
+         "ink_color": "#8d6c37",
+         "stroke_px": 1.36,
+         "cover": 0.264,
+         "fill": null,
+         "font_px_est": 7,
+         "weight_ratio": 0.151,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r2c5_type",
+         "kind": "text",
+         "box": [
+          1211,
+          363,
+          28,
+          13
+         ],
+         "text_ar": "مدنية",
+         "ink_h": 13,
+         "ink_w": 27,
+         "ink_px": 74,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.24,
+         "cover": 0.211,
+         "fill": null,
+         "font_px_est": 10,
+         "weight_ratio": 0.172,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r2c5_name",
+         "kind": "text",
+         "box": [
+          1346,
+          409,
+          57,
+          28
+         ],
+         "text_ar": "الأنفال",
+         "ink_h": 28,
+         "ink_w": 57,
+         "ink_px": 306,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.49,
+         "cover": 0.192,
+         "fill": null,
+         "font_px_est": 22,
+         "weight_ratio": 0.089,
+         "weight_est": "medium"
+        }
+       ]
+      },
+      {
+       "id": "card_r2c6",
+       "kind": "card",
+       "box": [
+        1440,
+        340,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah الأعراف",
+       "children": [
+        {
+         "id": "card_r2c6_num",
+         "kind": "text",
+         "box": [
+          1628,
+          364,
+          8,
+          10
+         ],
+         "text_ar": "٧",
+         "ink_h": 9,
+         "ink_w": 8,
+         "ink_px": 19,
+         "ink_color": "#8b6a34",
+         "stroke_px": 1.36,
+         "cover": 0.264,
+         "fill": null,
+         "font_px_est": 7,
+         "weight_ratio": 0.151,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r2c6_type",
+         "kind": "text",
+         "box": [
+          1446,
+          359,
+          23,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 23,
+         "ink_px": 86,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.69,
+         "cover": 0.208,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.149,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r2c6_name",
+         "kind": "text",
+         "box": [
+          1559,
+          409,
+          76,
+          35
+         ],
+         "text_ar": "الأعراف",
+         "ink_h": 35,
+         "ink_w": 76,
+         "ink_px": 353,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.8,
+         "cover": 0.133,
+         "fill": null,
+         "font_px_est": 27,
+         "weight_ratio": 0.08,
+         "weight_est": "medium"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "grid_row_3",
+     "kind": "group",
+     "box": [
+      265,
+      485,
+      1392,
+      120
+     ],
+     "children": [
+      {
+       "id": "card_r3c1",
+       "kind": "card",
+       "box": [
+        265,
+        485,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah الكهف",
+       "children": [
+        {
+         "id": "card_r3c1_num",
+         "kind": "text",
+         "box": [
+          461,
+          506,
+          11,
+          10
+         ],
+         "text_ar": "١٨",
+         "ink_h": 10,
+         "ink_w": 11,
+         "ink_px": 48,
+         "ink_color": "#8d6c37",
+         "stroke_px": 2.67,
+         "cover": 0.436,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.267,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r3c1_type",
+         "kind": "text",
+         "box": [
+          283,
+          501,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r3c1_name",
+         "kind": "text",
+         "box": [
+          413,
+          557,
+          56,
+          26
+         ],
+         "text_ar": "الكهف",
+         "ink_h": 26,
+         "ink_w": 56,
+         "ink_px": 293,
+         "ink_color": "#1e1710",
+         "stroke_px": 3.81,
+         "cover": 0.201,
+         "fill": null,
+         "font_px_est": 20,
+         "weight_ratio": 0.147,
+         "weight_est": "bold"
+        }
+       ]
+      },
+      {
+       "id": "card_r3c2",
+       "kind": "card",
+       "box": [
+        500,
+        485,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah الإسراء",
+       "children": [
+        {
+         "id": "card_r3c2_num",
+         "kind": "text",
+         "box": [
+          693,
+          506,
+          14,
+          10
+         ],
+         "text_ar": "١٧",
+         "ink_h": 10,
+         "ink_w": 14,
+         "ink_px": 28,
+         "ink_color": "#8b6a34",
+         "stroke_px": 1.27,
+         "cover": 0.2,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.127,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r3c2_type",
+         "kind": "text",
+         "box": [
+          515,
+          501,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r3c2_name",
+         "kind": "text",
+         "box": [
+          648,
+          558,
+          57,
+          29
+         ],
+         "text_ar": "الإسراء",
+         "ink_h": 29,
+         "ink_w": 57,
+         "ink_px": 238,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.7,
+         "cover": 0.144,
+         "fill": null,
+         "font_px_est": 23,
+         "weight_ratio": 0.093,
+         "weight_est": "medium"
+        }
+       ]
+      },
+      {
+       "id": "card_r3c3",
+       "kind": "card",
+       "box": [
+        735,
+        485,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah النحل",
+       "children": [
+        {
+         "id": "card_r3c3_num",
+         "kind": "text",
+         "box": [
+          925,
+          506,
+          14,
+          10
+         ],
+         "text_ar": "١٦",
+         "ink_h": 10,
+         "ink_w": 14,
+         "ink_px": 117,
+         "ink_color": "#8c6c37",
+         "stroke_px": 4.5,
+         "cover": 0.836,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.45,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r3c3_type",
+         "kind": "text",
+         "box": [
+          747,
+          501,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r3c3_name",
+         "kind": "text",
+         "box": [
+          894,
+          559,
+          45,
+          28
+         ],
+         "text_ar": "النحل",
+         "ink_h": 28,
+         "ink_w": 45,
+         "ink_px": 230,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.8,
+         "cover": 0.183,
+         "fill": null,
+         "font_px_est": 22,
+         "weight_ratio": 0.1,
+         "weight_est": "semibold"
+        }
+       ]
+      },
+      {
+       "id": "card_r3c4",
+       "kind": "card",
+       "box": [
+        970,
+        485,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah الحجر",
+       "children": [
+        {
+         "id": "card_r3c4_num",
+         "kind": "text",
+         "box": [
+          1157,
+          506,
+          14,
+          10
+         ],
+         "text_ar": "١٥",
+         "ink_h": 10,
+         "ink_w": 14,
+         "ink_px": 35,
+         "ink_color": "#8b6a34",
+         "stroke_px": 1.84,
+         "cover": 0.25,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.184,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r3c4_type",
+         "kind": "text",
+         "box": [
+          979,
+          501,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r3c4_name",
+         "kind": "text",
+         "box": [
+          1140,
+          557,
+          31,
+          27
+         ],
+         "text_ar": "الحجر",
+         "ink_h": 27,
+         "ink_w": 31,
+         "ink_px": 339,
+         "ink_color": "#1e1710",
+         "stroke_px": 4.91,
+         "cover": 0.405,
+         "fill": null,
+         "font_px_est": 21,
+         "weight_ratio": 0.182,
+         "weight_est": "bold"
+        }
+       ]
+      },
+      {
+       "id": "card_r3c5",
+       "kind": "card",
+       "box": [
+        1205,
+        485,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah إبراهيم",
+       "children": [
+        {
+         "id": "card_r3c5_num",
+         "kind": "text",
+         "box": [
+          1389,
+          506,
+          13,
+          11
+         ],
+         "text_ar": "١٤",
+         "ink_h": 10,
+         "ink_w": 13,
+         "ink_px": 55,
+         "ink_color": "#8b6a34",
+         "stroke_px": 2.62,
+         "cover": 0.423,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.262,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r3c5_type",
+         "kind": "text",
+         "box": [
+          1211,
+          501,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r3c5_name",
+         "kind": "text",
+         "box": [
+          1355,
+          559,
+          48,
+          33
+         ],
+         "text_ar": "إبراهيم",
+         "ink_h": 33,
+         "ink_w": 48,
+         "ink_px": 234,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.6,
+         "cover": 0.148,
+         "fill": null,
+         "font_px_est": 26,
+         "weight_ratio": 0.079,
+         "weight_est": "medium"
+        }
+       ]
+      },
+      {
+       "id": "card_r3c6",
+       "kind": "card",
+       "box": [
+        1440,
+        485,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah الرعد",
+       "children": [
+        {
+         "id": "card_r3c6_num",
+         "kind": "text",
+         "box": [
+          1621,
+          506,
+          15,
+          10
+         ],
+         "text_ar": "١٣",
+         "ink_h": 8,
+         "ink_w": 15,
+         "ink_px": 60,
+         "ink_color": "#8b6a34",
+         "stroke_px": 2.73,
+         "cover": 0.5,
+         "fill": null,
+         "font_px_est": 6,
+         "weight_ratio": 0.341,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r3c6_type",
+         "kind": "text",
+         "box": [
+          1446,
+          505,
+          25,
+          13
+         ],
+         "text_ar": "مدنية",
+         "ink_h": 13,
+         "ink_w": 25,
+         "ink_px": 64,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.0,
+         "cover": 0.197,
+         "fill": null,
+         "font_px_est": 10,
+         "weight_ratio": 0.154,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r3c6_name",
+         "kind": "text",
+         "box": [
+          1597,
+          557,
+          38,
+          25
+         ],
+         "text_ar": "الرعد",
+         "ink_h": 25,
+         "ink_w": 38,
+         "ink_px": 168,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.37,
+         "cover": 0.177,
+         "fill": null,
+         "font_px_est": 20,
+         "weight_ratio": 0.095,
+         "weight_est": "medium"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "grid_row_4",
+     "kind": "group",
+     "box": [
+      265,
+      630,
+      1392,
+      120
+     ],
+     "children": [
+      {
+       "id": "card_r4c1",
+       "kind": "card",
+       "box": [
+        265,
+        630,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah النور",
+       "children": [
+        {
+         "id": "card_r4c1_num",
+         "kind": "text",
+         "box": [
+          459,
+          648,
+          13,
+          10
+         ],
+         "text_ar": "٢٤",
+         "ink_h": 10,
+         "ink_w": 13,
+         "ink_px": 109,
+         "ink_color": "#f6efe2",
+         "stroke_px": 4.74,
+         "cover": 0.838,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.474,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r4c1_type",
+         "kind": "text",
+         "box": [
+          283,
+          647,
+          28,
+          13
+         ],
+         "text_ar": "مدنية",
+         "ink_h": 13,
+         "ink_w": 27,
+         "ink_px": 74,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.24,
+         "cover": 0.211,
+         "fill": null,
+         "font_px_est": 10,
+         "weight_ratio": 0.172,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r4c1_name",
+         "kind": "text",
+         "box": [
+          441,
+          701,
+          28,
+          25
+         ],
+         "text_ar": "النور",
+         "ink_h": 25,
+         "ink_w": 28,
+         "ink_px": 130,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.83,
+         "cover": 0.186,
+         "fill": null,
+         "font_px_est": 20,
+         "weight_ratio": 0.113,
+         "weight_est": "semibold"
+        }
+       ]
+      },
+      {
+       "id": "card_r4c2",
+       "kind": "card",
+       "box": [
+        500,
+        630,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah المؤمنون",
+       "children": [
+        {
+         "id": "card_r4c2_num",
+         "kind": "text",
+         "box": [
+          691,
+          648,
+          16,
+          10
+         ],
+         "text_ar": "٢٣",
+         "ink_h": 10,
+         "ink_w": 16,
+         "ink_px": 44,
+         "ink_color": "#8b6a34",
+         "stroke_px": 1.91,
+         "cover": 0.275,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.191,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r4c2_type",
+         "kind": "text",
+         "box": [
+          515,
+          643,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r4c2_name",
+         "kind": "text",
+         "box": [
+          638,
+          701,
+          67,
+          25
+         ],
+         "text_ar": "المؤمنون",
+         "ink_h": 25,
+         "ink_w": 67,
+         "ink_px": 299,
+         "ink_color": "#1e1710",
+         "stroke_px": 3.11,
+         "cover": 0.179,
+         "fill": null,
+         "font_px_est": 20,
+         "weight_ratio": 0.124,
+         "weight_est": "bold"
+        }
+       ]
+      },
+      {
+       "id": "card_r4c3",
+       "kind": "card",
+       "box": [
+        735,
+        630,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah الحج",
+       "children": [
+        {
+         "id": "card_r4c3_num",
+         "kind": "text",
+         "box": [
+          923,
+          648,
+          16,
+          10
+         ],
+         "text_ar": "٢٢",
+         "ink_h": 10,
+         "ink_w": 16,
+         "ink_px": 57,
+         "ink_color": "#8b6a34",
+         "stroke_px": 2.19,
+         "cover": 0.356,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.219,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r4c3_type",
+         "kind": "text",
+         "box": [
+          747,
+          647,
+          28,
+          13
+         ],
+         "text_ar": "مدنية",
+         "ink_h": 13,
+         "ink_w": 27,
+         "ink_px": 74,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.24,
+         "cover": 0.211,
+         "fill": null,
+         "font_px_est": 10,
+         "weight_ratio": 0.172,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r4c3_name",
+         "kind": "text",
+         "box": [
+          902,
+          701,
+          37,
+          32
+         ],
+         "text_ar": "الحج",
+         "ink_h": 32,
+         "ink_w": 37,
+         "ink_px": 219,
+         "ink_color": "#1e1710",
+         "stroke_px": 3.48,
+         "cover": 0.185,
+         "fill": null,
+         "font_px_est": 25,
+         "weight_ratio": 0.109,
+         "weight_est": "semibold"
+        }
+       ]
+      },
+      {
+       "id": "card_r4c4",
+       "kind": "card",
+       "box": [
+        970,
+        630,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah الأنبياء",
+       "children": [
+        {
+         "id": "card_r4c4_num",
+         "kind": "text",
+         "box": [
+          1155,
+          648,
+          15,
+          10
+         ],
+         "text_ar": "٢١",
+         "ink_h": 10,
+         "ink_w": 14,
+         "ink_px": 32,
+         "ink_color": "#8b6a34",
+         "stroke_px": 1.45,
+         "cover": 0.229,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.145,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r4c4_type",
+         "kind": "text",
+         "box": [
+          979,
+          643,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r4c4_name",
+         "kind": "text",
+         "box": [
+          1119,
+          694,
+          52,
+          31
+         ],
+         "text_ar": "الأنبياء",
+         "ink_h": 31,
+         "ink_w": 51,
+         "ink_px": 257,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.42,
+         "cover": 0.163,
+         "fill": null,
+         "font_px_est": 24,
+         "weight_ratio": 0.078,
+         "weight_est": "medium"
+        }
+       ]
+      },
+      {
+       "id": "card_r4c5",
+       "kind": "card",
+       "box": [
+        1205,
+        630,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah طه",
+       "children": [
+        {
+         "id": "card_r4c5_num",
+         "kind": "text",
+         "box": [
+          1387,
+          648,
+          14,
+          10
+         ],
+         "text_ar": "٢٠",
+         "ink_h": 10,
+         "ink_w": 14,
+         "ink_px": 28,
+         "ink_color": "#8b6a34",
+         "stroke_px": 1.87,
+         "cover": 0.2,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.187,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r4c5_type",
+         "kind": "text",
+         "box": [
+          1211,
+          643,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r4c5_name",
+         "kind": "text",
+         "box": [
+          1381,
+          701,
+          22,
+          18
+         ],
+         "text_ar": "طه",
+         "ink_h": 18,
+         "ink_w": 21,
+         "ink_px": 115,
+         "ink_color": "#1e1710",
+         "stroke_px": 3.38,
+         "cover": 0.304,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.188,
+         "weight_est": "bold"
+        }
+       ]
+      },
+      {
+       "id": "card_r4c6",
+       "kind": "card",
+       "box": [
+        1440,
+        630,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah مريم",
+       "children": [
+        {
+         "id": "card_r4c6_num",
+         "kind": "text",
+         "box": [
+          1621,
+          648,
+          14,
+          10
+         ],
+         "text_ar": "١٩",
+         "ink_h": 10,
+         "ink_w": 14,
+         "ink_px": 113,
+         "ink_color": "#8d6c37",
+         "stroke_px": 4.04,
+         "cover": 0.807,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.404,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r4c6_type",
+         "kind": "text",
+         "box": [
+          1446,
+          643,
+          23,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 23,
+         "ink_px": 86,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.69,
+         "cover": 0.208,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.149,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r4c6_name",
+         "kind": "text",
+         "box": [
+          1600,
+          710,
+          36,
+          22
+         ],
+         "text_ar": "مريم",
+         "ink_h": 22,
+         "ink_w": 36,
+         "ink_px": 146,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.98,
+         "cover": 0.184,
+         "fill": null,
+         "font_px_est": 17,
+         "weight_ratio": 0.135,
+         "weight_est": "bold"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "grid_row_5",
+     "kind": "group",
+     "box": [
+      265,
+      775,
+      1392,
+      120
+     ],
+     "children": [
+      {
+       "id": "card_r5c1",
+       "kind": "card",
+       "box": [
+        265,
+        775,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah الروم",
+       "children": [
+        {
+         "id": "card_r5c1_num",
+         "kind": "text",
+         "box": [
+          458,
+          790,
+          14,
+          10
+         ],
+         "text_ar": "٣٠",
+         "ink_h": 9,
+         "ink_w": 14,
+         "ink_px": 28,
+         "ink_color": "#8b6a34",
+         "stroke_px": 1.75,
+         "cover": 0.222,
+         "fill": null,
+         "font_px_est": 7,
+         "weight_ratio": 0.194,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r5c1_type",
+         "kind": "text",
+         "box": [
+          283,
+          785,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r5c1_name",
+         "kind": "text",
+         "box": [
+          436,
+          841,
+          33,
+          33
+         ],
+         "text_ar": "الروم",
+         "ink_h": 33,
+         "ink_w": 33,
+         "ink_px": 174,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.81,
+         "cover": 0.16,
+         "fill": null,
+         "font_px_est": 26,
+         "weight_ratio": 0.085,
+         "weight_est": "medium"
+        }
+       ]
+      },
+      {
+       "id": "card_r5c2",
+       "kind": "card",
+       "box": [
+        500,
+        775,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah العنكبوت",
+       "children": [
+        {
+         "id": "card_r5c2_num",
+         "kind": "text",
+         "box": [
+          691,
+          790,
+          16,
+          10
+         ],
+         "text_ar": "٢٩",
+         "ink_h": 10,
+         "ink_w": 16,
+         "ink_px": 75,
+         "ink_color": "#8b6a34",
+         "stroke_px": 2.14,
+         "cover": 0.469,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.214,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r5c2_type",
+         "kind": "text",
+         "box": [
+          515,
+          785,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r5c2_name",
+         "kind": "text",
+         "box": [
+          629,
+          840,
+          76,
+          28
+         ],
+         "text_ar": "العنكبوت",
+         "ink_h": 28,
+         "ink_w": 75,
+         "ink_px": 345,
+         "ink_color": "#1e1710",
+         "stroke_px": 3.88,
+         "cover": 0.164,
+         "fill": null,
+         "font_px_est": 22,
+         "weight_ratio": 0.139,
+         "weight_est": "bold"
+        }
+       ]
+      },
+      {
+       "id": "card_r5c3",
+       "kind": "card",
+       "box": [
+        735,
+        775,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah القصص",
+       "children": [
+        {
+         "id": "card_r5c3_num",
+         "kind": "text",
+         "box": [
+          923,
+          790,
+          17,
+          10
+         ],
+         "text_ar": "٢٨",
+         "ink_h": 10,
+         "ink_w": 17,
+         "ink_px": 39,
+         "ink_color": "#8b6a34",
+         "stroke_px": 1.5,
+         "cover": 0.229,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.15,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r5c3_type",
+         "kind": "text",
+         "box": [
+          747,
+          785,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r5c3_name",
+         "kind": "text",
+         "box": [
+          871,
+          843,
+          68,
+          25
+         ],
+         "text_ar": "القصص",
+         "ink_h": 25,
+         "ink_w": 67,
+         "ink_px": 322,
+         "ink_color": "#1e1710",
+         "stroke_px": 3.5,
+         "cover": 0.192,
+         "fill": null,
+         "font_px_est": 20,
+         "weight_ratio": 0.14,
+         "weight_est": "bold"
+        }
+       ]
+      },
+      {
+       "id": "card_r5c4",
+       "kind": "card",
+       "box": [
+        970,
+        775,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah النمل",
+       "children": [
+        {
+         "id": "card_r5c4_num",
+         "kind": "text",
+         "box": [
+          1155,
+          790,
+          17,
+          10
+         ],
+         "text_ar": "٢٧",
+         "ink_h": 10,
+         "ink_w": 17,
+         "ink_px": 38,
+         "ink_color": "#8b6a34",
+         "stroke_px": 1.46,
+         "cover": 0.224,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.146,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r5c4_type",
+         "kind": "text",
+         "box": [
+          979,
+          785,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r5c4_name",
+         "kind": "text",
+         "box": [
+          1128,
+          843,
+          43,
+          28
+         ],
+         "text_ar": "النمل",
+         "ink_h": 28,
+         "ink_w": 43,
+         "ink_px": 206,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.58,
+         "cover": 0.171,
+         "fill": null,
+         "font_px_est": 22,
+         "weight_ratio": 0.092,
+         "weight_est": "medium"
+        }
+       ]
+      },
+      {
+       "id": "card_r5c5",
+       "kind": "card",
+       "box": [
+        1205,
+        775,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah الشعراء",
+       "children": [
+        {
+         "id": "card_r5c5_num",
+         "kind": "text",
+         "box": [
+          1387,
+          790,
+          16,
+          10
+         ],
+         "text_ar": "٢٦",
+         "ink_h": 10,
+         "ink_w": 16,
+         "ink_px": 133,
+         "ink_color": "#8c6c37",
+         "stroke_px": 4.43,
+         "cover": 0.831,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.443,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r5c5_type",
+         "kind": "text",
+         "box": [
+          1211,
+          785,
+          26,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 26,
+         "ink_px": 97,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.85,
+         "cover": 0.207,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.158,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r5c5_name",
+         "kind": "text",
+         "box": [
+          1345,
+          843,
+          58,
+          25
+         ],
+         "text_ar": "الشعراء",
+         "ink_h": 25,
+         "ink_w": 57,
+         "ink_px": 251,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.73,
+         "cover": 0.176,
+         "fill": null,
+         "font_px_est": 20,
+         "weight_ratio": 0.109,
+         "weight_est": "semibold"
+        }
+       ]
+      },
+      {
+       "id": "card_r5c6",
+       "kind": "card",
+       "box": [
+        1440,
+        775,
+        217,
+        120
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "surah الفرقان",
+       "children": [
+        {
+         "id": "card_r5c6_num",
+         "kind": "text",
+         "box": [
+          1619,
+          790,
+          16,
+          10
+         ],
+         "text_ar": "٢٥",
+         "ink_h": 10,
+         "ink_w": 16,
+         "ink_px": 44,
+         "ink_color": "#8b6a34",
+         "stroke_px": 2.1,
+         "cover": 0.275,
+         "fill": null,
+         "font_px_est": 8,
+         "weight_ratio": 0.21,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r5c6_type",
+         "kind": "text",
+         "box": [
+          1446,
+          785,
+          23,
+          18
+         ],
+         "text_ar": "مكية",
+         "ink_h": 18,
+         "ink_w": 23,
+         "ink_px": 86,
+         "ink_color": "#7c6a52",
+         "stroke_px": 2.69,
+         "cover": 0.208,
+         "fill": null,
+         "font_px_est": 14,
+         "weight_ratio": 0.149,
+         "weight_est": "bold"
+        },
+        {
+         "id": "card_r5c6_name",
+         "kind": "text",
+         "box": [
+          1579,
+          843,
+          56,
+          25
+         ],
+         "text_ar": "الفرقان",
+         "ink_h": 25,
+         "ink_w": 55,
+         "ink_px": 279,
+         "ink_color": "#1e1710",
+         "stroke_px": 2.51,
+         "cover": 0.203,
+         "fill": null,
+         "font_px_est": 20,
+         "weight_ratio": 0.1,
+         "weight_est": "semibold"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "grid_row_6",
+     "kind": "group",
+     "box": [
+      265,
+      920,
+      1392,
+      14
+     ],
+     "children": [
+      {
+       "id": "card_r6c1",
+       "kind": "card",
+       "box": [
+        265,
+        920,
+        217,
+        14
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "clipped by the bottom bar (only ~14px visible)"
+      },
+      {
+       "id": "card_r6c2",
+       "kind": "card",
+       "box": [
+        500,
+        920,
+        217,
+        14
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "clipped by the bottom bar (only ~14px visible)"
+      },
+      {
+       "id": "card_r6c3",
+       "kind": "card",
+       "box": [
+        735,
+        920,
+        217,
+        14
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "clipped by the bottom bar (only ~14px visible)"
+      },
+      {
+       "id": "card_r6c4",
+       "kind": "card",
+       "box": [
+        970,
+        920,
+        217,
+        14
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "clipped by the bottom bar (only ~14px visible)"
+      },
+      {
+       "id": "card_r6c5",
+       "kind": "card",
+       "box": [
+        1205,
+        920,
+        217,
+        14
+       ],
+       "fill": "#f6efe2",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "clipped by the bottom bar (only ~14px visible)"
+      },
+      {
+       "id": "card_r6c6",
+       "kind": "card",
+       "box": [
+        1440,
+        920,
+        217,
+        14
+       ],
+       "fill": "#8b6a34",
+       "border": {
+        "width_px": 1,
+        "color": "#e2d6bd"
+       },
+       "radius_px": 10,
+       "notes": "clipped by the bottom bar (only ~14px visible)"
+      }
+     ]
+    }
+   ],
+   "notes": "6 x 6 grid, right to left, top to bottom; rows 1-5 complete, row 6 clipped"
+  },
+  {
+   "id": "bar_1",
+   "kind": "chip",
+   "box": [
+    1067,
+    895,
+    194,
+    58
+   ],
+   "label_ar": "الخط",
+   "fill": "#f6efe2",
+   "notes": "theme/font control (RTL 7 of 7)"
+  },
+  {
+   "id": "bar_2",
+   "kind": "chip",
+   "box": [
+    1300,
+    895,
+    351,
+    58
+   ],
+   "label_ar": "أميري قرآن",
+   "fill": "#f6efe2",
+   "notes": "theme/font control (RTL 6 of 7)"
+  },
+  {
+   "id": "credit_line",
+   "kind": "text",
+   "box": [
+    1064,
+    1018,
+    586,
+    25
+   ],
+   "text_ar": "النص القرآني: مشروع تنزيل (Tanzil.net) — رواية حفص عن عاصم، الرسم العثماني — رخصة CC-BY",
+   "ink_h": 25,
+   "ink_w": 586,
+   "ink_px": 1708,
+   "ink_color": "#7c6a52",
+   "stroke_px": 2.41,
+   "cover": 0.117,
+   "fill": null,
+   "font_px_est": 20,
+   "weight_ratio": 0.096,
+   "weight_est": "semibold"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "حرج",
+   "element": "grid_row_6",
+   "issue_ar": "الصف السادس من كروت السور مقصوص ورا شريط التحكم السفلي: حوالي ١٤px فقط من كل كارت ظاهر، فلا أسماء ولا أرقام."
+  },
+  {
+   "severity": "بسيط",
+   "element": "surah_grid",
+   "issue_ar": "الكارت المحدد (الفاتحة) بلون كريمي وحد ذهبي — مقصود، لكن الفرق عن الباقي كبير."
+  },
+  {
+   "severity": "بسيط",
+   "element": "bar_1",
+   "issue_ar": "صف أزرار الثيم/الخط (٧ عناصر) متكدس على اليمين وبيتداخل بصريًا مع الصف السادس المقصوص."
+  }
+ ],
+ "notes_ar": [
+  "كل الأرقام بالبكسل على مقاس الرندر الأصلي (1920x1080).",
+  "حجم الخط مُقدَّر من ارتفاع الحبر (ink_h): عربي ≈ ink_h×0.78، لاتيني ≈ ink_h×1.38، التقدير ±2px.",
+  "الوزن (weight) تقديري من نسبة سماكة الحبر لأن الخطوط العربية متصلة."
+ ]
+}

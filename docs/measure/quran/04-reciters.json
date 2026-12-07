@@ -1,0 +1,1348 @@
+{
+ "screen": "شاشة القراء (شبكة ١٢ قارئ)",
+ "key": "RECITERS",
+ "source_file": "/downloads/quran-a1-93fda23b.png",
+ "canvas": {
+  "w": 1920,
+  "h": 1080
+ },
+ "background": "#070c17",
+ "empty": {
+  "empty_pct": 81.23,
+  "ink_pct": 18.77,
+  "empty_pct_incl_background_texture": 73.12,
+  "content_area_pct": 28.63,
+  "all_boxes_area_pct": 63.49,
+  "method": "content ink = pixels deviating from a 30px box-blur local background by >60 (RGB sum, visible content only). empty_pct = 100 - content ink. content_area_pct = union of non-frame element boxes."
+ },
+ "palette": [
+  {
+   "hex": "#060e16",
+   "share_pct": 29.91
+  },
+  {
+   "hex": "#0a0e1a",
+   "share_pct": 14.64
+  },
+  {
+   "hex": "#0e121a",
+   "share_pct": 10.58
+  },
+  {
+   "hex": "#060a16",
+   "share_pct": 8.18
+  },
+  {
+   "hex": "#0a0e16",
+   "share_pct": 6.66
+  },
+  {
+   "hex": "#12161a",
+   "share_pct": 6.52
+  },
+  {
+   "hex": "#12121a",
+   "share_pct": 2.45
+  },
+  {
+   "hex": "#060a12",
+   "share_pct": 1.53
+  }
+ ],
+ "element_count": 60,
+ "elements": [
+  {
+   "id": "nav_bar",
+   "kind": "group",
+   "box": [
+    1258,
+    36,
+    572,
+    50
+   ],
+   "children": [
+    {
+     "id": "nav_1",
+     "kind": "text",
+     "box": [
+      1774,
+      48,
+      56,
+      38
+     ],
+     "text_ar": "القراء",
+     "notes": "active (gold)",
+     "ink_h": 38,
+     "ink_w": 56,
+     "ink_px": 1712,
+     "ink_color": "#f2cc66",
+     "stroke_px": 16.15,
+     "cover": 0.805,
+     "fill": null,
+     "font_px_est": 30,
+     "weight_ratio": 0.425,
+     "weight_est": "bold"
+    },
+    {
+     "id": "nav_2",
+     "kind": "text",
+     "box": [
+      1639,
+      48,
+      89,
+      22
+     ],
+     "text_ar": "الابتهالات",
+     "ink_h": 22,
+     "ink_w": 88,
+     "ink_px": 510,
+     "ink_color": "#7d8aa1",
+     "stroke_px": 3.13,
+     "cover": 0.263,
+     "fill": null,
+     "font_px_est": 17,
+     "weight_ratio": 0.142,
+     "weight_est": "bold"
+    },
+    {
+     "id": "nav_3",
+     "kind": "text",
+     "box": [
+      1469,
+      44,
+      124,
+      26
+     ],
+     "text_ar": "إذاعات القرآن",
+     "ink_h": 26,
+     "ink_w": 124,
+     "ink_px": 709,
+     "ink_color": "#7d8aa1",
+     "stroke_px": 3.18,
+     "cover": 0.22,
+     "fill": null,
+     "font_px_est": 20,
+     "weight_ratio": 0.122,
+     "weight_est": "bold"
+    },
+    {
+     "id": "nav_4",
+     "kind": "text",
+     "box": [
+      1258,
+      45,
+      164,
+      24
+     ],
+     "text_ar": "المصحف والأذكار",
+     "ink_h": 24,
+     "ink_w": 164,
+     "ink_px": 942,
+     "ink_color": "#7d8aa1",
+     "stroke_px": 3.77,
+     "cover": 0.239,
+     "fill": null,
+     "font_px_est": 19,
+     "weight_ratio": 0.157,
+     "weight_est": "bold"
+    }
+   ],
+   "notes": "top nav, right to left"
+  },
+  {
+   "id": "eyebrow",
+   "kind": "text",
+   "box": [
+    1735,
+    111,
+    96,
+    25
+   ],
+   "text_ar": "اسْتَمِعْ وَتَدَبَّرْ",
+   "ink_h": 22,
+   "ink_w": 96,
+   "ink_px": 601,
+   "ink_color": "#c9a227",
+   "stroke_px": 3.83,
+   "cover": 0.285,
+   "fill": null,
+   "font_px_est": 17,
+   "weight_ratio": 0.174,
+   "weight_est": "bold"
+  },
+  {
+   "id": "page_title",
+   "kind": "text",
+   "box": [
+    1648,
+    130,
+    198,
+    85
+   ],
+   "text_ar": "القراء",
+   "ink_h": 85,
+   "ink_w": 198,
+   "ink_px": 12009,
+   "ink_color": "#ffffff",
+   "stroke_px": 33.73,
+   "cover": 0.714,
+   "fill": null,
+   "font_px_est": 66,
+   "weight_ratio": 0.397,
+   "weight_est": "bold"
+  },
+  {
+   "id": "page_subtitle",
+   "kind": "text",
+   "box": [
+    1173,
+    205,
+    659,
+    40
+   ],
+   "text_ar": "١٢ قارئًا · تلاوات كاملة · رواية حفص عن عاصم",
+   "ink_h": 40,
+   "ink_w": 305,
+   "ink_px": 1472,
+   "ink_color": "#ffffff",
+   "stroke_px": 3.11,
+   "cover": 0.121,
+   "fill": null,
+   "font_px_est": 31,
+   "weight_ratio": 0.078,
+   "weight_est": "medium"
+  },
+  {
+   "id": "cards_grid",
+   "kind": "group",
+   "box": [
+    150,
+    240,
+    1620,
+    755
+   ],
+   "children": [
+    {
+     "id": "cell_r1c1",
+     "kind": "group",
+     "box": [
+      150,
+      250,
+      280,
+      246
+     ],
+     "children": [
+      {
+       "id": "b_01",
+       "kind": "image",
+       "box": [
+        175,
+        250,
+        230,
+        165
+       ],
+       "fill": "#868c96",
+       "fill_candidates": [
+        [
+         "#060a16",
+         27.12
+        ],
+        [
+         "#060a12",
+         7.52
+        ],
+        [
+         "#060e16",
+         4.0
+        ],
+        [
+         "#36363a",
+         3.91
+        ]
+       ],
+       "notes": "arch-shaped portrait, gold hairline frame"
+      },
+      {
+       "id": "b_02",
+       "kind": "text",
+       "box": [
+        175,
+        416,
+        232,
+        39
+       ],
+       "ink_h": 30,
+       "ink_w": 232,
+       "ink_px": 1806,
+       "ink_color": "#f2f5fa",
+       "stroke_px": 6.29,
+       "cover": 0.259,
+       "fill": null,
+       "font_px_est": 23,
+       "weight_ratio": 0.21,
+       "weight_est": "bold",
+       "text_ar": "محمد صديق المنشاوي",
+       "notes": "reader name (gold/white bold)"
+      },
+      {
+       "id": "b_03",
+       "kind": "text",
+       "box": [
+        238,
+        466,
+        106,
+        30
+       ],
+       "ink_h": 15,
+       "ink_w": 105,
+       "ink_px": 382,
+       "ink_color": "#8b97ad",
+       "stroke_px": 2.29,
+       "cover": 0.243,
+       "fill": null,
+       "font_px_est": 12,
+       "weight_ratio": 0.153,
+       "weight_est": "bold",
+       "text_ar": "مرتل · رواية حفص",
+       "notes": "role line (grey)"
+      }
+     ],
+     "notes": "card 4"
+    },
+    {
+     "id": "cell_r1c2",
+     "kind": "group",
+     "box": [
+      620,
+      250,
+      260,
+      246
+     ],
+     "children": [
+      {
+       "id": "b_01",
+       "kind": "image",
+       "box": [
+        634,
+        250,
+        206,
+        165
+       ],
+       "fill": "#dca992",
+       "fill_candidates": [
+        [
+         "#0a0e16",
+         11.41
+        ],
+        [
+         "#0e121a",
+         6.8
+        ],
+        [
+         "#0e1216",
+         4.94
+        ],
+        [
+         "#0a0e12",
+         4.08
+        ]
+       ],
+       "notes": "arch-shaped portrait, gold hairline frame"
+      },
+      {
+       "id": "b_02",
+       "kind": "text",
+       "box": [
+        662,
+        416,
+        151,
+        38
+       ],
+       "ink_h": 27,
+       "ink_w": 150,
+       "ink_px": 1172,
+       "ink_color": "#eef1f6",
+       "stroke_px": 6.01,
+       "cover": 0.289,
+       "fill": null,
+       "font_px_est": 21,
+       "weight_ratio": 0.223,
+       "weight_est": "bold",
+       "text_ar": "ماهر المعيقلي",
+       "notes": "reader name (gold/white bold)"
+      },
+      {
+       "id": "b_03",
+       "kind": "text",
+       "box": [
+        679,
+        466,
+        116,
+        30
+       ],
+       "ink_h": 16,
+       "ink_w": 116,
+       "ink_px": 412,
+       "ink_color": "#8a96ac",
+       "stroke_px": 2.1,
+       "cover": 0.222,
+       "fill": null,
+       "font_px_est": 12,
+       "weight_ratio": 0.131,
+       "weight_est": "bold",
+       "text_ar": "إمام المسجد الحرام",
+       "notes": "role line (grey)"
+      }
+     ],
+     "notes": "card 3"
+    },
+    {
+     "id": "cell_r1c3",
+     "kind": "group",
+     "box": [
+      1060,
+      250,
+      250,
+      246
+     ],
+     "children": [
+      {
+       "id": "b_01",
+       "kind": "image",
+       "box": [
+        1077,
+        250,
+        210,
+        165
+       ],
+       "fill": "#b1b1b1",
+       "fill_candidates": [
+        [
+         "#12161a",
+         20.24
+        ],
+        [
+         "#121216",
+         6.65
+        ],
+        [
+         "#0e0e12",
+         2.8
+        ],
+        [
+         "#c6c6c6",
+         2.65
+        ]
+       ],
+       "notes": "arch-shaped portrait, gold hairline frame"
+      },
+      {
+       "id": "b_02",
+       "kind": "text",
+       "box": [
+        1075,
+        416,
+        215,
+        29
+       ],
+       "ink_h": 21,
+       "ink_w": 215,
+       "ink_px": 1487,
+       "ink_color": "#f2f5fa",
+       "stroke_px": 6.0,
+       "cover": 0.329,
+       "fill": null,
+       "font_px_est": 16,
+       "weight_ratio": 0.286,
+       "weight_est": "bold",
+       "text_ar": "عبد الباسط عبد الصمد",
+       "notes": "reader name (gold/white bold)"
+      },
+      {
+       "id": "b_03",
+       "kind": "text",
+       "box": [
+        1127,
+        466,
+        111,
+        30
+       ],
+       "ink_h": 15,
+       "ink_w": 111,
+       "ink_px": 387,
+       "ink_color": "#8b97ad",
+       "stroke_px": 2.37,
+       "cover": 0.232,
+       "fill": null,
+       "font_px_est": 12,
+       "weight_ratio": 0.158,
+       "weight_est": "bold",
+       "text_ar": "مجوّد · رواية حفص",
+       "notes": "role line (grey)"
+      }
+     ],
+     "notes": "card 2"
+    },
+    {
+     "id": "cell_r1c4",
+     "kind": "group",
+     "box": [
+      1530,
+      250,
+      240,
+      246
+     ],
+     "children": [
+      {
+       "id": "b_01",
+       "kind": "image",
+       "box": [
+        1530,
+        250,
+        204,
+        165
+       ],
+       "fill": "#d6c39c",
+       "fill_candidates": [
+        [
+         "#1e1e1e",
+         5.38
+        ],
+        [
+         "#0e121a",
+         4.33
+        ],
+        [
+         "#22221e",
+         3.94
+        ],
+        [
+         "#12161a",
+         3.54
+        ]
+       ],
+       "notes": "arch-shaped portrait, gold hairline frame"
+      },
+      {
+       "id": "b_02",
+       "kind": "text",
+       "box": [
+        1569,
+        416,
+        125,
+        30
+       ],
+       "ink_h": 22,
+       "ink_w": 119,
+       "ink_px": 839,
+       "ink_color": "#f2cc66",
+       "stroke_px": 6.82,
+       "cover": 0.32,
+       "fill": null,
+       "font_px_est": 17,
+       "weight_ratio": 0.31,
+       "weight_est": "bold",
+       "text_ar": "محمد رفعت",
+       "notes": "reader name (gold/white bold)"
+      },
+      {
+       "id": "b_03",
+       "kind": "text",
+       "box": [
+        1575,
+        465,
+        107,
+        31
+       ],
+       "ink_h": 17,
+       "ink_w": 107,
+       "ink_px": 365,
+       "ink_color": "#8b97ad",
+       "stroke_px": 2.24,
+       "cover": 0.201,
+       "fill": null,
+       "font_px_est": 13,
+       "weight_ratio": 0.132,
+       "weight_est": "bold",
+       "text_ar": "شيخ القراء · مجوّد",
+       "notes": "role line (grey)"
+      }
+     ],
+     "notes": "card 1"
+    },
+    {
+     "id": "cell_r2c1",
+     "kind": "group",
+     "box": [
+      150,
+      490,
+      280,
+      248
+     ],
+     "children": [
+      {
+       "id": "b_01",
+       "kind": "image",
+       "box": [
+        187,
+        490,
+        207,
+        165
+       ],
+       "fill": "#2e2321",
+       "fill_candidates": [
+        [
+         "#060a16",
+         25.4
+        ],
+        [
+         "#fefefe",
+         10.41
+        ],
+        [
+         "#060a12",
+         5.71
+        ],
+        [
+         "#060e16",
+         3.45
+        ]
+       ],
+       "notes": "arch-shaped portrait, gold hairline frame"
+      },
+      {
+       "id": "b_02",
+       "kind": "text",
+       "box": [
+        207,
+        656,
+        171,
+        40
+       ],
+       "ink_h": 22,
+       "ink_w": 138,
+       "ink_px": 1155,
+       "ink_color": "#edf0f5",
+       "stroke_px": 6.18,
+       "cover": 0.38,
+       "fill": null,
+       "font_px_est": 17,
+       "weight_ratio": 0.281,
+       "weight_est": "bold",
+       "text_ar": "ناصر القطامي",
+       "notes": "reader name (gold/white bold)"
+      },
+      {
+       "id": "b_03",
+       "kind": "text",
+       "box": [
+        228,
+        700,
+        116,
+        38
+       ],
+       "ink_h": 33,
+       "ink_w": 116,
+       "ink_px": 487,
+       "ink_color": "#8b97ad",
+       "stroke_px": 2.62,
+       "cover": 0.127,
+       "fill": null,
+       "font_px_est": 26,
+       "weight_ratio": 0.079,
+       "weight_est": "medium",
+       "text_ar": "إمام الحرم المكي",
+       "notes": "role line (grey)"
+      }
+     ],
+     "notes": "card 8"
+    },
+    {
+     "id": "cell_r2c2",
+     "kind": "group",
+     "box": [
+      620,
+      490,
+      260,
+      248
+     ],
+     "children": [
+      {
+       "id": "b_01",
+       "kind": "image",
+       "box": [
+        635,
+        490,
+        205,
+        165
+       ],
+       "fill": "#997c85",
+       "fill_candidates": [
+        [
+         "#0a0e16",
+         15.71
+        ],
+        [
+         "#0e121a",
+         6.75
+        ],
+        [
+         "#0a0e1a",
+         2.38
+        ],
+        [
+         "#060a12",
+         2.36
+        ]
+       ],
+       "notes": "arch-shaped portrait, gold hairline frame"
+      },
+      {
+       "id": "b_02",
+       "kind": "text",
+       "box": [
+        664,
+        656,
+        149,
+        40
+       ],
+       "ink_h": 29,
+       "ink_w": 108,
+       "ink_px": 997,
+       "ink_color": "#eceff4",
+       "stroke_px": 6.97,
+       "cover": 0.318,
+       "fill": null,
+       "font_px_est": 23,
+       "weight_ratio": 0.24,
+       "weight_est": "bold",
+       "text_ar": "أحمد نعينع",
+       "notes": "reader name (gold/white bold)"
+      },
+      {
+       "id": "b_03",
+       "kind": "text",
+       "box": [
+        683,
+        716,
+        108,
+        15
+       ],
+       "ink_h": 15,
+       "ink_w": 108,
+       "ink_px": 400,
+       "ink_color": "#8b97ad",
+       "stroke_px": 2.38,
+       "cover": 0.247,
+       "fill": null,
+       "font_px_est": 12,
+       "weight_ratio": 0.159,
+       "weight_est": "bold",
+       "text_ar": "قارئ · رواية حفص",
+       "notes": "role line (grey)"
+      }
+     ],
+     "notes": "card 7"
+    },
+    {
+     "id": "cell_r2c3",
+     "kind": "group",
+     "box": [
+      1060,
+      490,
+      250,
+      248
+     ],
+     "children": [
+      {
+       "id": "b_01",
+       "kind": "image",
+       "box": [
+        1081,
+        490,
+        200,
+        165
+       ],
+       "fill": "#c1aa98",
+       "fill_candidates": [
+        [
+         "#12161a",
+         7.41
+        ],
+        [
+         "#12121a",
+         7.0
+        ],
+        [
+         "#0e1216",
+         5.62
+        ],
+        [
+         "#0e121a",
+         3.86
+        ]
+       ],
+       "notes": "arch-shaped portrait, gold hairline frame"
+      },
+      {
+       "id": "b_02",
+       "kind": "text",
+       "box": [
+        1097,
+        656,
+        171,
+        40
+       ],
+       "ink_h": 26,
+       "ink_w": 171,
+       "ink_px": 2183,
+       "ink_color": "#edf0f5",
+       "stroke_px": 9.37,
+       "cover": 0.491,
+       "fill": null,
+       "font_px_est": 20,
+       "weight_ratio": 0.36,
+       "weight_est": "bold",
+       "text_ar": "مشاري العفاسي",
+       "notes": "reader name (gold/white bold)"
+      },
+      {
+       "id": "b_03",
+       "kind": "text",
+       "box": [
+        1129,
+        700,
+        108,
+        31
+       ],
+       "ink_h": 31,
+       "ink_w": 108,
+       "ink_px": 405,
+       "ink_color": "#8b97ad",
+       "stroke_px": 2.41,
+       "cover": 0.121,
+       "fill": null,
+       "font_px_est": 24,
+       "weight_ratio": 0.078,
+       "weight_est": "medium",
+       "text_ar": "قارئ · رواية حفص",
+       "notes": "role line (grey)"
+      }
+     ],
+     "notes": "card 6"
+    },
+    {
+     "id": "cell_r2c4",
+     "kind": "group",
+     "box": [
+      1530,
+      490,
+      240,
+      248
+     ],
+     "children": [
+      {
+       "id": "b_01",
+       "kind": "image",
+       "box": [
+        1531,
+        490,
+        198,
+        165
+       ],
+       "fill": "#7b582d",
+       "fill_candidates": [
+        [
+         "#0a0e16",
+         13.99
+        ],
+        [
+         "#0e121a",
+         6.46
+        ],
+        [
+         "#7a6a42",
+         2.43
+        ],
+        [
+         "#060a12",
+         2.34
+        ]
+       ],
+       "notes": "arch-shaped portrait, gold hairline frame"
+      },
+      {
+       "id": "b_02",
+       "kind": "text",
+       "box": [
+        1530,
+        656,
+        201,
+        40
+       ],
+       "ink_h": 23,
+       "ink_w": 201,
+       "ink_px": 1981,
+       "ink_color": "#edf0f5",
+       "stroke_px": 7.34,
+       "cover": 0.429,
+       "fill": null,
+       "font_px_est": 18,
+       "weight_ratio": 0.319,
+       "weight_est": "bold",
+       "text_ar": "محمود خليل الحصري",
+       "notes": "reader name (gold/white bold)"
+      },
+      {
+       "id": "b_03",
+       "kind": "text",
+       "box": [
+        1532,
+        700,
+        162,
+        38
+       ],
+       "ink_h": 32,
+       "ink_w": 162,
+       "ink_px": 603,
+       "ink_color": "#8b97ad",
+       "stroke_px": 2.64,
+       "cover": 0.116,
+       "fill": null,
+       "font_px_est": 25,
+       "weight_ratio": 0.083,
+       "weight_est": "medium",
+       "text_ar": "شيخ المقارئ المصرية",
+       "notes": "role line (grey)"
+      }
+     ],
+     "notes": "card 5"
+    },
+    {
+     "id": "cell_r3c1",
+     "kind": "group",
+     "box": [
+      150,
+      725,
+      280,
+      263
+     ],
+     "children": [
+      {
+       "id": "b_01",
+       "kind": "image",
+       "box": [
+        190,
+        725,
+        204,
+        165
+       ],
+       "fill": "#cca197",
+       "fill_candidates": [
+        [
+         "#060a16",
+         27.14
+        ],
+        [
+         "#060e16",
+         7.7
+        ],
+        [
+         "#060a12",
+         4.78
+        ],
+        [
+         "#7a6a42",
+         1.35
+        ]
+       ],
+       "notes": "arch-shaped portrait, gold hairline frame"
+      },
+      {
+       "id": "b_02",
+       "kind": "text",
+       "box": [
+        213,
+        895,
+        169,
+        45
+       ],
+       "ink_h": 45,
+       "ink_w": 169,
+       "ink_px": 6517,
+       "ink_color": "#e3e6ea",
+       "stroke_px": 39.26,
+       "cover": 0.857,
+       "fill": null,
+       "font_px_est": 35,
+       "weight_ratio": 0.872,
+       "weight_est": "bold",
+       "text_ar": "سعد الغامدي",
+       "notes": "reader name (gold/white bold)"
+      },
+      {
+       "id": "b_03",
+       "kind": "text",
+       "box": [
+        227,
+        948,
+        118,
+        33
+       ],
+       "ink_h": 33,
+       "ink_w": 118,
+       "ink_px": 422,
+       "ink_color": "#8b97ad",
+       "stroke_px": 2.45,
+       "cover": 0.108,
+       "fill": null,
+       "font_px_est": 26,
+       "weight_ratio": 0.074,
+       "weight_est": "regular",
+       "text_ar": "قارئ · رواية حفص",
+       "notes": "role line (grey)"
+      }
+     ],
+     "notes": "card 12"
+    },
+    {
+     "id": "cell_r3c2",
+     "kind": "group",
+     "box": [
+      620,
+      725,
+      260,
+      263
+     ],
+     "children": [
+      {
+       "id": "b_01",
+       "kind": "image",
+       "box": [
+        636,
+        725,
+        201,
+        165
+       ],
+       "fill": "#b27066",
+       "fill_candidates": [
+        [
+         "#060a16",
+         24.85
+        ],
+        [
+         "#060e16",
+         6.9
+        ],
+        [
+         "#060a12",
+         5.4
+        ],
+        [
+         "#7a6a42",
+         1.38
+        ]
+       ],
+       "notes": "arch-shaped portrait, gold hairline frame"
+      },
+      {
+       "id": "b_02",
+       "kind": "text",
+       "box": [
+        659,
+        895,
+        156,
+        45
+       ],
+       "ink_h": 45,
+       "ink_w": 156,
+       "ink_px": 6527,
+       "ink_color": "#e6e9ee",
+       "stroke_px": 34.72,
+       "cover": 0.93,
+       "fill": null,
+       "font_px_est": 35,
+       "weight_ratio": 0.772,
+       "weight_est": "bold",
+       "text_ar": "سعود الشريم",
+       "notes": "reader name (gold/white bold)"
+      },
+      {
+       "id": "b_03",
+       "kind": "text",
+       "box": [
+        684,
+        950,
+        106,
+        33
+       ],
+       "ink_h": 17,
+       "ink_w": 106,
+       "ink_px": 382,
+       "ink_color": "#8b97ad",
+       "stroke_px": 2.21,
+       "cover": 0.212,
+       "fill": null,
+       "font_px_est": 13,
+       "weight_ratio": 0.13,
+       "weight_est": "bold",
+       "text_ar": "إمام الحرم المكي",
+       "notes": "role line (grey)"
+      }
+     ],
+     "notes": "card 11"
+    },
+    {
+     "id": "cell_r3c3",
+     "kind": "group",
+     "box": [
+      1060,
+      725,
+      250,
+      263
+     ],
+     "children": [
+      {
+       "id": "b_01",
+       "kind": "image",
+       "box": [
+        1105,
+        725,
+        156,
+        165
+       ],
+       "fill": "#0d1526",
+       "fill_candidates": [
+        [
+         "#0e1626",
+         64.88
+        ],
+        [
+         "#0a0e16",
+         13.78
+        ],
+        [
+         "#060e16",
+         3.48
+        ],
+        [
+         "#867242",
+         3.24
+        ]
+       ],
+       "notes": "arch-shaped portrait, gold hairline frame"
+      },
+      {
+       "id": "b_02",
+       "kind": "text",
+       "box": [
+        1105,
+        895,
+        156,
+        45
+       ],
+       "ink_h": 45,
+       "ink_w": 156,
+       "ink_px": 3598,
+       "ink_color": "#e5e8ed",
+       "stroke_px": 27.05,
+       "cover": 0.513,
+       "fill": null,
+       "font_px_est": 35,
+       "weight_ratio": 0.601,
+       "weight_est": "bold",
+       "text_ar": "علي العجمي",
+       "notes": "reader name (gold/white bold)"
+      },
+      {
+       "id": "b_03",
+       "kind": "text",
+       "box": [
+        1127,
+        948,
+        110,
+        34
+       ],
+       "ink_h": 33,
+       "ink_w": 110,
+       "ink_px": 731,
+       "ink_color": "#8b97ad",
+       "stroke_px": 3.73,
+       "cover": 0.201,
+       "fill": null,
+       "font_px_est": 26,
+       "weight_ratio": 0.113,
+       "weight_est": "semibold",
+       "text_ar": "قارئ · رواية حفص",
+       "notes": "role line (grey)"
+      }
+     ],
+     "notes": "card 10"
+    },
+    {
+     "id": "cell_r3c4",
+     "kind": "group",
+     "box": [
+      1530,
+      725,
+      240,
+      263
+     ],
+     "children": [
+      {
+       "id": "b_01",
+       "kind": "image",
+       "box": [
+        1530,
+        725,
+        202,
+        165
+       ],
+       "fill": "#dfb1a1",
+       "fill_candidates": [
+        [
+         "#060a16",
+         25.93
+        ],
+        [
+         "#060e16",
+         6.39
+        ],
+        [
+         "#060a12",
+         4.58
+        ],
+        [
+         "#0a0e16",
+         1.56
+        ]
+       ],
+       "notes": "arch-shaped portrait, gold hairline frame"
+      },
+      {
+       "id": "b_02",
+       "kind": "text",
+       "box": [
+        1551,
+        895,
+        166,
+        45
+       ],
+       "ink_h": 45,
+       "ink_w": 166,
+       "ink_px": 5157,
+       "ink_color": "#e1e3e8",
+       "stroke_px": 41.59,
+       "cover": 0.69,
+       "fill": null,
+       "font_px_est": 35,
+       "weight_ratio": 0.924,
+       "weight_est": "bold",
+       "text_ar": "صلاح البدير",
+       "notes": "reader name (gold/white bold)"
+      },
+      {
+       "id": "b_03",
+       "kind": "text",
+       "box": [
+        1569,
+        966,
+        121,
+        17
+       ],
+       "ink_h": 17,
+       "ink_w": 120,
+       "ink_px": 441,
+       "ink_color": "#8b97ad",
+       "stroke_px": 2.23,
+       "cover": 0.216,
+       "fill": null,
+       "font_px_est": 13,
+       "weight_ratio": 0.131,
+       "weight_est": "bold",
+       "text_ar": "إمام المسجد النبوي",
+       "notes": "role line (grey)"
+      }
+     ],
+     "notes": "card 9"
+    }
+   ],
+   "notes": "4 columns x 3 rows = 12 cards; cards numbered right to left, top to bottom"
+  },
+  {
+   "id": "bottom_bar",
+   "kind": "group",
+   "box": [
+    1230,
+    1021,
+    602,
+    41
+   ],
+   "children": [
+    {
+     "id": "bb_01",
+     "kind": "text",
+     "box": [
+      1273,
+      1021,
+      552,
+      12
+     ],
+     "ink_h": 8,
+     "ink_w": 552,
+     "ink_px": 279,
+     "ink_color": "#756438",
+     "stroke_px": 5.58,
+     "cover": 0.063,
+     "fill": null,
+     "font_px_est": 6,
+     "weight_ratio": 0.698,
+     "weight_est": "bold"
+    },
+    {
+     "id": "bb_02",
+     "kind": "text",
+     "box": [
+      1230,
+      1034,
+      602,
+      28
+     ],
+     "ink_h": 28,
+     "ink_w": 602,
+     "ink_px": 2255,
+     "ink_color": "#f2cc66",
+     "stroke_px": 3.33,
+     "cover": 0.134,
+     "fill": null,
+     "font_px_est": 22,
+     "weight_ratio": 0.119,
+     "weight_est": "bold"
+    }
+   ],
+   "notes": "remote-control hints bar: OK · إخفاء القائمة والعودة للقراءة · تنقّل · صفّ المزايا · BACK · رجوع"
+  }
+ ],
+ "defects": [
+  {
+   "severity": "متوسط",
+   "element": "cell_r3c3",
+   "issue_ar": "كارت «علي العجمي» بديل: دايرة كحلية فيها حرف «ع» بدل صورة، بينما ١١ كارت فيهم صور — عدم اتساق واضح."
+  },
+  {
+   "severity": "بسيط",
+   "element": "cards_grid",
+   "issue_ar": "الشبكة متكدسة على شمال الشاشة (x 150→1770) وفيها فراغ كبير على اليمين تحت العنوان."
+  },
+  {
+   "severity": "بسيط",
+   "element": "nav_1",
+   "issue_ar": "عنصر التنقل النشط «القراء» بلون ذهبي فقط بدون خلفية أو مؤشر إضافي."
+  }
+ ],
+ "notes_ar": [
+  "كل الأرقام بالبكسل على مقاس الرندر الأصلي (1920x1080).",
+  "حجم الخط مُقدَّر من ارتفاع الحبر (ink_h): عربي ≈ ink_h×0.78، لاتيني ≈ ink_h×1.38، التقدير ±2px.",
+  "الوزن (weight) تقديري من نسبة سماكة الحبر لأن الخطوط العربية متصلة."
+ ]
+}

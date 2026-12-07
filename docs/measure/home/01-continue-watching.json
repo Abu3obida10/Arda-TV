@@ -1,0 +1,607 @@
+{
+ "screen": "continue_watching",
+ "file": "01-continue-ccad0a1b.png",
+ "title_ar": "تابع المشاهدة",
+ "canvas": [
+  1920,
+  1080
+ ],
+ "background": {
+  "base": "#04060C",
+  "shades": [
+   "#070B15",
+   "#04070D"
+  ],
+  "note": "خلفية مسطّحة"
+ },
+ "grid": {
+  "columns": "5 كاملة + ١ مقصوصة",
+  "card_w": 292,
+  "card_h": 438,
+  "pitch": 336,
+  "gap": 44,
+  "poster_y": 330,
+  "poster_h": 438,
+  "lefts": [
+   -140,
+   196,
+   532,
+   868,
+   1204,
+   1540
+  ],
+  "bar_inset_x": 6,
+  "bar_y": 760,
+  "bar_h": 8,
+  "check": "292+44=336؛ 5×336=1680 + 292 = 1972 > 1920 ⇒ البطاقة الأولى مقصوصة 141px"
+ },
+ "elements": [
+  {
+   "id": "title",
+   "role": "page-title",
+   "x": 1548,
+   "y": 59,
+   "w": 285,
+   "h": 41,
+   "text": "تابع المشاهدة",
+   "font": {
+    "size_px": 46,
+    "ink_h": 41,
+    "weight": 700
+   },
+   "color": "#FFFFFF",
+   "align": "right"
+  },
+  {
+   "id": "subtitle",
+   "role": "subtitle",
+   "x": 1544,
+   "y": 100,
+   "w": 287,
+   "h": 46,
+   "text": "٥ أعمال بدأت ولم تُكمل • مرتبة بالأحدث",
+   "font": {
+    "size_px": 31,
+    "ink_h": 28,
+    "weight": 500
+   },
+   "color": "#8B95A8",
+   "align": "right"
+  },
+  {
+   "id": "sort",
+   "role": "sort-pill",
+   "x": 88,
+   "y": 52,
+   "w": 208,
+   "h": 56,
+   "radius": 28,
+   "fill": "#1B253F",
+   "icon": {
+    "name": "hamburger",
+    "x": 114,
+    "y": 77,
+    "w": 26,
+    "h": 18
+   },
+   "text": "ترتيب",
+   "font": {
+    "size_px": 20,
+    "ink_h": 18,
+    "weight": 500
+   },
+   "color": "#EEF2FA"
+  },
+  {
+   "id": "debug-tl",
+   "role": "debug-label",
+   "x": 24,
+   "y": 20,
+   "w": 81,
+   "h": 16,
+   "text": "بيانات تجريبية",
+   "font": {
+    "size_px": 18,
+    "ink_h": 16,
+    "weight": 400
+   },
+   "color": "#3C4555"
+  },
+  {
+   "id": "debug-tc",
+   "role": "debug-label",
+   "x": 780,
+   "y": 5,
+   "w": 420,
+   "h": 39,
+   "text": "هوا اب • عرض تصميم مقترح — المكتبة: تابع المشاهدة",
+   "font": {
+    "size_px": 21,
+    "ink_h": 19,
+    "weight": 400
+   },
+   "color": "#4A5367"
+  },
+  {
+   "id": "card-1",
+   "role": "poster",
+   "x": -140,
+   "y": 330,
+   "w": 292,
+   "h": 438,
+   "radius": 14,
+   "clipped": true
+  },
+  {
+   "id": "card-2",
+   "role": "poster",
+   "x": 196,
+   "y": 330,
+   "w": 292,
+   "h": 438,
+   "radius": 14,
+   "clipped": false,
+   "progress": {
+    "x": 202,
+    "y": 760,
+    "w": 280,
+    "h": 8,
+    "radius": 4,
+    "track": "#33353A",
+    "fill": {
+     "gradient": "linear-horizontal",
+     "stops": [
+      "#F6D57C",
+      "#E3B039"
+     ]
+    },
+    "fill_px": 29,
+    "pct": 10
+   },
+   "badge": {
+    "text": "١٢٪",
+    "x": 210,
+    "y": 340,
+    "w": 89,
+    "h": 49,
+    "radius": 24,
+    "fill": "rgba(0,0,0,0.55)",
+    "color": "#FFFFFF",
+    "font": {
+     "size_px": 27,
+     "ink_h": 24,
+     "weight": 700
+    }
+   },
+   "title": {
+    "text": "يوم الدين",
+    "x": 196,
+    "y": 797,
+    "w": 292,
+    "h": 28,
+    "font": {
+     "size_px": 31,
+     "ink_h": 28,
+     "weight": 700
+    },
+    "color": "#E9E9E9",
+    "align": "right"
+   },
+   "meta": {
+    "text": "فيلم ▪ ٢٠١٨ ▪ متبقٍ ١:٤٠:٠",
+    "x": 196,
+    "y": 846,
+    "w": 292,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 400
+    },
+    "color": "#8D95A8",
+    "align": "right"
+   },
+   "action": {
+    "text": "متابعة",
+    "x": 361,
+    "y": 707,
+    "w": 110,
+    "h": 34,
+    "radius": 17,
+    "fill": "rgba(0,0,0,0.55)",
+    "color": "#FFFFFF",
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 600
+    },
+    "icon": "▶",
+    "state": "idle"
+   }
+  },
+  {
+   "id": "card-3",
+   "role": "poster",
+   "x": 532,
+   "y": 330,
+   "w": 292,
+   "h": 438,
+   "radius": 14,
+   "clipped": false,
+   "progress": {
+    "x": 538,
+    "y": 760,
+    "w": 280,
+    "h": 8,
+    "radius": 4,
+    "track": "#33353A",
+    "fill": {
+     "gradient": "linear-horizontal",
+     "stops": [
+      "#F6D57C",
+      "#E3B039"
+     ]
+    },
+    "fill_px": 17,
+    "pct": 6
+   },
+   "badge": {
+    "text": "٨٪",
+    "x": 546,
+    "y": 340,
+    "w": 89,
+    "h": 49,
+    "radius": 24,
+    "fill": "rgba(0,0,0,0.55)",
+    "color": "#FFFFFF",
+    "font": {
+     "size_px": 27,
+     "ink_h": 24,
+     "weight": 700
+    }
+   },
+   "title": {
+    "text": "شيخ جاكسون",
+    "x": 532,
+    "y": 797,
+    "w": 292,
+    "h": 28,
+    "font": {
+     "size_px": 31,
+     "ink_h": 28,
+     "weight": 700
+    },
+    "color": "#E9E9E9",
+    "align": "right"
+   },
+   "meta": {
+    "text": "فيلم ▪ ٢٠١٧ ▪ متبقٍ ٠:٥١:١",
+    "x": 532,
+    "y": 846,
+    "w": 292,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 400
+    },
+    "color": "#8D95A8",
+    "align": "right"
+   },
+   "action": {
+    "text": "متابعة",
+    "x": 697,
+    "y": 707,
+    "w": 110,
+    "h": 34,
+    "radius": 17,
+    "fill": "rgba(0,0,0,0.55)",
+    "color": "#FFFFFF",
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 600
+    },
+    "icon": "▶",
+    "state": "idle"
+   }
+  },
+  {
+   "id": "card-4",
+   "role": "poster",
+   "x": 868,
+   "y": 330,
+   "w": 292,
+   "h": 438,
+   "radius": 14,
+   "clipped": false,
+   "progress": {
+    "x": 874,
+    "y": 760,
+    "w": 280,
+    "h": 8,
+    "radius": 4,
+    "track": "#33353A",
+    "fill": {
+     "gradient": "linear-horizontal",
+     "stops": [
+      "#F6D57C",
+      "#E3B039"
+     ]
+    },
+    "fill_px": 143,
+    "pct": 51
+   },
+   "badge": {
+    "text": "٥١٪",
+    "x": 882,
+    "y": 340,
+    "w": 89,
+    "h": 49,
+    "radius": 24,
+    "fill": "rgba(0,0,0,0.55)",
+    "color": "#FFFFFF",
+    "font": {
+     "size_px": 27,
+     "ink_h": 24,
+     "weight": 700
+    }
+   },
+   "title": {
+    "text": "ما وراء الطبيعة",
+    "x": 868,
+    "y": 797,
+    "w": 292,
+    "h": 28,
+    "font": {
+     "size_px": 31,
+     "ink_h": 28,
+     "weight": 700
+    },
+    "color": "#E9E9E9",
+    "align": "right"
+   },
+   "meta": {
+    "text": "مسلسل ▪ الحلقة ٣ ▪ متبقٍ ٠:٥٠:٦",
+    "x": 868,
+    "y": 846,
+    "w": 292,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 400
+    },
+    "color": "#8D95A8",
+    "align": "right"
+   },
+   "action": {
+    "text": "متابعة",
+    "x": 1033,
+    "y": 707,
+    "w": 110,
+    "h": 34,
+    "radius": 17,
+    "fill": "rgba(0,0,0,0.55)",
+    "color": "#FFFFFF",
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 600
+    },
+    "icon": "▶",
+    "state": "idle"
+   }
+  },
+  {
+   "id": "card-5",
+   "role": "poster",
+   "x": 1204,
+   "y": 330,
+   "w": 292,
+   "h": 438,
+   "radius": 14,
+   "clipped": false,
+   "progress": {
+    "x": 1210,
+    "y": 760,
+    "w": 280,
+    "h": 8,
+    "radius": 4,
+    "track": "#33353A",
+    "fill": {
+     "gradient": "linear-horizontal",
+     "stops": [
+      "#F6D57C",
+      "#E3B039"
+     ]
+    },
+    "fill_px": 93,
+    "pct": 33
+   },
+   "badge": {
+    "text": "٣٤٪",
+    "x": 1218,
+    "y": 340,
+    "w": 89,
+    "h": 49,
+    "radius": 24,
+    "fill": "rgba(0,0,0,0.55)",
+    "color": "#FFFFFF",
+    "font": {
+     "size_px": 27,
+     "ink_h": 24,
+     "weight": 700
+    }
+   },
+   "title": {
+    "text": "ولاد رزق",
+    "x": 1204,
+    "y": 797,
+    "w": 292,
+    "h": 28,
+    "font": {
+     "size_px": 31,
+     "ink_h": 28,
+     "weight": 700
+    },
+    "color": "#E9E9E9",
+    "align": "right"
+   },
+   "meta": {
+    "text": "فيلم ▪ ٢٠١٥ ▪ متبقٍ ١:٠٤:٠",
+    "x": 1204,
+    "y": 846,
+    "w": 292,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 400
+    },
+    "color": "#8D95A8",
+    "align": "right"
+   },
+   "action": {
+    "text": "متابعة",
+    "x": 1369,
+    "y": 707,
+    "w": 110,
+    "h": 34,
+    "radius": 17,
+    "fill": "rgba(0,0,0,0.55)",
+    "color": "#FFFFFF",
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 600
+    },
+    "icon": "▶",
+    "state": "idle"
+   }
+  },
+  {
+   "id": "card-6",
+   "role": "poster",
+   "x": 1540,
+   "y": 330,
+   "w": 292,
+   "h": 438,
+   "radius": 14,
+   "clipped": false,
+   "progress": {
+    "x": 1546,
+    "y": 760,
+    "w": 280,
+    "h": 8,
+    "radius": 4,
+    "track": "#33353A",
+    "fill": {
+     "gradient": "linear-horizontal",
+     "stops": [
+      "#F6D57C",
+      "#E3B039"
+     ]
+    },
+    "fill_px": 204,
+    "pct": 73
+   },
+   "badge": {
+    "text": "٧٦٪",
+    "x": 1554,
+    "y": 340,
+    "w": 89,
+    "h": 49,
+    "radius": 24,
+    "fill": "rgba(0,0,0,0.55)",
+    "color": "#FFFFFF",
+    "font": {
+     "size_px": 27,
+     "ink_h": 24,
+     "weight": 700
+    }
+   },
+   "title": {
+    "text": "الفيل الأزرق ٢",
+    "x": 1540,
+    "y": 797,
+    "w": 292,
+    "h": 28,
+    "font": {
+     "size_px": 31,
+     "ink_h": 28,
+     "weight": 700
+    },
+    "color": "#E9E9E9",
+    "align": "right"
+   },
+   "meta": {
+    "text": "فيلم ▪ ٢٠١٩ ▪ متبقٍ ٣٤:٠٦",
+    "x": 1540,
+    "y": 846,
+    "w": 292,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 400
+    },
+    "color": "#8D95A8",
+    "align": "right"
+   },
+   "action": {
+    "text": "متابعة",
+    "x": 1706,
+    "y": 704,
+    "w": 112,
+    "h": 44,
+    "radius": 22,
+    "fill": {
+     "gradient": "linear-vertical",
+     "stops": [
+      "#F6D479",
+      "#E3B039"
+     ]
+    },
+    "color": "#241A04",
+    "font": {
+     "size_px": 24,
+     "ink_h": 22,
+     "weight": 700
+    },
+    "icon": "▶",
+    "state": "focused"
+   }
+  },
+  {
+   "id": "footer-hint",
+   "role": "hint",
+   "x": 810,
+   "y": 960,
+   "w": 300,
+   "h": 18,
+   "text": "التنقّل ▶▶ • OK للمتابعة من حيث توقفت",
+   "font": {
+    "size_px": 20,
+    "ink_h": 18,
+    "weight": 500
+   },
+   "color": "#7F8BA7",
+   "align": "center"
+  }
+ ],
+ "issues": [
+  "البطاقة الأولى مقصوصة: تبدأ عند x = −140 فلا يظهر منها إلا 152px (الغلاف الأيسر ناقص) — الصف لا يتسع 6 بطاقات في 1920.",
+  "أوقات «متبقٍ» غير متسقة: ١:٤٠:٠ و ٠:٥١:١ و ٠:٥٠:٦ فيها ثانية مكوّنة من رقم واحد، والبطاقة الخامسة ٣٤:٠٦ بدون خانة ساعات — صيغة الزمن مكسورة.",
+  "شارة البطاقة الثالثة تقرأ ٥١٪ وشريطها 51% لكن الشارات الأخرى (١٢٪ مقابل 10%، ٨٪ مقابل 6%، ٣٤٪ مقابل 33%، ٧٦٪ مقابل 73%) لا تطابق أشرطتها بدقة — مصدرا بيانات مختلفان.",
+  "البطاقة الخامسة (المحددة) زرّها ذهبي 112×44 بينما البقية 110×34 شفاف داكن — تغيّر حجم كبير عند التركيز (44 مقابل 34).",
+  "العناوين محاذاة يمين على حد البطاقة تمامًا (0px) بينما شريط التقدّم مُزاح 6px من اليمين — عدم محاذاة 6px.",
+  "فراغ رأسي كبير: من 787 (أسفل الشرائط) إلى 960 (سطر التلميح) = 173px بلا محتوى."
+ ],
+ "notes": [
+  "ارتفاع البطاقة 438 وعرضها 292 بنسبة 2:3 تقريبًا (292:438).",
+  "التلميح السفلي متمركز على x=960."
+ ],
+ "empty_pct": 62.54,
+ "occupied_pct": 37.46
+}

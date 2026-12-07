@@ -1,0 +1,1211 @@
+{
+  "schema_version": 1,
+  "kind": "ibtihalat_manifest",
+  "generated_at": "2026-12-07",
+  "playback": "stream مباشر من archive.org (HTTPS، يدعم Range)؛ التحميل دون اتصال اختياري بتخزين نفس الرابط",
+  "verification": "كل رابط اتفحص بطلب Range 0-1023: لازم 200/206 وcontent-type يبدأ بـaudio، والمدة والبِت ريت مقاسة بـffprobe على الملف نفسه",
+  "excluded": [
+    {
+      "id": "54696850",
+      "reason": "لا يوجد أي ترخيص في الميتاداتا"
+    }
+  ],
+  "items": [
+    {
+      "id": "20240309_20240309_1714",
+      "title_ar": "ابتهالات الشيخ سيد النقشبندي",
+      "sheikh_ar": "سيد النقشبندي",
+      "license": {
+        "id": "PD Mark 1.0",
+        "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "provenance_note_ar": "علامة ترخيص وضعها رافع الملف على archive.org، وليست إثبات تنازل موثّق من صاحب الحقوق"
+      },
+      "source_metadata": "https://archive.org/metadata/20240309_20240309_1714",
+      "item_page": "https://archive.org/details/20240309_20240309_1714",
+      "track_count_total": 14,
+      "track_count_verified": 14,
+      "tracks": [
+        {
+          "id": "001",
+          "title_ar": "001 إبتهال قبضة الله الشيخ سيد النقشبندي",
+          "duration_seconds": 251.05,
+          "duration_hms": "4:11",
+          "size_bytes": 4017769,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1714/001%20%20%D8%A5%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D9%82%D8%A8%D8%B6%D8%A9%20%D8%A7%D9%84%D9%84%D9%87%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%A7%D9%84%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%D9%8A.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "002",
+          "title_ar": "002 ابتهالات الشيخ النقشبندى كامله",
+          "duration_seconds": 4361.33,
+          "duration_hms": "72:41",
+          "size_bytes": 69782393,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1714/002%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%D9%89%20%D9%83%D8%A7%D9%85%D9%84%D9%87.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "003",
+          "title_ar": "003 إبتهالات نادرة جداللشيخ سيد النقشبندي من ساحة مسجد السيدة زينب بالقاهرة عام 1964مبصوت رائع وجميل",
+          "duration_seconds": 527.53,
+          "duration_hms": "8:48",
+          "size_bytes": 8441449,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1714/003%20%20%D8%A5%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D9%86%D8%A7%D8%AF%D8%B1%D8%A9%20%D8%AC%D8%AF%D8%A7%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%A7%D9%84%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%D9%8A%20%D9%85%D9%86%20%D8%B3%D8%A7%D8%AD%D8%A9%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%D8%A9%20%D8%B2%D9%8A%D9%86%D8%A8%20%D8%A8%D8%A7%D9%84%D9%82%D8%A7%D9%87%D8%B1%D8%A9%20%D8%B9%D8%A7%D9%85%201964%D9%85%D8%A8%D8%B5%D9%88%D8%AA%20%D8%B1%D8%A7%D8%A6%D8%B9%20%D9%88%D8%AC%D9%85%D9%8A%D9%84.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "004",
+          "title_ar": "004 الشيخ سيد النقشبندى, يا رب ان عظمت ذنوبى كثرة",
+          "duration_seconds": 187.41,
+          "duration_hms": "3:07",
+          "size_bytes": 2999621,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1714/004%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%A7%D9%84%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%D9%89%2C%20%D9%8A%D8%A7%20%D8%B1%D8%A8%20%D8%A7%D9%86%20%D8%B9%D8%B8%D9%85%D8%AA%20%D8%B0%D9%86%D9%88%D8%A8%D9%89%20%D9%83%D8%AB%D8%B1%D8%A9.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "005",
+          "title_ar": "005 النقشبندي - ابتهال النفس تشكو - كامل - جودة عالية",
+          "duration_seconds": 223.1,
+          "duration_hms": "3:43",
+          "size_bytes": 3570553,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1714/005%20%20%D8%A7%D9%84%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%D9%8A%20-%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D8%A7%D9%84%D9%86%D9%81%D8%B3%20%D8%AA%D8%B4%D9%83%D9%88%20-%20%D9%83%D8%A7%D9%85%D9%84%20-%20%D8%AC%D9%88%D8%AF%D8%A9%20%D8%B9%D8%A7%D9%84%D9%8A%D8%A9.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "006",
+          "title_ar": "006 النقشبندي ابتهال نادر جدا لغة الكلام نسخة مرئية بجودة عالية",
+          "duration_seconds": 756.18,
+          "duration_hms": "12:36",
+          "size_bytes": 12099846,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1714/006%20%20%D8%A7%D9%84%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%D9%8A%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D9%86%D8%A7%D8%AF%D8%B1%20%D8%AC%D8%AF%D8%A7%20%20%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D9%83%D9%84%D8%A7%D9%85%20%20%D9%86%D8%B3%D8%AE%D8%A9%20%D9%85%D8%B1%D8%A6%D9%8A%D8%A9%20%D8%A8%D8%AC%D9%88%D8%AF%D8%A9%20%D8%B9%D8%A7%D9%84%D9%8A%D8%A9.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "007",
+          "title_ar": "007 مجموعه ابتهالات مختارة نادرة جدا للشيخ النقشبندى",
+          "duration_seconds": 2909.88,
+          "duration_hms": "48:30",
+          "size_bytes": 46558909,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1714/007%20%20%D9%85%D8%AC%D9%85%D9%88%D8%B9%D9%87%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D9%85%D8%AE%D8%AA%D8%A7%D8%B1%D8%A9%20%D9%86%D8%A7%D8%AF%D8%B1%D8%A9%20%D8%AC%D8%AF%D8%A7%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%D9%89.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "008",
+          "title_ar": "008 مولاي إني ببابك قد بسطت يدي للشيخ النقشبندى",
+          "duration_seconds": 376.95,
+          "duration_hms": "6:17",
+          "size_bytes": 6032332,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1714/008%20%20%D9%85%D9%88%D9%84%D8%A7%D9%8A%20%D8%A5%D9%86%D9%8A%20%D8%A8%D8%A8%D8%A7%D8%A8%D9%83%20%D9%82%D8%AF%20%D8%A8%D8%B3%D8%B7%D8%AA%20%D9%8A%D8%AF%D9%8A%20%20%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%D9%89.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "009",
+          "title_ar": "009 نوادر الشيخ سيد النقشبندى - فيديو نادر من مسجد الامام الحسين عام 1974",
+          "duration_seconds": 758.5,
+          "duration_hms": "12:38",
+          "size_bytes": 12137044,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1714/009%20%20%D9%86%D9%88%D8%A7%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%A7%D9%84%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%D9%89%20-%20%D9%81%D9%8A%D8%AF%D9%8A%D9%88%20%D9%86%D8%A7%D8%AF%D8%B1%20%D9%85%D9%86%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D9%84%D8%A7%D9%85%D8%A7%D9%85%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86%20%D8%B9%D8%A7%D9%85%201974.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "010",
+          "title_ar": "010 نوادر الشيخ سيد النقشبندى فيديو ابتهال نادر من مسجد السيدة زينب 1964 احمد عبده ومدارس التلاوة",
+          "duration_seconds": 517.34,
+          "duration_hms": "8:37",
+          "size_bytes": 8278445,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1714/010%20%20%D9%86%D9%88%D8%A7%D8%AF%D8%B1%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%A7%D9%84%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%D9%89%20%D9%81%D9%8A%D8%AF%D9%8A%D9%88%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D9%86%D8%A7%D8%AF%D8%B1%20%D9%85%D9%86%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%D8%A9%20%D8%B2%D9%8A%D9%86%D8%A8%201964%20%20%D8%A7%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%D9%87%20%D9%88%D9%85%D8%AF%D8%A7%D8%B1%D8%B3%20%D8%A7%D9%84%D8%AA%D9%84%D8%A7%D9%88%D8%A9.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "011",
+          "title_ar": "011 وأخيرا الابتهال اللي عشنا سنين نسمعه في الإذاعة بنشوفه صوت وصورة لأول مرة لغة الكلام للشيخ النقشبندي",
+          "duration_seconds": 753.98,
+          "duration_hms": "12:34",
+          "size_bytes": 12064737,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1714/011%20%20%D9%88%D8%A3%D8%AE%D9%8A%D8%B1%D8%A7%20%D8%A7%D9%84%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D8%A7%D9%84%D9%84%D9%8A%20%D8%B9%D8%B4%D9%86%D8%A7%20%D8%B3%D9%86%D9%8A%D9%86%20%D9%86%D8%B3%D9%85%D8%B9%D9%87%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A5%D8%B0%D8%A7%D8%B9%D8%A9%20%D8%A8%D9%86%D8%B4%D9%88%D9%81%D9%87%20%D8%B5%D9%88%D8%AA%20%D9%88%D8%B5%D9%88%D8%B1%D8%A9%20%D9%84%D8%A3%D9%88%D9%84%20%D9%85%D8%B1%D8%A9%20%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D9%83%D9%84%D8%A7%D9%85%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%D9%8A.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "012",
+          "title_ar": "012 يارب كرمك علينا",
+          "duration_seconds": 457.06,
+          "duration_hms": "7:37",
+          "size_bytes": 7313795,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1714/012%20%20%D9%8A%D8%A7%D8%B1%D8%A8%20%D9%83%D8%B1%D9%85%D9%83%20%D8%B9%D9%84%D9%8A%D9%86%D8%A7.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "013",
+          "title_ar": "013 يامن له ستر علي جميل ابتهال الشيخ سيد النقشبندي_",
+          "duration_seconds": 180.09,
+          "duration_hms": "3:00",
+          "size_bytes": 2882592,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1714/013%20%20%D9%8A%D8%A7%D9%85%D9%86%20%D9%84%D9%87%20%D8%B3%D8%AA%D8%B1%20%D8%B9%D9%84%D9%8A%20%D8%AC%D9%85%D9%8A%D9%84%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%A7%D9%84%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%D9%8A_.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "014",
+          "title_ar": "014 يانور يوم ولد - الكوكب الأرضي - الشيخ سيد النقشبندي - النسخه المرئيه لأول مره",
+          "duration_seconds": 272.3,
+          "duration_hms": "4:32",
+          "size_bytes": 4357570,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1714/014%20%20%D9%8A%D8%A7%D9%86%D9%88%D8%B1%20%D9%8A%D9%88%D9%85%20%D9%88%D9%84%D8%AF%20-%20%D8%A7%D9%84%D9%83%D9%88%D9%83%D8%A8%20%D8%A7%D9%84%D8%A3%D8%B1%D8%B6%D9%8A%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B3%D9%8A%D8%AF%20%D8%A7%D9%84%D9%86%D9%82%D8%B4%D8%A8%D9%86%D8%AF%D9%8A%20-%20%D8%A7%D9%84%D9%86%D8%B3%D8%AE%D9%87%20%D8%A7%D9%84%D9%85%D8%B1%D8%A6%D9%8A%D9%87%20%D9%84%D8%A3%D9%88%D9%84%20%D9%85%D8%B1%D9%87.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        }
+      ],
+      "tracks_failed": [],
+      "total_size_bytes": 200537055,
+      "total_duration_seconds": 12532.7,
+      "tracks_good_quality": 14,
+      "tracks_low_quality": 0,
+      "low_quality_note_ar": "ملفات أقل من 96 kbps مسجّلة من فيديو/أمسيات، تصلح كأرشيف لكن جودتها أقل من الباقي"
+    },
+    {
+      "id": "20240309_20240309_1713",
+      "title_ar": "ابتهالات الشيخ محمد الطوخي",
+      "sheikh_ar": "محمد الطوخي",
+      "license": {
+        "id": "PD Mark 1.0",
+        "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "provenance_note_ar": "علامة ترخيص وضعها رافع الملف على archive.org، وليست إثبات تنازل موثّق من صاحب الحقوق"
+      },
+      "source_metadata": "https://archive.org/metadata/20240309_20240309_1713",
+      "item_page": "https://archive.org/details/20240309_20240309_1713",
+      "track_count_total": 11,
+      "track_count_verified": 11,
+      "tracks": [
+        {
+          "id": "001",
+          "title_ar": "001 ابتهال العلم يحلو كلما كررته للمبتهل محمد الطوخي",
+          "duration_seconds": 208.89,
+          "duration_hms": "3:29",
+          "size_bytes": 3343183,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1713/001%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D8%A7%D9%84%D8%B9%D9%84%D9%85%20%D9%8A%D8%AD%D9%84%D9%88%20%D9%83%D9%84%D9%85%D8%A7%20%D9%83%D8%B1%D8%B1%D8%AA%D9%87%20%D9%84%D9%84%D9%85%D8%A8%D8%AA%D9%87%D9%84%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B7%D9%88%D8%AE%D9%8A.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "002",
+          "title_ar": "002 ابتهال عودي علي ارض النبوة للمبتهل محمد الطوخي",
+          "duration_seconds": 267.17,
+          "duration_hms": "4:27",
+          "size_bytes": 4275650,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1713/002%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D8%B9%D9%88%D8%AF%D9%8A%20%D8%B9%D9%84%D9%8A%20%D8%A7%D8%B1%D8%B6%20%D8%A7%D9%84%D9%86%D8%A8%D9%88%D8%A9%20%D9%84%D9%84%D9%85%D8%A8%D8%AA%D9%87%D9%84%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B7%D9%88%D8%AE%D9%8A.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "003",
+          "title_ar": "003 ابتهال نادر - الشيخ محمد الطوخي في الاحتفال بالاسراء والمعراج زمان - عام 1974",
+          "duration_seconds": 281.26,
+          "duration_hms": "4:41",
+          "size_bytes": 4501348,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1713/003%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D9%86%D8%A7%D8%AF%D8%B1%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B7%D9%88%D8%AE%D9%8A%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%A7%D8%AD%D8%AA%D9%81%D8%A7%D9%84%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B3%D8%B1%D8%A7%D8%A1%20%D9%88%D8%A7%D9%84%D9%85%D8%B9%D8%B1%D8%A7%D8%AC%20%D8%B2%D9%85%D8%A7%D9%86%20-%20%D8%B9%D8%A7%D9%85%201974.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "004",
+          "title_ar": "004 ابداع وتألق لايوصف - الشيخ محمد الطوخي - فيديو نادر زمان",
+          "duration_seconds": 781.86,
+          "duration_hms": "13:02",
+          "size_bytes": 12510700,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1713/004%20%20%D8%A7%D8%A8%D8%AF%D8%A7%D8%B9%20%D9%88%D8%AA%D8%A3%D9%84%D9%82%20%D9%84%D8%A7%D9%8A%D9%88%D8%B5%D9%81%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B7%D9%88%D8%AE%D9%8A%20-%20%D9%81%D9%8A%D8%AF%D9%8A%D9%88%20%D9%86%D8%A7%D8%AF%D8%B1%20%D8%B2%D9%85%D8%A7%D9%86.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "005",
+          "title_ar": "005 الابتهال النادر - خير البريه احمد - الشيخ محمد الطوخي - ابداااع للتاريخ",
+          "duration_seconds": 756.78,
+          "duration_hms": "12:37",
+          "size_bytes": 12109459,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1713/005%20%20%D8%A7%D9%84%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D8%A7%D9%84%D9%86%D8%A7%D8%AF%D8%B1%20-%20%D8%AE%D9%8A%D8%B1%20%D8%A7%D9%84%D8%A8%D8%B1%D9%8A%D9%87%20%D8%A7%D8%AD%D9%85%D8%AF%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B7%D9%88%D8%AE%D9%8A%20-%20%D8%A7%D8%A8%D8%AF%D8%A7%D8%A7%D8%A7%D8%B9%20%D9%84%D9%84%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "006",
+          "title_ar": "006 الشيخ محمد الطوخى ابتهال الفجر لكى فيكى يا ارض الحجاز احمد عبده ومدارس التلاوة",
+          "duration_seconds": 773.5,
+          "duration_hms": "12:54",
+          "size_bytes": 12376953,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1713/006%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B7%D9%88%D8%AE%D9%89%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D8%A7%D9%84%D9%81%D8%AC%D8%B1%20%D9%84%D9%83%D9%89%20%D9%81%D9%8A%D9%83%D9%89%20%D9%8A%D8%A7%20%D8%A7%D8%B1%D8%B6%20%D8%A7%D9%84%D8%AD%D8%AC%D8%A7%D8%B2%20%20%D8%A7%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%D9%87%20%D9%88%D9%85%D8%AF%D8%A7%D8%B1%D8%B3%20%D8%A7%D9%84%D8%AA%D9%84%D8%A7%D9%88%D8%A9.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "007",
+          "title_ar": "007 الشيخ محمد الطوخى ابتهال نادر سبحان من عنت الوجوه احمد عبده ومدارس التلاوة",
+          "duration_seconds": 418.86,
+          "duration_hms": "6:59",
+          "size_bytes": 6702739,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1713/007%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B7%D9%88%D8%AE%D9%89%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D9%86%D8%A7%D8%AF%D8%B1%20%D8%B3%D8%A8%D8%AD%D8%A7%D9%86%20%D9%85%D9%86%20%D8%B9%D9%86%D8%AA%20%D8%A7%D9%84%D9%88%D8%AC%D9%88%D9%87%20%20%D8%A7%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%D9%87%20%D9%88%D9%85%D8%AF%D8%A7%D8%B1%D8%B3%20%D8%A7%D9%84%D8%AA%D9%84%D8%A7%D9%88%D8%A9.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "008",
+          "title_ar": "008 الشيخ محمد الطوخى ابتهال يا رب إن عجز الطبيب فداوني احمد عبده ومدارس التلاوة",
+          "duration_seconds": 497.16,
+          "duration_hms": "8:17",
+          "size_bytes": 7955363,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1713/008%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B7%D9%88%D8%AE%D9%89%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D9%8A%D8%A7%20%D8%B1%D8%A8%20%D8%A5%D9%86%20%D8%B9%D8%AC%D8%B2%20%D8%A7%D9%84%D8%B7%D8%A8%D9%8A%D8%A8%20%D9%81%D8%AF%D8%A7%D9%88%D9%86%D9%8A%20%D8%A7%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%D9%87%20%D9%88%D9%85%D8%AF%D8%A7%D8%B1%D8%B3%20%D8%A7%D9%84%D8%AA%D9%84%D8%A7%D9%88%D8%A9.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "009",
+          "title_ar": "009 تواشح نادره جدا - مولاي كتب رحمة الناس عليك - الشيخ محمد الطوخي وبطانته",
+          "duration_seconds": 319.32,
+          "duration_hms": "5:19",
+          "size_bytes": 5109897,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1713/009%20%20%D8%AA%D9%88%D8%A7%D8%B4%D8%AD%20%D9%86%D8%A7%D8%AF%D8%B1%D9%87%20%D8%AC%D8%AF%D8%A7%20-%20%D9%85%D9%88%D9%84%D8%A7%D9%8A%20%D9%83%D8%AA%D8%A8%20%D8%B1%D8%AD%D9%85%D8%A9%20%D8%A7%D9%84%D9%86%D8%A7%D8%B3%20%D8%B9%D9%84%D9%8A%D9%83%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B7%D9%88%D8%AE%D9%8A%20%D9%88%D8%A8%D8%B7%D8%A7%D9%86%D8%AA%D9%87.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "010",
+          "title_ar": "010 وازدانت الدنيا بنور محمدٍ الشيخ محمد الطوخي فيديو ابتهال نادر روائع الزمن الجميل",
+          "duration_seconds": 264.94,
+          "duration_hms": "4:25",
+          "size_bytes": 4240123,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1713/010%20%20%D9%88%D8%A7%D8%B2%D8%AF%D8%A7%D9%86%D8%AA%20%D8%A7%D9%84%D8%AF%D9%86%D9%8A%D8%A7%20%D8%A8%D9%86%D9%88%D8%B1%20%D9%85%D8%AD%D9%85%D8%AF%D9%8D%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B7%D9%88%D8%AE%D9%8A%20%D9%81%D9%8A%D8%AF%D9%8A%D9%88%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D9%86%D8%A7%D8%AF%D8%B1%20%D8%B1%D9%88%D8%A7%D8%A6%D8%B9%20%20%D8%A7%D9%84%D8%B2%D9%85%D9%86%20%D8%A7%D9%84%D8%AC%D9%85%D9%8A%D9%84.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "011",
+          "title_ar": "011 يا من بهديك أفلح السعداء الشيخ محمد الطوخى تواشيح",
+          "duration_seconds": 514.95,
+          "duration_hms": "8:35",
+          "size_bytes": 8239993,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1713/011%20%20%D9%8A%D8%A7%20%D9%85%D9%86%20%D8%A8%D9%87%D8%AF%D9%8A%D9%83%20%D8%A3%D9%81%D9%84%D8%AD%20%D8%A7%D9%84%D8%B3%D8%B9%D8%AF%D8%A7%D8%A1%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D9%84%D8%B7%D9%88%D8%AE%D9%89%20%20%D8%AA%D9%88%D8%A7%D8%B4%D9%8A%D8%AD.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        }
+      ],
+      "tracks_failed": [],
+      "total_size_bytes": 81365408,
+      "total_duration_seconds": 5084.7,
+      "tracks_good_quality": 11,
+      "tracks_low_quality": 0,
+      "low_quality_note_ar": "ملفات أقل من 96 kbps مسجّلة من فيديو/أمسيات، تصلح كأرشيف لكن جودتها أقل من الباقي"
+    },
+    {
+      "id": "20240309_20240309_1720",
+      "title_ar": "ابتهالات الشيخ عبد التواب البساتيني",
+      "sheikh_ar": "عبد التواب البساتيني",
+      "license": {
+        "id": "PD Mark 1.0",
+        "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "provenance_note_ar": "علامة ترخيص وضعها رافع الملف على archive.org، وليست إثبات تنازل موثّق من صاحب الحقوق"
+      },
+      "source_metadata": "https://archive.org/metadata/20240309_20240309_1720",
+      "item_page": "https://archive.org/details/20240309_20240309_1720",
+      "track_count_total": 10,
+      "track_count_verified": 10,
+      "tracks": [
+        {
+          "id": "001",
+          "title_ar": "001 ابتهال _ بك أستجير -- الشيخ . عبدالتواب البساتينى .. اشترك بالقناة وفعل الجرس واستمتع أكثر وأكثر",
+          "duration_seconds": 280.1,
+          "duration_hms": "4:40",
+          "size_bytes": 4482540,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1720/001%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20_%20%D8%A8%D9%83%20%D8%A3%D8%B3%D8%AA%D8%AC%D9%8A%D8%B1%20--%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20.%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%A8%20%D8%A7%D9%84%D8%A8%D8%B3%D8%A7%D8%AA%D9%8A%D9%86%D9%89%20..%20%D8%A7%D8%B4%D8%AA%D8%B1%D9%83%20%D8%A8%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%A9%20%D9%88%D9%81%D8%B9%D9%84%20%D8%A7%D9%84%D8%AC%D8%B1%D8%B3%20%D9%88%D8%A7%D8%B3%D8%AA%D9%85%D8%AA%D8%B9%20%D8%A3%D9%83%D8%AB%D8%B1%20%D9%88%D8%A3%D9%83%D8%AB%D8%B1.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "002",
+          "title_ar": "002 إبتهال 220314 يا رب زدنى مع الإيمان إيمانا عبدالتواب البساتينى",
+          "duration_seconds": 279.34,
+          "duration_hms": "4:39",
+          "size_bytes": 4470419,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1720/002%20%20%D8%A5%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20220314%20%20%D9%8A%D8%A7%20%D8%B1%D8%A8%20%D8%B2%D8%AF%D9%86%D9%89%20%D9%85%D8%B9%20%D8%A7%D9%84%D8%A5%D9%8A%D9%85%D8%A7%D9%86%20%D8%A5%D9%8A%D9%85%D8%A7%D9%86%D8%A7%20%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%A8%20%D8%A7%D9%84%D8%A8%D8%B3%D8%A7%D8%AA%D9%8A%D9%86%D9%89.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "003",
+          "title_ar": "003 ابتهال الشيخ عبدالتواب البساتينى ياقلب روعه",
+          "duration_seconds": 1104.9,
+          "duration_hms": "18:25",
+          "size_bytes": 17679183,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1720/003%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%A8%20%D8%A7%D9%84%D8%A8%D8%B3%D8%A7%D8%AA%D9%8A%D9%86%D9%89%20%20%D9%8A%D8%A7%D9%82%D9%84%D8%A8%20%D8%B1%D9%88%D8%B9%D9%87.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "004",
+          "title_ar": "004 ابتهال جميل جدا للشيخ البساتينى",
+          "duration_seconds": 788.6,
+          "duration_hms": "13:09",
+          "size_bytes": 12618533,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1720/004%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D8%AC%D9%85%D9%8A%D9%84%20%D8%AC%D8%AF%D8%A7%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%A8%D8%B3%D8%A7%D8%AA%D9%8A%D9%86%D9%89.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "005",
+          "title_ar": "005 ابتهال نادر ابداع وتألق الشيخ عبدالتواب البساتيني - روائع زمان",
+          "duration_seconds": 223.12,
+          "duration_hms": "3:43",
+          "size_bytes": 3570971,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1720/005%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D9%86%D8%A7%D8%AF%D8%B1%20%D8%A7%D8%A8%D8%AF%D8%A7%D8%B9%20%D9%88%D8%AA%D8%A3%D9%84%D9%82%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%A8%20%D8%A7%D9%84%D8%A8%D8%B3%D8%A7%D8%AA%D9%8A%D9%86%D9%8A%20-%20%D8%B1%D9%88%D8%A7%D8%A6%D8%B9%20%D8%B2%D9%85%D8%A7%D9%86.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "006",
+          "title_ar": "006 ابتهال نادر للشيخ عبدالتواب البساتيني في ذكراه",
+          "duration_seconds": 895.08,
+          "duration_hms": "14:55",
+          "size_bytes": 14322135,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1720/006%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D9%86%D8%A7%D8%AF%D8%B1%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%A8%20%D8%A7%D9%84%D8%A8%D8%B3%D8%A7%D8%AA%D9%8A%D9%86%D9%8A%20%D9%81%D9%8A%20%D8%B0%D9%83%D8%B1%D8%A7%D9%87.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "007",
+          "title_ar": "007 الابتهال الرائع وجهت وجهي لله - الشيخ عبدالتواب البساتيني",
+          "duration_seconds": 204.49,
+          "duration_hms": "3:24",
+          "size_bytes": 2062933,
+          "bitrate_kbps": 81,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1720/007%20%20%D8%A7%D9%84%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D8%A7%D9%84%D8%B1%D8%A7%D8%A6%D8%B9%20%D9%88%D8%AC%D9%87%D8%AA%20%D9%88%D8%AC%D9%87%D9%8A%20%D9%84%D9%84%D9%87%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%A8%20%D8%A7%D9%84%D8%A8%D8%B3%D8%A7%D8%AA%D9%8A%D9%86%D9%8A.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "low"
+        },
+        {
+          "id": "008",
+          "title_ar": "008 الشيخ عبدالتواب البساتينى =إبتهلات روعه- أمسية مسجد سيدى خطاب- منشأة جريس -أشمون-منوفيه 24-6-2017",
+          "duration_seconds": 1516.47,
+          "duration_hms": "25:16",
+          "size_bytes": 15356030,
+          "bitrate_kbps": 81,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1720/008%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%A8%20%D8%A7%D9%84%D8%A8%D8%B3%D8%A7%D8%AA%D9%8A%D9%86%D9%89%20%3D%D8%A5%D8%A8%D8%AA%D9%87%D9%84%D8%A7%D8%AA%20%D8%B1%D9%88%D8%B9%D9%87-%20%D8%A3%D9%85%D8%B3%D9%8A%D8%A9%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%B3%D9%8A%D8%AF%D9%89%20%D8%AE%D8%B7%D8%A7%D8%A8-%20%D9%85%D9%86%D8%B4%D8%A3%D8%A9%20%D8%AC%D8%B1%D9%8A%D8%B3%20-%D8%A3%D8%B4%D9%85%D9%88%D9%86-%D9%85%D9%86%D9%88%D9%81%D9%8A%D9%87%2024-6-2017.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "low"
+        },
+        {
+          "id": "009",
+          "title_ar": "009 المبتهل الشيخ عبدالتواب البساتينى",
+          "duration_seconds": 903.95,
+          "duration_hms": "15:04",
+          "size_bytes": 14464241,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1720/009%20%20%D8%A7%D9%84%D9%85%D8%A8%D8%AA%D9%87%D9%84%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%A8%20%D8%A7%D9%84%D8%A8%D8%B3%D8%A7%D8%AA%D9%8A%D9%86%D9%89.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "010",
+          "title_ar": "010 عبدالتواب البساتينى ـ إبتهالات مختارة رااائعة",
+          "duration_seconds": 7126.25,
+          "duration_hms": "118:46",
+          "size_bytes": 114020865,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_20240309_1720/010%20%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%A8%20%D8%A7%D9%84%D8%A8%D8%B3%D8%A7%D8%AA%D9%8A%D9%86%D9%89%20%D9%80%20%D8%A5%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D9%85%D8%AE%D8%AA%D8%A7%D8%B1%D8%A9%20%D8%B1%D8%A7%D8%A7%D8%A7%D8%A6%D8%B9%D8%A9.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        }
+      ],
+      "tracks_failed": [],
+      "total_size_bytes": 203047850,
+      "total_duration_seconds": 13322.3,
+      "tracks_good_quality": 8,
+      "tracks_low_quality": 2,
+      "low_quality_note_ar": "ملفات أقل من 96 kbps مسجّلة من فيديو/أمسيات، تصلح كأرشيف لكن جودتها أقل من الباقي"
+    },
+    {
+      "id": "20240309_202403",
+      "title_ar": "ابتهالات الشيخ محمد عبدالقادر ابوسريع",
+      "sheikh_ar": "محمد عبدالقادر ابوسريع",
+      "license": {
+        "id": "PD Mark 1.0",
+        "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "provenance_note_ar": "علامة ترخيص وضعها رافع الملف على archive.org، وليست إثبات تنازل موثّق من صاحب الحقوق"
+      },
+      "source_metadata": "https://archive.org/metadata/20240309_202403",
+      "item_page": "https://archive.org/details/20240309_202403",
+      "track_count_total": 14,
+      "track_count_verified": 14,
+      "tracks": [
+        {
+          "id": "001",
+          "title_ar": "001 ابتهال الشيخ محمد أبوسريع احتفال مولد النبى مسجد الشيخ عبد السلام أبو الفضل 10-12-2016ميت بدرة حلاوة",
+          "duration_seconds": 2097.31,
+          "duration_hms": "34:57",
+          "size_bytes": 23733815,
+          "bitrate_kbps": 91,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_202403/001%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A3%D8%A8%D9%88%D8%B3%D8%B1%D9%8A%D8%B9%20%D8%A7%D8%AD%D8%AA%D9%81%D8%A7%D9%84%20%D9%85%D9%88%D9%84%D8%AF%20%D8%A7%D9%84%D9%86%D8%A8%D9%89%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%A3%D8%A8%D9%88%20%D8%A7%D9%84%D9%81%D8%B6%D9%84%2010-12-2016%D9%85%D9%8A%D8%AA%20%D8%A8%D8%AF%D8%B1%D8%A9%20%D8%AD%D9%84%D8%A7%D9%88%D8%A9.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "low"
+        },
+        {
+          "id": "002",
+          "title_ar": "002 ابتهال تاريخي للشيخ محمد عبد القادر ابو سريع اجهور الصغري_ القناطر الخيرية 27-10-2017",
+          "duration_seconds": 2024.71,
+          "duration_hms": "33:45",
+          "size_bytes": 15315993,
+          "bitrate_kbps": 61,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_202403/002%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D8%AA%D8%A7%D8%B1%D9%8A%D8%AE%D9%8A%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D8%B1%20%D8%A7%D8%A8%D9%88%20%D8%B3%D8%B1%D9%8A%D8%B9%20%D8%A7%D8%AC%D9%87%D9%88%D8%B1%20%D8%A7%D9%84%D8%B5%D8%BA%D8%B1%D9%8A_%20%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%B7%D8%B1%20%D8%A7%D9%84%D8%AE%D9%8A%D8%B1%D9%8A%D8%A9%2027-10-2017.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "low"
+        },
+        {
+          "id": "003",
+          "title_ar": "003 إبتهالات الشيخ محمد عبد القادر أبو سريع -- امسية شكرالله ديرب نجم 2-7-2021",
+          "duration_seconds": 1152.13,
+          "duration_hms": "19:12",
+          "size_bytes": 18434853,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_202403/003%20%20%D8%A5%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D8%B1%20%D8%A3%D8%A8%D9%88%20%D8%B3%D8%B1%D9%8A%D8%B9%20--%20%D8%A7%D9%85%D8%B3%D9%8A%D8%A9%20%D8%B4%D9%83%D8%B1%D8%A7%D9%84%D9%84%D9%87%20%D8%AF%D9%8A%D8%B1%D8%A8%20%D9%86%D8%AC%D9%85%202-7-2021.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "004",
+          "title_ar": "004 ابتهالات الشيخ محمد عبدالقادر أبو سريع حفل تكريم حفظة القرأن الكريم كفر طحوريا قليوبية 2022819",
+          "duration_seconds": 1752.2,
+          "duration_hms": "29:12",
+          "size_bytes": 13656431,
+          "bitrate_kbps": 62,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_202403/004%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D8%B1%20%D8%A3%D8%A8%D9%88%20%D8%B3%D8%B1%D9%8A%D8%B9%20%20%D8%AD%D9%81%D9%84%20%D8%AA%D9%83%D8%B1%D9%8A%D9%85%20%D8%AD%D9%81%D8%B8%D8%A9%20%D8%A7%D9%84%D9%82%D8%B1%D8%A3%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%20%20%D9%83%D9%81%D8%B1%20%D8%B7%D8%AD%D9%88%D8%B1%D9%8A%D8%A7%20%D9%82%D9%84%D9%8A%D9%88%D8%A8%D9%8A%D8%A9%202022819.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "low"
+        },
+        {
+          "id": "005",
+          "title_ar": "005 ابتهالات الشيخ محمد عبدالقادر أبو سريع سهرة رمضانية الصباح قليوب قليوبية 2022414",
+          "duration_seconds": 1932.17,
+          "duration_hms": "32:12",
+          "size_bytes": 14748520,
+          "bitrate_kbps": 61,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_202403/005%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D8%B1%20%D8%A3%D8%A8%D9%88%20%D8%B3%D8%B1%D9%8A%D8%B9%20%20%D8%B3%D9%87%D8%B1%D8%A9%20%D8%B1%D9%85%D8%B6%D8%A7%D9%86%D9%8A%D8%A9%20%20%D8%A7%D9%84%D8%B5%D8%A8%D8%A7%D8%AD%20%D9%82%D9%84%D9%8A%D9%88%D8%A8%20%D9%82%D9%84%D9%8A%D9%88%D8%A8%D9%8A%D8%A9%202022414.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "low"
+        },
+        {
+          "id": "006",
+          "title_ar": "006 الشيخ محمد ابو سريع اجمل ابتهال جمهرى رهيب أمسية مسجد السلام كفر الشبع منوفية 2852018",
+          "duration_seconds": 1775.87,
+          "duration_hms": "29:36",
+          "size_bytes": 12759327,
+          "bitrate_kbps": 57,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_202403/006%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%A7%D8%A8%D9%88%20%D8%B3%D8%B1%D9%8A%D8%B9%20%D8%A7%D8%AC%D9%85%D9%84%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D8%AC%D9%85%D9%87%D8%B1%D9%89%20%D8%B1%D9%87%D9%8A%D8%A8%20%20%D8%A3%D9%85%D8%B3%D9%8A%D8%A9%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D9%83%D9%81%D8%B1%20%D8%A7%D9%84%D8%B4%D8%A8%D8%B9%20%D9%85%D9%86%D9%88%D9%81%D9%8A%D8%A9%202852018.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "low"
+        },
+        {
+          "id": "007",
+          "title_ar": "007 الشيخ محمد عبدالقادر ابوسريع ابتهال فجر 8 رمضان 2452018 من مسجد السيده زينب (1)",
+          "duration_seconds": 517.13,
+          "duration_hms": "8:37",
+          "size_bytes": 3280824,
+          "bitrate_kbps": 51,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_202403/007%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D8%B1%20%D8%A7%D8%A8%D9%88%D8%B3%D8%B1%D9%8A%D8%B9%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D9%81%D8%AC%D8%B1%208%20%D8%B1%D9%85%D8%B6%D8%A7%D9%86%202452018%20%D9%85%D9%86%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%D9%87%20%D8%B2%D9%8A%D9%86%D8%A8%20%281%29.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "low",
+          "duplicate_suspect": true
+        },
+        {
+          "id": "008",
+          "title_ar": "008 الشيخ محمد عبدالقادر ابوسريع ابتهال فجر 8 رمضان 2452018 من مسجد السيده زينب",
+          "duration_seconds": 517.16,
+          "duration_hms": "8:37",
+          "size_bytes": 3279482,
+          "bitrate_kbps": 51,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_202403/008%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D8%B1%20%D8%A7%D8%A8%D9%88%D8%B3%D8%B1%D9%8A%D8%B9%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D9%81%D8%AC%D8%B1%208%20%D8%B1%D9%85%D8%B6%D8%A7%D9%86%202452018%20%D9%85%D9%86%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%D9%87%20%D8%B2%D9%8A%D9%86%D8%A8.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "low",
+          "duplicate_suspect": true
+        },
+        {
+          "id": "009",
+          "title_ar": "009 الشيخ محمد عبدالقادر ابوسريع - ابتهال فجر 13 رمضان 1443 - مسجد الحسين",
+          "duration_seconds": 563.44,
+          "duration_hms": "9:23",
+          "size_bytes": 3104812,
+          "bitrate_kbps": 44,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_202403/009%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D8%B1%20%D8%A7%D8%A8%D9%88%D8%B3%D8%B1%D9%8A%D8%B9%20-%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D9%81%D8%AC%D8%B1%2013%20%D8%B1%D9%85%D8%B6%D8%A7%D9%86%201443%20-%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D9%84%D8%AD%D8%B3%D9%8A%D9%86.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "low"
+        },
+        {
+          "id": "010",
+          "title_ar": "010 الشيخ محمد عبدالقادر ابوسريع - ابتهالات فجر 4 رمضان 1442 - مسجد السيده نفيسه",
+          "duration_seconds": 608.92,
+          "duration_hms": "10:09",
+          "size_bytes": 3746552,
+          "bitrate_kbps": 49,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_202403/010%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D8%B1%20%D8%A7%D8%A8%D9%88%D8%B3%D8%B1%D9%8A%D8%B9%20-%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D9%81%D8%AC%D8%B1%204%20%D8%B1%D9%85%D8%B6%D8%A7%D9%86%201442%20-%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%D9%87%20%D9%86%D9%81%D9%8A%D8%B3%D9%87.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "low"
+        },
+        {
+          "id": "011",
+          "title_ar": "011 الشيخ محمد عبدالقادر ابوسريع ابتهالات فجر 15 رمضان 2052019 مسجد السيده نفيسه",
+          "duration_seconds": 558.63,
+          "duration_hms": "9:19",
+          "size_bytes": 3348716,
+          "bitrate_kbps": 48,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_202403/011%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D8%B1%20%D8%A7%D8%A8%D9%88%D8%B3%D8%B1%D9%8A%D8%B9%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D9%81%D8%AC%D8%B1%2015%20%D8%B1%D9%85%D8%B6%D8%A7%D9%86%202052019%20%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%D9%87%20%D9%86%D9%81%D9%8A%D8%B3%D9%87.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "low"
+        },
+        {
+          "id": "012",
+          "title_ar": "012 المبتهل الشيخ محمد عبدالقادر أبو سريع _ إبتهالات وأذان فجر يوم ٢٠١٩٢٦ _مسجد النور بالعباسية",
+          "duration_seconds": 869.96,
+          "duration_hms": "14:30",
+          "size_bytes": 8651901,
+          "bitrate_kbps": 80,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_202403/012%20%20%D8%A7%D9%84%D9%85%D8%A8%D8%AA%D9%87%D9%84%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D8%B1%20%D8%A3%D8%A8%D9%88%20%D8%B3%D8%B1%D9%8A%D8%B9%20_%20%D8%A5%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D9%88%D8%A3%D8%B0%D8%A7%D9%86%20%D9%81%D8%AC%D8%B1%20%D9%8A%D9%88%D9%85%20%D9%A2%D9%A0%D9%A1%D9%A9%D9%A2%D9%A6%20_%D9%85%D8%B3%D8%AC%D8%AF%20%D8%A7%D9%84%D9%86%D9%88%D8%B1%20%D8%A8%D8%A7%D9%84%D8%B9%D8%A8%D8%A7%D8%B3%D9%8A%D8%A9.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "low"
+        },
+        {
+          "id": "013",
+          "title_ar": "013 المبتهل الشيخ محمد عبدالقادر ابو سريع ابتهالات فجر الجمعه 12112021",
+          "duration_seconds": 877.09,
+          "duration_hms": "14:37",
+          "size_bytes": 14034161,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_202403/013%20%20%D8%A7%D9%84%D9%85%D8%A8%D8%AA%D9%87%D9%84%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D8%B1%20%D8%A7%D8%A8%D9%88%20%D8%B3%D8%B1%D9%8A%D8%B9%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D9%81%D8%AC%D8%B1%20%D8%A7%D9%84%D8%AC%D9%85%D8%B9%D9%87%2012112021.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "014",
+          "title_ar": "014 ياأمنه_بشراك#الشيخ محمد_عبدالقادر_أبوسريع_خطييييييييييييير❤❤❤",
+          "duration_seconds": 882.01,
+          "duration_hms": "14:42",
+          "size_bytes": 14113155,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240309_202403/014%20%20%D9%8A%D8%A7%D8%A3%D9%85%D9%86%D9%87_%D8%A8%D8%B4%D8%B1%D8%A7%D9%83%23%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF_%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%82%D8%A7%D8%AF%D8%B1_%D8%A3%D8%A8%D9%88%D8%B3%D8%B1%D9%8A%D8%B9_%D8%AE%D8%B7%D9%8A%D9%8A%D9%8A%D9%8A%D9%8A%D9%8A%D9%8A%D9%8A%D9%8A%D9%8A%D9%8A%D9%8A%D9%8A%D8%B1%E2%9D%A4%E2%9D%A4%E2%9D%A4.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        }
+      ],
+      "tracks_failed": [],
+      "total_size_bytes": 152208542,
+      "total_duration_seconds": 16128.7,
+      "tracks_good_quality": 3,
+      "tracks_low_quality": 11,
+      "low_quality_note_ar": "ملفات أقل من 96 kbps مسجّلة من فيديو/أمسيات، تصلح كأرشيف لكن جودتها أقل من الباقي"
+    },
+    {
+      "id": "20240310_20240310_1330",
+      "title_ar": "ابتهالات الشيخ محمد عمران",
+      "sheikh_ar": "محمد عمران",
+      "license": {
+        "id": "PD Mark 1.0",
+        "url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "provenance_note_ar": "علامة ترخيص وضعها رافع الملف على archive.org، وليست إثبات تنازل موثّق من صاحب الحقوق"
+      },
+      "source_metadata": "https://archive.org/metadata/20240310_20240310_1330",
+      "item_page": "https://archive.org/details/20240310_20240310_1330",
+      "track_count_total": 8,
+      "track_count_verified": 8,
+      "tracks": [
+        {
+          "id": "001",
+          "title_ar": "001 - فى الليل يارب وفى الأسحار الشيخ محمد عمران جودة عالية HD",
+          "duration_seconds": 225.56,
+          "duration_hms": "3:46",
+          "size_bytes": 3609841,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240310_20240310_1330/001%20%20-%20%D9%81%D9%89%20%D8%A7%D9%84%D9%84%D9%8A%D9%84%20%D9%8A%D8%A7%D8%B1%D8%A8%20%D9%88%D9%81%D9%89%20%D8%A7%D9%84%D8%A3%D8%B3%D8%AD%D8%A7%D8%B1%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%20%D8%AC%D9%88%D8%AF%D8%A9%20%D8%B9%D8%A7%D9%84%D9%8A%D8%A9%20HD.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "002",
+          "title_ar": "002 ابتهالات الشيخ محمد عمران من أروع ما يكون",
+          "duration_seconds": 3622.13,
+          "duration_hms": "60:22",
+          "size_bytes": 57954984,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240310_20240310_1330/002%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%D9%85%D9%86%20%D8%A3%D8%B1%D9%88%D8%B9%20%D9%85%D8%A7%20%D9%8A%D9%83%D9%88%D9%86.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "003",
+          "title_ar": "003 الشيخ محمد عمران ابتهالات نادرة جدًا من أحد مساجد بورسعيد 1987 _. حصريًا",
+          "duration_seconds": 1270.57,
+          "duration_hms": "21:11",
+          "size_bytes": 20330298,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240310_20240310_1330/003%20%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D9%86%D8%A7%D8%AF%D8%B1%D8%A9%20%D8%AC%D8%AF%D9%8B%D8%A7%20%20%D9%85%D9%86%20%D8%A3%D8%AD%D8%AF%20%D9%85%D8%B3%D8%A7%D8%AC%D8%AF%20%D8%A8%D9%88%D8%B1%D8%B3%D8%B9%D9%8A%D8%AF%201987%20_.%20%D8%AD%D8%B5%D8%B1%D9%8A%D9%8B%D8%A7.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "004",
+          "title_ar": "004 ساعة من اجمل و اروع ابتهالات اذاعة القرآن الكريم - الشيخ محمد عمران - جودة عالية",
+          "duration_seconds": 3010.05,
+          "duration_hms": "50:10",
+          "size_bytes": 48161782,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240310_20240310_1330/004%20%20%D8%B3%D8%A7%D8%B9%D8%A9%20%D9%85%D9%86%20%D8%A7%D8%AC%D9%85%D9%84%20%D9%88%20%D8%A7%D8%B1%D9%88%D8%B9%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D8%A7%D8%B0%D8%A7%D8%B9%D8%A9%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20-%20%D8%AC%D9%88%D8%AF%D8%A9%20%D8%B9%D8%A7%D9%84%D9%8A%D8%A9.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "005",
+          "title_ar": "005 سبحان من عنت الوجوة لوجهه - الشيخ محمد عمران - فيديو نادر عام 1993",
+          "duration_seconds": 229.58,
+          "duration_hms": "3:50",
+          "size_bytes": 3674207,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240310_20240310_1330/005%20%20%D8%B3%D8%A8%D8%AD%D8%A7%D9%86%20%D9%85%D9%86%20%D8%B9%D9%86%D8%AA%20%D8%A7%D9%84%D9%88%D8%AC%D9%88%D8%A9%20%D9%84%D9%88%D8%AC%D9%87%D9%87%20-%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20-%20%D9%81%D9%8A%D8%AF%D9%8A%D9%88%20%D9%86%D8%A7%D8%AF%D8%B1%20%D8%B9%D8%A7%D9%85%201993.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "006",
+          "title_ar": "006 فكم لله من لطف خفيٍّ إبتهال للشيخ محمد عمران",
+          "duration_seconds": 262.34,
+          "duration_hms": "4:22",
+          "size_bytes": 4198328,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240310_20240310_1330/006%20%20%D9%81%D9%83%D9%85%20%D9%84%D9%84%D9%87%20%D9%85%D9%86%20%D9%84%D8%B7%D9%81%20%D8%AE%D9%81%D9%8A%D9%91%D9%8D%20%D8%A5%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        },
+        {
+          "id": "007",
+          "title_ar": "007 مناجاة وتضرع وتبتُل من الشيخ محمد عمران ابتهالات الفجر جودة عالية HD",
+          "duration_seconds": 1052.82,
+          "duration_hms": "17:33",
+          "size_bytes": 10340611,
+          "bitrate_kbps": 79,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240310_20240310_1330/007%20%20%D9%85%D9%86%D8%A7%D8%AC%D8%A7%D8%A9%20%D9%88%D8%AA%D8%B6%D8%B1%D8%B9%20%D9%88%D8%AA%D8%A8%D8%AA%D9%8F%D9%84%20%D9%85%D9%86%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%D8%A7%D8%AA%20%D8%A7%D9%84%D9%81%D8%AC%D8%B1%20%20%D8%AC%D9%88%D8%AF%D8%A9%20%D8%B9%D8%A7%D9%84%D9%8A%D8%A9%20HD.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "low"
+        },
+        {
+          "id": "008",
+          "title_ar": "008 يا سلام على النوادر فيديو للشيخ محمد عمران ابتهال نادر ياسيد الكونين عام 1993 روائع ونوادر",
+          "duration_seconds": 545.2,
+          "duration_hms": "9:05",
+          "size_bytes": 8724408,
+          "bitrate_kbps": 128,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/20240310_20240310_1330/008%20%20%D9%8A%D8%A7%20%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%89%20%D8%A7%D9%84%D9%86%D9%88%D8%A7%D8%AF%D8%B1%20%20%D9%81%D9%8A%D8%AF%D9%8A%D9%88%20%D9%84%D9%84%D8%B4%D9%8A%D8%AE%20%D9%85%D8%AD%D9%85%D8%AF%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%20%D8%A7%D8%A8%D8%AA%D9%87%D8%A7%D9%84%20%D9%86%D8%A7%D8%AF%D8%B1%20%D9%8A%D8%A7%D8%B3%D9%8A%D8%AF%20%D8%A7%D9%84%D9%83%D9%88%D9%86%D9%8A%D9%86%20%D8%B9%D8%A7%D9%85%201993%20%D8%B1%D9%88%D8%A7%D8%A6%D8%B9%20%D9%88%D9%86%D9%88%D8%A7%D8%AF%D8%B1.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        }
+      ],
+      "tracks_failed": [],
+      "total_size_bytes": 156994459,
+      "total_duration_seconds": 10218.3,
+      "tracks_good_quality": 7,
+      "tracks_low_quality": 1,
+      "low_quality_note_ar": "ملفات أقل من 96 kbps مسجّلة من فيديو/أمسيات، تصلح كأرشيف لكن جودتها أقل من الباقي"
+    },
+    {
+      "id": "bc-hms_hotmail_201307",
+      "title_ar": "حان السفر .. انشاد ابراهيم النقيب",
+      "sheikh_ar": null,
+      "license": {
+        "id": "CC0 1.0",
+        "url": "http://creativecommons.org/publicdomain/zero/1.0/",
+        "provenance_note_ar": "علامة ترخيص وضعها رافع الملف على archive.org، وليست إثبات تنازل موثّق من صاحب الحقوق"
+      },
+      "source_metadata": "https://archive.org/metadata/bc-hms_hotmail_201307",
+      "item_page": "https://archive.org/details/bc-hms_hotmail_201307",
+      "track_count_total": 1,
+      "track_count_verified": 1,
+      "tracks": [
+        {
+          "id": "001",
+          "title_ar": "حان السفر .. انشاد ابراهيم النقيب",
+          "duration_seconds": 240.07,
+          "duration_hms": "4:00",
+          "size_bytes": 7692714,
+          "bitrate_kbps": 256,
+          "sample_rate_hz": 44100,
+          "channels": 2,
+          "url": "https://archive.org/download/bc-hms_hotmail_201307/%D8%AD%D8%A7%D9%86%20%D8%A7%D9%84%D8%B3%D9%81%D8%B1%20..%20%D8%A7%D9%86%D8%B4%D8%A7%D8%AF%20%D8%A7%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%20%D8%A7%D9%84%D9%86%D9%82%D9%8A%D8%A8.mp3",
+          "verified": {
+            "http_status": 206,
+            "content_type": "audio/mpeg",
+            "accept_ranges": true,
+            "checked_at": "2026-12-07"
+          },
+          "quality_tier": "good"
+        }
+      ],
+      "tracks_failed": [],
+      "sheikh_note_ar": "اسم المنشد موجود داخل عنوان العنصر كما رجّعه archive.org",
+      "total_size_bytes": 7692714,
+      "total_duration_seconds": 240.1,
+      "tracks_good_quality": 1,
+      "tracks_low_quality": 0,
+      "low_quality_note_ar": "ملفات أقل من 96 kbps مسجّلة من فيديو/أمسيات، تصلح كأرشيف لكن جودتها أقل من الباقي"
+    }
+  ],
+  "totals": {
+    "items": 6,
+    "tracks_verified": 58,
+    "tracks_failed": 0,
+    "size_bytes": 801846028
+  },
+  "policy": {
+    "included_licenses": [
+      "PD Mark 1.0",
+      "CC0 1.0"
+    ],
+    "excluded": [
+      "54696850 (317 ملف، بدون ترخيص)"
+    ],
+    "quality_rule": "المعروض افتراضيًا الملفات ≥96 kbps؛ الأقل يتحفظ كأرشيف ولا يظهر في القائمة الرئيسية",
+    "attribution_ar": "المصدر archive.org، والترخيص مكتوب لكل عنصر في هذا الملف"
+  }
+}

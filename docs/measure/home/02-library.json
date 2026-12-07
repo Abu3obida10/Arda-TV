@@ -1,0 +1,882 @@
+{
+ "screen": "library",
+ "file": "02-library-41108703.png",
+ "title_ar": "المكتبة",
+ "canvas": [
+  1920,
+  1080
+ ],
+ "background": {
+  "base": "#04060C",
+  "shades": [
+   "#04070E",
+   "#070C17",
+   "#080D19"
+  ],
+  "note": "خلفية مسطّحة بدون تدرّج"
+ },
+ "grid": {
+  "columns": 7,
+  "card_w": 200,
+  "card_h": 300,
+  "col_pitch": 257.4,
+  "gap": 57.4,
+  "left_margin": 87,
+  "right_margin": 89,
+  "usable_w": 1744,
+  "rows": 2,
+  "row1_y": 200,
+  "row2_y": 586,
+  "row_pitch": 386,
+  "info_title_offset": 17,
+  "row_gap_after_meta": 26,
+  "check": "7×200 + 6×57.4 = 1744 = 1920 − 87 − 89"
+ },
+ "elements": [
+  {
+   "id": "title",
+   "role": "page-title",
+   "x": 1684,
+   "y": 63,
+   "w": 144,
+   "h": 42,
+   "text": "المكتبة",
+   "font": {
+    "size_px": 47,
+    "ink_h": 42,
+    "weight": 700
+   },
+   "color": "#FFFFFF",
+   "align": "right"
+  },
+  {
+   "id": "tab-continue",
+   "role": "tab",
+   "x": 1205,
+   "y": 52,
+   "w": 174,
+   "h": 56,
+   "radius": 28,
+   "fill": "#1D2844",
+   "text": "تابع المشاهدة",
+   "font": {
+    "size_px": 27,
+    "ink_h": 24,
+    "weight": 600
+   },
+   "color": "#EEF2FA",
+   "state": "idle"
+  },
+  {
+   "id": "tab-series",
+   "role": "tab",
+   "x": 1393,
+   "y": 52,
+   "w": 137,
+   "h": 56,
+   "radius": 28,
+   "fill": "#1D2844",
+   "text": "مسلسلات",
+   "font": {
+    "size_px": 17,
+    "ink_h": 15,
+    "weight": 600
+   },
+   "color": "#EEF2FA",
+   "state": "idle"
+  },
+  {
+   "id": "tab-movies",
+   "role": "tab-active",
+   "x": 1544,
+   "y": 60,
+   "w": 98,
+   "h": 38,
+   "radius": 19,
+   "fill": {
+    "gradient": "linear-vertical",
+    "stops": [
+     "#F6D57B",
+     "#E7AE36"
+    ]
+   },
+   "text": "أفلام",
+   "font": {
+    "size_px": 34,
+    "ink_h": 31,
+    "weight": 700
+   },
+   "color": "#3A2A06",
+   "state": "selected"
+  },
+  {
+   "id": "search",
+   "role": "search-pill",
+   "x": 88,
+   "y": 52,
+   "w": 208,
+   "h": 56,
+   "radius": 28,
+   "fill": "#1B253F",
+   "icon": {
+    "name": "magnifier",
+    "x": 117,
+    "y": 70,
+    "w": 43,
+    "h": 36
+   },
+   "text": "بحث",
+   "font": {
+    "size_px": 24,
+    "ink_h": 22,
+    "weight": 500
+   },
+   "color": "#EEF2FA"
+  },
+  {
+   "id": "count",
+   "role": "result-count",
+   "x": 225,
+   "y": 63,
+   "w": 91,
+   "h": 33,
+   "text": "٧٤٣ فيلم",
+   "font": {
+    "size_px": 37,
+    "ink_h": 33,
+    "weight": 500
+   },
+   "color": "#848C9F"
+  },
+  {
+   "id": "debug-tl",
+   "role": "debug-label",
+   "x": 24,
+   "y": 20,
+   "w": 81,
+   "h": 16,
+   "text": "بيانات تجريبية",
+   "font": {
+    "size_px": 18,
+    "ink_h": 16,
+    "weight": 400
+   },
+   "color": "#3C4555"
+  },
+  {
+   "id": "debug-tc",
+   "role": "debug-label",
+   "x": 784,
+   "y": 19,
+   "w": 351,
+   "h": 19,
+   "text": "هوا اب • عرض تصميم مقترح — المكتبة: تبويب الأفلام",
+   "font": {
+    "size_px": 21,
+    "ink_h": 19,
+    "weight": 400
+   },
+   "color": "#4A5367"
+  },
+  {
+   "id": "section-title",
+   "role": "section-title",
+   "x": 1640,
+   "y": 145,
+   "w": 189,
+   "h": 39,
+   "text": "المضاف حديثًا",
+   "font": {
+    "size_px": 43,
+    "ink_h": 39,
+    "weight": 700
+   },
+   "color": "#FBFBFB",
+   "align": "right"
+  },
+  {
+   "id": "section-sub",
+   "role": "section-subtitle",
+   "x": 1497,
+   "y": 155,
+   "w": 138,
+   "h": 28,
+   "text": "آخر تحديث اليوم",
+   "font": {
+    "size_px": 31,
+    "ink_h": 28,
+    "weight": 500
+   },
+   "color": "#696E87",
+   "align": "right"
+  },
+  {
+   "id": "card-11",
+   "role": "poster",
+   "row": 1,
+   "col": 1,
+   "x": 87,
+   "y": 200,
+   "w": 200,
+   "h": 300,
+   "radius": 8,
+   "aspect": "2:3",
+   "title": {
+    "text": "حادث النيل هيلتون",
+    "x": 87,
+    "y": 516,
+    "w": 200,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 600
+    },
+    "color": "#DBDBDB",
+    "align": "right"
+   },
+   "meta": {
+    "text": "جريمة • ٢٠١٧ • ٦.٩★",
+    "x": 87,
+    "y": 543,
+    "w": 200,
+    "h": 16,
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 400
+    },
+    "color": "#9AA1AE",
+    "align": "right",
+    "star_color": "#F2BD5A"
+   }
+  },
+  {
+   "id": "card-12",
+   "role": "poster",
+   "row": 1,
+   "col": 2,
+   "x": 344,
+   "y": 200,
+   "w": 200,
+   "h": 300,
+   "radius": 8,
+   "aspect": "2:3",
+   "type": "placeholder",
+   "fill": "#0F1727",
+   "icon": {
+    "name": "grid",
+    "x": 431,
+    "y": 320,
+    "w": 61,
+    "h": 50,
+    "color": "#5F6D8A"
+   },
+   "inner_text": {
+    "text": "لا يوجد غلاف",
+    "x": 398,
+    "y": 375,
+    "w": 94,
+    "h": 9,
+    "color": "#5F6D8A",
+    "font": {
+     "size_px": 10,
+     "ink_h": 9,
+     "weight": 500
+    }
+   },
+   "title": {
+    "text": "الخلية",
+    "x": 344,
+    "y": 516,
+    "w": 200,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 600
+    },
+    "color": "#DBDBDB",
+    "align": "right"
+   },
+   "meta": {
+    "text": "أكشن • ٢٠١٧ • ٦.٠★",
+    "x": 344,
+    "y": 543,
+    "w": 200,
+    "h": 16,
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 400
+    },
+    "color": "#9AA1AE",
+    "align": "right",
+    "star_color": "#F2BD5A"
+   }
+  },
+  {
+   "id": "card-13",
+   "role": "poster",
+   "row": 1,
+   "col": 3,
+   "x": 602,
+   "y": 200,
+   "w": 200,
+   "h": 300,
+   "radius": 8,
+   "aspect": "2:3",
+   "title": {
+    "text": "على معزة وإبراهيم",
+    "x": 602,
+    "y": 516,
+    "w": 200,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 600
+    },
+    "color": "#DBDBDB",
+    "align": "right"
+   },
+   "meta": {
+    "text": "كوميديا • ٢٠١٦ • بدون تقييم",
+    "x": 602,
+    "y": 543,
+    "w": 200,
+    "h": 16,
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 400
+    },
+    "color": "#9AA1AE",
+    "align": "right",
+    "star_color": "#F2BD5A"
+   }
+  },
+  {
+   "id": "card-14",
+   "role": "poster",
+   "row": 1,
+   "col": 4,
+   "x": 859,
+   "y": 200,
+   "w": 200,
+   "h": 300,
+   "radius": 8,
+   "aspect": "2:3",
+   "title": {
+    "text": "تيتو",
+    "x": 859,
+    "y": 516,
+    "w": 200,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 600
+    },
+    "color": "#DBDBDB",
+    "align": "right"
+   },
+   "meta": {
+    "text": "أكشن • ٢٠١٩ • ٦.٢★",
+    "x": 859,
+    "y": 543,
+    "w": 200,
+    "h": 16,
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 400
+    },
+    "color": "#9AA1AE",
+    "align": "right",
+    "star_color": "#F2BD5A"
+   }
+  },
+  {
+   "id": "card-15",
+   "role": "poster",
+   "row": 1,
+   "col": 5,
+   "x": 1116,
+   "y": 200,
+   "w": 200,
+   "h": 300,
+   "radius": 8,
+   "aspect": "2:3",
+   "title": {
+    "text": "أميرة",
+    "x": 1116,
+    "y": 516,
+    "w": 200,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 600
+    },
+    "color": "#DBDBDB",
+    "align": "right"
+   },
+   "meta": {
+    "text": "دراما • ٢٠٢١ • ٦.٨★",
+    "x": 1116,
+    "y": 543,
+    "w": 200,
+    "h": 16,
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 400
+    },
+    "color": "#9AA1AE",
+    "align": "right",
+    "star_color": "#F2BD5A"
+   }
+  },
+  {
+   "id": "card-16",
+   "role": "poster",
+   "row": 1,
+   "col": 6,
+   "x": 1374,
+   "y": 200,
+   "w": 200,
+   "h": 300,
+   "radius": 8,
+   "aspect": "2:3",
+   "title": {
+    "text": "٧٨٧",
+    "x": 1374,
+    "y": 516,
+    "w": 200,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 600
+    },
+    "color": "#DBDBDB",
+    "align": "right"
+   },
+   "meta": {
+    "text": "دراما • ٢٠٠٧ • ٧.٣★",
+    "x": 1374,
+    "y": 543,
+    "w": 200,
+    "h": 16,
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 400
+    },
+    "color": "#9AA1AE",
+    "align": "right",
+    "star_color": "#F2BD5A"
+   }
+  },
+  {
+   "id": "card-17",
+   "role": "poster",
+   "row": 1,
+   "col": 7,
+   "x": 1631,
+   "y": 200,
+   "w": 200,
+   "h": 300,
+   "radius": 8,
+   "aspect": "2:3",
+   "badge": {
+    "text": "جديد",
+    "x": 1749,
+    "y": 214,
+    "w": 69,
+    "h": 37,
+    "radius": 19,
+    "fill": {
+     "gradient": "linear-vertical",
+     "stops": [
+      "#EFCF79",
+      "#E8B23C"
+     ]
+    },
+    "color": "#241A04",
+    "font": {
+     "size_px": 32,
+     "ink_h": 29,
+     "weight": 700
+    },
+    "inset": {
+     "from_card_right": 14,
+     "from_card_top": 14
+    }
+   },
+   "title": {
+    "text": "اشتباك",
+    "x": 1631,
+    "y": 516,
+    "w": 200,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 600
+    },
+    "color": "#DBDBDB",
+    "align": "right"
+   },
+   "meta": {
+    "text": "دراما • ٢٠١٦ • ٧.١★",
+    "x": 1631,
+    "y": 543,
+    "w": 200,
+    "h": 16,
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 400
+    },
+    "color": "#9AA1AE",
+    "align": "right",
+    "star_color": "#F2BD5A"
+   }
+  },
+  {
+   "id": "card-21",
+   "role": "poster",
+   "row": 2,
+   "col": 1,
+   "x": 87,
+   "y": 586,
+   "w": 200,
+   "h": 300,
+   "radius": 8,
+   "aspect": "2:3",
+   "title": {
+    "text": "عمارة يعقوبيان",
+    "x": 87,
+    "y": 901,
+    "w": 200,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 600
+    },
+    "color": "#DBDBDB",
+    "align": "right"
+   },
+   "meta": {
+    "text": "دراما • ٢٠٠٦ • ٧.٤★",
+    "x": 87,
+    "y": 928,
+    "w": 200,
+    "h": 16,
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 400
+    },
+    "color": "#9AA1AE",
+    "align": "right",
+    "star_color": "#F2BD5A"
+   }
+  },
+  {
+   "id": "card-22",
+   "role": "poster",
+   "row": 2,
+   "col": 2,
+   "x": 344,
+   "y": 586,
+   "w": 200,
+   "h": 300,
+   "radius": 8,
+   "aspect": "2:3",
+   "title": {
+    "text": "يوم الدين",
+    "x": 344,
+    "y": 901,
+    "w": 200,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 600
+    },
+    "color": "#DBDBDB",
+    "align": "right"
+   },
+   "meta": {
+    "text": "دراما • ٢٠١٨ • ٧.٤★",
+    "x": 344,
+    "y": 928,
+    "w": 200,
+    "h": 16,
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 400
+    },
+    "color": "#9AA1AE",
+    "align": "right",
+    "star_color": "#F2BD5A"
+   }
+  },
+  {
+   "id": "card-23",
+   "role": "poster",
+   "row": 2,
+   "col": 3,
+   "x": 602,
+   "y": 586,
+   "w": 200,
+   "h": 300,
+   "radius": 8,
+   "aspect": "2:3",
+   "title": {
+    "text": "شيخ جاكسون",
+    "x": 602,
+    "y": 901,
+    "w": 200,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 600
+    },
+    "color": "#DBDBDB",
+    "align": "right"
+   },
+   "meta": {
+    "text": "دراما • ٢٠١٧ • ٦.٩★",
+    "x": 602,
+    "y": 928,
+    "w": 200,
+    "h": 16,
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 400
+    },
+    "color": "#9AA1AE",
+    "align": "right",
+    "star_color": "#F2BD5A"
+   }
+  },
+  {
+   "id": "card-24",
+   "role": "poster",
+   "row": 2,
+   "col": 4,
+   "x": 859,
+   "y": 586,
+   "w": 200,
+   "h": 300,
+   "radius": 8,
+   "aspect": "2:3",
+   "title": {
+    "text": "ما وراء الطبيعة",
+    "x": 859,
+    "y": 901,
+    "w": 200,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 600
+    },
+    "color": "#DBDBDB",
+    "align": "right"
+   },
+   "meta": {
+    "text": "رعب • ٢٠٢٠ • ٧.٢★",
+    "x": 859,
+    "y": 928,
+    "w": 200,
+    "h": 16,
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 400
+    },
+    "color": "#9AA1AE",
+    "align": "right",
+    "star_color": "#F2BD5A"
+   }
+  },
+  {
+   "id": "card-25",
+   "role": "poster",
+   "row": 2,
+   "col": 5,
+   "x": 1116,
+   "y": 586,
+   "w": 200,
+   "h": 300,
+   "radius": 8,
+   "aspect": "2:3",
+   "title": {
+    "text": "ولاد رزق",
+    "x": 1116,
+    "y": 901,
+    "w": 200,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 600
+    },
+    "color": "#DBDBDB",
+    "align": "right"
+   },
+   "meta": {
+    "text": "أكشن • ٢٠١٥ • ٧.٤★",
+    "x": 1116,
+    "y": 928,
+    "w": 200,
+    "h": 16,
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 400
+    },
+    "color": "#9AA1AE",
+    "align": "right",
+    "star_color": "#F2BD5A"
+   }
+  },
+  {
+   "id": "card-26",
+   "role": "poster",
+   "row": 2,
+   "col": 6,
+   "x": 1374,
+   "y": 586,
+   "w": 200,
+   "h": 300,
+   "radius": 8,
+   "aspect": "2:3",
+   "title": {
+    "text": "الفيل الأزرق ٢",
+    "x": 1374,
+    "y": 901,
+    "w": 200,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 600
+    },
+    "color": "#DBDBDB",
+    "align": "right"
+   },
+   "meta": {
+    "text": "إثارة • ٢٠١٩ • ٧.٤★",
+    "x": 1374,
+    "y": 928,
+    "w": 200,
+    "h": 16,
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 400
+    },
+    "color": "#9AA1AE",
+    "align": "right",
+    "star_color": "#F2BD5A"
+   }
+  },
+  {
+   "id": "card-27",
+   "role": "poster",
+   "row": 2,
+   "col": 7,
+   "x": 1631,
+   "y": 586,
+   "w": 200,
+   "h": 300,
+   "radius": 8,
+   "aspect": "2:3",
+   "title": {
+    "text": "أسماء",
+    "x": 1631,
+    "y": 901,
+    "w": 200,
+    "h": 21,
+    "font": {
+     "size_px": 23,
+     "ink_h": 21,
+     "weight": 600
+    },
+    "color": "#DBDBDB",
+    "align": "right"
+   },
+   "meta": {
+    "text": "دراما • ٢٠١١ • ٧.٠★",
+    "x": 1631,
+    "y": 928,
+    "w": 200,
+    "h": 16,
+    "font": {
+     "size_px": 18,
+     "ink_h": 16,
+     "weight": 400
+    },
+    "color": "#9AA1AE",
+    "align": "right",
+    "star_color": "#F2BD5A"
+   }
+  },
+  {
+   "id": "pager",
+   "role": "page-indicator",
+   "x": 895,
+   "y": 1032,
+   "w": 130,
+   "h": 10,
+   "dots": [
+    {
+     "color": "#3B3C42",
+     "d": 10
+    },
+    {
+     "color": "#3B3C42",
+     "d": 10
+    },
+    {
+     "color": "#3B3C42",
+     "d": 10
+    },
+    {
+     "color": "#3B3C42",
+     "d": 10
+    }
+   ],
+   "active": {
+    "color": "#F3C85F",
+    "w": 26,
+    "h": 10,
+    "radius": 5
+   }
+  }
+ ],
+ "issues": [
+  "البطاقة ٢ في الصف الأول مربع فارغ (#0F1727) بنص «لا يوجد غلاف» بدل غلاف حقيقي، ولونه أفتح من الخلفية فيظهر كثقب في الشبكة.",
+  "عنوان البطاقة الفارغة «الخلية» متمركز (x 491-543) بينما كل العناوين الأخرى محاذاة يمين على حد البطاقة — عدم محاذاة.",
+  "شارة «جديد» على البطاقة ٧ (69×37) تقع فوق الملصق وتغطي جزءًا من الصورة (14px من اليمين و14px من الأعلى).",
+  "الفراغ الرأسي بين آخر سطر meta في الصف الأول (560) وأول ملصق في الصف الثاني (586) = 26px فقط، مقابل هامش جانبي 87px.",
+  "المسافة من مؤشر الصفحات (1042) إلى أسفل الشاشة (1080) فارغة تمامًا.",
+  "الأرقام في السطور الوصفية أرقام هندية (٦.٩★) بينما لا توجد أي أرقام لاتينية في الشاشة — اتساق داخلي جيد."
+ ],
+ "notes": [
+  "كل المقاسات بالبكسل على كانفس 1920×1080. أحجام الخطوط مشتقة من ارتفاع الحبر المقيس (الحبر ≈ 0.75 من حجم الخط للخط العربي مع نازل/صاعد).",
+  "الصف الأول: الملصقات y=200..499، العنوان y=516، meta y=543..559. الصف الثاني: الملصقات y=586..885، العنوان y=901، meta y=928..947."
+ ],
+ "empty_pct": 55.58,
+ "occupied_pct": 44.42
+}

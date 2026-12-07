@@ -1,0 +1,94 @@
+{
+ "schema": "prayer-times/1",
+ "generated_at": "2026-12-07T15:29:08Z",
+ "source": "Aladhan API (api.aladhan.com)",
+ "source_url": "https://api.aladhan.com/v1/timings/DD-MM-YYYY",
+ "method": {
+  "id": 5,
+  "name": "Egyptian General Authority of Survey",
+  "fajr_angle": 19.5,
+  "isha_angle": 17.5,
+  "asr": "standard"
+ },
+ "location": {
+  "label": "ساقولة - بني مزار",
+  "latitude": 28.570406,
+  "longitude": 30.68793,
+  "timezone": "Africa/Cairo"
+ },
+ "note": "Times are local to the location's timezone, HH:MM, exactly as the source returned them. Nothing here is recalculated, rounded or corrected. The app uses a row only when the file is 36 hours old or newer, the location matches the device's, and the row is the device's date; otherwise it falls back to its own calculation and says so.",
+ "days": [
+  {
+   "date": "2026-12-07",
+   "fajr": "05:06",
+   "sunrise": "06:37",
+   "dhuhr": "11:49",
+   "asr": "14:42",
+   "maghrib": "17:00",
+   "isha": "18:22"
+  },
+  {
+   "date": "2026-12-08",
+   "fajr": "05:07",
+   "sunrise": "06:37",
+   "dhuhr": "11:49",
+   "asr": "14:42",
+   "maghrib": "17:01",
+   "isha": "18:22"
+  },
+  {
+   "date": "2026-12-09",
+   "fajr": "05:07",
+   "sunrise": "06:38",
+   "dhuhr": "11:50",
+   "asr": "14:42",
+   "maghrib": "17:01",
+   "isha": "18:22"
+  },
+  {
+   "date": "2026-12-10",
+   "fajr": "05:08",
+   "sunrise": "06:39",
+   "dhuhr": "11:50",
+   "asr": "14:42",
+   "maghrib": "17:01",
+   "isha": "18:23"
+  },
+  {
+   "date": "2026-12-11",
+   "fajr": "05:08",
+   "sunrise": "06:40",
+   "dhuhr": "11:50",
+   "asr": "14:43",
+   "maghrib": "17:01",
+   "isha": "18:23"
+  },
+  {
+   "date": "2026-12-12",
+   "fajr": "05:09",
+   "sunrise": "06:40",
+   "dhuhr": "11:51",
+   "asr": "14:43",
+   "maghrib": "17:02",
+   "isha": "18:23"
+  },
+  {
+   "date": "2026-12-13",
+   "fajr": "05:10",
+   "sunrise": "06:41",
+   "dhuhr": "11:51",
+   "asr": "14:43",
+   "maghrib": "17:02",
+   "isha": "18:24"
+  },
+  {
+   "date": "2026-12-14",
+   "fajr": "05:10",
+   "sunrise": "06:41",
+   "dhuhr": "11:52",
+   "asr": "14:43",
+   "maghrib": "17:02",
+   "isha": "18:24"
+  }
+ ]
+}
