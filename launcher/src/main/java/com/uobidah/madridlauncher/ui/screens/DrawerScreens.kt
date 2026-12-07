@@ -125,6 +125,22 @@ private fun EmptyState(title: String) {
     }
 }
 
+/** Where his sports channels sit; printed on every row, as he reads it there. */
+private const val SatellitePosition = "26E"
+
+private val ArabicWeekdays = arrayOf(
+    "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد",
+)
+private val ArabicMonths = arrayOf(
+    "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+)
+
+/**
+ * Every match, grouped by the day it is played: one section per Cairo day with
+ * its own header, never one long undifferentiated list. Each row carries the
+ * channel, the commentator and the satellite position on the row itself.
+ */
 @Composable
 private fun AllMatches(matches: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
     if (matches.isEmpty()) { EmptyState("كل المباريات"); return }
@@ -133,8 +149,35 @@ private fun AllMatches(matches: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
         matches.filter { it.kickoff.isAfter(now.minusSeconds(3 * 3600)) }.sortedBy { it.kickoff }
             .ifEmpty { matches.sortedByDescending { it.kickoff } }
     }
+    val byDay = remember(sorted) {
+        sorted.take(120).groupBy { it.kickoff.atZone(CairoZone).toLocalDate() }
+    }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(sorted.take(120)) { m -> MatchRow(m) { onOpen(m) } }
+        byDay.forEach { (date, dayMatches) ->
+            item(key = "day-$date") { DayHeader(date, dayMatches.size) }
+            items(dayMatches, key = { it.key.ifEmpty { it.hashCode().toString() } }) { m ->
+                MatchRow(m) { onOpen(m) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DayHeader(date: java.time.LocalDate, count: Int) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "${ArabicWeekdays[date.dayOfWeek.value - 1]} ${date.dayOfMonth} ${ArabicMonths[date.monthValue - 1]}",
+            color = Gold,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold,
+        )
+        Spacer(Modifier.width(14.dp))
+        Text("$count مباراة", color = TextSecondary, fontSize = 18.sp)
+        Spacer(Modifier.weight(1f))
+        Box(Modifier.fillMaxWidth(0.62f).height(1.dp).background(com.uobidah.madridlauncher.ui.theme.NavyBorder))
     }
 }
 
@@ -142,7 +185,7 @@ private fun AllMatches(matches: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
 private fun MatchRow(m: MatchInfo, onClick: () -> Unit) {
     var focused by remember { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().height(84.dp).clip(RoundedCornerShape(14.dp)).background(NavyCard)
+        Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(14.dp)).background(NavyCard)
             .then(if (focused) Modifier.border(2.dp, Gold, RoundedCornerShape(14.dp)) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .focusable()
@@ -167,9 +210,22 @@ private fun MatchRow(m: MatchInfo, onClick: () -> Unit) {
             Spacer(Modifier.width(12.dp))
             Crest(m.away.crestUrl, 52.dp, m.away.name)
         }
-        Column(Modifier.width(300.dp), horizontalAlignment = Alignment.End) {
-            Text(m.competition ?: "", color = TextSecondary, fontSize = 18.sp, maxLines = 1)
-            Text(m.channel ?: "", color = Gold, fontSize = 18.sp, maxLines = 1)
+        // Channel, satellite position and commentator ride on the row itself.
+        Column(Modifier.width(320.dp), horizontalAlignment = Alignment.End) {
+            Text(m.competition ?: "", color = TextSecondary, fontSize = 16.sp, maxLines = 1)
+            Text(
+                listOf(m.channel ?: "القناة غير معلنة", SatellitePosition).joinToString(" \u00B7 "),
+                color = Gold,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+            )
+            Text(
+                "المعلق: ${m.commentator ?: "لم يُعلن المعلق بعد"}",
+                color = TextPrimary,
+                fontSize = 16.sp,
+                maxLines = 1,
+            )
         }
     }
 }
