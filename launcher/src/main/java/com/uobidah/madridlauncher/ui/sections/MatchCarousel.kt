@@ -83,7 +83,8 @@ data class MatchCardUi(
      * owner reads it to know where the channel sits; 26E is the position his
      * sports channels are on.
      */
-    val satellite: String = "26E",
+    /** Empty unless the channel book actually places this channel on a satellite. */
+    val satellite: String = "",
 )
 
 @Composable
@@ -259,21 +260,34 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
         ) {
             // The approved render puts the channel on the right and the
             // commentator, with his label, on the left.
+            // No field on this line ever prints "غير معروف" or a bare dash: an
+            // unknown channel and an unknown satellite drop out, and a line with
+            // nothing left says so once, in the same wording the detail screen
+            // uses.
+            val channelParts = listOf(match.broadcaster, match.satellite)
+                .map { it.trim() }
+                .filter { !isUnknown(it) }
             Text(
-                listOf(match.broadcaster, match.satellite)
-                    .filter { it.isNotBlank() }
-                    .joinToString(" \u00B7 "),
+                if (channelParts.isEmpty()) "لم تعلن القناة بعد" else channelParts.joinToString(" \u00B7 "),
                 color = Gold,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.weight(1f))
             Text(
-                if (match.commentator.isNotBlank()) "المعلق: ${match.commentator}" else "لم يعلن المعلق بعد",
+                if (!isUnknown(match.commentator)) "المعلق: ${match.commentator.trim()}" else "لم يعلن المعلق بعد",
                 color = TextPrimary, fontSize = 15.sp,
             )
         }
     }
+}
+
+/** Blank, a dash, or the feed's own word for "we do not know". */
+private fun isUnknown(v: String): Boolean {
+    val t = v.trim()
+    return t.isEmpty() ||
+        t == "غير معروف" || t.equals("unknown", true) || t.equals("n/a", true) ||
+        t.all { it == '-' || it == '\u2013' || it == '\u2014' || it.isWhitespace() }
 }
 
 /**

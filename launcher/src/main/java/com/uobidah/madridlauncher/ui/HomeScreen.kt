@@ -216,6 +216,14 @@ private fun MatchInfo.toCardUi(): MatchCardUi {
         },
         // Blank, not a dash: the card prints its own "not announced yet" line.
         broadcaster = channel.orEmpty(),
+        // Only what the channel book actually says: the position when the feed
+        // places this channel on one, nothing when it does not. The old default
+        // printed 26E on every card, which was a claim the data never made.
+        satellite = run {
+            val sats = com.uobidah.madridlauncher.data.ChannelsBook.satellitesFor(channel) ?: return@run ""
+            val pos = com.uobidah.madridlauncher.data.ChannelsBook.preferred(sats)?.position.orEmpty()
+            if (pos.isBlank()) "" else pos.replace(".0E", "E")
+        },
         commentator = commentator.orEmpty(),
         isLive = isLive,
         homeCrest = home.crestUrl,
