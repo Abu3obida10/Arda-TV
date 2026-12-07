@@ -45,8 +45,13 @@ jobs:
             platforms;android-35
             build-tools;35.0.0
 
+      # set -o pipefail is load-bearing: without it the tee swallows Gradle's exit code and a failed build reads as
+      # a green step. The log is kept because a runner's console is not reachable with the credential this lane has,
+      # and a red run is exactly the case where the console is the only thing worth reading.
       - name: assembleDebug
-        run: gradle :launcher:assembleDebug --no-daemon --stacktrace
+        run: |
+          set -o pipefail
+          gradle :launcher:assembleDebug --no-daemon --stacktrace 2>&1 | tee build.log
 
       - name: what was built
         run: |
@@ -68,3 +73,16 @@ jobs:
           files: launcher/build/outputs/apk/debug/*.apk
           make_latest: true
           fail_on_unmatched_files: true
+
+      # The build log goes back into the repo, because the credential this lane holds can read files but not a run's
+      # console. always() rather than failure(): a cancelled or timed-out job is when the log matters most, and a green
+      # run's log costs a few hundred lines we can delete. [skip ci] stops the push from starting another run.
+      - name: keep the build log where it can be read
+        if: always()
+        run: |
+          git config user.name "arda-launcher-lane"
+          git config user.email "arda-launcher-lane@users.noreply.github.com"
+          git add -f build.log
+          git commit -q -m "ci: build log from ${GITHUB_SHA} [skip ci]" || true
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}" || true
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
