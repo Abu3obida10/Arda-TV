@@ -55,7 +55,11 @@ fun TopBar(
     onChip: (String) -> Unit = {},
 ) {
     val gregorian = remember(now.toLocalDate()) { now.format(GregorianFormat) }
-    val hijri = remember(now.toLocalDate()) { HijrahDate.now().format(HijriFormat) }
+    // Both halves of the line come from the same date. HijrahDate.now() reads the
+    // system clock, so with a supplied date the pair could disagree by a whole
+    // year; the calendar is Umm al-Qura (java.time's Hijrah-umalqura), which is
+    // what the TV should show.
+    val hijri = remember(now.toLocalDate()) { HijrahDate.from(now.toLocalDate()).format(HijriFormat) }
 
     // Approved layout (reference v13): no Madrid TV lockup. The clock owns the
     // right-hand block with the date line underneath, then the two round icons.
