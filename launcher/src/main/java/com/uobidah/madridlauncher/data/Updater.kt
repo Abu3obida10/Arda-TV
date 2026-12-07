@@ -34,7 +34,7 @@ import org.json.JSONObject
  */
 object Updater {
 
-    private val HOSTS = setOf("raw.githubusercontent.com")
+    private val HOSTS = setOf("raw.githubusercontent.com", "api.github.com")
 
     /**
      * THE ONLY PLACE THE RELEASE SOURCE IS NAMED.
@@ -48,9 +48,14 @@ object Updater {
      * say so in the commit message.
      */
     val MANIFESTS = listOf(
-        // One path, not two. The APK is published to Madrid-Releases/apk, so the
-        // manifest that describes it is read from the same place; a second
-        // candidate only hid which of the two the app was actually reading.
+        // The contents API first, the raw branch URL second. raw.githubusercontent.com
+        // answers from a cache keyed on the branch ref, not the file: on the 0.1.36
+        // push it served the 0.1.35 manifest for minutes after the write, and a
+        // ?t= stamp or Cache-Control: no-cache changed nothing, because neither is
+        // part of that cache key. The contents API read the new body immediately.
+        // It needs no token on a public repo, and a device checking a few times a
+        // day is nowhere near the unauthenticated rate limit.
+        "https://api.github.com/repos/Abu3obida10/Madrid-Releases/contents/update.json?ref=apk",
         "https://raw.githubusercontent.com/Abu3obida10/Madrid-Releases/apk/update.json",
     )
 
@@ -115,15 +120,15 @@ object Updater {
         state = State(checkedAt = state.checkedAt, busy = true)
         val current = currentVersionCode(context)
         var lastError: String? = null
-        for (url in MANIFESTS) {
-            val text = runCatching { get(url) }.getOrNull()
+        for (base in MANIFESTS) {
+            val text = runCatching { get(base) }.getOrNull()
             if (text == null) {
-                lastError = "unreachable: $url"
+                lastError = "unreachable: $base"
                 continue
             }
             val release = parse(text)
             if (release == null) {
-                lastError = "unreadable manifest: $url"
+                lastError = "unreadable manifest: $base"
                 continue
             }
             Diagnostics.success(Diagnostics.UPDATER, version = "manifest " + release.versionName)
@@ -203,13 +208,19 @@ object Updater {
         v.map { if (it.isLetterOrDigit() || it == '.' || it == '-' || it == '_') it else '_' }
             .joinToString("").take(32).ifEmpty { "update" }
 
-    private fun get(url: String): String? = getBytes(url)?.toString(Charsets.UTF_8)
+    private fun get(url: String): String? = getBytes(url, accept = acceptFor(url))?.toString(Charsets.UTF_8)
 
-    private fun getBytes(url: String): ByteArray? = if (!allowed(url)) null else try {
+    /** The contents API answers with JSON metadata unless the raw body is asked for. */
+    private fun acceptFor(url: String): String? =
+        if (java.net.URI(url).host == "api.github.com") "application/vnd.github.raw" else null
+
+    private fun getBytes(url: String, accept: String? = null): ByteArray? = if (!allowed(url)) null else try {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 10_000
             readTimeout = 20_000
             instanceFollowRedirects = false
+            setRequestProperty("User-Agent", "arda-launcher")
+            accept?.let { setRequestProperty("Accept", it) }
         }
         if (conn.responseCode !in 200..299) {
             conn.disconnect()

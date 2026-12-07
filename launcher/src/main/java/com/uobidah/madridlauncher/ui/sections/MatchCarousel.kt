@@ -396,6 +396,13 @@ private fun ScoreDigit(value: String, modifier: Modifier = Modifier) {
     }
 }
 
+/**
+ * How many goal lines the card holds at 1080 before the block runs into the
+ * channel row underneath it. Measured on the card render: four lines sit
+ * inside the card, a fifth is cut by the bottom edge.
+ */
+private const val SCORER_LINES = 3
+
 @Composable
 private fun TeamSide(name: String, crestUrl: String?, scorers: List<String>, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -412,7 +419,14 @@ private fun TeamSide(name: String, crestUrl: String?, scorers: List<String>, mod
             modifier = Modifier.fillMaxWidth(),
         )
         // Goals ladder: one name per line, as the approved render shows them.
-        scorers.forEach { scorer ->
+        // The block is fitted to the card rather than left to run past its
+        // bottom edge: three lines, and when the side has more names than that
+        // the last line is the count of the rest. A name is never cut to make
+        // room, and nothing here is a number the feed did not give: the count
+        // is the goals it listed minus the ones already named.
+        val shown = if (scorers.size <= SCORER_LINES) scorers else scorers.take(SCORER_LINES - 1)
+        val rest = scorers.size - shown.size
+        shown.forEach { scorer ->
             // A clipped Arabic name is a different person. The name wraps to a
             // second line rather than being cut: «طاهر محمد طاهر» must read the
             // same on the second goal as on the first.
@@ -422,6 +436,16 @@ private fun TeamSide(name: String, crestUrl: String?, scorers: List<String>, mod
                 fontSize = 15.sp,
                 maxLines = 2,
                 softWrap = true,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (rest > 0) {
+            Text(
+                "+$rest",
+                color = Gold,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
