@@ -7,7 +7,11 @@ object DeenType {
     const val CHAPTER_ROW_TITLE = 26f
     const val MATN = 40f
     const val PREVIEW = 22f
-    const val AYAH = 34f
+    const val AYAH = 40f
+
+    /** Auto-fit range for a mushaf page: the largest size that fits, within these bounds. */
+    const val AYAH_FIT_MAX = 96f
+    const val AYAH_FIT_MIN = 22f
     const val REFERENCE = 20f
     const val AYAH_NUMBER = 20f
     const val META = 18f

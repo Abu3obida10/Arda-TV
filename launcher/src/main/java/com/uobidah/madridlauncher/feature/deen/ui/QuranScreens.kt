@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -190,9 +191,9 @@ private fun SuraIndexScreen(
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier
-                .width(metrics.readingColumn)
+                .fillMaxWidth()
                 .fillMaxHeight()
-                .padding(vertical = metrics.dp(36f))
+                .padding(horizontal = metrics.dp(28f), vertical = metrics.dp(24f))
         ) {
             DeenHeader(
                 title = "المصحف",
@@ -383,17 +384,56 @@ private fun QuranPageScreen(
                 .fillMaxHeight()
                 .padding(vertical = metrics.dp(36f))
         ) {
-            Box(modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll)) {
-                BasicText(
-                    text = body,
-                    style = TextStyle(
-                        fontFamily = fontFamily,
-                        fontSize = metrics.sp(DeenType.AYAH),
-                        lineHeight = metrics.sp(DeenType.AYAH * DeenType.LINE_HEIGHT_AYAH),
-                        color = colors.text,
-                        textAlign = TextAlign.Start
+            // The block is centred in the well rather than hung from the top, so a
+            // short page reads as a page instead of a fragment at the top of a
+            // blank screen; a long page still scrolls, because minHeight is the
+            // viewport and the content can outgrow it.
+            androidx.compose.foundation.layout.BoxWithConstraints(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            ) {
+                val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                val widthPx = constraints.maxWidth
+                val heightPx = constraints.maxHeight
+                // The largest size at which this page fits the well whole. A
+                // mushaf page is one page on one screen: a short page earns a
+                // big face, the densest page earns a small one, and neither
+                // leaves a band of empty screen under it.
+                val fitted = remember(body, widthPx, heightPx, fontFamily) {
+                    var chosen = DeenType.AYAH_FIT_MIN
+                    var size = DeenType.AYAH_FIT_MAX
+                    while (size >= DeenType.AYAH_FIT_MIN) {
+                        val laid = measurer.measure(
+                            text = body,
+                            style = TextStyle(
+                                fontFamily = fontFamily,
+                                fontSize = metrics.sp(size),
+                                lineHeight = metrics.sp(size * DeenType.LINE_HEIGHT_AYAH),
+                            ),
+                            constraints = androidx.compose.ui.unit.Constraints(maxWidth = widthPx),
+                        )
+                        if (laid.size.height <= heightPx) {
+                            chosen = size
+                            break
+                        }
+                        size -= 2f
+                    }
+                    chosen
+                }
+                Box(
+                    modifier = Modifier.fillMaxWidth().heightIn(min = maxHeight),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BasicText(
+                        text = body,
+                        style = TextStyle(
+                            fontFamily = fontFamily,
+                            fontSize = metrics.sp(fitted),
+                            lineHeight = metrics.sp(fitted * DeenType.LINE_HEIGHT_AYAH),
+                            color = colors.text,
+                            textAlign = TextAlign.Start
+                        )
                     )
-                )
+                }
             }
             if (ui.showPageNumber) {
                 Spacer(Modifier.height(metrics.dp(6f)))
@@ -408,13 +448,7 @@ private fun QuranPageScreen(
                     )
                 )
             }
-            Spacer(Modifier.height(metrics.dp(8f)))
-            DeenSourceLine(
-                text = AnnotatedString(DeenSource.QURAN),
-                metrics = metrics,
-                colors = colors,
-                fontFamily = fontFamily
-            )
+
         }
     }
 }
@@ -443,7 +477,7 @@ private fun buildPageText(
         append(' ')
         withStyle(SpanStyle(fontSize = markerSize, color = markerColor)) {
             append('\uFD3F')
-            append(DeenNumbers.digits(ayah.aya))
+            append(DeenNumbers.markerDigits(ayah.aya))
             append('\uFD3E')
         }
     }

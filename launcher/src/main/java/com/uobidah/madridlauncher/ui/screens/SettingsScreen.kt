@@ -113,6 +113,39 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             )
         }
 
+        // What the feeds actually did, one row each: the time of the last
+        // success and the last error if there was one. An empty page is not
+        // diagnostics; this is.
+        if (feeds.isNotEmpty()) {
+            Spacer(Modifier.height(18.dp))
+            feeds.forEach { f ->
+                Row(
+                    Modifier.width(ROW_WIDTH).padding(bottom = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        f.name,
+                        color = TextSecondary, fontSize = 18.sp,
+                        modifier = Modifier.width(420.dp),
+                    )
+                    Text(
+                        if (f.lastSuccessAt != null) Diagnostics.clock(f.lastSuccessAt) else "لم تنجح بعد",
+                        color = TextPrimary, fontSize = 18.sp,
+                    )
+                    if (f.lastError != null) {
+                        Spacer(Modifier.width(18.dp))
+                        Text(
+                            f.lastError,
+                            color = Gold, fontSize = 17.sp,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+
         Row {
             SettingsButton("التشخيص") { pane = 1 }
             Spacer(Modifier.width(12.dp))

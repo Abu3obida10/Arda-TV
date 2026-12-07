@@ -1,14 +1,28 @@
 package com.uobidah.madridlauncher.feature.deen.ui
 
 /**
- * Every number the reader sees is Arabic-Indic. Digits inside the text itself are left alone:
- * the matn is the edition's, and converting inside it would be editing the text.
+ * Numbers the reader composes itself — sura counts, ayah counts, chapter counts, the page
+ * number — are Latin, matching the launcher's rule that every number it draws is Latin. Digits
+ * inside the text are never touched: the matn is the edition's.
+ *
+ * [chromeArabicIndic] flips the chrome to Arabic-Indic if that is ever wanted; the ayah markers
+ * go through [markerDigits], which ignores the switch.
  */
 object DeenNumbers {
 
     private val ARABIC_INDIC = charArrayOf('٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩')
 
+    /** False: chrome is Latin. True: chrome is Arabic-Indic. The markers are unaffected. */
+    @Volatile
+    var chromeArabicIndic: Boolean = false
+
     fun digits(value: Int): String {
+        if (!chromeArabicIndic) return value.toString()
+        return markerDigits(value)
+    }
+
+    /** Always Arabic-Indic: the ornamental ayah marker inside the page text. */
+    fun markerDigits(value: Int): String {
         val latin = value.toString()
         val out = StringBuilder(latin.length)
         for (c in latin) {
