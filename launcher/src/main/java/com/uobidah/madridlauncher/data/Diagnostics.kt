@@ -49,18 +49,43 @@ object Diagnostics {
      */
     @Volatile private var appContext: Context? = null
     @Volatile private var lastWriteAt: Long = 0L
+    /** A write is already booked for the end of the current window. */
+    @Volatile private var trailingWriteBooked = false
     private const val WRITE_EVERY_MS = 3_000L
+    private val writer: java.util.concurrent.ExecutorService =
+        java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+            Thread(r, "arda-diagnostics-writer").apply { isDaemon = true }
+        }
 
     fun attach(context: Context) {
         appContext = context.applicationContext
     }
 
+    /**
+     * Leading edge with a trailing write: a burst writes once at the start and
+     * once at the end of the window, so nothing recorded inside the window is
+     * dropped. A failure two seconds after launch still reaches the file.
+     */
     private fun writeIfDue() {
         val c = appContext ?: return
         val now = System.currentTimeMillis()
-        if (now - lastWriteAt < WRITE_EVERY_MS) return
-        lastWriteAt = now
-        write(c)
+        val due = lastWriteAt + WRITE_EVERY_MS
+        if (now >= due) {
+            lastWriteAt = now
+            write(c)
+            return
+        }
+        if (trailingWriteBooked) return
+        trailingWriteBooked = true
+        val wait = due - now
+        runCatching {
+            writer.execute {
+                runCatching { Thread.sleep(wait) }
+                lastWriteAt = System.currentTimeMillis()
+                trailingWriteBooked = false
+                write(c)
+            }
+        }.onFailure { trailingWriteBooked = false }
     }
 
     fun success(name: String, version: String? = null, bytes: Int? = null) {

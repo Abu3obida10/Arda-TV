@@ -126,8 +126,10 @@ object Updater {
             state = State(checkedAt = System.currentTimeMillis(), available = if (newer) release else null)
             return@withContext state.available
         }
+        // The reason is technical, so it goes to the diagnostics record; the
+        // sentence on the TV is Arabic like every other line he can read.
         Diagnostics.failure(Diagnostics.UPDATER, lastError ?: "no manifest reachable")
-        state = State(checkedAt = System.currentTimeMillis(), error = lastError ?: "no manifest reachable")
+        state = State(checkedAt = System.currentTimeMillis(), error = "تعذر الوصول لملف التحديث")
         null
     }
 
@@ -148,7 +150,7 @@ object Updater {
             file
         } catch (t: Throwable) {
             Diagnostics.failure(Diagnostics.UPDATER, "download: " + (t.message ?: t.javaClass.simpleName))
-            state = state.copy(busy = false, error = t.message ?: "فشل التحديث")
+            state = state.copy(busy = false, error = "تعذر تنزيل التحديث")
             throw t
         }
     }
