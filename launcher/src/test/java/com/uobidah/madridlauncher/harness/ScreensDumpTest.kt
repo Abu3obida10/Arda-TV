@@ -81,6 +81,22 @@ class ScreensDumpTest {
         dump("dump-allmatches")
     }
 
+    /**
+     * The same card with the values the feed actually sends when it does not
+     * know: غير معروف for the channel and the commentator, and no transponder.
+     * Nothing on the line may print either the word or a dash.
+     */
+    @Test
+    fun allMatchesUnknownChannel() {
+        val broken = real.mapIndexed { i, m ->
+            if (i == 0) m.copy(channel = "غير معروف", commentator = "غير معروف") else m
+        }
+        compose.setContent {
+            MadridLauncherTheme { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { HomeScreen(apps = apps, allMatches = broken, initialScreen = "كل المباريات") } }
+        }
+        dump("dump-allmatches-unknown")
+    }
+
     @Test
     fun matchDetail() {
         compose.setContent {

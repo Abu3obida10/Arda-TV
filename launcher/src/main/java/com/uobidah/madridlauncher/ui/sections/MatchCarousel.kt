@@ -266,7 +266,7 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
             // uses.
             val channelParts = listOf(match.broadcaster, match.satellite)
                 .map { it.trim() }
-                .filter { !isUnknown(it) }
+                .filter { !com.uobidah.madridlauncher.data.isUnknownValue(it) }
             Text(
                 if (channelParts.isEmpty()) "لم تعلن القناة بعد" else channelParts.joinToString(" \u00B7 "),
                 color = Gold,
@@ -275,19 +275,11 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
             )
             Spacer(Modifier.weight(1f))
             Text(
-                if (!isUnknown(match.commentator)) "المعلق: ${match.commentator.trim()}" else "لم يعلن المعلق بعد",
+                if (!com.uobidah.madridlauncher.data.isUnknownValue(match.commentator)) "المعلق: ${match.commentator.trim()}" else "لم يعلن المعلق بعد",
                 color = TextPrimary, fontSize = 15.sp,
             )
         }
     }
-}
-
-/** Blank, a dash, or the feed's own word for "we do not know". */
-private fun isUnknown(v: String): Boolean {
-    val t = v.trim()
-    return t.isEmpty() ||
-        t == "غير معروف" || t.equals("unknown", true) || t.equals("n/a", true) ||
-        t.all { it == '-' || it == '\u2013' || it == '\u2014' || it.isWhitespace() }
 }
 
 /**

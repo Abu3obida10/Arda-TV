@@ -329,14 +329,19 @@ private fun MatchTile(m: MatchInfo, modifier: Modifier = Modifier, onClick: () -
         // Meta line: channel, commentator, 26E with the transponder. All three always
         // render, so the line never reflows.
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            // No unknown value and no bare dash reaches this line: a field the
+            // feed does not really carry drops out and the not-yet sentence
+            // takes its place.
+            val channelText = m.channel?.takeUnless { com.uobidah.madridlauncher.data.isUnknownValue(it) }
+            val commentatorText = m.commentator?.takeUnless { com.uobidah.madridlauncher.data.isUnknownValue(it) }
             Text(
-                m.channel ?: "القناة غير معلنة",
+                channelText ?: "القناة غير معلنة",
                 color = Color(0xFFE9EFFA), fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1,
             )
             MetaDot()
             Text(
-                m.commentator ?: "لم يعلن المعلق بعد",
-                color = if (m.commentator == null) Color(0xFF8E9BB3) else Color(0xFFB9C4D6),
+                commentatorText ?: "لم يعلن المعلق بعد",
+                color = if (commentatorText == null) Color(0xFF8E9BB3) else Color(0xFFB9C4D6),
                 fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1,
             )
             com.uobidah.madridlauncher.data.ChannelsBook.transponderLabel(m.channel)?.let { tp ->

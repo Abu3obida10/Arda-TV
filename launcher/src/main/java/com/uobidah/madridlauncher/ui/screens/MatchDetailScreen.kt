@@ -464,7 +464,7 @@ private fun SourceNote(text: String) {
 private fun InfoCard(m: MatchInfo, modifier: Modifier = Modifier) {
     DetailCard("معلومات المباراة", "المصدر: التغذية", modifier) {
         ChannelRow(m)
-        InfoRow("المعلق", m.commentator, "لم يعلن المعلق بعد")
+        InfoRow("المعلق", m.commentator?.takeUnless { com.uobidah.madridlauncher.data.isUnknownValue(it) }, "لم يعلن المعلق بعد")
         InfoRow("الملعب", stadiumOf(m), "لم يعلن الملعب بعد")
         InfoRow("الحكم", refereeOf(m), "لم يعلن الحكم بعد", last = true)
     }
