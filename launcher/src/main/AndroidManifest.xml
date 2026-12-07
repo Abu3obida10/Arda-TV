@@ -63,6 +63,13 @@
         <!-- IPTV playback. A separate activity so the stream fills the whole
              window instead of sitting inside the letterboxed 1920x1080 design
              surface, and so back leaves the stream without touching the launcher. -->
+        <!-- The Quran radio plays inside the app. It used to be a browser
+             intent, which on a TV with no browser is a tap that does nothing. -->
+        <activity
+            android:name=".radio.RadioActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:theme="@style/Theme.MadridLauncher" />
         <activity
             android:name=".iptv.IptvPlayerActivity"
             android:exported="false"

@@ -39,7 +39,13 @@ object Actions {
 
     fun menu(c: Context, label: String): Boolean {
         val ok = when (label) {
-            "إذاعة القرآن" -> start(c, Intent(Intent.ACTION_VIEW, Uri.parse("https://mp3quran.net/ar/radio")))
+            // In the app, with a station list and a player behind it. The web
+            // page this used to open had nothing playing on a TV with no browser.
+            "إذاعة القرآن" -> start(
+                c,
+                Intent(c, com.uobidah.madridlauncher.radio.RadioActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
             else -> false
         }
         if (!ok) toast(c, "هذه الشاشة قيد البناء")

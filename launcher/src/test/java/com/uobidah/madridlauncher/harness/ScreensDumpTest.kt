@@ -157,6 +157,29 @@ class ScreensDumpTest {
         }
     }
 
+    /**
+     * The radio, with a staged station list. Robolectric has no network, so the
+     * list is set the same way the app sets it from the feed, and nothing here
+     * proves a stream plays: only that the screen has stations, names and a
+     * now-playing line instead of a browser intent.
+     */
+    @Test
+    fun radioScreen() {
+        com.uobidah.madridlauncher.data.RadioStations.setForTest(
+            listOf(
+                com.uobidah.madridlauncher.data.RadioStations.Station(1, "إبراهيم الأخضر", "https://backup.qurango.net/radio/ibrahim_alakdar"),
+                com.uobidah.madridlauncher.data.RadioStations.Station(2, "أبو بكر الشاطري", "https://backup.qurango.net/radio/shaik_abu_bakr_al_shatri"),
+                com.uobidah.madridlauncher.data.RadioStations.Station(3, "أحمد العجمي", "https://backup.qurango.net/radio/ahmad_alajmy"),
+                com.uobidah.madridlauncher.data.RadioStations.Station(4, "ماهر المعيقلي", "https://backup.qurango.net/radio/maher_almuaiqly"),
+                com.uobidah.madridlauncher.data.RadioStations.Station(5, "عبد الرحمن السديس", "https://backup.qurango.net/radio/abdulrahman_alsudaes"),
+            ),
+        )
+        compose.setContent {
+            MadridLauncherTheme { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { com.uobidah.madridlauncher.radio.RadioScreen(onClose = {}) } }
+        }
+        dump("dump-radio")
+    }
+
     @Test
     fun cardScoreOrder() {
         val scored = real.mapIndexed { i, m ->
