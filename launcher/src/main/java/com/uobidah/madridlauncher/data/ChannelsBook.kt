@@ -18,7 +18,8 @@ object ChannelsBook {
 
     private const val FEED = "https://madrid-live.mostafahassan1582000.workers.dev/channels_frequencies.json"
 
-    internal data class Sat(val position: String, val mhz: Int, val polarity: String)
+    /** One satellite a channel is carried on, exactly as the feed lists it. */
+    internal data class Sat(val satellite: String, val position: String, val mhz: Double, val polarity: String)
 
     private var byName: Map<String, List<Sat>> = emptyMap()
     private var loaded = false
@@ -35,12 +36,39 @@ object ChannelsBook {
         byName = runCatching { parse(body) }.getOrDefault(emptyMap())
     }
 
-    /** e.g. "10810 H · 26.0E", or null when the channel has no known frequency. */
+    /**
+     * The satellite a label speaks for: 26.0E when the channel carries it, else
+     * the first one the feed lists.
+     */
+    internal fun preferred(list: List<Sat>): Sat? =
+        list.firstOrNull { it.position == "26.0E" } ?: list.firstOrNull()
+
+    /** e.g. "10810 H - 26.0E", or null when the channel has no known frequency. */
     fun frequencyLabel(channelAr: String?): String? {
         val key = channelAr?.trim().orEmpty()
         if (key.isEmpty()) return null
-        val sat = byName[key]?.firstOrNull() ?: return null
-        return "${sat.mhz} ${sat.polarity} \u00B7 ${sat.position}"
+        val sat = preferred(byName[key] ?: return null) ?: return null
+        val mhz = if (kotlin.math.abs(sat.mhz - sat.mhz.toLong()) < 0.05) sat.mhz.toLong().toString()
+        else String.format(java.util.Locale.US, "%.1f", sat.mhz)
+        return "$mhz ${sat.polarity} " + MIDDLE_DOT + " ${sat.position}"
+    }
+
+    /** Every satellite this channel is carried on; null when the feed has no entry. */
+    internal fun satellitesFor(channelAr: String?): List<Sat>? {
+        val key = channelAr?.trim().orEmpty()
+        if (key.isEmpty()) return null
+        return byName[key]
+    }
+
+    /** True once the file is in memory, so a screen can tell "no entry" from "not read yet". */
+    val isLoaded: Boolean get() = loaded && byName.isNotEmpty()
+
+    private const val MIDDLE_DOT = "\u00B7"
+
+    /** Stage the file from disk in a harness run: Robolectric has no network. */
+    internal fun setForTest(text: String) {
+        byName = runCatching { parse(text) }.getOrDefault(emptyMap())
+        loaded = true
     }
 
     internal fun parse(text: String): Map<String, List<Sat>> {
@@ -56,11 +84,12 @@ object ChannelsBook {
             val list = ArrayList<Sat>(sats.length())
             for (j in 0 until sats.length()) {
                 val s = sats.optJSONObject(j) ?: continue
-                val mhz = s.optInt("frequency_mhz", 0)
+                val mhz = s.optDouble("frequency_mhz", 0.0)
                 val pos = s.optString("position").trim()
                 val pol = s.optString("polarity").trim()
-                if (mhz <= 0 || pos.isEmpty()) continue
-                list.add(Sat(pos, mhz, pol))
+                val sat = s.optString("satellite").trim()
+                if (mhz <= 0.0 || pos.isEmpty()) continue
+                list.add(Sat(sat, pos, mhz, pol))
             }
             if (list.isNotEmpty()) {
                 out[name] = list

@@ -21,6 +21,19 @@ data class Scorer(
 
 data class TeamSide(val name: String, val crestUrl: String?, val fotmobId: Int? = null, val ysId: Int? = null)
 
+/** One satellite a broadcaster is carried on, exactly as the match row lists it. */
+data class BroadcasterSat(
+    val satellite: String,
+    val position: String,
+    val mhz: Double,
+    val polarity: String,
+    val symbolRate: Int = 0,
+    val fec: String = "",
+)
+
+/** A channel carrying a match. Satellites are empty when the row names only the channel. */
+data class Broadcaster(val name: String, val satellites: List<BroadcasterSat> = emptyList())
+
 data class MatchInfo(
     val key: String,
     val home: TeamSide,
@@ -39,6 +52,14 @@ data class MatchInfo(
     val referee: String? = null,
     /** Round as the feed names it, e.g. "الجولة 13"; null when unpublished. */
     val round: String? = null,
+    /** A second broadcaster the feed names for the same match, on another satellite. */
+    val channelAlt: String? = null,
+    /** Further broadcasters the feed lists for the same match. */
+    val channelOthers: List<String> = emptyList(),
+    /** Every broadcaster the row names, in feed order. */
+    val broadcasters: List<Broadcaster> = emptyList(),
+    /** True when the row carried its own channels[] array with satellites and frequencies. */
+    val broadcastersFromFeed: Boolean = false,
 )
 
 data class Goal(
@@ -131,8 +152,58 @@ object MatchJson {
         return t
     }
 
+    /**
+     * Two shapes reach this reader: a channels[] array, one entry per broadcaster
+     * with its satellites, frequency, polarity, symbol rate and FEC; and the older
+     * flat channel_primary/channel_alt/channel_others names with no frequency at
+     * all. The first is used as it stands; the second yields names only, so the
+     * screen never prints a number the row did not carry.
+     */
+    private fun parseBroadcasters(m: JSONObject): Pair<List<Broadcaster>, Boolean> {
+        val arr = m.optJSONArray("channels")
+        if (arr != null && arr.length() > 0) {
+            val out = ArrayList<Broadcaster>(arr.length())
+            for (i in 0 until arr.length()) {
+                val c = arr.optJSONObject(i) ?: continue
+                val name = cleanChannel(
+                    c.optString("channel_ar").ifBlank { c.optString("name_ar") }
+                        .ifBlank { c.optString("channel") }.ifBlank { c.optString("name") },
+                ) ?: continue
+                val sats = ArrayList<BroadcasterSat>()
+                val sa = c.optJSONArray("satellites")
+                if (sa != null) {
+                    for (j in 0 until sa.length()) {
+                        val o = sa.optJSONObject(j) ?: continue
+                        val mhz = o.optDouble("frequency_mhz", o.optDouble("frequency", 0.0))
+                        val pos = o.optString("position").trim()
+                        if (mhz <= 0.0 && pos.isEmpty()) continue
+                        sats += BroadcasterSat(
+                            satellite = o.optString("satellite").trim(),
+                            position = pos,
+                            mhz = mhz,
+                            polarity = o.optString("polarity").trim(),
+                            symbolRate = o.optInt("symbol_rate_ksps", o.optInt("symbol_rate", 0)),
+                            fec = o.optString("fec").trim(),
+                        )
+                    }
+                }
+                out += Broadcaster(name, sats)
+            }
+            if (out.isNotEmpty()) return out to true
+        }
+        val flat = LinkedHashSet<String>()
+        cleanChannel(m.optString("channel_ar"))?.let { flat += it }
+        cleanChannel(m.optString("channel_alt"))?.let { flat += it }
+        val others = m.optJSONArray("channel_others")
+        if (others != null) {
+            for (i in 0 until others.length()) cleanChannel(others.optString(i))?.let { flat += it }
+        }
+        return flat.map { Broadcaster(it) } to false
+    }
+
     private fun rowToInfo(m: JSONObject): MatchInfo {
         val scorers = m.optJSONObject("scorers")
+        val (broadcasters, fromFeed) = parseBroadcasters(m)
         return MatchInfo(
             key = m.getString("match_key"),
             home = TeamSide(
@@ -153,6 +224,15 @@ object MatchJson {
             stadium = m.optString("stadium_ar").takeIf { it.isNotBlank() && it != "null" },
             referee = m.optString("referee_ar").takeIf { it.isNotBlank() && it != "null" },
             round = m.optString("round_ar").takeIf { it.isNotBlank() && it != "null" },
+            channelAlt = cleanChannel(m.optString("channel_alt")),
+            broadcasters = broadcasters,
+            broadcastersFromFeed = fromFeed,
+            channelOthers = buildList {
+                val arr = m.optJSONArray("channel_others") ?: return@buildList
+                for (i in 0 until arr.length()) {
+                    cleanChannel(arr.optString(i))?.let { if (it !in this) add(it) }
+                }
+            },
             kickoff = Instant.parse(m.getString("kickoff_utc")),
             scorersHome = parseScorers(scorers?.optJSONArray("home")),
             scorersAway = parseScorers(scorers?.optJSONArray("away")),
