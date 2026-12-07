@@ -42,6 +42,27 @@ object Diagnostics {
     private val lock = Any()
     private val feeds = LinkedHashMap<String, Feed>()
 
+    /**
+     * Set once at launch, so a record reaches diagnostics.json without waiting
+     * for a screen to be opened. Debounced: a burst of feed results writes once
+     * every few seconds, not once per feed.
+     */
+    @Volatile private var appContext: Context? = null
+    @Volatile private var lastWriteAt: Long = 0L
+    private const val WRITE_EVERY_MS = 3_000L
+
+    fun attach(context: Context) {
+        appContext = context.applicationContext
+    }
+
+    private fun writeIfDue() {
+        val c = appContext ?: return
+        val now = System.currentTimeMillis()
+        if (now - lastWriteAt < WRITE_EVERY_MS) return
+        lastWriteAt = now
+        write(c)
+    }
+
     fun success(name: String, version: String? = null, bytes: Int? = null) {
         synchronized(lock) {
             val f = feeds[name] ?: Feed(name)
@@ -52,6 +73,7 @@ object Diagnostics {
                 successes = f.successes + 1,
             )
         }
+        writeIfDue()
     }
 
     fun failure(name: String, error: String) {
@@ -63,6 +85,7 @@ object Diagnostics {
                 failures = f.failures + 1,
             )
         }
+        writeIfDue()
     }
 
     fun snapshot(): List<Feed> = synchronized(lock) { feeds.values.toList() }

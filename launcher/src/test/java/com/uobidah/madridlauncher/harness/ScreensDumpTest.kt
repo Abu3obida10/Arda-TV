@@ -12,6 +12,7 @@ import com.uobidah.madridlauncher.ui.HomeScreen
 import com.uobidah.madridlauncher.ui.screens.MatchDetailScreen
 import com.uobidah.madridlauncher.ui.theme.MadridLauncherTheme
 import java.io.File
+import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -118,6 +119,35 @@ class ScreensDumpTest {
             MadridLauncherTheme { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { HomeScreen(apps = apps, allMatches = real, initialScreen = "تحديث البرنامج") } }
         }
         dump("dump-update")
+    }
+
+    /**
+     * The update-available state, with the install button drawn. It has never
+     * been on a screen before: the plain dump has no release to show.
+     */
+    @Test
+    fun updateAvailable() {
+        com.uobidah.madridlauncher.data.Updater.setStateForTest(
+            com.uobidah.madridlauncher.data.Updater.State(
+                checkedAt = System.currentTimeMillis(),
+                available = com.uobidah.madridlauncher.data.Updater.Release(
+                    versionCode = 999,
+                    versionName = "0.1.99",
+                    apkUrl = "https://raw.githubusercontent.com/Abu3obida10/Arda-Launcher-Updates/main/arda-v0.1.99.apk",
+                    sha256 = "0".repeat(64),
+                    notes = "إصلاح الأرقام في صفحة المباراة",
+                ),
+            ),
+        )
+        compose.setContent {
+            MadridLauncherTheme { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { HomeScreen(apps = apps, allMatches = real, initialScreen = "تحديث البرنامج") } }
+        }
+        dump("dump-update-available")
+    }
+
+    @After
+    fun clearStagedUpdater() {
+        com.uobidah.madridlauncher.data.Updater.setStateForTest(com.uobidah.madridlauncher.data.Updater.State())
     }
 
     @Test

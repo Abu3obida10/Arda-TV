@@ -38,6 +38,10 @@ import com.uobidah.madridlauncher.ui.theme.TextSecondary
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
+/** Row and button widths, so a 1080p page does not turn into one long blank bar. */
+private val ROW_WIDTH = 1180.dp
+private val BUTTON_WIDTH = 360.dp
+
 /**
  * The diagnostics channel: three questions answered on screen without him doing
  * anything. When did each feed last succeed, what was the last error, and which
@@ -53,25 +57,33 @@ fun DiagnosticsScreen(modifier: Modifier = Modifier) {
         }
     }
     val feeds = remember(tick) { Diagnostics.snapshot() }
+    val context = LocalContext.current
+    LaunchedEffect(Unit) { Diagnostics.write(context) }
     Column(modifier.verticalScroll(rememberScrollState())) {
         Text("وقت الجهاز الآن " + Diagnostics.clock(java.time.Instant.now()), color = TextSecondary, fontSize = 17.sp)
         Spacer(Modifier.height(14.dp))
         if (feeds.isEmpty()) {
             Text("لا يوجد سجل بعد: لم تُقرأ أي تغذية منذ التشغيل", color = TextSecondary, fontSize = 20.sp)
         }
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.Start) {
         feeds.forEach { f ->
-            Box(Modifier.fillMaxWidth().padding(bottom = 10.dp).clip(RoundedCornerShape(14.dp)).background(NavyCard)) {
-                Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
+            Box(
+                Modifier.width(ROW_WIDTH).padding(bottom = 10.dp)
+                    .clip(RoundedCornerShape(14.dp)).background(NavyCard),
+            ) {
+                Column(Modifier.padding(horizontal = 22.dp, vertical = 14.dp)) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Text(f.name, color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.width(16.dp))
+                        Spacer(Modifier.width(18.dp))
                         Text(
                             if (f.lastSuccessAt == null) "لسه ما نجحش"
                             else "نجح " + Diagnostics.clock(f.lastSuccessAt),
-                            color = TextPrimary, fontSize = 17.sp,
+                            color = TextPrimary, fontSize = 18.sp,
                         )
-                        Spacer(Modifier.width(16.dp))
-                        Text("مرات " + f.successes + " · فشل " + f.failures, color = TextSecondary, fontSize = 17.sp)
+                        // The counts sit at the far end of the row so the width is
+                        // carrying something instead of leaving a blank half bar.
+                        Spacer(Modifier.weight(1f))
+                        Text("مرات " + f.successes + " · فشل " + f.failures, color = TextSecondary, fontSize = 18.sp)
                     }
                     if (!f.version.isNullOrBlank()) {
                         Text("النسخة المحمّلة " + f.version, color = TextSecondary, fontSize = 17.sp)
@@ -83,12 +95,13 @@ fun DiagnosticsScreen(modifier: Modifier = Modifier) {
                 }
             }
         }
+        }
         Spacer(Modifier.height(10.dp))
-        Text("مصدر التحديث: " + Updater.MANIFESTS.first(), color = TextSecondary, fontSize = 15.sp)
+        Text("مصدر التحديث: " + Updater.MANIFESTS.first(), color = TextSecondary, fontSize = 17.sp)
         Spacer(Modifier.height(6.dp))
         Text(
             "يُكتب السجل في ملف diagnostics.json داخل مساحة التطبيق بعد كل تحديث.",
-            color = TextSecondary, fontSize = 15.sp,
+            color = TextSecondary, fontSize = 17.sp,
         )
     }
 }
@@ -106,7 +119,7 @@ fun UpdateScreen(modifier: Modifier = Modifier) {
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
-    Column(modifier.verticalScroll(rememberScrollState())) {
+    Column(modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.End) {
         Text(
             "الإصدار المثبّت " + Updater.currentVersionName(context),
             color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold,
@@ -129,7 +142,7 @@ fun UpdateScreen(modifier: Modifier = Modifier) {
                 }
                 Spacer(Modifier.height(16.dp))
                 FocusableBox(
-                    modifier = Modifier.height(64.dp),
+                    modifier = Modifier.width(BUTTON_WIDTH).height(64.dp),
                     shape = RoundedCornerShape(14.dp),
                     background = NavyCard,
                     onClick = {
@@ -155,7 +168,7 @@ fun UpdateScreen(modifier: Modifier = Modifier) {
 
         Spacer(Modifier.height(16.dp))
         FocusableBox(
-            modifier = Modifier.height(56.dp),
+            modifier = Modifier.width(BUTTON_WIDTH).height(56.dp),
             shape = RoundedCornerShape(14.dp),
             background = NavyCard,
             onClick = {
@@ -178,7 +191,7 @@ fun UpdateScreen(modifier: Modifier = Modifier) {
         Spacer(Modifier.height(10.dp))
         Text(
             "أندرويد يطلب موافقتك مرة واحدة على شاشة التثبيت، ولا يسمح بالتثبيت الصامت.",
-            color = TextSecondary, fontSize = 15.sp,
+            color = TextSecondary, fontSize = 17.sp,
         )
     }
 }

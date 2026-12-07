@@ -36,6 +36,17 @@ object Updater {
 
     private val HOSTS = setOf("raw.githubusercontent.com")
 
+    /**
+     * THE ONLY PLACE THE RELEASE SOURCE IS NAMED.
+     *
+     * The first entry must match the repo and branch the publisher actually
+     * writes to, or the app will look somewhere nobody publishes and fail
+     * quietly. As of 0.1.27 that is Abu3obida10/Arda-Launcher-Updates, branch
+     * main, file update.json at the repo root, with the APK beside it. The
+     * second entry is the older Madrid-Releases/apk path and is only a
+     * fallback. If the publisher writes anywhere else, change this list and
+     * say so in the commit message.
+     */
     val MANIFESTS = listOf(
         "https://raw.githubusercontent.com/Abu3obida10/Arda-Launcher-Updates/main/update.json",
         "https://raw.githubusercontent.com/Abu3obida10/Madrid-Releases/apk/update.json",
@@ -60,6 +71,11 @@ object Updater {
     @Volatile
     var state: State = State()
         private set
+
+    /** Harness only: stage a state so the update-available screen can be drawn. */
+    internal fun setStateForTest(s: State) {
+        state = s
+    }
 
     fun currentVersionCode(context: Context): Int = runCatching {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)

@@ -20,8 +20,16 @@ class UpdateInstallReceiver : BroadcastReceiver() {
             val confirm = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
             if (confirm != null) {
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                runCatching { context.startActivity(confirm) }
-                    .onFailure { Diagnostics.failure(Diagnostics.UPDATER, "confirm: " + (it.message ?: "launch failed")) }
+                val launched = runCatching { context.startActivity(confirm) }
+                if (launched.isFailure) {
+                    // One event, one line: a launch that failed is a failure and
+                    // nothing else.
+                    Diagnostics.failure(
+                        Diagnostics.UPDATER,
+                        "confirm: " + (launched.exceptionOrNull()?.message ?: "launch failed"),
+                    )
+                    return
+                }
                 Diagnostics.success(Diagnostics.UPDATER, version = "waiting for the user's confirmation")
             } else {
                 Diagnostics.failure(Diagnostics.UPDATER, "pending with no confirmation intent")
