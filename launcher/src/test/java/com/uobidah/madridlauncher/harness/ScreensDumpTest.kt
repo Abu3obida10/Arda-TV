@@ -86,6 +86,22 @@ class ScreensDumpTest {
      * know: غير معروف for the channel and the commentator, and no transponder.
      * Nothing on the line may print either the word or a dash.
      */
+    /**
+     * One card with a score that is not a draw: home 2, away 1. Which digit
+     * sits under the right-hand team is the whole question, so the dump is the
+     * evidence rather than the code reading.
+     */
+    @Test
+    fun cardScoreOrder() {
+        val scored = real.mapIndexed { i, m ->
+            if (i == 0) m.copy(status = "finished", scoreHome = 2, scoreAway = 1) else m
+        }
+        compose.setContent {
+            MadridLauncherTheme { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { HomeScreen(apps = apps, allMatches = scored, feedMatches = scored) } }
+        }
+        dump("dump-score-order")
+    }
+
     @Test
     fun allMatchesUnknownChannel() {
         val broken = real.mapIndexed { i, m ->

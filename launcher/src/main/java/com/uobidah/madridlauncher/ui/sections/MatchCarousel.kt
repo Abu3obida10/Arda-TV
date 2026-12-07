@@ -294,25 +294,16 @@ private fun ScoreBand(match: MatchCardUi, modifier: Modifier = Modifier) {
     val away = match.awayScore
     Box(modifier.padding(top = 6.dp), contentAlignment = Alignment.TopCenter) {
         if (home != null && away != null) {
+            // Two slots, not one string. The teams are the first and last child
+            // of the row that holds them, so the home digit is the first slot
+            // here and the home team is the first side there: under RTL both
+            // land on the right, and no paragraph direction can separate them.
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                // One string, so the dash keeps equal spacing either side of
-                // it however many digits each number has, and the fixed-width
-                // band keeps the crests where they are.
                 Text(
-                    androidx.compose.ui.text.buildAnnotatedString {
-                        append(home)
-                        withStyle(
-                            androidx.compose.ui.text.SpanStyle(
-                                fontSize = 44.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = TextSecondary,
-                            ),
-                        ) { append(" \u2013 ") }
-                        append(away)
-                    },
+                    home,
                     color = TextPrimary,
                     fontSize = 72.sp,
                     lineHeight = 114.sp,
@@ -324,7 +315,30 @@ private fun ScoreBand(match: MatchCardUi, modifier: Modifier = Modifier) {
                         textDirection = TextDirection.Ltr,
                         fontFeatureSettings = "tnum",
                     ),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    "\u2013",
+                    color = TextSecondary,
+                    fontSize = 44.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                )
+                Text(
+                    away,
+                    color = TextPrimary,
+                    fontSize = 72.sp,
+                    lineHeight = 114.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    softWrap = false,
+                    textAlign = TextAlign.Center,
+                    style = androidx.compose.ui.text.TextStyle(
+                        textDirection = TextDirection.Ltr,
+                        fontFeatureSettings = "tnum",
+                    ),
+                    modifier = Modifier.weight(1f),
                 )
             }
         } else {
