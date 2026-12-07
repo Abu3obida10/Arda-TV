@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -77,6 +78,12 @@ data class MatchCardUi(
     /** Set only once the match has started; the two digits are drawn from these. */
     val homeScore: String? = null,
     val awayScore: String? = null,
+    /**
+     * Satellite position of the channel, printed on the card every time. The
+     * owner reads it to know where the channel sits; 26E is the position his
+     * sports channels are on.
+     */
+    val satellite: String = "26E",
 )
 
 @Composable
@@ -252,7 +259,14 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
         ) {
             // The approved render puts the channel on the right and the
             // commentator, with his label, on the left.
-            Text(match.broadcaster, color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(
+                listOf(match.broadcaster, match.satellite)
+                    .filter { it.isNotBlank() }
+                    .joinToString(" \u00B7 "),
+                color = Gold,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+            )
             Spacer(Modifier.weight(1f))
             Text("المعلق: ${match.commentator}", color = TextPrimary, fontSize = 14.sp)
         }
@@ -275,14 +289,34 @@ private fun ScoreBand(match: MatchCardUi, modifier: Modifier = Modifier) {
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ScoreDigit(home, Modifier.weight(1f))
+                // One string, so the dash keeps equal spacing either side of
+                // it however many digits each number has, and the fixed-width
+                // band keeps the crests where they are.
                 Text(
-                    "–",
-                    color = TextSecondary,
-                    fontSize = 40.sp,
-                    fontWeight = FontWeight.Bold,
+                    androidx.compose.ui.text.buildAnnotatedString {
+                        append(home)
+                        withStyle(
+                            androidx.compose.ui.text.SpanStyle(
+                                fontSize = 46.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextSecondary,
+                            ),
+                        ) { append(" \u2013 ") }
+                        append(away)
+                    },
+                    color = TextPrimary,
+                    fontSize = 108.sp,
+                    lineHeight = 114.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    softWrap = false,
+                    textAlign = TextAlign.Center,
+                    style = androidx.compose.ui.text.TextStyle(
+                        textDirection = TextDirection.Ltr,
+                        fontFeatureSettings = "tnum",
+                    ),
+                    modifier = Modifier.fillMaxWidth(),
                 )
-                ScoreDigit(away, Modifier.weight(1f))
             }
         } else {
             Text(
