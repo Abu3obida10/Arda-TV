@@ -173,12 +173,12 @@ private fun AllMatches(matches: List<MatchInfo>, onOpen: (MatchInfo) -> Unit) {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 byCompetition.forEach { (competition, list) ->
                     item(key = "comp-$competition") { LeagueHeader(competition, list.firstOrNull()?.round) }
-                    items(list.chunked(2), key = { pair -> pair.joinToString("|") { it.key } }) { pair ->
+                    items(list.chunked(3), key = { row -> row.joinToString("|") { it.key } }) { pair ->
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             pair.forEach { m ->
                                 MatchTile(m, Modifier.weight(1f)) { onOpen(m) }
                             }
-                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            repeat(3 - pair.size) { Spacer(Modifier.weight(1f)) }
                         }
                     }
                 }
@@ -310,7 +310,7 @@ private fun MatchTile(m: MatchInfo, modifier: Modifier = Modifier, onClick: () -
                         Text(hm(m.kickoff), color = Color(0xFF7E8CA6), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     }
                 } else {
-                    Text(hm(m.kickoff), color = Gold, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, fontFamily = LatinFamily)
+                    Text(hm(m.kickoff), color = Gold, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold, fontFamily = LatinFamily)
                 }
             }
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
