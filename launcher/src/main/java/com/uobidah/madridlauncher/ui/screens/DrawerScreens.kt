@@ -533,7 +533,7 @@ private fun Channels(matches: List<MatchInfo>) {
             Row(Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(14.dp)).background(NavyCard).padding(horizontal = 24.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Text(ch, color = Gold, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(420.dp), maxLines = 1)
-                Text(comms.take(4).joinToString("  ·  ").ifEmpty { "—" }, color = TextPrimary, fontSize = 20.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                Text(comms.take(4).joinToString("  ·  ").ifEmpty { "لم يعلن المعلق بعد" }, color = TextPrimary, fontSize = 20.sp, maxLines = 1, modifier = Modifier.weight(1f))
                 Text("$n", color = TextSecondary, fontSize = 24.sp)
             }
         }

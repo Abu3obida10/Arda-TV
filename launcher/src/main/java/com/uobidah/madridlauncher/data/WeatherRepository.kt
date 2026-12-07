@@ -13,9 +13,9 @@ data class WeatherNow(
     val tempC: Int,
     val humidity: Int,
     val windKmh: Int,
-    /** Sunrise and sunset as HH:mm, Cairo time. */
-    val sunrise: String,
-    val sunset: String,
+    /** Sunrise and sunset as HH:mm, Cairo time, or null when the feed's value is malformed. */
+    val sunrise: String?,
+    val sunset: String?,
     /** (Arabic weekday label, daily min °C, daily max °C) */
     val days: List<Triple<String, Int, Int>>,
 )
@@ -61,8 +61,8 @@ object WeatherRepository {
     }
 
     /** Open-Meteo returns 2026-12-06T06:25; the panel shows 06:25. */
-    private fun hhmm(iso: String): String =
-        if (iso.length >= 16 && iso[10] == 'T') iso.substring(11, 16) else "—"
+    private fun hhmm(iso: String): String? =
+        if (iso.length >= 16 && iso[10] == 'T') iso.substring(11, 16) else null
 
     private fun parse(text: String): WeatherNow {
         val root = JSONObject(text)

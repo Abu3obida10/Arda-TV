@@ -58,8 +58,8 @@ fun WeatherPanel(
     temperature: String,
     humidity: String,
     wind: String,
-    sunrise: String,
-    sunset: String,
+    sunrise: String?,
+    sunset: String?,
     days: List<WeatherDayUi>,
     modifier: Modifier = Modifier,
 ) {
@@ -80,11 +80,18 @@ fun WeatherPanel(
                         color = TextSecondary,
                         fontSize = 15.sp,
                     )
-                    Text(
-                        "الشروق $sunrise · الغروب $sunset",
-                        color = TextSecondary,
-                        fontSize = 15.sp,
-                    )
+                    // A half the feed did not give is left out, never drawn as a dash.
+                    val sunLine = listOfNotNull(
+                        sunrise?.let { "الشروق $it" },
+                        sunset?.let { "الغروب $it" },
+                    ).joinToString(" · ")
+                    if (sunLine.isNotBlank()) {
+                        Text(
+                            sunLine,
+                            color = TextSecondary,
+                            fontSize = 15.sp,
+                        )
+                    }
                 }
                 androidx.compose.material3.Icon(
                     imageVector = CloudGlyph,
