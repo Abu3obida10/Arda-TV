@@ -57,9 +57,13 @@ import java.time.Instant
 import java.time.format.DateTimeFormatter
 
 /** Drawer rows that open an in-app screen. Quran radio is not one of them. */
+/** The three entries that open the deen section; it draws its own chrome. */
+private val DeenTitles = setOf("حصن المسلم", "الأذكار", "المصحف")
+
 val ScreenTitles = setOf(
     "كل المباريات", "IPTV", "حصن المسلم", "تلاوات المشايخ", "المصحف", "الأذكار", "تنظيف الذاكرة",
     "التشخيص", "تحديث البرنامج", "الإعدادات",
+    "إذاعة القرآن",
 )
 
 private val DayFmt = DateTimeFormatter.ofPattern("EEEE d/M", LatinDigitsLocale)
@@ -80,7 +84,12 @@ fun DrawerScreen(
 ) {
     // IPTV carries its own title in the content, in gold, the way the approved
     // renders do; the shared white header above it would be a second title.
-    val sharedHeader = title != "IPTV" || detail != null
+    val deenTitle = title in DeenTitles
+    // The deen section draws its own headers in its own palette (paper or
+    // night), so the shared white header above it would be a second title.
+    val sharedHeader = (title != "IPTV" && !deenTitle) || detail != null
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val deenPrefs = remember(context) { com.uobidah.madridlauncher.ui.DeenPrefs(context) }
     Column(modifier.background(BackdropBase).padding(horizontal = 48.dp, vertical = 28.dp)) {
         if (sharedHeader) {
             Row(Modifier.fillMaxWidth().height(72.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -110,6 +119,24 @@ fun DrawerScreen(
             title == "كل المباريات" -> AllMatches(matches, onOpenMatch)
             title == "التشخيص" -> DiagnosticsScreen(Modifier.fillMaxSize())
             title == "الإعدادات" -> SettingsScreen(Modifier.fillMaxSize())
+            title == "حصن المسلم" -> com.uobidah.madridlauncher.feature.deen.ui.DeenSection(
+                destination = com.uobidah.madridlauncher.feature.deen.ui.DeenDestination.ADHKAR_BOOK,
+                onExit = onBack,
+                preferences = deenPrefs,
+                modifier = Modifier.fillMaxSize(),
+            )
+            title == "الأذكار" -> com.uobidah.madridlauncher.feature.deen.ui.DeenSection(
+                destination = com.uobidah.madridlauncher.feature.deen.ui.DeenDestination.ADHKAR_MORNING_EVENING,
+                onExit = onBack,
+                preferences = deenPrefs,
+                modifier = Modifier.fillMaxSize(),
+            )
+            title == "المصحف" -> com.uobidah.madridlauncher.feature.deen.ui.DeenSection(
+                destination = com.uobidah.madridlauncher.feature.deen.ui.DeenDestination.QURAN,
+                onExit = onBack,
+                preferences = deenPrefs,
+                modifier = Modifier.fillMaxSize(),
+            )
             title == "تحديث البرنامج" -> UpdateScreen(Modifier.fillMaxSize())
             title == "IPTV" -> com.uobidah.madridlauncher.iptv.IptvScreen(
                 onBack = onBack,
