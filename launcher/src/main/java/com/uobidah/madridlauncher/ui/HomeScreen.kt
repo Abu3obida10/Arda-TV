@@ -301,6 +301,22 @@ fun HomeScreen(
             delay(com.uobidah.madridlauncher.data.TickerPosition.STEP_MS)
         }
     }
+    // The ticker's empty line has to mean one thing: the feed genuinely has
+    // nothing in the window. A failed fetch says it failed and when it last
+    // worked, from the same record the diagnostics screen reads.
+    val newsFeed = remember(now) {
+        com.uobidah.madridlauncher.data.Diagnostics.snapshot()
+            .firstOrNull { it.name == com.uobidah.madridlauncher.data.Diagnostics.NEWS }
+    }
+    val tickerLine = remember(news, newsFeed, newsIndex) {
+        when {
+            news.isNotEmpty() -> news[newsIndex % news.size]
+            newsFeed?.lastError != null -> "الأخبار ما وصلتش، آخر مرة وصلت " +
+                (com.uobidah.madridlauncher.data.Diagnostics.clock(newsFeed.lastSuccessAt))
+            newsFeed?.lastSuccessAt != null -> "مفيش أخبار جديدة في آخر 24 ساعة"
+            else -> "الأخبار ما وصلتش لسه"
+        }
+    }
     val prayerList = remember(prayerDay, prayerNext.name) {
         listOf(
             PrayerUi("الفجر", hhmm(prayerDay.fajr), prayerNext.name == "الفجر"),
@@ -374,6 +390,20 @@ fun HomeScreen(
             }
         }
         val toggleDrawer = { overlay = if (overlay == Overlay.DRAWER) Overlay.NONE else Overlay.DRAWER }
+        // The countdown is only honest if the device clock is. A next prayer
+        // that is already past, or more than a day away, means the clock is
+        // wrong, and the strip says so instead of drawing a bar over a lie.
+        val clockNote: String? = run {
+            // The next prayer is computed from the device clock. If its target
+            // is not within the next day of that same clock, the clock cannot
+            // be trusted to drive a countdown, and the strip says so.
+            val ahead = java.time.Duration.between(now, prayerNext.at).toMinutes()
+            when {
+                ahead < 0 -> "ساعة الجهاز مش مظبوطة، الوقت فات"
+                ahead > 24 * 60 -> "ساعة الجهاز مش مظبوطة"
+                else -> null
+            }
+        }
         val prayerPanel: @Composable (Modifier) -> Unit = { m ->
             PrayerStrip(
                 prayers = prayerList,
@@ -381,6 +411,7 @@ fun HomeScreen(
                 remaining = hhmm(prayerNext.remaining),
                 progress = prayerNext.progress,
                 modifier = m,
+                clockNote = clockNote,
             )
         }
         val weatherPanel: @Composable (Modifier) -> Unit = { m ->
@@ -421,7 +452,7 @@ fun HomeScreen(
                 Spacer(Modifier.height(12.dp))
                 QuickActions(actions = quickActions, onAction = onQuick, columns = 3, modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
-                NewsTicker(headlines = if (news.isEmpty()) "لا توجد أخبار حالياً" else news[newsIndex % news.size], modifier = Modifier.fillMaxWidth().height(40.dp))
+                NewsTicker(headlines = tickerLine, modifier = Modifier.fillMaxWidth().height(40.dp))
             }
         } else {
             // TV layout is positioned from the measured tokens, not from weights:
@@ -472,7 +503,7 @@ fun HomeScreen(
                 Spacer(Modifier.weight(1f))
                 VerseBar(verse = verses[verseIndex], modifier = Modifier.fillMaxWidth().height(39.dp))
                 Spacer(Modifier.height(31.dp))
-                NewsTicker(headlines = if (news.isEmpty()) "لا توجد أخبار حالياً" else news[newsIndex % news.size], modifier = Modifier.fillMaxWidth().height(tickerH))
+                NewsTicker(headlines = tickerLine, modifier = Modifier.fillMaxWidth().height(tickerH))
                 Spacer(Modifier.height(20.dp))
             }
         }

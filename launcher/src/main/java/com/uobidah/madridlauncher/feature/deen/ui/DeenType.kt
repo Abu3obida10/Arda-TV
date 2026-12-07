@@ -29,9 +29,12 @@ object DeenType {
 /** The two attribution lines. The Quran one is a licence condition, not a courtesy. */
 object DeenSource {
     const val ADHKAR =
-        "حصن المسلم من أذكار الكتاب والسنة — د. سعيد بن علي بن وهف القحطاني — نص إسلام هاوس، روجع على طبعة دار سفير"
+        "حصن المسلم من أذكار الكتاب والسنة، د. سعيد بن علي بن وهف القحطاني، نص إسلام هاوس، روجع على طبعة دار سفير"
     // The two Latin runs sit inside bidi isolates (U+2066 ... U+2069) so their punctuation does
     // not jump inside the RTL line. Nothing else about the line is touched.
+    // One wording, the same one settings uses, and no em dashes: they are a
+    // punctuation tell he does not want in his product. The two Latin runs keep
+    // their bidi isolates so their punctuation cannot jump inside the line.
     const val QURAN =
-        "النص القرآني: مشروع تنزيل (\u2066Tanzil.net\u2069) — رواية حفص عن عاصم، الرسم العثماني — رخصة \u2066CC-BY\u2069"
+        "مشروع تنزيل (\u2066Tanzil.net\u2069)، رواية حفص عن عاصم، الرسم العثماني، رخصة \u2066CC-BY\u2069"
 }

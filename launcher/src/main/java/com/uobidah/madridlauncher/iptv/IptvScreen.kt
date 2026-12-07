@@ -92,6 +92,7 @@ fun IptvScreen(onBack: () -> Unit = {}, modifier: Modifier = Modifier) {
 
     var source by remember { mutableStateOf<PlaylistSource?>(null) }
     var playlist by remember { mutableStateOf<Playlist?>(null) }
+
     var group by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<ParseFailure?>(null) }
@@ -188,7 +189,13 @@ fun IptvScreen(onBack: () -> Unit = {}, modifier: Modifier = Modifier) {
     LaunchedEffect(Unit) {
         if (restored) return@LaunchedEffect
         restored = true
-        val saved = withContext(Dispatchers.IO) { store.sources().firstOrNull() } ?: return@LaunchedEffect
+        val saved = withContext(Dispatchers.IO) { store.sources().firstOrNull() }
+        if (saved == null) {
+            // No source saved: a file picker is useless on a TV, so the URL
+            // field opens itself and the remote types into it.
+            showDialog = true
+            return@LaunchedEffect
+        }
         source = saved
         val cached = withContext(Dispatchers.IO) { store.channels(saved.id) }
         if (cached != null) playlist = cached else loadFrom(saved)

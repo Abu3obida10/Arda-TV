@@ -38,20 +38,46 @@ fun PrayerStrip(
     remaining: String,
     progress: Float,
     modifier: Modifier = Modifier,
+    /** Non-null when the device clock makes the countdown meaningless. */
+    clockNote: String? = null,
 ) {
     Box(modifier.clip(RoundedCornerShape(18.dp)).background(NavyCard)) {
         Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
             Row(Modifier.fillMaxWidth().weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 prayers.forEach { prayer ->
-                    PrayerCell(prayer, Modifier.weight(1f))
+                    PrayerCell(prayer, nextLabel, remaining, Modifier.weight(1f))
                 }
+            }
+            // The bar runs down as the next prayer approaches. It is drawn from
+            // the device clock, and when that clock cannot produce a sensible
+            // countdown the bar is replaced by a sentence rather than a lie.
+            Box(
+                Modifier.fillMaxWidth().height(6.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(NavyCardAlt),
+            ) {
+                if (clockNote == null) {
+                    Box(
+                        Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).fillMaxHeight()
+                            .clip(RoundedCornerShape(3.dp))
+                            .background(Gold),
+                    )
+                }
+            }
+            if (clockNote != null) {
+                Text(clockNote, color = TextSecondary, fontSize = 16.sp, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }
 }
 
 @Composable
-private fun PrayerCell(prayer: PrayerUi, modifier: Modifier = Modifier) {
+private fun PrayerCell(
+    prayer: PrayerUi,
+    nextLabel: String,
+    remaining: String,
+    modifier: Modifier = Modifier,
+) {
     val shape = RoundedCornerShape(12.dp)
     Box(
         modifier = modifier
@@ -64,6 +90,16 @@ private fun PrayerCell(prayer: PrayerUi, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (prayer.highlighted) {
+                // Which prayer this box is: the big gold box said nothing about
+                // itself, and a bigger cell alone does not say "next".
+                Text(
+                    text = "الصلاة القادمة",
+                    color = NavyDeep.copy(alpha = 0.75f),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
             Text(
                 text = prayer.name,
                 color = if (prayer.highlighted) NavyDeep else TextSecondary,
@@ -72,6 +108,15 @@ private fun PrayerCell(prayer: PrayerUi, modifier: Modifier = Modifier) {
                 fontSize = if (prayer.highlighted) 21.sp else 18.sp,
                 fontWeight = if (prayer.highlighted) FontWeight.Bold else FontWeight.Medium,
             )
+            if (prayer.highlighted && remaining.isNotBlank()) {
+                // How long is left, in the same box, so the bar has a number.
+                Text(
+                    text = "بعد " + remaining,
+                    color = NavyDeep.copy(alpha = 0.85f),
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
             Text(
                 text = prayer.time,
                 color = if (prayer.highlighted) NavyDeep else TextPrimary,
