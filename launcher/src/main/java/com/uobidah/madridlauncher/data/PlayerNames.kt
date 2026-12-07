@@ -22,7 +22,11 @@ object PlayerNames {
     fun ar(name: String): String = state.value[name.trim()] ?: name
 
     fun install(raw: String) {
-        val names = runCatching { JSONObject(raw).optJSONObject("names") }.getOrNull() ?: return
+        val names = runCatching { JSONObject(raw).optJSONObject("names") }.getOrNull()
+        if (names == null) {
+            Diagnostics.failure(Diagnostics.PLAYER_NAMES, "not a names object")
+            return
+        }
         val out = HashMap<String, String>(names.length())
         val keys = names.keys()
         while (keys.hasNext()) {
@@ -31,6 +35,7 @@ object PlayerNames {
             if (!ar.isNullOrEmpty()) out[latin.trim()] = ar
         }
         state.value = out
+        Diagnostics.success(Diagnostics.PLAYER_NAMES, version = "names " + out.size, bytes = raw.length)
     }
 
     suspend fun loadOnce() {
@@ -41,6 +46,7 @@ object PlayerNames {
                 install(raw)
                 return
             }
+            Diagnostics.failure(Diagnostics.PLAYER_NAMES, "fetch failed, attempt " + (attempt + 1))
             kotlinx.coroutines.delay(20_000L * (attempt + 1))
         }
     }

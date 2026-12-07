@@ -96,4 +96,25 @@ class ScorerNameLayoutTest {
         val line2 = "$second 84\u2032"
         assertEquals(line1.removeSuffix(" 46\u2032"), line2.removeSuffix(" 84\u2032"))
     }
+
+    /**
+     * How narrow the card can be before two lines stop holding the whole name.
+     * Reported as a number, because "it wraps" is not the same as "it fits".
+     */
+    @Test
+    fun twoLinesHoldTheWholeNameDownToAFixedWidth() {
+        var narrowest = -1
+        for (width in 400 downTo 40 step 5) {
+            if (laid(width).lineCount <= 2) {
+                narrowest = width
+            } else {
+                break
+            }
+        }
+        println("HARNESS two-line minimum width for «$name» at 15sp: ${narrowest}px")
+        // The card gives each side (598 - 296) / 2 = 151dp, which is 151px at
+        // mdpi. If two lines stop holding the name above that, the card would
+        // clip and this fails.
+        assertTrue("two lines cannot hold the name at 151px (minimum $narrowest)", narrowest in 1..151)
+    }
 }

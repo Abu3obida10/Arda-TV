@@ -213,7 +213,10 @@ private fun BroadcastersTab(m: MatchInfo, onOpen: () -> Unit) {
         Spacer(Modifier.width(16.dp))
         Text(
             when {
-                names.isEmpty() -> "لم تعلن القناة بعد"
+                // The publisher's own fact about the broadcast, when it has no
+                // channel to name. It belongs here, in the channel's colour,
+                // not in a warning.
+                names.isEmpty() -> m.note?.takeIf { it.isNotBlank() } ?: "لم تعلن القناة بعد"
                 names.size == 1 -> names.first()
                 else -> "${names.size} قنوات ناقلة"
             },

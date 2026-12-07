@@ -227,7 +227,10 @@ private fun MatchInfo.toCardUi(now: java.time.Instant, feedAt: java.time.Instant
             s.minute?.let { "$n $it′" } ?: n
         },
         // Blank, not a dash: the card prints its own "not announced yet" line.
-        broadcaster = channel.orEmpty(),
+        // A fact about the broadcast where the channel would be: the publisher
+        // puts «مش معروف البث على أي قناة» in note_ar, and it reads as the
+        // channel's own line, not as a warning.
+        broadcaster = channel?.takeIf { it.isNotBlank() } ?: note.orEmpty(),
         // Only what the channel book actually says: the position when the feed
         // places this channel on one, nothing when it does not. The old default
         // printed 26E on every card, which was a claim the data never made.

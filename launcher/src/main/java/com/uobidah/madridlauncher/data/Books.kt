@@ -20,6 +20,7 @@ object CrestBook {
             out[t.optInt("ys_team_id")] = url
         }
         byYs = out
+        Diagnostics.success(Diagnostics.TEAM_CRESTS, version = "teams " + out.size, bytes = raw.length)
     }
 
     fun url(ysId: Int?): String? = ysId?.let { byYs[it] }
