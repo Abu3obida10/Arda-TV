@@ -330,10 +330,12 @@ private fun MatchTile(m: MatchInfo, modifier: Modifier = Modifier, onClick: () -
                 m.channel ?: "القناة غير معلنة",
                 color = Color(0xFFE9EFFA), fontSize = 17.sp, fontWeight = FontWeight.Bold, maxLines = 1,
             )
-            m.commentator?.let {
-                MetaDot()
-                Text(it, color = Color(0xFFB9C4D6), fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
-            }
+            MetaDot()
+            Text(
+                m.commentator ?: "لم يعلن المعلق بعد",
+                color = if (m.commentator == null) Color(0xFF8E9BB3) else Color(0xFFB9C4D6),
+                fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1,
+            )
             com.uobidah.madridlauncher.data.ChannelsBook.transponderLabel(m.channel)?.let { tp ->
                 MetaDot()
                 Text("26E", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Bold, fontFamily = LatinFamily)

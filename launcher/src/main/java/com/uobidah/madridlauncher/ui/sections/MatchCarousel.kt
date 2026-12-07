@@ -268,9 +268,10 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.weight(1f))
-            if (match.commentator.isNotBlank()) {
-                Text("المعلق: ${match.commentator}", color = TextPrimary, fontSize = 14.sp)
-            }
+            Text(
+                if (match.commentator.isNotBlank()) "المعلق: ${match.commentator}" else "لم يعلن المعلق بعد",
+                color = TextPrimary, fontSize = 14.sp,
+            )
         }
     }
 }
