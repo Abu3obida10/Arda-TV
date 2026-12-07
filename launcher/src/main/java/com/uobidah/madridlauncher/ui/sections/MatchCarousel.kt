@@ -85,6 +85,12 @@ data class MatchCardUi(
      */
     /** Empty unless the channel book actually places this channel on a satellite. */
     val satellite: String = "",
+    /** Seconds into the live minute; null whenever the clock must not tick. */
+    val seconds: Int? = null,
+    /** True when the feed behind the minute has gone quiet. */
+    val stale: Boolean = false,
+    /** A followed club with no fixture: the card carries the club and one line, nothing else. */
+    val emptyState: Boolean = false,
 )
 
 @Composable
@@ -226,7 +232,11 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
             // The approved render puts the state at the top of the card, above
             // the crests, centred, with the date and time under it.
             Text(
-                match.stateLabel,
+                buildString {
+                    append(match.stateLabel)
+                    match.seconds?.let { append(" \u00B7 "); append(it.toString().padStart(2, '0')); append("\u2033") }
+                    if (match.stale) append(" \u00B7 متأخر")
+                },
                 color = if (match.isLive) LiveRedCard else TextPrimary,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.ExtraBold,
@@ -254,6 +264,10 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
                 }
             }
         }
+        // A card for a club with no fixture carries the club and one line and
+        // nothing else: no "channel not announced" and no "commentator not
+        // announced" under a match that does not exist.
+        if (match.emptyState) return@Column
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,

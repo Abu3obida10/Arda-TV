@@ -18,8 +18,16 @@ object ChannelsBook {
 
     private const val FEED = "https://madrid-live.mostafahassan1582000.workers.dev/channels_frequencies.json"
 
-    /** One satellite a channel is carried on, exactly as the feed lists it. */
-    internal data class Sat(val satellite: String, val position: String, val mhz: Double, val polarity: String)
+    /**
+     * One satellite a channel is carried on, exactly as the feed lists it.
+     *
+     * [mhz] is a whole number because a receiver takes a whole number: the
+     * registry's centre frequency carries a decimal on nine channels and the
+     * nearest whole number is a full 1 MHz off on five of them, which is a
+     * number he would type and the box would refuse. The tune value is read
+     * first, then the plain frequency, and neither is ever rounded here.
+     */
+    internal data class Sat(val satellite: String, val position: String, val mhz: Int, val polarity: String)
 
     private var byName: Map<String, List<Sat>> = emptyMap()
     private var loaded = false
@@ -50,20 +58,21 @@ object ChannelsBook {
     }
 
     /**
-     * The satellite a label speaks for: 26.0E when the channel carries it, else
-     * the first one the feed lists.
+     * The satellite a label speaks for: the first line the file gives for the
+     * channel. The order is the file's own, and parse() has already lifted the
+     * row flagged primary_line to the front. There is no position name written
+     * into this file any more: a name search here would keep printing 26E after
+     * the registry reordered, which is exactly the change that would then never
+     * reach the screen.
      */
-    internal fun preferred(list: List<Sat>): Sat? =
-        list.firstOrNull { it.position == "26.0E" } ?: list.firstOrNull()
+    internal fun preferred(list: List<Sat>): Sat? = list.firstOrNull()
 
     /** e.g. "10810 H - 26.0E", or null when the channel has no known frequency. */
     fun frequencyLabel(channelAr: String?): String? {
         val key = channelAr?.trim().orEmpty()
         if (key.isEmpty()) return null
         val sat = preferred(byName[key] ?: return null) ?: return null
-        val mhz = if (kotlin.math.abs(sat.mhz - sat.mhz.toLong()) < 0.05) sat.mhz.toLong().toString()
-        else String.format(java.util.Locale.US, "%.1f", sat.mhz)
-        return "$mhz ${sat.polarity} " + MIDDLE_DOT + " ${sat.position}"
+        return "${sat.mhz} ${sat.polarity} " + MIDDLE_DOT + " ${sat.position}"
     }
 
     /** "10810 H" for the card's 26E slot; the card prints 26E itself. */
@@ -71,9 +80,7 @@ object ChannelsBook {
         val key = channelAr?.trim().orEmpty()
         if (key.isEmpty()) return null
         val sat = preferred(byName[key] ?: return null) ?: return null
-        val mhz = if (kotlin.math.abs(sat.mhz - sat.mhz.toLong()) < 0.05) sat.mhz.toLong().toString()
-        else String.format(java.util.Locale.US, "%.1f", sat.mhz)
-        return if (sat.polarity.isBlank()) mhz else "$mhz ${sat.polarity}"
+        return if (sat.polarity.isBlank()) "${sat.mhz}" else "${sat.mhz} ${sat.polarity}"
     }
 
     /** The position the preferred satellite sits at, e.g. "26.0E"; null when unknown. */
@@ -133,14 +140,16 @@ object ChannelsBook {
                 // the registry's exact centre frequency can differ in the last
                 // digit. The card shows what he can copy, so tune wins when the
                 // feed publishes it.
-                val mhz = s.optDouble(
+                // Whole numbers only: tune first, then the plain frequency.
+                // An older copy of this file used frequency_mhz.
+                val mhz = s.optInt(
                     "frequency_tune_mhz",
-                    s.optDouble("frequency_mhz", s.optDouble("frequency", 0.0)),
+                    s.optInt("frequency_mhz", s.optInt("frequency", 0)),
                 )
                 val pos = s.optString("position").trim()
                 val pol = s.optString("polarity").trim()
                 val sat = s.optString("satellite").trim()
-                if (mhz <= 0.0 || pos.isEmpty()) continue
+                if (mhz <= 0 || pos.isEmpty()) continue
                 list.add(Sat(sat, pos, mhz, pol))
             }
             if (list.isNotEmpty()) {

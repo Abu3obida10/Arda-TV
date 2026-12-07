@@ -48,7 +48,9 @@ object Updater {
      * say so in the commit message.
      */
     val MANIFESTS = listOf(
-        "https://raw.githubusercontent.com/Abu3obida10/Arda-Launcher-Updates/main/update.json",
+        // One path, not two. The APK is published to Madrid-Releases/apk, so the
+        // manifest that describes it is read from the same place; a second
+        // candidate only hid which of the two the app was actually reading.
         "https://raw.githubusercontent.com/Abu3obida10/Madrid-Releases/apk/update.json",
     )
 

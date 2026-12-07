@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.LayoutDirection
 import com.uobidah.madridlauncher.data.AppEntry
+import com.uobidah.madridlauncher.data.MatchInfo
 import com.uobidah.madridlauncher.iptv.IptvScreen
 import com.uobidah.madridlauncher.ui.HomeScreen
 import com.uobidah.madridlauncher.ui.screens.MatchDetailScreen
@@ -98,31 +99,62 @@ class ScreensDumpTest {
      */
     @Test
     fun cardLiveVsFinished() {
-        val live = real.first { it.channel != null }.copy(
-            status = "live",
-            minute = 67,
-            scoreHome = 1,
-            scoreAway = 0,
-            commentator = "عصام الشوالي",
-            scorersHome = emptyList(),
-            scorersAway = emptyList(),
-        )
-        val finished = real.first { it.channel != null }.copy(
-            status = "finished",
-            minute = null,
-            scoreHome = 2,
-            scoreAway = 1,
-            commentator = "رؤوف خليف",
-            scorersHome = emptyList(),
-            scorersAway = emptyList(),
-        )
-        val postponed = real.first { it.channel != null }.copy(
+        // One fixture per card, one team per fixture: the three cards show the
+        // three teams the home screen carries, not the same club three times.
+        // A card's scorers are the fixture's own scorers, cut to the minute the
+        // card stages, so the list and the score cannot drift apart.
+        val ahly = fixtureOf("الأهلي").let { m ->
+            m.copy(status = "finished", minute = null)
+        }
+        val united = fixtureOf("مانشستر يونايتد").let { m ->
+            val minute = 67
+            val home = m.scorersHome.filter { (it.minute ?: 0) <= minute }
+            val away = m.scorersAway.filter { (it.minute ?: 0) <= minute }
+            m.copy(
+                status = "live", minute = minute,
+                scorersHome = home, scorersAway = away,
+                scoreHome = home.size, scoreAway = away.size,
+            )
+        }
+        val madrid = fixtureOf("ريال مدريد", started = false).copy(
             status = "postponed", minute = null, scoreHome = null, scoreAway = null,
         )
+        val cards = listOf(ahly, united, madrid)
+        cards.forEach { assertScorers(it) }
         compose.setContent {
-            MadridLauncherTheme { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { HomeScreen(apps = apps, allMatches = listOf(live, finished, postponed), feedMatches = listOf(live, finished, postponed)) } }
+            MadridLauncherTheme { CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) { HomeScreen(apps = apps, allMatches = cards, feedMatches = cards) } }
         }
         dump("dump-card-states")
+    }
+
+    private fun fixtureOf(team: String, started: Boolean = true): MatchInfo {
+        val pool = real.filter { it.home.name == team || it.away.name == team }
+        return pool.first { m ->
+            val played = m.status == "finished" || m.status == "live"
+            if (started) played && m.channel != null else m.status == "not_started" && m.channel != null
+        }
+    }
+
+    /**
+     * A card may only show as many scorers as its score has goals, and a card
+     * with no score shows none. The old harness staged a score beside the feed's
+     * scorers, which is what put four names under a one-goal score.
+     */
+    private fun assertScorers(m: MatchInfo) {
+        val label = "${m.home.name} × ${m.away.name}"
+        if (m.status == "postponed" || m.status == "not_started") {
+            check(m.scorersHome.isEmpty() && m.scorersAway.isEmpty()) {
+                "$label: a card with no score carries no scorers"
+            }
+            check(m.scoreHome == null && m.scoreAway == null) { "$label: a card with no score has no score" }
+            return
+        }
+        check(m.scoreHome == m.scorersHome.size) {
+            "$label: score says ${m.scoreHome} home goals but the card would list ${m.scorersHome.size} scorers"
+        }
+        check(m.scoreAway == m.scorersAway.size) {
+            "$label: score says ${m.scoreAway} away goals but the card would list ${m.scorersAway.size} scorers"
+        }
     }
 
     @Test

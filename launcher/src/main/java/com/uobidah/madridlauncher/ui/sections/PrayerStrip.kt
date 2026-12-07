@@ -67,13 +67,15 @@ private fun PrayerCell(prayer: PrayerUi, modifier: Modifier = Modifier) {
             Text(
                 text = prayer.name,
                 color = if (prayer.highlighted) NavyDeep else TextSecondary,
-                fontSize = 15.sp,
-                fontWeight = if (prayer.highlighted) FontWeight.Bold else FontWeight.Normal,
+                // Read at TV distance: the strip is the smallest thing on the
+                // home screen and the times were set like a phone footer.
+                fontSize = if (prayer.highlighted) 21.sp else 18.sp,
+                fontWeight = if (prayer.highlighted) FontWeight.Bold else FontWeight.Medium,
             )
             Text(
                 text = prayer.time,
                 color = if (prayer.highlighted) NavyDeep else TextPrimary,
-                fontSize = 17.sp,
+                fontSize = if (prayer.highlighted) 30.sp else 24.sp,
                 fontWeight = FontWeight.Bold,
             )
         }

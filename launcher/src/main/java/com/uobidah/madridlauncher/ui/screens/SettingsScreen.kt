@@ -89,7 +89,11 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
             Text("الإصدار", color = TextSecondary, fontSize = 20.sp)
             Spacer(Modifier.width(18.dp))
             Text(
-                latinDigitsOf(versionName) + "  (" + latinDigitsOf(versionCode.toString()) + ")",
+                // The revision is read out of the binary, so this line and the
+                // APK cannot disagree. The name in the update file is derived
+                // from the same value.
+                latinDigitsOf(versionName) + "  (" + latinDigitsOf(versionCode.toString()) + ")" +
+                    "  \u00B7  " + latinDigitsOf(com.uobidah.madridlauncher.BuildConfig.GIT_REVISION),
                 color = TextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold,
             )
         }

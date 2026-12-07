@@ -60,6 +60,12 @@ data class MatchInfo(
     val broadcasters: List<Broadcaster> = emptyList(),
     /** True when the row carried its own channels[] array with satellites and frequencies. */
     val broadcastersFromFeed: Boolean = false,
+    /**
+     * A fact the publisher puts where a channel would be when it has no
+     * channel: «مش معروف البث على أي قناة». It is about the broadcast, so it
+     * reads where the channel reads.
+     */
+    val note: String? = null,
 )
 
 data class Goal(
@@ -240,6 +246,7 @@ object MatchJson {
             scoreHome = intOrNull(m, "score_home"),
             scoreAway = intOrNull(m, "score_away"),
             minute = intOrNull(m, "minute"),
+            note = m.optString("note_ar").takeIf { it.isNotBlank() && it != "null" },
         )
     }
 

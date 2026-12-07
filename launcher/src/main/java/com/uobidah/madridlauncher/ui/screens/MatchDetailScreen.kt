@@ -292,8 +292,9 @@ fun BroadcastersPopup(m: MatchInfo, onClose: () -> Unit) {
 /** 12170 prints as 12170, 12169.6 keeps its decimal; nothing is rounded away. */
 internal fun freqText(mhz: Double): String? {
     if (mhz <= 0.0) return null
-    val whole = mhz.toLong()
-    return if (kotlin.math.abs(mhz - whole) < 0.05) whole.toString() else String.format(java.util.Locale.US, "%.1f", mhz)
+    // A receiver takes a whole number, so this never prints a decimal: the
+    // fractional centre frequency some rows carry is not a number he can type.
+    return mhz.toLong().toString()
 }
 
 /** Feed order, LOCAL last. A channel with no satellite lands in LOCAL. Satellites key on their canonical name. */
@@ -303,11 +304,11 @@ private fun groupBroadcasters(m: MatchInfo): Pair<List<Pair<SatHead, List<SatCha
     m.broadcasters.forEach { b ->
         val sats = if (b.satellites.isNotEmpty()) {
             b.satellites.map {
-                SatHead(it.satellite, it.position) to SatChannel(b.name, it.mhz, it.polarity, it.symbolRate)
+                SatHead(it.satellite, it.position) to SatChannel(b.name, it.mhz.toDouble(), it.polarity, it.symbolRate)
             }
         } else {
             ChannelsBook.satellitesFor(b.name)?.map {
-                SatHead(it.satellite, it.position) to SatChannel(b.name, it.mhz, it.polarity, 0)
+                SatHead(it.satellite, it.position) to SatChannel(b.name, it.mhz.toDouble(), it.polarity, 0)
             } ?: emptyList()
         }
         if (sats.isEmpty()) {

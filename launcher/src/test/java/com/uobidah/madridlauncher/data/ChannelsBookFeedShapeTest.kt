@@ -36,7 +36,7 @@ class ChannelsBookFeedShapeTest {
         val book = ChannelsBook.parse(live)
         val sats = book["beIN 1 HD"]
         assertTrue("channel did not load from the live shape", sats != null && sats.isNotEmpty())
-        assertEquals(11270.0, sats!!.first().mhz, 0.001)
+        assertEquals(11270, sats!!.first().mhz)
         assertEquals("26.0E", sats.first().position)
         assertTrue("alias did not resolve", book["beIN 1"] != null)
     }
@@ -46,6 +46,6 @@ class ChannelsBookFeedShapeTest {
         val book = ChannelsBook.parse(older)
         val sats = book["beIN 1 HD"]
         assertTrue("channel did not load from the older shape", sats != null && sats.isNotEmpty())
-        assertEquals(11270.0, sats!!.first().mhz, 0.001)
+        assertEquals(11270, sats!!.first().mhz)
     }
 }

@@ -498,10 +498,13 @@ private fun buildPageText(
             append(ayah.text)
         }
         append(' ')
+        // One rosette, not two. U+FD3F and U+FD3E are two separate ornament
+        // glyphs, so the number sat between two rosettes; U+06DD is the end of
+        // ayah sign, which Amiri Quran draws as a single rosette with the
+        // number inside it, the way a printed mushaf reads.
         withStyle(SpanStyle(fontSize = markerSize, color = markerColor)) {
-            append('\uFD3F')
+            append('\u06DD')
             append(DeenNumbers.markerDigits(ayah.aya))
-            append('\uFD3E')
         }
     }
 }

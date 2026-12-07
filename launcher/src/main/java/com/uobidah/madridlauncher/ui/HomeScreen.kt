@@ -162,6 +162,7 @@ fun HomeScreenRoute(modifier: Modifier = Modifier) {
 private fun emptyClubCard(club: String) = MatchCardUi(
     competition = "",
     stateLabel = "لا توجد مباراة",
+    emptyState = true,
     homeName = club,
     awayName = "",
     homeColor = TeamBlue,
@@ -172,7 +173,7 @@ private fun emptyClubCard(club: String) = MatchCardUi(
 )
 
 /** Card shape for one match row, from match_center. */
-private fun MatchInfo.toCardUi(): MatchCardUi {
+private fun MatchInfo.toCardUi(now: java.time.Instant, feedAt: java.time.Instant?): MatchCardUi {
     // match_center uses live / not_started / scheduled / finished and, on older
     // rows, confidence words (confirmed, single-source, no-source, conflict).
     // All of them map onto the three visual states; a live match is never drawn
@@ -182,8 +183,13 @@ private fun MatchInfo.toCardUi(): MatchCardUi {
     val isFinished = s == "finished"
     val isPostponed = s == "postponed"
     val started = isLive || isFinished
+    // The clock is derived from kickoff and reconciled to the feed, and it
+    // refuses to tick when the feed behind it has gone quiet.
+    val shown = if (isLive) {
+        com.uobidah.madridlauncher.data.LiveClock.shown(status, minute, kickoff, feedAt, now)
+    } else null
     val label = when {
-        isLive -> minute?.let { "مباشر · $it\u2032" } ?: "مباشر"
+        isLive -> shown?.label ?: (minute?.let { "مباشر · $it\u2032" } ?: "مباشر")
         isFinished -> "النهاية"
         // A postponed fixture is not a fixture still to come: its announced
         // time has been voided, so it never reads «لم تبدأ».
@@ -232,6 +238,8 @@ private fun MatchInfo.toCardUi(): MatchCardUi {
         },
         commentator = commentator.orEmpty(),
         isLive = isLive,
+        seconds = shown?.seconds,
+        stale = shown?.stale == true,
         homeCrest = home.crestUrl,
         awayCrest = away.crestUrl,
         key = key,
@@ -255,6 +263,8 @@ fun HomeScreen(
     lastUpdatedLabel: String = "",
     weather: WeatherNow? = null,
     news: List<String> = emptyList(),
+    /** When the tick that carried the live minute was generated; null when unknown. */
+    feedAt: java.time.Instant? = null,
 ) {
     var now by remember { mutableStateOf(LocalDateTime.now()) }
     var overlay by remember { mutableStateOf(initialOverlay) }
@@ -298,10 +308,12 @@ fun HomeScreen(
         )
     }
 
+    // One second, not fifteen. He asked to see the seconds twice, and a clock
+    // that steps every quarter minute cannot show them.
     LaunchedEffect(Unit) {
         while (true) {
             now = LocalDateTime.now()
-            delay(15_000)
+            delay(1_000)
         }
     }
 
@@ -329,11 +341,11 @@ fun HomeScreen(
         val ctx = LocalContext.current
         val compact = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 700
         val cards = when {
-            slots != null -> slots.map { sl -> sl.match?.toCardUi() ?: emptyClubCard(sl.clubName) }
+            slots != null -> slots.map { sl -> sl.match?.toCardUi(now.toInstant(java.time.ZoneOffset.UTC), feedAt) ?: emptyClubCard(sl.clubName) }
             // No feed: the three followed clubs keep their cards, each in its
             // own explicit empty state. Never an invented name or score.
             feedMatches.isEmpty() -> followedClubsEmpty
-            else -> feedMatches.map { it.toCardUi() }
+            else -> feedMatches.map { it.toCardUi(now.toInstant(java.time.ZoneOffset.UTC), feedAt) }
         }
         // A card tap opens the same detail screen the drawer list opens, so the
         // remote has one destination per match, not two.
