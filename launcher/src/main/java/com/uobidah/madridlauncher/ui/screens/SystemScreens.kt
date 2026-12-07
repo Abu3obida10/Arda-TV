@@ -119,7 +119,7 @@ fun UpdateScreen(modifier: Modifier = Modifier) {
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
 
-    Column(modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.End) {
+    Column(modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.Start) {
         Text(
             "الإصدار المثبّت " + Updater.currentVersionName(context),
             color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold,
