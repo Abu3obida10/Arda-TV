@@ -43,10 +43,11 @@ object NewsRepository {
         val feed = FeedReader.stable(fetch = { fetchText(LIVE_URL) }, parse = ::parse)
         if (feed == null) {
             Diagnostics.failure(Diagnostics.NEWS, "fetch failed")
-            return null
+            null
+        } else {
+            Diagnostics.success(Diagnostics.NEWS, version = "items " + feed.items.size)
+            feed.items.takeIf { it.isNotEmpty() }
         }
-        Diagnostics.success(Diagnostics.NEWS, version = "items " + feed.items.size)
-        feed.items.takeIf { it.isNotEmpty() }
     }
 
     private fun fetchText(url: String): String? = try {

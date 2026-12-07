@@ -339,12 +339,15 @@ fun HomeScreen(
         val onQuick: (QuickActionUi) -> Unit = { action ->
             when (action.label) {
                 "كل التطبيقات", "إضافة" -> overlay = Overlay.APPS
+                // الإعدادات is the app's own settings page now; the system
+                // settings it used to open are one row inside it.
+                "الإعدادات" -> screen = "الإعدادات"
                 else -> Actions.quick(ctx, action.label)
             }
         }
         val onChip: (String) -> Unit = { chip ->
             when (chip) {
-                "إعدادات" -> Actions.quick(ctx, "الإعدادات")
+                "إعدادات" -> screen = "الإعدادات"
                 "بحث" -> Actions.quick(ctx, "المتصفح")
                 else -> Actions.toast(ctx, "لا يوجد دخل $chip على هذا الجهاز")
             }
