@@ -264,13 +264,13 @@ private fun MatchCardBody(match: MatchCardUi, modifier: Modifier = Modifier) {
                     .filter { it.isNotBlank() }
                     .joinToString(" \u00B7 "),
                 color = Gold,
-                fontSize = 14.sp,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
             )
             Spacer(Modifier.weight(1f))
             Text(
                 if (match.commentator.isNotBlank()) "المعلق: ${match.commentator}" else "لم يعلن المعلق بعد",
-                color = TextPrimary, fontSize = 14.sp,
+                color = TextPrimary, fontSize = 15.sp,
             )
         }
     }
@@ -300,7 +300,7 @@ private fun ScoreBand(match: MatchCardUi, modifier: Modifier = Modifier) {
                         append(home)
                         withStyle(
                             androidx.compose.ui.text.SpanStyle(
-                                fontSize = 46.sp,
+                                fontSize = 44.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = TextSecondary,
                             ),
@@ -308,7 +308,7 @@ private fun ScoreBand(match: MatchCardUi, modifier: Modifier = Modifier) {
                         append(away)
                     },
                     color = TextPrimary,
-                    fontSize = 108.sp,
+                    fontSize = 72.sp,
                     lineHeight = 114.sp,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
@@ -325,7 +325,7 @@ private fun ScoreBand(match: MatchCardUi, modifier: Modifier = Modifier) {
             Text(
                 match.score,
                 color = TextPrimary,
-                fontSize = 58.sp,
+                fontSize = 56.sp,
                 lineHeight = 62.sp,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
@@ -344,7 +344,7 @@ private fun ScoreDigit(value: String, modifier: Modifier = Modifier) {
         Text(
             value,
             color = TextPrimary,
-            fontSize = 108.sp,
+            fontSize = 72.sp,
             lineHeight = 114.sp,
             fontWeight = FontWeight.ExtraBold,
             maxLines = 1,
@@ -378,7 +378,7 @@ private fun TeamSide(name: String, crestUrl: String?, scorers: List<String>, mod
             Text(
                 scorer,
                 color = TextPrimary.copy(alpha = 0.85f),
-                fontSize = 14.sp,
+                fontSize = 15.sp,
                 maxLines = 1,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),

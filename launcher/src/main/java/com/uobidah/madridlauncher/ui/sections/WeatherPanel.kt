@@ -78,12 +78,12 @@ fun WeatherPanel(
                     Text(
                         "الرطوبة $humidity · رياح $wind",
                         color = TextSecondary,
-                        fontSize = 14.sp,
+                        fontSize = 15.sp,
                     )
                     Text(
                         "الشروق $sunrise · الغروب $sunset",
                         color = TextSecondary,
-                        fontSize = 14.sp,
+                        fontSize = 15.sp,
                     )
                 }
                 androidx.compose.material3.Icon(
@@ -93,7 +93,7 @@ fun WeatherPanel(
                     modifier = Modifier.size(26.dp),
                 )
                 Spacer(Modifier.width(8.dp))
-                Text(temperature, color = Gold, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold)
+                Text(temperature, color = Gold, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
             }
             Row(
                 Modifier.fillMaxWidth(),
@@ -102,10 +102,10 @@ fun WeatherPanel(
             ) {
                 days.forEach { day ->
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(day.label, color = TextSecondary, fontSize = 14.sp)
+                        Text(day.label, color = TextSecondary, fontSize = 15.sp)
                         Spacer(Modifier.height(2.dp))
                         SymIcon(Sym.NightsStay, color = TextSecondary, size = 18.sp)
-                        Text(day.temp, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(day.temp, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }

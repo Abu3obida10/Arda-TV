@@ -60,7 +60,7 @@ private fun LegacyHandoffCard(modifier: Modifier = Modifier) {
             Text(
                 text = "افتح تطبيق Madrid TV ←",
                 color = InkOnLight,
-                fontSize = 18.sp,
+                fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
             )
         }

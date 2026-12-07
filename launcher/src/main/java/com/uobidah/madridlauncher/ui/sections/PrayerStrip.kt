@@ -47,9 +47,9 @@ fun PrayerStrip(
                 }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text("الصلاة القادمة: $nextLabel", color = TextSecondary, fontSize = 12.sp)
+                Text("الصلاة القادمة: $nextLabel", color = TextSecondary, fontSize = 15.sp)
                 Spacer(Modifier.weight(1f))
-                Text("متبقي $remaining", color = Gold, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text("متبقي $remaining", color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(6.dp))
             Box(
@@ -88,7 +88,7 @@ private fun PrayerCell(prayer: PrayerUi, modifier: Modifier = Modifier) {
             Text(
                 text = prayer.name,
                 color = if (prayer.highlighted) NavyDeep else TextSecondary,
-                fontSize = 12.sp,
+                fontSize = 15.sp,
                 fontWeight = if (prayer.highlighted) FontWeight.Bold else FontWeight.Normal,
             )
             Text(

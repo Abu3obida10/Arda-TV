@@ -51,11 +51,11 @@ fun AppsOverlay(
     ) {
         Text("كل التطبيقات", color = TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.height(4.dp))
-        Text("${apps.size} تطبيقًا", color = TextSecondary, fontSize = 13.sp)
+        Text("${apps.size} تطبيقًا", color = TextSecondary, fontSize = 15.sp)
         Spacer(Modifier.height(18.dp))
         if (apps.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("لا توجد تطبيقات مثبتة", color = TextSecondary, fontSize = 18.sp)
+                Text("لا توجد تطبيقات مثبتة", color = TextSecondary, fontSize = 17.sp)
             }
         } else {
             LazyVerticalGrid(
@@ -93,14 +93,14 @@ private fun AppGridTile(app: AppEntry, onClick: () -> Unit) {
                     modifier = Modifier.size(52.dp).clip(CircleShape).background(Gold.copy(alpha = 0.18f)),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(app.label.take(1), color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text(app.label.take(1), color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(Modifier.height(8.dp))
             Text(
                 text = app.label,
                 color = TextPrimary,
-                fontSize = 13.sp,
+                fontSize = 15.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,

@@ -73,7 +73,7 @@ fun TopBar(
             Text(
                 verse,
                 color = TextSecondary,
-                fontSize = 18.sp,
+                fontSize = 17.sp,
                 maxLines = 2,
                 modifier = Modifier.align(Alignment.CenterStart).padding(start = 140.dp).width(430.dp),
             )
@@ -145,7 +145,7 @@ private fun Chip(label: String, glyph: String? = null, onClick: () -> Unit = {})
         Text(
             text = label,
             color = TextPrimary,
-            fontSize = 14.sp,
+            fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
         )
     }
@@ -161,11 +161,11 @@ private fun PrayerPill(name: String, time: String, remaining: String, progress: 
             .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(name, color = Gold, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        Text(name, color = Gold, fontSize = 15.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.width(8.dp))
         Text(time, color = TextPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.width(12.dp))
-        Text("متبقي $remaining", color = TextSecondary, fontSize = 12.sp)
+        Text("متبقي $remaining", color = TextSecondary, fontSize = 15.sp)
         Spacer(Modifier.width(10.dp))
         Box(
             modifier = Modifier

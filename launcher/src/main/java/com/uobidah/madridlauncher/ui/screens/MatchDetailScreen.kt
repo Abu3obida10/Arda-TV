@@ -141,7 +141,7 @@ private fun MatchHeader(m: MatchInfo) {
         ) {
             Text(
                 listOfNotNull(m.competition, m.round).joinToString(" · "),
-                color = Detail.Secondary, fontSize = 16.sp, fontWeight = FontWeight.Medium,
+                color = Detail.Secondary, fontSize = 15.sp, fontWeight = FontWeight.Medium,
                 lineHeight = 20.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
@@ -152,29 +152,29 @@ private fun MatchHeader(m: MatchInfo) {
                     Box(
                         Modifier.clip(RoundedCornerShape(999.dp)).background(Detail.Live)
                             .padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 3.dp),
-                    ) { Text("مباشر", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 20.sp) }
+                    ) { Text("مباشر", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, lineHeight = 20.sp) }
                     m.minute?.let {
                         Spacer(Modifier.width(8.dp))
                         Box(
                             Modifier.clip(RoundedCornerShape(999.dp)).background(Detail.Badge)
                                 .padding(start = 10.dp, end = 10.dp, top = 2.dp, bottom = 3.dp),
-                        ) { Text("$it\u2032", color = Detail.Gold, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, fontFamily = CairoLatin, lineHeight = 20.sp) }
+                        ) { Text("$it\u2032", color = Detail.Gold, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, fontFamily = CairoLatin, lineHeight = 20.sp) }
                     }
                 }
-                finished -> Text("انتهت", color = Detail.Secondary, fontSize = 18.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp)
+                finished -> Text("انتهت", color = Detail.Secondary, fontSize = 17.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp)
                 else -> Spacer(Modifier.height(22.dp))
             }
             if (m.scoreHome != null && m.scoreAway != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("${m.scoreHome}", color = Detail.Text, fontSize = 70.sp, fontWeight = FontWeight.ExtraBold, fontFamily = CairoLatin, lineHeight = 78.sp)
+                    Text("${m.scoreHome}", color = Detail.Text, fontSize = 72.sp, fontWeight = FontWeight.ExtraBold, fontFamily = CairoLatin, lineHeight = 78.sp)
                     Box(
                         Modifier.padding(horizontal = 20.dp).width(38.dp).height(4.dp)
                             .clip(RoundedCornerShape(2.dp)).background(Color(0xFF2A3446)),
                     )
-                    Text("${m.scoreAway}", color = Detail.Text, fontSize = 70.sp, fontWeight = FontWeight.ExtraBold, fontFamily = CairoLatin, lineHeight = 78.sp)
+                    Text("${m.scoreAway}", color = Detail.Text, fontSize = 72.sp, fontWeight = FontWeight.ExtraBold, fontFamily = CairoLatin, lineHeight = 78.sp)
                 }
             } else {
-                Text(timeOf(m.kickoff), color = Detail.Gold, fontSize = 70.sp, fontWeight = FontWeight.ExtraBold, fontFamily = CairoLatin, lineHeight = 78.sp)
+                Text(timeOf(m.kickoff), color = Detail.Gold, fontSize = 72.sp, fontWeight = FontWeight.ExtraBold, fontFamily = CairoLatin, lineHeight = 78.sp)
             }
             Spacer(Modifier.height(2.dp))
             Text(dayOf(m.kickoff), color = Detail.Secondary, fontSize = 17.sp, fontWeight = FontWeight.Medium, lineHeight = 22.sp)
@@ -274,7 +274,7 @@ fun BroadcastersPopup(m: MatchInfo, onClose: () -> Unit) {
                         .clickable(onClick = onClose)
                         .padding(horizontal = 18.dp, vertical = 6.dp),
                 ) {
-                    Text("\u00D7", color = Detail.Strong, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                    Text("\u00D7", color = Detail.Strong, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(Detail.Hair))
@@ -340,7 +340,7 @@ private fun SatelliteSection(head: SatHead, rows: List<SatChannel>) {
             Text(
                 head.satellite.ifBlank { "قمر غير مسمى" },
                 color = Detail.Gold,
-                fontSize = 21.sp,
+                fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = CairoLatin,
             )
@@ -349,13 +349,13 @@ private fun SatelliteSection(head: SatHead, rows: List<SatChannel>) {
                 Text(
                     head.position,
                     color = Detail.Gold,
-                    fontSize = 19.sp,
+                    fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = CairoLatin,
                 )
             }
             Spacer(Modifier.weight(1f))
-            Text(if (open) "\u25B2" else "\u25BC", color = Detail.Secondary, fontSize = 16.sp)
+            Text(if (open) "\u25B2" else "\u25BC", color = Detail.Secondary, fontSize = 15.sp)
         }
         if (open) {
             rows.forEach { ch ->
@@ -376,7 +376,7 @@ private fun SatelliteSection(head: SatHead, rows: List<SatChannel>) {
                                 ch.symbolRate.takeIf { it > 0 }?.toString(),
                             ).joinToString(" "),
                             color = Detail.Strong,
-                            fontSize = 19.sp,
+                            fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = CairoLatin,
                             style = TextStyle(textDirection = TextDirection.Ltr),
@@ -386,7 +386,7 @@ private fun SatelliteSection(head: SatHead, rows: List<SatChannel>) {
                     Text(
                         ch.name,
                         color = Detail.Text,
-                        fontSize = 21.sp,
+                        fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -403,7 +403,7 @@ private fun TeamColumn(name: String, crest: String?, modifier: Modifier = Modifi
         RemoteCrest(crest, name, 80.dp)
         Spacer(Modifier.width(16.dp))
         Text(
-            name, color = Detail.Text, fontSize = 38.sp, fontWeight = FontWeight.Bold,
+            name, color = Detail.Text, fontSize = 34.sp, fontWeight = FontWeight.Bold,
             maxLines = 2, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -443,7 +443,7 @@ private fun DetailCard(
                 .border(1.dp, Detail.CardBorder, RoundedCornerShape(18.dp))
                 .padding(horizontal = 22.dp, vertical = 14.dp),
         ) {
-            Text(title, color = Detail.Gold, fontSize = 23.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+            Text(title, color = Detail.Gold, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
             Spacer(Modifier.height(8.dp))
             content(ColumnScopeAlias)
         }
@@ -482,18 +482,18 @@ private fun ChannelRow(m: MatchInfo) {
             Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("القناة", color = Detail.Label, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(160.dp))
+            Text("القناة", color = Detail.Label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(160.dp))
             Spacer(Modifier.width(14.dp))
             if (name == null) {
-                Text("لم تعلن القناة بعد", color = Detail.Secondary, fontSize = 21.sp, fontWeight = FontWeight.SemiBold)
+                Text("لم تعلن القناة بعد", color = Detail.Secondary, fontSize = 20.sp, fontWeight = FontWeight.SemiBold)
             } else {
-                Text(name, color = Detail.Strong, fontSize = 21.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(name, color = Detail.Strong, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (freq != null) {
                     Spacer(Modifier.width(10.dp))
-                    Text(MIDDLE_DOT, color = Detail.Label, fontSize = 18.sp)
+                    Text(MIDDLE_DOT, color = Detail.Label, fontSize = 17.sp)
                     Spacer(Modifier.width(10.dp))
                     Text(
-                        freq, color = Detail.Gold, fontSize = 19.sp, fontWeight = FontWeight.Bold,
+                        freq, color = Detail.Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold,
                         fontFamily = CairoLatin, style = TextStyle(textDirection = TextDirection.Ltr),
                     )
                 }
@@ -510,12 +510,12 @@ private fun InfoRow(label: String, value: String?, empty: String, last: Boolean 
             Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(label, color = Detail.Label, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(160.dp))
+            Text(label, color = Detail.Label, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(160.dp))
             Spacer(Modifier.width(14.dp))
             Text(
                 value ?: empty,
                 color = if (value != null) Detail.Strong else Detail.Secondary,
-                fontSize = 21.sp, fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp, fontWeight = FontWeight.SemiBold,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
             )
         }
@@ -533,7 +533,7 @@ private fun ScorersCard(m: MatchInfo, modifier: Modifier = Modifier) {
     ) {
         if (all.isEmpty()) {
             Box(Modifier.fillMaxWidth().heightIn(min = 120.dp), contentAlignment = Alignment.Center) {
-                Text("لم يسجل أحد بعد", color = Detail.Secondary, fontSize = 21.sp)
+                Text("لم يسجل أحد بعد", color = Detail.Secondary, fontSize = 20.sp)
             }
         } else {
             all.take(6).forEach { scorer ->
@@ -545,13 +545,13 @@ private fun ScorersCard(m: MatchInfo, modifier: Modifier = Modifier) {
                 ) {
                     RemotePhoto(scorer.photo, scorer.name, 72.dp)
                     Spacer(Modifier.width(18.dp))
-                    Text(scorer.name, color = Detail.Text, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text(scorer.name, color = Detail.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                     scorer.minute?.let {
                         Box(
                             Modifier.clip(RoundedCornerShape(999.dp)).background(Detail.Badge)
                                 .padding(horizontal = 16.dp, vertical = 6.dp),
                         ) {
-                            Text("هدف $it\u2032", color = Detail.Gold, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold, fontFamily = CairoLatin)
+                            Text("هدف $it\u2032", color = Detail.Gold, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, fontFamily = CairoLatin)
                         }
                     }
                 }
@@ -596,7 +596,7 @@ private fun StatsCard(rows: List<StatRow>?) {
                 core.forEach { StatLine(it) }
                 if (extra.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
-                    Text("أرقام إضافية", color = Detail.Secondary, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
+                    Text("أرقام إضافية", color = Detail.Secondary, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.End)
                     Spacer(Modifier.height(4.dp))
                     extra.forEach { StatLine(it) }
                 }
@@ -610,7 +610,7 @@ private fun StatLine(row: StatRow) {
     Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(row.home, color = Detail.Gold, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, fontFamily = CairoLatin, modifier = Modifier.width(90.dp))
-            Text(row.label, color = Detail.Secondary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
+            Text(row.label, color = Detail.Secondary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = TextAlign.Center)
             Text(row.away, color = Color(0xFF6FA0DA), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, fontFamily = CairoLatin, modifier = Modifier.width(90.dp), textAlign = TextAlign.End)
         }
         Spacer(Modifier.height(5.dp))
@@ -626,7 +626,7 @@ private fun StatLine(row: StatRow) {
 @Composable
 private fun EmptyLine(text: String) {
     Box(Modifier.fillMaxWidth().heightIn(min = 90.dp), contentAlignment = Alignment.Center) {
-        Text(text, color = Detail.Secondary, fontSize = 21.sp, textAlign = TextAlign.Center)
+        Text(text, color = Detail.Secondary, fontSize = 20.sp, textAlign = TextAlign.Center)
     }
 }
 

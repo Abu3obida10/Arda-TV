@@ -55,7 +55,7 @@ fun DrawerMenu(
 ) {
     Box(modifier.fillMaxHeight().background(NavyDeep)) {
         Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 20.dp)) {
-            Text(title, color = TextPrimary, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+            Text(title, color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(18.dp))
             items.forEach { item ->
                 DrawerRow(item) { onItemClick(item) }
@@ -100,7 +100,7 @@ private fun DrawerRow(item: DrawerItemUi, onClick: () -> Unit) {
         )
         Spacer(Modifier.weight(1f))
         item.status?.let { status ->
-            Text(status, color = TextSecondary, fontSize = 12.sp)
+            Text(status, color = TextSecondary, fontSize = 15.sp)
         }
     }
 }

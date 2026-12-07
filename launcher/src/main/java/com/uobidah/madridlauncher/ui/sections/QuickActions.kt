@@ -81,7 +81,7 @@ fun QuickActions(
                             SymIcon(action.glyph, color = Color.White, size = 32.sp)
                         }
                         Spacer(Modifier.height(8.dp))
-                        Text(action.label, color = TextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text(action.label, color = TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                     }
                 }
             }

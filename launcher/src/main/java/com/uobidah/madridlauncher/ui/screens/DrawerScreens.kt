@@ -85,7 +85,7 @@ fun DrawerScreen(
             Row(Modifier.fillMaxWidth().height(72.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     if (detail != null) "تفاصيل المباراة" else title,
-                    color = TextPrimary, fontSize = 40.sp, fontWeight = FontWeight.ExtraBold,
+                    color = TextPrimary, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold,
                 )
                 Spacer(Modifier.weight(1f))
                 // A remote has to show where it is: this is a focusable button
@@ -99,7 +99,7 @@ fun DrawerScreen(
                     Box(
                         Modifier.fillMaxHeight().padding(horizontal = 28.dp),
                         contentAlignment = Alignment.Center,
-                    ) { Text("رجوع", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+                    ) { Text("رجوع", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold) }
                 }
             }
             Spacer(Modifier.height(20.dp))
@@ -120,7 +120,7 @@ fun DrawerScreen(
 private fun EmptyState(title: String) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("لا يوجد محتوى لهذا القسم بعد", color = Gold, fontSize = 40.sp, fontWeight = FontWeight.Bold)
+            Text("لا يوجد محتوى لهذا القسم بعد", color = Gold, fontSize = 44.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(12.dp))
             Text("سيظهر هنا عند توفر بياناته", color = TextSecondary, fontSize = 24.sp)
         }
@@ -242,7 +242,7 @@ private fun LeagueHeader(competition: String, round: String?) {
         Modifier.fillMaxWidth().height(35.dp).padding(top = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(competition, color = Color(0xFFDCE5F5), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+        Text(competition, color = Color(0xFFDCE5F5), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
         Spacer(Modifier.width(12.dp))
         // The hairline fills from the end of the name to the page edge.
         Box(Modifier.weight(1f).height(1.dp).background(Color(0xFF1C2740)))
@@ -251,7 +251,7 @@ private fun LeagueHeader(competition: String, round: String?) {
         Text(
             round ?: "",
             color = Color(0xFF7E8CA6),
-            fontSize = 16.sp,
+            fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.width(140.dp),
             textAlign = androidx.compose.ui.text.style.TextAlign.End,
@@ -269,7 +269,7 @@ private fun EmptyDayPanel() {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(62.dp))
-            Text("لا مباريات في هذا اليوم", color = Color(0xFFDCE5F5), fontSize = 21.sp, fontWeight = FontWeight.ExtraBold)
+            Text("لا مباريات في هذا اليوم", color = Color(0xFFDCE5F5), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(12.dp))
             Text("جرّب يومًا آخر من التبويبات أعلاه", color = Color(0xFF7E8CA6), fontSize = 17.sp, fontWeight = FontWeight.Medium)
         }
@@ -293,7 +293,7 @@ private fun MatchTile(m: MatchInfo, modifier: Modifier = Modifier, onClick: () -
         Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    m.home.name, color = Color(0xFFE9EFFA), fontSize = 19.sp, fontWeight = FontWeight.Bold,
+                    m.home.name, color = Color(0xFFE9EFFA), fontSize = 20.sp, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.width(10.dp))
@@ -303,7 +303,7 @@ private fun MatchTile(m: MatchInfo, modifier: Modifier = Modifier, onClick: () -
                 if (hasScore(m)) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
-                            "${m.scoreHome} - ${m.scoreAway}", color = Gold, fontSize = 21.sp,
+                            "${m.scoreHome} - ${m.scoreAway}", color = Gold, fontSize = 20.sp,
                             fontWeight = FontWeight.ExtraBold, fontFamily = LatinFamily,
                             style = androidx.compose.ui.text.TextStyle(textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
                         )
@@ -317,7 +317,7 @@ private fun MatchTile(m: MatchInfo, modifier: Modifier = Modifier, onClick: () -
                 TileCrest(m.away.crestUrl, 36.dp)
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    m.away.name, color = Color(0xFFE9EFFA), fontSize = 19.sp, fontWeight = FontWeight.Bold,
+                    m.away.name, color = Color(0xFFE9EFFA), fontSize = 20.sp, fontWeight = FontWeight.Bold,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -334,7 +334,7 @@ private fun MatchTile(m: MatchInfo, modifier: Modifier = Modifier, onClick: () -
             Text(
                 m.commentator ?: "لم يعلن المعلق بعد",
                 color = if (m.commentator == null) Color(0xFF8E9BB3) else Color(0xFFB9C4D6),
-                fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1,
+                fontSize = 15.sp, fontWeight = FontWeight.Medium, maxLines = 1,
             )
             com.uobidah.madridlauncher.data.ChannelsBook.transponderLabel(m.channel)?.let { tp ->
                 MetaDot()
@@ -396,7 +396,7 @@ private fun androidx.compose.foundation.layout.RowScope.TeamSideTile(
         Text(
             name,
             color = TextPrimary,
-            fontSize = 18.sp,
+            fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             textAlign = if (alignEnd) TextAlign.Start else TextAlign.End,
@@ -414,7 +414,7 @@ private fun MatchDetail(m: MatchInfo) {
             Team(m.home.name, m.home.crestUrl, m.scorersHome, Modifier.weight(1f))
             Column(Modifier.width(260.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (hasScore(m)) ScoreRow(m, 64.sp)
-                else Text(hm(m.kickoff), color = Gold, fontSize = 64.sp, fontWeight = FontWeight.ExtraBold)
+                else Text(hm(m.kickoff), color = Gold, fontSize = 56.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.height(8.dp))
                 Text(stateText(m), color = if (m.status == "live") LiveRed else TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             }
@@ -506,7 +506,7 @@ private fun Team(name: String, crest: String?, scorers: List<Scorer>, modifier: 
         scorers.forEach {
             val tag = if (it.penalty) " (ض)" else if (it.ownGoal) " (ع)" else ""
             val who = com.uobidah.madridlauncher.data.PlayerNames.ar(it.name)
-            Text("$who${it.minute?.let { m -> " $m'" } ?: ""}$tag", color = TextSecondary, fontSize = 22.sp, textAlign = TextAlign.Center)
+            Text("$who${it.minute?.let { m -> " $m'" } ?: ""}$tag", color = TextSecondary, fontSize = 20.sp, textAlign = TextAlign.Center)
         }
     }
 }
@@ -528,12 +528,12 @@ private fun Channels(matches: List<MatchInfo>) {
     }
     if (rows.isEmpty()) { EmptyState("IPTV"); return }
     LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        item { Text("القنوات الناقلة والمعلقون في المباريات القادمة", color = TextSecondary, fontSize = 22.sp) }
+        item { Text("القنوات الناقلة والمعلقون في المباريات القادمة", color = TextSecondary, fontSize = 20.sp) }
         items(rows) { (ch, comms, n) ->
             Row(Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(14.dp)).background(NavyCard).padding(horizontal = 24.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Text(ch, color = Gold, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(420.dp), maxLines = 1)
-                Text(comms.take(4).joinToString("  ·  ").ifEmpty { "—" }, color = TextPrimary, fontSize = 22.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                Text(ch, color = Gold, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(420.dp), maxLines = 1)
+                Text(comms.take(4).joinToString("  ·  ").ifEmpty { "—" }, color = TextPrimary, fontSize = 20.sp, maxLines = 1, modifier = Modifier.weight(1f))
                 Text("$n", color = TextSecondary, fontSize = 24.sp)
             }
         }

@@ -355,10 +355,10 @@ private fun PlayerScreen(
             ) {
                 Text("مش قادر يشغّل القناة", color = LiveRed, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
                 Spacer(Modifier.height(12.dp))
-                Text(error, color = TextPrimary, fontSize = 22.sp, textAlign = TextAlign.Center)
+                Text(error, color = TextPrimary, fontSize = 20.sp, textAlign = TextAlign.Center)
                 if (detail != null) {
                     Spacer(Modifier.height(10.dp))
-                    Text(detail, color = TextSecondary, fontSize = 16.sp, textAlign = TextAlign.Center)
+                    Text(detail, color = TextSecondary, fontSize = 15.sp, textAlign = TextAlign.Center)
                 }
                 Spacer(Modifier.height(22.dp))
                 Row {
@@ -384,6 +384,6 @@ private fun Action(label: String, tint: Color, onClick: () -> Unit) {
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = tint, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = tint, fontSize = 20.sp, fontWeight = FontWeight.Bold)
     }
 }

@@ -288,7 +288,7 @@ private fun Header(
         Row(Modifier.fillMaxWidth().height(70.dp), verticalAlignment = Alignment.CenterVertically) {
             // The system face, because the Arabic face draws the Latin V like a P.
             Text(
-                "IPTV", color = Gold, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold,
+                "IPTV", color = Gold, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold,
                 fontFamily = FontFamily.SansSerif,
             )
             Spacer(Modifier.weight(1f))
@@ -339,12 +339,12 @@ private fun countLabel(n: Int, one: String, two: String, few: String, many: Stri
 private fun EmptyState(onAddUrl: () -> Unit, onPickFile: () -> Unit) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(1520.dp)) {
-            Text("مفيش قائمة قنوات لسه", color = Gold, fontSize = 46.sp, fontWeight = FontWeight.ExtraBold)
+            Text("مفيش قائمة قنوات لسه", color = Gold, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(16.dp))
             Text(
                 "ضيف رابط قائمة من مزودك، أو اختار ملف من الجهاز. " +
                     "بعد ما القائمة تتحمّل، كل قناة بتتفتح على طول والشاشة كلها بتشغلها.",
-                color = TextSecondary, fontSize = 26.sp, textAlign = TextAlign.Center,
+                color = TextSecondary, fontSize = 24.sp, textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(30.dp))
             Row {
@@ -355,7 +355,7 @@ private fun EmptyState(onAddUrl: () -> Unit, onPickFile: () -> Unit) {
             Spacer(Modifier.height(28.dp))
             Text(
                 "بيتقبل ملفات m3u و m3u8، وروابط المزودين، وقوائم بأسماء أو بروابط لوحدها",
-                color = TextSecondary, fontSize = 21.sp, textAlign = TextAlign.Center,
+                color = TextSecondary, fontSize = 20.sp, textAlign = TextAlign.Center,
             )
         }
     }
@@ -369,7 +369,7 @@ private fun LoadingState() {
             Spacer(Modifier.height(20.dp))
             Text("بيتم تحميل القائمة…", color = TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
-            Text("لو الرابط مش شغال، الرسالة هتظهر هنا على طول", color = TextSecondary, fontSize = 21.sp)
+            Text("لو الرابط مش شغال، الرسالة هتظهر هنا على طول", color = TextSecondary, fontSize = 20.sp)
         }
     }
 }
@@ -386,7 +386,7 @@ private fun ErrorState(title: String, message: String, onRetry: () -> Unit) {
             modifier = Modifier.width(1520.dp).clip(RoundedCornerShape(18.dp)).background(NavyCard)
                 .padding(horizontal = 48.dp, vertical = 40.dp),
         ) {
-            Text(title, color = LiveRed, fontSize = 42.sp, fontWeight = FontWeight.ExtraBold)
+            Text(title, color = LiveRed, fontSize = 44.sp, fontWeight = FontWeight.ExtraBold)
             Spacer(Modifier.height(16.dp))
             Text(message, color = TextPrimary, fontSize = 28.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(28.dp))
@@ -422,7 +422,7 @@ private fun LoadedState(
         Column(Modifier.weight(1f).fillMaxHeight()) {
             if (shown.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("المجموعة دي فاضية", color = TextSecondary, fontSize = 26.sp)
+                    Text("المجموعة دي فاضية", color = TextSecondary, fontSize = 24.sp)
                 }
             } else {
                 LazyColumn(
@@ -486,19 +486,19 @@ private fun ChannelRow(channel: Channel, onClick: () -> Unit) {
             Box(Modifier.width(60.dp)) {
                 val no = channel.channelNo
                 if (no != null) {
-                    Text(no, color = TextSecondary, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                    Text(no, color = TextSecondary, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 }
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        channel.name, color = TextPrimary, fontSize = 27.sp, fontWeight = FontWeight.Bold,
+                        channel.name, color = TextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
                     Spacer(Modifier.width(10.dp))
-                    Text("تشغيل", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                    Text("تشغيل", color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.height(4.dp))
                 Text(
@@ -559,13 +559,13 @@ private fun AddUrlDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
                 .padding(horizontal = 40.dp, vertical = 34.dp),
         ) {
             Text(
-                "ضيف قائمة IPTV", color = Gold, fontSize = 36.sp, lineHeight = 48.sp,
+                "ضيف قائمة IPTV", color = Gold, fontSize = 34.sp, lineHeight = 48.sp,
                 fontWeight = FontWeight.ExtraBold,
             )
             Spacer(Modifier.height(10.dp))
             Text(
                 "حط رابط القائمة من مزودك، أو اختار ملف من الجهاز.",
-                color = TextSecondary, fontSize = 22.sp, lineHeight = 32.sp,
+                color = TextSecondary, fontSize = 20.sp, lineHeight = 32.sp,
             )
             Spacer(Modifier.height(20.dp))
             Box(
@@ -578,13 +578,13 @@ private fun AddUrlDialog(onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
                     onValueChange = { url = it },
                     singleLine = true,
                     textStyle = TextStyle(
-                        color = TextPrimary, fontSize = 26.sp, lineHeight = 36.sp,
+                        color = TextPrimary, fontSize = 24.sp, lineHeight = 36.sp,
                         fontFamily = Tajawal,
                     ),
                     cursorBrush = SolidColor(Gold),
                     modifier = Modifier.fillMaxWidth(),
                     decorationBox = { inner ->
-                        if (url.isEmpty()) Text("http://…/playlist.m3u8", color = TextSecondary, fontSize = 26.sp)
+                        if (url.isEmpty()) Text("http://…/playlist.m3u8", color = TextSecondary, fontSize = 24.sp)
                         inner()
                     },
                 )

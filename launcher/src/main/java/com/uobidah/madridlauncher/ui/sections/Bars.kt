@@ -35,10 +35,10 @@ fun VerseBar(verse: String, modifier: Modifier = Modifier) {
             Box(
                 Modifier.clip(RoundedCornerShape(8.dp)).background(Gold).padding(horizontal = 12.dp, vertical = 4.dp),
             ) {
-                Text("آية", color = NavyDeep, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("آية", color = NavyDeep, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.width(16.dp))
-            Text(verse, color = TextPrimary, fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(verse, color = TextPrimary, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -53,10 +53,10 @@ fun NewsTicker(headlines: String, modifier: Modifier = Modifier) {
             Box(
                 Modifier.clip(RoundedCornerShape(6.dp)).background(LiveRed).padding(horizontal = 10.dp, vertical = 3.dp),
             ) {
-                Text("عاجل", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("عاجل", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.width(14.dp))
-            Text(headlines, color = TextPrimary, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(headlines, color = TextPrimary, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -64,14 +64,14 @@ fun NewsTicker(headlines: String, modifier: Modifier = Modifier) {
 @Composable
 fun FooterBar(version: String, connection: String, lastUpdated: String, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        Text("Madrid TV $version", color = TextSecondary, fontSize = 12.sp)
+        Text("Madrid TV $version", color = TextSecondary, fontSize = 15.sp)
         Spacer(Modifier.width(10.dp))
-        Text("·", color = TextSecondary, fontSize = 12.sp)
+        Text("·", color = TextSecondary, fontSize = 15.sp)
         Spacer(Modifier.width(10.dp))
-        Text(connection, color = TextSecondary, fontSize = 12.sp)
+        Text(connection, color = TextSecondary, fontSize = 15.sp)
         Spacer(Modifier.width(10.dp))
-        Text("·", color = TextSecondary, fontSize = 12.sp)
+        Text("·", color = TextSecondary, fontSize = 15.sp)
         Spacer(Modifier.width(10.dp))
-        Text(lastUpdated, color = TextSecondary, fontSize = 12.sp)
+        Text(lastUpdated, color = TextSecondary, fontSize = 15.sp)
     }
 }
