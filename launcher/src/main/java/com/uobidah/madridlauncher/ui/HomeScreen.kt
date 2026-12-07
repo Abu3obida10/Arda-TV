@@ -635,15 +635,22 @@ fun HomeScreen(
 
         if (screen != null) {
             androidx.activity.compose.BackHandler { if (detail != null) detail = null else screen = null }
-            com.uobidah.madridlauncher.ui.screens.DrawerScreen(
-                title = screen!!,
-                matches = allMatches,
-                detail = detail,
-                initialDayOffset = initialDayOffset,
-                onOpenMatch = { detail = it },
-                onBack = { if (detail != null) detail = null else screen = null },
-                modifier = Modifier.fillMaxSize(),
-            )
+            // An opened screen is the whole screen: the home layout underneath it -
+            // the strip in particular - must not be readable through it. He saw an
+            // ابتهال title and the strip's source chip on one line because both
+            // surfaces were on screen at once. This layer is the guarantee, whatever
+            // the child screen draws.
+            Box(Modifier.fillMaxSize().background(BackdropBase)) {
+                com.uobidah.madridlauncher.ui.screens.DrawerScreen(
+                    title = screen!!,
+                    matches = allMatches,
+                    detail = detail,
+                    initialDayOffset = initialDayOffset,
+                    onOpenMatch = { detail = it },
+                    onBack = { if (detail != null) detail = null else screen = null },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
         }
 
         // The island sits above everything, centred on the design's x=960.

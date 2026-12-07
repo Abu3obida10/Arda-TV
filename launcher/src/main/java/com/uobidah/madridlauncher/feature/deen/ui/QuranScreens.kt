@@ -396,10 +396,14 @@ private fun QuranPageScreen(
         contentAlignment = Alignment.TopCenter
     ) {
         Column(
+            // The page owns the screen: the reading column was 71% of the width, so
+            // the text sat in a narrow strip with a margin on both sides. The mushaf
+            // page is the one surface with no side furniture, so it takes the width
+            // and lets fitPageSize spend it on a bigger hand.
             modifier = Modifier
-                .width(metrics.readingColumn)
+                .fillMaxWidth()
                 .fillMaxHeight()
-                .padding(vertical = metrics.dp(36f))
+                .padding(horizontal = metrics.dp(52f), vertical = metrics.dp(30f))
         ) {
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 // مقاس واحد لكل الصفحات كان بيخلي صفحة الفاتحة (٧ آيات) تاخد

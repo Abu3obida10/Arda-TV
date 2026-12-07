@@ -145,6 +145,9 @@ fun NewsTicker(
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     softWrap = false,
+                    // الماركي بيحرّك السطر لما يطول، لكن لما يبقى ثابت أو مش متحرك
+                    // النص كان بيتقطع بسكوت من غير أي علامة إن فيه باقي.
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()

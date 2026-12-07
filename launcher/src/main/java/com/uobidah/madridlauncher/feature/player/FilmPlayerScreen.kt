@@ -101,6 +101,13 @@ data class FilmPlayerUiState(
 fun FilmPlayerScreen(
     state: FilmPlayerUiState,
     modifier: Modifier = Modifier,
+    /**
+     * The picture, when there is one. A live channel hands its SurfaceView in here;
+     * the film render passes nothing and keeps its own backdrop. The gradient then
+     * becomes a scrim over the video instead of a backdrop under it, which is the
+     * difference between a player and a black rectangle.
+     */
+    video: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
     onBack: () -> Unit = {},
     onTogglePlay: () -> Unit = {},
     onSeek: (Float) -> Unit = {},
@@ -115,13 +122,30 @@ fun FilmPlayerScreen(
     // الترتيب الفراغي هنا LTR عمدًا: خريطة الرندر بتحدد كل x، والقائمة على
     // اليمين والزراير على الشمال. النص نفسه بيفضل RTL لأن اتجاهه من محتواه.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-    Box(
-        modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-                listOf(FilmColors.BackdropTop, FilmColors.BackdropMid, FilmColors.BackdropBottom),
-            ),
-        ),
-    ) {
+    Box(modifier.fillMaxSize()) {
+        if (video == null) {
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        listOf(FilmColors.BackdropTop, FilmColors.BackdropMid, FilmColors.BackdropBottom),
+                    ),
+                ),
+            )
+        } else {
+            video()
+            // فوق الصورة، تحت الكلام: الشريط العلوي والزراير يفضلوا مقروئين على
+            // أي لقطة، من غير ما يغطّوا الصورة نفسها.
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        0f to Color(0xB3000000),
+                        0.28f to Color(0x00000000),
+                        0.62f to Color(0x00000000),
+                        1f to Color(0xD9000000),
+                    ),
+                ),
+            )
+        }
 
         // الشريط العلوي: رجوع يمين، ثم المسار «المشغل › أفلام».
         Row(

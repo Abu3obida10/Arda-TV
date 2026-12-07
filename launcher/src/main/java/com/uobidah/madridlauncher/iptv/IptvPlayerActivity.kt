@@ -26,6 +26,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -124,20 +126,80 @@ class IptvPlayerActivity : ComponentActivity() {
         if (streamUrl.isBlank()) { finish(); return }
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // الشريط الكحلي اللي على اليمين في الصورة بتاعته هو شريط تنقل أندرويد
+        // (رجوع/هوم/الأخيرة) في وضع أفقي. اللانشر بيخفيه، والشاشة دي ما كانتش
+        // بتخفيه — فبقى ثابت على المشغل. نفس النداء هنا.
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+        androidx.core.view.WindowInsetsControllerCompat(window, window.decorView).apply {
+            systemBarsBehavior =
+                androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        }
         surface = SurfaceView(this)
 
         setContent {
             MadridLauncherTheme {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    PlayerScreen(
-                        channelName = name,
-                        surface = surface,
-                        playing = playing,
-                        error = errorText,
-                        detail = errorDetail,
-                        onRetry = { retry() },
-                        onExit = { finish() },
-                    )
+                    // المشغل اللي صممه هو، على القناة: الصورة في سلوت الفيديو
+                    // والسكرم والزراير فوقها. شاشة الخطأ تفضل شاشة مستقلة لأنها
+                    // لازم تقول السبب في جملة واحدة بدل ما تداري عليه.
+                    if (errorText != null) {
+                        PlayerScreen(
+                            channelName = name,
+                            surface = surface,
+                            playing = playing,
+                            error = errorText,
+                            detail = errorDetail,
+                            onRetry = { retry() },
+                            onExit = { finish() },
+                        )
+                    } else {
+                        var positionMs by remember { mutableStateOf(0L) }
+                        var durationMs by remember { mutableStateOf(0L) }
+                        var nowPlaying by remember { mutableStateOf(false) }
+                        var muted by remember { mutableStateOf(false) }
+                        LaunchedEffect(Unit) {
+                            while (true) {
+                                player?.let { p ->
+                                    positionMs = p.currentPosition.coerceAtLeast(0L)
+                                    durationMs = p.duration.let { if (it > 0) it else 0L }
+                                    nowPlaying = p.isPlaying
+                                    muted = p.volume == 0f
+                                }
+                                kotlinx.coroutines.delay(400)
+                            }
+                        }
+                        com.uobidah.madridlauncher.feature.player.FilmPlayerScreen(
+                            state = com.uobidah.madridlauncher.feature.player.FilmPlayerUiState(
+                                title = name,
+                                positionMs = positionMs,
+                                durationMs = durationMs,
+                                isPlaying = nowPlaying,
+                                muted = muted,
+                            ),
+                            video = {
+                                AndroidView(factory = { surface }, modifier = Modifier.fillMaxSize())
+                            },
+                            onBack = { finish() },
+                            onTogglePlay = {
+                                player?.let { p -> if (p.isPlaying) p.pause() else p.play() }
+                            },
+                            onSeek = { fraction ->
+                                player?.let { p ->
+                                    val total = p.duration
+                                    if (total > 0) p.seekTo((total * fraction).toLong().coerceIn(0L, total))
+                                }
+                            },
+                            onSkip = { seconds ->
+                                player?.let { p ->
+                                    p.seekTo((p.currentPosition + seconds * 1000L).coerceAtLeast(0L))
+                                }
+                            },
+                            onToggleMute = {
+                                player?.let { p -> p.volume = if (p.volume == 0f) 1f else 0f }
+                            },
+                        )
+                    }
                 }
             }
         }
