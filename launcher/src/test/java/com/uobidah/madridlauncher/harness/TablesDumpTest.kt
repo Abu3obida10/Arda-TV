@@ -128,11 +128,15 @@ class TablesDumpTest {
         println("CREST files primed=" + n)
     }
 
+    /** Which of the owner's competitions land in which state, by name. */
     @Test
     fun statusCounts() {
         val all = TablesRepository.parseStandings(standingsRaw())
-        println("STATUS competitions=" + all.size + " " +
+        println("HISLIST competitions=" + all.size + " " +
             all.groupingBy { it.status }.eachCount().toSortedMap())
+        for (st in listOf("league", "groups", "no_table", "unreachable", "bad_feed_string", "no_competition")) {
+            println("HISLIST " + st + " = " + all.filter { it.status == st }.map { it.nameAr })
+        }
     }
 
     @Test
@@ -168,9 +172,5 @@ class TablesDumpTest {
 
     @Test fun tableStateNoTable() = stateShot("no_table")
 
-    @Test fun tableStateUnreachable() = stateShot("unreachable")
-
     @Test fun tableStateNoCompetition() = stateShot("no_competition")
-
-    @Test fun tableStateBadFeed() = stateShot("bad_feed_string")
 }

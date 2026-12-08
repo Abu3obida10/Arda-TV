@@ -83,6 +83,9 @@ data class CompetitionTable(
     val nameAr: String,
     val status: String,
     val tables: List<StandingTable>,
+    val inHisList: Boolean,
+    val hisListName: String?,
+    val duplicateOf: String?,
 )
 
 data class ScorerRow(
@@ -157,11 +160,38 @@ object TablesRepository {
                     nameAr = name,
                     status = c.optString("status").ifBlank { if (tables.isEmpty()) "no_table" else "league" },
                     tables = tables,
+                    inHisList = c.optBoolean("in_his_list", false),
+                    hisListName = c.optString("his_list_name").takeIf { it.isNotBlank() && it != "null" },
+                    duplicateOf = c.optString("duplicate_of").takeIf { it.isNotBlank() && it != "null" },
                 ),
             )
         }
-        return out.sortedBy { it.nameAr }
+        return hisList(out).sortedBy { it.nameAr }
     }
+
+    /**
+     * The competitions the owner follows, and nothing else: the feed marks them
+     * `in_his_list`, and it keys several spellings of one competition to the same
+     * entry. One row per competition he follows, preferring the spelling that
+     * carries a table and then the one that is not a duplicate of another.
+     */
+    private fun hisList(all: List<CompetitionTable>): List<CompetitionTable> =
+        all.filter { it.inHisList }
+            .groupBy { it.hisListName ?: it.nameAr }
+            .values
+            .map { spellings ->
+                val picked = spellings.firstOrNull { it.duplicateOf == null && it.tables.isNotEmpty() }
+                    ?: spellings.firstOrNull { it.tables.isNotEmpty() }
+                    ?: spellings.firstOrNull { it.duplicateOf == null }
+                    ?: spellings.first()
+                // An Arabic screen never shows the feed's Latin name for a
+                // competition the owner already has an Arabic name for.
+                if (picked.nameAr.any { it in '\u0600'..'\u06FF' } || picked.hisListName == null) {
+                    picked
+                } else {
+                    picked.copy(nameAr = picked.hisListName!!)
+                }
+            }
 
     fun parseScorers(raw: String): List<CompetitionScorers> {
         val comps = JSONObject(raw).optJSONObject("competitions") ?: return emptyList()
@@ -432,8 +462,8 @@ private fun TableRow(r: StandingRow) {
 @Composable
 private fun TableState(status: String) {
     val line = when (status) {
-        "unreachable" -> "الترتيب مش موصول من المصدر للبطولة دي"
-        "bad_feed_string" -> "اسم البطولة في المصدر مش اسم بطولة واحدة"
+        "unreachable" -> "المصدر مش بيرجّع ترتيب للبطولة دي"
+        "bad_feed_string" -> "اسم البطولة في المصدر مش واضح"
         "no_competition" -> "البطولة دي مش موجودة في المصادر"
         else -> "مفيش جدول ترتيب منشور للبطولة دي"
     }
