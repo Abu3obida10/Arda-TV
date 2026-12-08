@@ -83,7 +83,11 @@ class MatchRepository(private val appContext: Context) {
 
     private var job: Job? = null
     private var info: MatchInfo? = null
+    /** Every fixture of a followed club from the last centre read. */
+    private var followed: List<MatchInfo> = emptyList()
     private var tick: LiveTick? = null
+    /** Whether a tick file has been read at least once. */
+    private var ticksSeen = false
     private var lastCenterAt = 0L
     private var seenGoalSeq = -1
 
@@ -119,7 +123,21 @@ class MatchRepository(private val appContext: Context) {
         return before <= WINDOW_BEFORE_MIN && after <= WINDOW_AFTER_MIN
     }
 
-    private fun inWindow(now: Instant): Boolean = info?.let { inWindow(it, now) } ?: false
+    /**
+     * Live means live for any club the owner follows, not for the one match
+     * picked for the island. Al Ahly kicking off has to put the app on the
+     * 20-second clock exactly as a Madrid kickoff does.
+     */
+    private fun inWindow(now: Instant): Boolean = followed.any { inWindow(it, now) }
+
+    /**
+     * The id decides. The name is read only for a row that carries no id at all,
+     * so the two can never disagree about the same fixture.
+     */
+    private fun isFollowed(m: MatchInfo): Boolean {
+        val id = m.home.fotmobId ?: m.away.fotmobId
+        return if (id != null) id in FOLLOWED_CLUBS else m.home.name == CLUB || m.away.name == CLUB
+    }
 
     private fun seedFromCache() {
         feed.cached("team_crests")?.let { runCatching { CrestBook.set(it) } }
@@ -127,6 +145,7 @@ class MatchRepository(private val appContext: Context) {
         val ticksRaw = feed.cached("live_ticks")
         if (centerRaw != null) {
             val list = runCatching { MatchJson.matchList(centerRaw) }.getOrDefault(emptyList())
+            followed = list.filter { isFollowed(it) }
             info = pickMatch(list, Instant.now())
             _all.value = list.map { it.withTick(tick) }
             _matches.value = clubMatches(list, Instant.now()).mapNotNull { it.match?.withTick(tick) }
@@ -168,6 +187,7 @@ class MatchRepository(private val appContext: Context) {
             Log.w(TAG, "match_center parse failed: ${it.message}")
             return false
         }
+        followed = list.filter { isFollowed(it) }
         val picked = pickMatch(list, Instant.now())
         if (picked != null) info = picked
         _all.value = list.map { it.withTick(tick) }
@@ -190,15 +210,27 @@ class MatchRepository(private val appContext: Context) {
         } else if (res.error != null) {
             Diagnostics.failure(Diagnostics.LIVE_TICKS, res.error)
         }
+        // A 304 means the file is byte-for-byte what we already applied, so a
+        // 1 GB device does not parse 1.7 MB again for nothing.
+        if (res.notModified && ticksSeen) return res.error == null
         val body = res.body ?: if (res.notModified) feed.cached("live_ticks") else null
-        if (body != null && info != null) {
-            runCatching { MatchJson.liveTick(body, info!!.key) }.getOrNull()?.let { fresh ->
-                tick = fresh
-                // The card reads the same lists as everything else, so the new
-                // tick has to reach them now, not at the next centre refresh.
-                _all.value = _all.value.map { it.withTick(fresh) }
-                _matches.value = _matches.value.map { it.withTick(fresh) }
-                _slots.value = _slots.value?.map { it.copy(match = it.match?.withTick(fresh)) }
+        if (body != null) {
+            // Every row, not the selected match: each card carries its own club's
+            // tick, and withTick only takes the tick whose key matches the match.
+            // A stale tick drawn over a centre row looks live and is not, so it
+            // is dropped and the centre row is what the card shows.
+            val ticks = runCatching { MatchJson.liveTicks(body) }.getOrNull()
+                .orEmpty().filterValues { !it.stale }
+            if (ticks.isNotEmpty()) {
+                ticksSeen = true
+                info?.let { i -> ticks[i.key]?.let { tick = it } }
+                // The cards read the same lists as everything else, so the new
+                // ticks have to reach them now, not at the next centre refresh.
+                _all.value = _all.value.map { it.withTick(ticks[it.key]) }
+                _matches.value = _matches.value.map { it.withTick(ticks[it.key]) }
+                _slots.value = _slots.value?.map { slot ->
+                    slot.copy(match = slot.match?.withTick(slot.match?.key?.let { ticks[it] }))
+                }
             }
         }
         return res.error == null
@@ -254,11 +286,11 @@ class MatchRepository(private val appContext: Context) {
         return list.filter { it.kickoff?.isAfter(now) == true }.sortedBy { it.kickoff ?: java.time.Instant.MAX }.take(8)
     }
 
-    /** Live first, then the nearest upcoming Madrid match. */
+    /** Live first, then the nearest upcoming match of any club the owner follows. */
     private fun pickMatch(list: List<MatchInfo>, now: Instant): MatchInfo? {
-        val madrid = list.filter { it.home.name == CLUB || it.away.name == CLUB }
-        madrid.firstOrNull { inWindow(it, now) }?.let { return it }
-        return madrid.filter { it.kickoff?.isAfter(now) == true }.minByOrNull { it.kickoff ?: java.time.Instant.MAX }
+        val mine = list.filter { isFollowed(it) }
+        mine.firstOrNull { inWindow(it, now) }?.let { return it }
+        return mine.filter { it.kickoff?.isAfter(now) == true }.minByOrNull { it.kickoff ?: java.time.Instant.MAX }
     }
 }
 

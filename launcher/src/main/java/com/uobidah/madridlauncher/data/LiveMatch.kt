@@ -556,8 +556,24 @@ object MatchJson {
         return out
     }
 
-    fun liveTick(raw: String, key: String): LiveTick? {
+    fun liveTick(raw: String, key: String): LiveTick? = tickOf(JSONObject(raw), key)
+
+    /**
+     * Every match the file carries, keyed by its match key, from one parse.
+     * The owner follows three clubs, so a screen that reads one tick per club
+     * must not parse a 1.7 MB file three times to get them.
+     */
+    fun liveTicks(raw: String): Map<String, LiveTick> {
         val root = JSONObject(raw)
+        val matches = root.optJSONObject("matches") ?: return emptyMap()
+        val out = HashMap<String, LiveTick>(matches.length() * 2)
+        for (k in matches.keys()) {
+            runCatching { tickOf(root, k) }.getOrNull()?.let { out[k] = it }
+        }
+        return out
+    }
+
+    private fun tickOf(root: JSONObject, key: String): LiveTick? {
         val matches = root.optJSONObject("matches") ?: return null
         val m = matches.optJSONObject(key) ?: return null
         val events = m.optJSONArray("events")
