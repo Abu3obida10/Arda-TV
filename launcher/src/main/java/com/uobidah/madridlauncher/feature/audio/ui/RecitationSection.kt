@@ -81,7 +81,13 @@ fun RecitationSection(
 
     LaunchedEffect(Unit) {
         if (reciters != null) return@LaunchedEffect
-        val loader = loadReciters ?: { RecitersRepository.fromAssets(context) }
+        // The live list first, so the reciters are not a build-day snapshot; the
+        // shipped copy is the fallback, so a cold start with no network still
+        // draws all 244 rather than an error page.
+        val loader = loadReciters ?: {
+            runCatching { RecitersRepository.fetch() }.getOrNull()?.takeIf { it.isNotEmpty() }
+                ?: RecitersRepository.fromAssets(context)
+        }
         runCatching { withContext(Dispatchers.IO) { loader() } }
             .onSuccess { reciters = RecitersRepository.inDisplayOrder(it) }
             .onFailure { error = it.message ?: it::class.java.simpleName }
