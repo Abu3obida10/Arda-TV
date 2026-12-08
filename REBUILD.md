@@ -36,3 +36,10 @@ differs; the tree hash is the check that matters.
 Nothing in this series has been compiled on the machine that produced it — that
 box cannot finish a Kotlin compile of the module inside its command ceiling.
 `assembleDebug` in CI is the first compiler any of it will meet.
+
+## This branch is not related to `launcher-v2`
+
+`launcher-v2` on this same repo is the **old 0.1.36 tree** (head `3bba751`) and is
+**not** this code's ancestor. This tree's history begins at `b26a159`, which
+arrived as a bundle, not as a branch. Two branches in one repo are not
+necessarily two points on one line; these two are unrelated.
