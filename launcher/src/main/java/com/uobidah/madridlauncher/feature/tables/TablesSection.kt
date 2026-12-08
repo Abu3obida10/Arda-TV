@@ -6,6 +6,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -389,22 +390,42 @@ private fun CompetitionGrid(cells: List<GridCell>) {
     }
 }
 
+/**
+ * The table, split into as many columns as it takes for every row to be on the
+ * screen at once. A league table whose bottom half is below the fold is a table
+ * that cannot be read, and scrolling on a TV at three metres is worse than a
+ * second column. The column count comes from the height available, so no table
+ * the feed carries can overflow the frame.
+ */
 @Composable
 private fun TableView(comp: CompetitionTable) {
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        comp.tables.forEach { table ->
-            item {
-                // A cup's table carries its group name; a league's has none, and
-                // an absent name draws no line.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val headerHeight = 40.dp
+        val rowPitch = 62.dp
+        val perColumn = maxOf(1, ((maxHeight - headerHeight - 16.dp) / rowPitch).toInt())
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            comp.tables.forEach { table ->
                 table.nameAr?.let {
                     Text(
                         it, color = Gold, fontSize = 26.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp),
+                        modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
                     )
                 }
+                val rows = table.rows
+                val columns = (rows.size + perColumn - 1) / perColumn
+                val size = (rows.size + columns - 1) / columns
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    rows.chunked(maxOf(1, size)).forEach { chunk ->
+                        Column(
+                            Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            TableHeader()
+                            chunk.forEach { TableRow(it) }
+                        }
+                    }
+                }
             }
-            item { TableHeader() }
-            items(table.rows) { r -> TableRow(r) }
         }
     }
 }
