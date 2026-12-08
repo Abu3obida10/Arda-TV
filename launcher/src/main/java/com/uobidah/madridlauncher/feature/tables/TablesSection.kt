@@ -37,11 +37,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.uobidah.madridlauncher.data.MatchFeed
+import com.uobidah.madridlauncher.data.MatchRepository
 import com.uobidah.madridlauncher.ui.theme.Gold
 import com.uobidah.madridlauncher.ui.theme.NavyCard
 import com.uobidah.madridlauncher.ui.theme.NavyCardAlt
 import com.uobidah.madridlauncher.ui.theme.TextPrimary
 import com.uobidah.madridlauncher.ui.theme.TextSecondary
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -105,6 +108,34 @@ data class CompetitionScorers(
 object TablesRepository {
     const val STANDINGS_ASSET = "competition_standings.json"
     const val SCORERS_ASSET = "competition_scorers.json"
+
+    /**
+     * The served file first, the bundled copy when the network is not there.
+     * The tables used to be an asset and nothing else, so they were a snapshot of
+     * build time and could be weeks behind the league he is watching.
+     */
+    suspend fun standings(context: Context): List<CompetitionTable> {
+        val parsed = served(context, STANDINGS_ASSET)?.let {
+            runCatching { parseStandings(it) }.getOrNull()
+        }.orEmpty()
+        return if (parsed.isNotEmpty()) parsed else standingsFromAssets(context)
+    }
+
+    suspend fun scorers(context: Context): List<CompetitionScorers> {
+        val parsed = served(context, SCORERS_ASSET)?.let {
+            runCatching { parseScorers(it) }.getOrNull()
+        }.orEmpty()
+        return if (parsed.isNotEmpty()) parsed else scorersFromAssets(context)
+    }
+
+    /** One GET with the ETag the last read left behind, on the same path as match_center. */
+    private suspend fun served(context: Context, name: String): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            val feed = MatchFeed(File(context.cacheDir, "tables"))
+            val res = feed.fetch(MatchRepository.BASE + "/" + name, name, feed.etag(name))
+            res.body ?: if (res.notModified) feed.cached(name) else null
+        }.getOrNull()
+    }
 
     fun standingsFromAssets(context: Context): List<CompetitionTable> =
         context.assets.open(STANDINGS_ASSET).use { parseStandings(it.reader(Charsets.UTF_8).readText()) }
@@ -242,7 +273,7 @@ fun StandingsSection(
     var open by remember { mutableStateOf<CompetitionTable?>(null) }
 
     LaunchedEffect(Unit) {
-        val loader = load ?: { TablesRepository.standingsFromAssets(context) }
+        val loader = load ?: { TablesRepository.standings(context) }
         runCatching { withContext(Dispatchers.IO) { loader() } }
             .onSuccess { all = it }
             .onFailure { error = it.message ?: it::class.java.simpleName }
@@ -285,7 +316,7 @@ fun ScorersSection(
     var assists by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
-        val loader = load ?: { TablesRepository.scorersFromAssets(context) }
+        val loader = load ?: { TablesRepository.scorers(context) }
         runCatching { withContext(Dispatchers.IO) { loader() } }
             .onSuccess { all = it }
             .onFailure { error = it.message ?: it::class.java.simpleName }
