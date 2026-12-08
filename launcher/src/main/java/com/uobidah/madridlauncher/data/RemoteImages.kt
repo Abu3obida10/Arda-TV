@@ -28,20 +28,30 @@ object RemoteImages {
     @Volatile
     var override: ((String) -> Bitmap?)? = null
 
-    suspend fun load(url: String): Bitmap? = withContext(Dispatchers.IO) {
-        override?.invoke(url)?.let { return@withContext it }
-        memory.get(url)?.let { return@withContext it }
-        val file = File(disk, url.hashCode().toUInt().toString(16) + ".img")
-        val cached = if (file.isFile) BitmapFactory.decodeFile(file.absolutePath) else null
-        val bmp = cached ?: fetch(url)?.also { b ->
-            runCatching {
-                val tmp = File(file.absolutePath + ".tmp")
-                tmp.outputStream().use { out -> b.compress(Bitmap.CompressFormat.PNG, 100, out) }
-                if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+    /** Warm the memory cache so a cached image draws on the first frame. */
+    fun prime(url: String, bitmap: Bitmap) {
+        memory.put(url, bitmap)
+    }
+
+    suspend fun load(url: String): Bitmap? {
+        // A cache hit must not wait for a thread hop, or the first frame draws an
+        // empty slot and the image only appears a frame later.
+        memory.get(url)?.let { return it }
+        return withContext(Dispatchers.IO) {
+            override?.invoke(url)?.let { return@withContext it }
+            memory.get(url)?.let { return@withContext it }
+            val file = File(disk, url.hashCode().toUInt().toString(16) + ".img")
+            val cached = if (file.isFile) BitmapFactory.decodeFile(file.absolutePath) else null
+            val bmp = cached ?: fetch(url)?.also { b ->
+                runCatching {
+                    val tmp = File(file.absolutePath + ".tmp")
+                    tmp.outputStream().use { out -> b.compress(Bitmap.CompressFormat.PNG, 100, out) }
+                    if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+                }
             }
+            bmp?.let { memory.put(url, it) }
+            bmp
         }
-        bmp?.let { memory.put(url, it) }
-        bmp
     }
 
     private fun fetch(url: String): Bitmap? {

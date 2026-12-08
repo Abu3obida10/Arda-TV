@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -65,11 +66,24 @@ data class StandingRow(
     val goalsFor: Int?,
     val goalsAgainst: Int?,
     val points: Int?,
+    val crest: String?,
 )
 
 data class StandingTable(val nameAr: String?, val kind: String, val rows: List<StandingRow>)
 
-data class CompetitionTable(val nameAr: String, val tables: List<StandingTable>)
+/**
+ * One competition as the feed publishes it. `status` is the feed's own word for
+ * the state of the table: `league` and `groups` carry rows, `no_table` means the
+ * competition has no table by nature, `unreachable` means the source could not be
+ * confirmed, `bad_feed_string` means the feed merged two names into one and
+ * `no_competition` means the feed has no such competition. A competition with no
+ * rows still reaches the screen, so it shows a designed state instead of vanishing.
+ */
+data class CompetitionTable(
+    val nameAr: String,
+    val status: String,
+    val tables: List<StandingTable>,
+)
 
 data class ScorerRow(
     val rank: Int?,
@@ -122,6 +136,8 @@ object TablesRepository {
                                     goalsFor = intOrNull(r, "goals_for"),
                                     goalsAgainst = intOrNull(r, "goals_against"),
                                     points = intOrNull(r, "points"),
+                                    crest = r.optString("crest").trim()
+                                        .takeIf { it.startsWith("http") },
                                 ),
                             )
                         }
@@ -136,8 +152,13 @@ object TablesRepository {
                     )
                 }
             }
-            if (tables.isEmpty()) continue
-            out.add(CompetitionTable(nameAr = name, tables = tables))
+            out.add(
+                CompetitionTable(
+                    nameAr = name,
+                    status = c.optString("status").ifBlank { if (tables.isEmpty()) "no_table" else "league" },
+                    tables = tables,
+                ),
+            )
         }
         return out.sortedBy { it.nameAr }
     }
@@ -209,8 +230,13 @@ fun StandingsSection(
             error != null -> CenterLine("تعذّر قراءة الترتيب: " + error)
             list == null -> CenterLine("جارٍ التحميل")
             list.isEmpty() -> CenterLine("ملف الترتيب رجع فاضي")
-            open != null -> TableView(open!!)
-            else -> CompetitionGrid(list.map { it.nameAr }) { name -> open = list.first { it.nameAr == name } }
+            open != null -> {
+                val comp = open!!
+                if (comp.tables.isEmpty()) TableState(comp.status) else TableView(comp)
+            }
+            else -> CompetitionGrid(
+                list.map { comp -> GridCell(comp.nameAr, comp.tables.isEmpty()) { open = comp } },
+            )
         }
     }
 }
@@ -256,7 +282,8 @@ fun ScorersSection(
                 Spacer(Modifier.height(12.dp))
                 val rows = if (assists) current.assists else current.scorers
                 if (rows.isEmpty()) {
-                    CenterLine(if (assists) "لا أسيستات منشورة لهذه البطولة" else "لا هدافين منشورين لهذه البطولة")
+                    // His own wording for a scorers list that is not there yet.
+                    CenterLine(if (assists) "لا أسيستات منشورة لهذه البطولة" else "الهدافون قيد المراجعة")
                 } else {
                     // A header row, so the number on the left is never read as a
                     // rank: the rank is the right-hand column here too.
@@ -275,7 +302,11 @@ fun ScorersSection(
                     }
                 }
             }
-            else -> CompetitionGrid(list.map { it.nameAr }) { name -> open = list.first { it.nameAr == name } }
+            else -> CompetitionGrid(
+                list.map { comp ->
+                    GridCell(comp.nameAr, comp.scorers.isEmpty() && comp.assists.isEmpty()) { open = comp }
+                },
+            )
         }
     }
 }
@@ -298,21 +329,26 @@ private fun Header(title: String, subtitle: String, backLabel: String, onBack: (
     }
 }
 
+/** One cell of the competition grid. `dim` marks a competition with nothing to open. */
+private class GridCell(val label: String, val dim: Boolean, val onOpen: () -> Unit)
+
 @Composable
-private fun CompetitionGrid(names: List<String>, onOpen: (String) -> Unit) {
+private fun CompetitionGrid(cells: List<GridCell>) {
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(names.chunked(3)) { row ->
+        items(cells.chunked(3)) { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                row.forEach { name ->
+                row.forEach { cell ->
                     Box(
                         Modifier.weight(1f).height(88.dp).clip(RoundedCornerShape(14.dp))
                             .background(NavyCard).border(1.dp, NavyCardAlt, RoundedCornerShape(14.dp))
-                            .clickable { onOpen(name) }.padding(horizontal = 18.dp),
+                            .clickable { cell.onOpen() }.padding(horizontal = 18.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            name, color = TextPrimary, fontSize = 24.sp, fontWeight = FontWeight.Bold,
+                            cell.label,
+                            color = if (cell.dim) TextSecondary else TextPrimary,
+                            fontSize = 24.sp, fontWeight = FontWeight.Bold,
                             maxLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -369,7 +405,15 @@ private fun TableRow(r: StandingRow) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Cell(r.rank?.toString() ?: "", w(52), TextSecondary, 19)
-        Cell(r.nameAr, Modifier.weight(1f), TextPrimary, 21, bold = true, start = true)
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            // The crest sits against the name, and a row the feed carries no crest
+            // for draws nothing at all rather than a placeholder badge.
+            r.crest?.let {
+                RemoteCrest(it, 26.dp)
+                Spacer(Modifier.width(10.dp))
+            }
+            Cell(r.nameAr, Modifier.weight(1f), TextPrimary, 21, bold = true, start = true)
+        }
         Cell(r.played?.toString() ?: "", w(70), TextPrimary, 19)
         Cell(r.won?.toString() ?: "", w(70), TextPrimary, 19)
         Cell(r.drawn?.toString() ?: "", w(80), TextPrimary, 19)
@@ -377,6 +421,42 @@ private fun TableRow(r: StandingRow) {
         Cell(r.goalsFor?.toString() ?: "", w(60), TextPrimary, 19)
         Cell(r.goalsAgainst?.toString() ?: "", w(70), TextPrimary, 19)
         Cell(r.points?.toString() ?: "", w(90), Gold, 21, bold = true)
+    }
+}
+
+/**
+ * A competition whose table the feed does not carry. The four states are kept
+ * apart on purpose: a competition with no table by nature is not the same thing
+ * as one whose source could not be confirmed, and the screen says which it is.
+ */
+@Composable
+private fun TableState(status: String) {
+    val line = when (status) {
+        "unreachable" -> "الترتيب مش موصول من المصدر للبطولة دي"
+        "bad_feed_string" -> "اسم البطولة في المصدر مش اسم بطولة واحدة"
+        "no_competition" -> "البطولة دي مش موجودة في المصادر"
+        else -> "مفيش جدول ترتيب منشور للبطولة دي"
+    }
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(line, color = TextSecondary, fontSize = 28.sp, textAlign = TextAlign.Center)
+    }
+}
+
+/** A crest loaded from its URL. No URL, no image: never a drawn stand-in. */
+@Composable
+private fun RemoteCrest(url: String, size: androidx.compose.ui.unit.Dp) {
+    var bmp by remember(url) { mutableStateOf<android.graphics.Bitmap?>(null) }
+    LaunchedEffect(url) { bmp = com.uobidah.madridlauncher.data.RemoteImages.load(url) }
+    val image = bmp
+    if (image != null) {
+        androidx.compose.foundation.Image(
+            bitmap = image.asImageBitmap(),
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+            modifier = Modifier.size(size),
+        )
+    } else {
+        Spacer(Modifier.size(size))
     }
 }
 

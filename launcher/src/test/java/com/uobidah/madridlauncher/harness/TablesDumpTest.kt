@@ -109,4 +109,68 @@ class TablesDumpTest {
         compose.onNodeWithText(pick.nameAr).performClick()
         dump("screen-scorers")
     }
+
+    /**
+     * The feed's own crest files, decoded from disk and put in the image cache so
+     * the first frame draws them. The bytes are the real PNGs the URLs return.
+     */
+    private fun installCrests(rows: List<com.uobidah.madridlauncher.feature.tables.StandingRow>) {
+        var n = 0
+        for (r in rows) {
+            val url = r.crest ?: continue
+            val id = url.substringAfterLast('/').substringBefore('?')
+            val f = java.io.File("src/test/resources/crests/$id.png")
+            if (!f.isFile) continue
+            val bmp = android.graphics.BitmapFactory.decodeFile(f.absolutePath) ?: continue
+            com.uobidah.madridlauncher.data.RemoteImages.prime(url, bmp)
+            n++
+        }
+        println("CREST files primed=" + n)
+    }
+
+    @Test
+    fun statusCounts() {
+        val all = TablesRepository.parseStandings(standingsRaw())
+        println("STATUS competitions=" + all.size + " " +
+            all.groupingBy { it.status }.eachCount().toSortedMap())
+    }
+
+    @Test
+    fun standingsGrid() {
+        val all = TablesRepository.parseStandings(standingsRaw())
+        println("GRID competitions=" + all.size + " withTable=" + all.count { it.tables.isNotEmpty() })
+        screen { StandingsSection(onExit = {}, load = { all }) }
+        dump("screen-standings-grid")
+    }
+
+    @Test
+    fun standingsCrests() {
+        val all = TablesRepository.parseStandings(standingsRaw())
+        val comp = all.first { it.nameAr == "الدوري الإسباني" }
+        installCrests(comp.tables[0].rows)
+        println("CRESTS competition=" + comp.nameAr + " rows=" + comp.tables[0].rows.size +
+            " withCrest=" + comp.tables[0].rows.count { it.crest != null })
+        screen { StandingsSection(onExit = {}, load = { listOf(comp) }) }
+        settle()
+        compose.onNodeWithText(comp.nameAr).performClick()
+        dump("screen-standings-crest")
+    }
+
+    private fun stateShot(status: String) {
+        val all = TablesRepository.parseStandings(standingsRaw())
+        val comp = all.first { it.status == status }
+        println("STATE $status -> " + comp.nameAr + " tables=" + comp.tables.size)
+        screen { StandingsSection(onExit = {}, load = { listOf(comp) }) }
+        settle()
+        compose.onNodeWithText(comp.nameAr).performClick()
+        dump("screen-table-" + status)
+    }
+
+    @Test fun tableStateNoTable() = stateShot("no_table")
+
+    @Test fun tableStateUnreachable() = stateShot("unreachable")
+
+    @Test fun tableStateNoCompetition() = stateShot("no_competition")
+
+    @Test fun tableStateBadFeed() = stateShot("bad_feed_string")
 }
