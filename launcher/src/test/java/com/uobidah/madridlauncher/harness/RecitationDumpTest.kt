@@ -9,6 +9,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.LayoutDirection
 import com.uobidah.madridlauncher.feature.audio.data.RecitersRepository
 import com.uobidah.madridlauncher.feature.audio.ui.RecitationSection
@@ -152,6 +155,34 @@ class RecitationDumpTest {
                 },
             )
         }
+    }
+
+    /** The mini player: the same list after a tap on the first track. */
+    @Test
+    fun ibtihalatPlaying() {
+        val items = com.uobidah.madridlauncher.feature.audio.ui.IbtihalatRepository.parse(
+            RuntimeEnvironment.getApplication().assets.open("ibtihalat.json")
+                .use { it.reader(Charsets.UTF_8).readText() },
+        )
+        val first = items.first().tracks.first().titleAr
+        compose.setContent {
+            MadridLauncherTheme {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    androidx.compose.foundation.layout.Box(
+                        androidx.compose.ui.Modifier.fillMaxSize()
+                            .background(com.uobidah.madridlauncher.ui.theme.NavyDeep),
+                    ) {
+                        com.uobidah.madridlauncher.feature.audio.ui.IbtihalatSection(
+                            onExit = {},
+                            loadItems = { items },
+                        )
+                    }
+                }
+            }
+        }
+        settle()
+        compose.onAllNodesWithText(first).onFirst().performClick()
+        dump("screen-ibtihalat-playing")
     }
 
     /** The empty case: the feed answered with no reciters at all. */
