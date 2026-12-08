@@ -661,11 +661,12 @@ private fun RemotePhoto(url: String?, name: String, size: androidx.compose.ui.un
 
 @Composable
 private fun StatsCard(rows: List<StatRow>?) {
-    if (rows.isNullOrEmpty()) return
+    // الحالتين مختلفين ومحتاجين يبانوا: لسه بتحمّل، أو المصدر مش بيبعت أرقام
+    // للماتش ده. الكارت مبيختفيش في التانية، لأن السكوت بيتقرا كأن مفيش حاجة.
     DetailCard("أرقام الفريقين", Modifier) {
         when {
             rows == null -> EmptyLine("جارٍ تحميل الأرقام")
-            rows.isEmpty() -> EmptyLine("لا توجد أرقام لهذه المباراة بعد")
+            rows.isEmpty() -> EmptyLine("الإحصائيات التفصيلية مش متاحة للماتش ده")
             else -> {
                 val core = rows.filter { it.core }
                 val extra = rows.filterNot { it.core }
