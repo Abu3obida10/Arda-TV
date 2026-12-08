@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 
 /** Counters the owner asked for: how often the feed answers 200 vs 304. */
 data class FeedHealth(
@@ -45,12 +46,18 @@ class MatchRepository(private val appContext: Context) {
     companion object {
         const val BASE = "https://madrid-live.mostafahassan1582000.workers.dev"
         const val LIVE_TICKS_URL = "$BASE/live_ticks.json"
+        /** State, score and minute for every live match, a few KB. The fast read. */
+        const val DIGEST_URL = "$BASE/live_digest.json"
         const val MATCH_CENTER_URL = "$BASE/v1/file/match_center.json"
 
         const val LIVE_INTERVAL_MS = 20_000L
         const val IDLE_INTERVAL_MS = 600_000L
         const val MAX_BACKOFF_MS = 300_000L
         const val CENTER_INTERVAL_MS = 30 * 60_000L
+        /** The digest's cadence while one of the owner's clubs is playing. */
+        const val DIGEST_INTERVAL_MS = 1_500L
+        /** The event file is read at least this often during a live match. */
+        const val TICKS_FLOOR_MS = 60_000L
         const val WINDOW_BEFORE_MIN = 30L
         const val WINDOW_AFTER_MIN = 160L
         private const val CLUB = "ريال مدريد"
@@ -89,6 +96,10 @@ class MatchRepository(private val appContext: Context) {
     /** Whether a tick file has been read at least once. */
     private var ticksSeen = false
     private var lastCenterAt = 0L
+    private var lastTicksAt = 0L
+    /** The digest's rows, minus the stale ones, keyed by match key. */
+    private var digest: Map<String, DigestRow> = emptyMap()
+    private var digestChanged = false
     private var seenGoalSeq = -1
 
     fun start(scope: CoroutineScope) {
@@ -99,10 +110,16 @@ class MatchRepository(private val appContext: Context) {
             while (isActive) {
                 val nowMs = System.currentTimeMillis()
                 if (info == null || nowMs - lastCenterAt > CENTER_INTERVAL_MS) refreshCenter()
-                val ok = refreshTicks()
+                val live = inWindow(Instant.now())
+                val digestOk = if (live) refreshDigest() else true
+                // The 1.7 MB file carries the events, not the score, so it is read
+                // when the digest says something changed and on a slow floor so a
+                // quiet spell still gets its cards and substitutions.
+                val ticksDue = !ticksSeen || digestChanged || nowMs - lastTicksAt > TICKS_FLOOR_MS
+                val ok = if (ticksDue) refreshTicks().also { lastTicksAt = System.currentTimeMillis() } else digestOk
                 failures = if (ok) 0 else failures + 1
                 publish(Instant.now())
-                val base = if (inWindow(Instant.now())) LIVE_INTERVAL_MS else IDLE_INTERVAL_MS
+                val base = if (inWindow(Instant.now())) DIGEST_INTERVAL_MS else IDLE_INTERVAL_MS
                 val wait = if (failures >= 3) {
                     minOf(MAX_BACKOFF_MS, LIVE_INTERVAL_MS shl (failures - 3))
                 } else base
@@ -198,6 +215,84 @@ class MatchRepository(private val appContext: Context) {
         return res.error == null
     }
 
+    /** One row of live_digest.json: six fields, no events. */
+    private data class DigestRow(
+        val key: String,
+        val status: String?,
+        val scoreHome: Int?,
+        val scoreAway: Int?,
+        val minute: Int?,
+        val stale: Boolean,
+    )
+
+    private fun intOrNull(o: JSONObject, name: String): Int? =
+        if (o.has(name) && !o.isNull(name)) o.optInt(name) else null
+
+    private fun parseDigest(raw: String): Map<String, DigestRow> {
+        val root = JSONObject(raw)
+        // The worker serves `matches`; the older draft shape was `rows`. Both are
+        // accepted so a shape change cannot blank the screen without a word.
+        val arr = root.optJSONArray("matches") ?: root.optJSONArray("rows") ?: return emptyMap()
+        val out = HashMap<String, DigestRow>(arr.length() * 2)
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val key = o.optString("key").takeIf { it.isNotBlank() } ?: continue
+            out[key] = DigestRow(
+                key = key,
+                status = o.optString("status").takeIf { it.isNotBlank() && it != "null" },
+                scoreHome = intOrNull(o, "score_home"),
+                scoreAway = intOrNull(o, "score_away"),
+                minute = intOrNull(o, "minute"),
+                stale = o.optBoolean("stale", false),
+            )
+        }
+        return out
+    }
+
+    /**
+     * The fast read: state, score and minute for every live match. A row with
+     * `stale` set is dropped, never drawn: a frozen row is the most convincing
+     * wrong answer this screen could give.
+     */
+    private fun refreshDigest(): Boolean {
+        val res = feed.fetch(DIGEST_URL, "live_digest", feed.etag("live_digest"))
+        if (res.notModified && digest.isNotEmpty()) return res.error == null
+        val body = res.body ?: if (res.notModified) feed.cached("live_digest") else null
+        if (body == null) return res.error == null
+        val fresh = runCatching { parseDigest(body) }.getOrNull() ?: return false
+        val usable = fresh.filterValues { !it.stale }
+        digestChanged = usable.any { (k, v) ->
+            val old = digest[k]
+            old == null || old.status != v.status || old.scoreHome != v.scoreHome ||
+                old.scoreAway != v.scoreAway || old.minute != v.minute
+        }
+        digest = usable
+        applyDigest()
+        return res.error == null
+    }
+
+    /**
+     * The digest wins for state, score and minute; the tick file keeps the events.
+     * A null score or a null minute holds what is already on screen - a shootout
+     * before the kicks are known is a real state, and blanking the score during
+     * it would be the worst moment to do it.
+     */
+    private fun applyDigest() {
+        if (digest.isEmpty()) return
+        fun merge(m: MatchInfo): MatchInfo {
+            val d = digest[m.key] ?: return m
+            return m.copy(
+                scoreHome = d.scoreHome ?: m.scoreHome,
+                scoreAway = d.scoreAway ?: m.scoreAway,
+                minute = d.minute ?: m.minute,
+                status = d.status ?: m.status,
+            )
+        }
+        _all.value = _all.value.map { merge(it) }
+        _matches.value = _matches.value.map { merge(it) }
+        _slots.value = _slots.value?.map { slot -> slot.copy(match = slot.match?.let { merge(it) }) }
+    }
+
     private fun refreshTicks(): Boolean {
         val res = feed.fetch(LIVE_TICKS_URL, "live_ticks", feed.etag("live_ticks"))
         countRequest(res, Diagnostics.LIVE_TICKS)
@@ -232,6 +327,8 @@ class MatchRepository(private val appContext: Context) {
                     slot.copy(match = slot.match?.withTick(slot.match?.key?.let { ticks[it] }))
                 }
             }
+            digestChanged = false
+            applyDigest()
         }
         return res.error == null
     }
