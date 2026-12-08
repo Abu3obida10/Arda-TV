@@ -90,6 +90,8 @@ data class CompetitionTable(
     val inHisList: Boolean,
     val hisListName: String?,
     val duplicateOf: String?,
+    /** The feed's own sentence for why a competition has no table. Never drawn. */
+    val reason: String?,
 )
 
 data class ScorerRow(
@@ -195,6 +197,7 @@ object TablesRepository {
                     inHisList = c.optBoolean("in_his_list", false),
                     hisListName = c.optString("his_list_name").takeIf { it.isNotBlank() && it != "null" },
                     duplicateOf = c.optString("duplicate_of").takeIf { it.isNotBlank() && it != "null" },
+                    reason = c.optString("reason").takeIf { it.isNotBlank() && it != "null" },
                 ),
             )
         }
@@ -209,7 +212,13 @@ object TablesRepository {
      */
     private fun hisList(all: List<CompetitionTable>): List<CompetitionTable> =
         all.filter { it.inHisList }
-            .groupBy { it.hisListName ?: it.nameAr }
+            // The feed keys friendlies twice («مباراة ودية» and «المباريات الودية
+            // للأندية») with the same reason and no id linking them. One concept
+            // counted twice is one tile, not two empty ones.
+            .groupBy { c ->
+                if (c.reason?.startsWith("friendlies") == true) "friendlies"
+                else c.hisListName ?: c.nameAr
+            }
             .values
             .map { spellings ->
                 val picked = spellings.firstOrNull { it.duplicateOf == null && it.tables.isNotEmpty() }
@@ -218,10 +227,10 @@ object TablesRepository {
                     ?: spellings.first()
                 // An Arabic screen never shows the feed's Latin name for a
                 // competition the owner already has an Arabic name for.
-                if (picked.nameAr.any { it in '\u0600'..'\u06FF' } || picked.hisListName == null) {
-                    picked
-                } else {
-                    picked.copy(nameAr = picked.hisListName!!)
+                when {
+                    picked.reason?.startsWith("friendlies") == true -> picked.copy(nameAr = "المباريات الودية")
+                    picked.nameAr.any { it in '\u0600'..'\u06FF' } || picked.hisListName == null -> picked
+                    else -> picked.copy(nameAr = picked.hisListName!!)
                 }
             }
 
