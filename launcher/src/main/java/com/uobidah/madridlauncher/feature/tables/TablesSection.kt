@@ -364,13 +364,14 @@ private class GridCell(val label: String, val dim: Boolean, val onOpen: () -> Un
 
 @Composable
 private fun CompetitionGrid(cells: List<GridCell>) {
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        items(cells.chunked(3)) { row ->
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Four columns, nine rows: all 34 fit inside 1080 with nothing clipped.
+        items(cells.chunked(4)) { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
                 row.forEach { cell ->
                     Box(
-                        Modifier.weight(1f).height(88.dp).clip(RoundedCornerShape(14.dp))
+                        Modifier.weight(1f).height(96.dp).clip(RoundedCornerShape(14.dp))
                             .background(NavyCard).border(1.dp, NavyCardAlt, RoundedCornerShape(14.dp))
                             .clickable { cell.onOpen() }.padding(horizontal = 18.dp),
                         contentAlignment = Alignment.Center,
